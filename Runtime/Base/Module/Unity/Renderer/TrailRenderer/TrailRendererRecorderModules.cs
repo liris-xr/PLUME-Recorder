@@ -8,7 +8,7 @@ using static PLUME.Core.Utils.SampleUtils;
 namespace PLUME.Base.Module.Unity.Renderer.TrailRenderer
 {
     [Preserve]
-    public class TrailRendererRecorderModule : RendererLifecycleRecorderModule<UnityEngine.TrailRenderer,
+    public class TrailRendererRecorderModule : ComponentLifecycleRecorderModule<UnityEngine.TrailRenderer,
         TrailRendererCreate, TrailRendererDestroy>
     {
         protected override TrailRendererCreate CreateCreateSample(ComponentIdentifier id) => new() { Component = id };

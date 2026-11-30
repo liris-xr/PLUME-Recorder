@@ -1,22 +1,22 @@
 using System.Collections.Generic;
 using Google.Protobuf;
 using Google.Protobuf.WellKnownTypes;
-using PLUME.Base.Module.Unity.Common;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.Unity;
+using UnityEngine;
 using static PLUME.Core.Utils.SampleUtils;
 
-namespace PLUME.Base.Module.Unity.Renderer
+namespace PLUME.Base.Module.Unity.Common
 {
     /// <summary>
-    /// Records a renderer type's creation and destruction along with the properties shared by every renderer, its own
-    /// properties being recorded by a dedicated module.
+    /// Records only the creation and destruction of a component type, its properties being recorded by other modules
+    /// (e.g. the properties shared by every renderer).
     /// </summary>
-    public abstract class RendererLifecycleRecorderModule<TR, TCreate, TDestroy> :
-        RendererRecorderModule<TR, ComponentFrameData<TCreate, TDestroy, RendererUpdate, Empty>>
-        where TR : UnityEngine.Renderer
+    public abstract class ComponentLifecycleRecorderModule<TC, TCreate, TDestroy> :
+        ComponentRecorderModule<TC, ComponentFrameData<TCreate, TDestroy, Empty, Empty>>
+        where TC : Component
         where TCreate : IMessage
         where TDestroy : IMessage
     {
@@ -27,25 +27,31 @@ namespace PLUME.Base.Module.Unity.Renderer
 
         protected abstract TDestroy CreateDestroySample(ComponentIdentifier id);
 
-        protected override void OnObjectMarkedCreated(IComponentSafeRef<TR> objSafeRef, RecorderContext ctx)
+        protected override void OnObjectMarkedCreated(IComponentSafeRef<TC> objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedCreated(objSafeRef, ctx);
             _createSamples.Add(CreateCreateSample(GetComponentIdentifierPayload(objSafeRef)));
         }
 
-        protected override void OnObjectMarkedDestroyed(IComponentSafeRef<TR> objSafeRef, RecorderContext ctx)
+        protected override void OnObjectMarkedDestroyed(IComponentSafeRef<TC> objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedDestroyed(objSafeRef, ctx);
             _destroySamples.Add(CreateDestroySample(GetComponentIdentifierPayload(objSafeRef)));
         }
 
-        protected override ComponentFrameData<TCreate, TDestroy, RendererUpdate, Empty> CollectFrameData(
-            FrameInfo frameInfo, RecorderContext ctx)
+        protected override void OnStopRecording(RecorderContext ctx)
         {
-            var frameData = ComponentFrameData<TCreate, TDestroy, RendererUpdate, Empty>.Pool.Get();
+            base.OnStopRecording(ctx);
+            _createSamples.Clear();
+            _destroySamples.Clear();
+        }
+
+        protected override ComponentFrameData<TCreate, TDestroy, Empty, Empty> CollectFrameData(FrameInfo frameInfo,
+            RecorderContext ctx)
+        {
+            var frameData = ComponentFrameData<TCreate, TDestroy, Empty, Empty>.Pool.Get();
             frameData.AddCreateSamples(_createSamples);
             frameData.AddDestroySamples(_destroySamples);
-            frameData.AddUpdateSamples(GetRendererUpdateSamples());
             return frameData;
         }
 

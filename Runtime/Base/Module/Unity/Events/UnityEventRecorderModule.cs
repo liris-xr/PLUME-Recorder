@@ -170,10 +170,6 @@ namespace PLUME.Base.Module.Unity.Events
                 case UnityEngine.Renderer renderer when methodName == "set_sharedMaterial":
                     RendererHooks.NotifySharedMaterialChanged(renderer, renderer.sharedMaterial);
                     return;
-                case UnityEngine.Renderer renderer when methodName is "set_sortingOrder" or "set_sortingLayerID"
-                    or "set_sortingLayerName" or "set_probeAnchor":
-                    RendererHooks.NotifyProbesOrSortingChanged(renderer);
-                    return;
                 case Material material when methodName == "set_mainTexture":
                     MaterialHooks.NotifyPropertyChanged(material,
                         MaterialHooks.GetMainPropertyId(material, ShaderPropertyFlags.MainTexture, "_MainTex"));

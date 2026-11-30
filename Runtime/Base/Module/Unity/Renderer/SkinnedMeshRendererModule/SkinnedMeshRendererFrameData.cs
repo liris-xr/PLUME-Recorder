@@ -12,7 +12,6 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
         private readonly List<SkinnedMeshRendererCreate> _createSamples = new();
         private readonly List<SkinnedMeshRendererDestroy> _destroySamples = new();
         private readonly List<SkinnedMeshRendererUpdate> _updateSamples = new();
-        private readonly List<RendererUpdate> _rendererUpdateSamples = new();
         
         public void AddCreateSamples(IEnumerable<SkinnedMeshRendererCreate> samples)
         {
@@ -28,18 +27,12 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
         {
             _updateSamples.AddRange(samples);
         }
-        
-        public void AddUpdateSamples(IEnumerable<RendererUpdate> samples)
-        {
-            _rendererUpdateSamples.AddRange(samples);
-        }
-        
+                
         public override void Serialize(FrameDataWriter frameDataWriter)
         {
             frameDataWriter.WriteManagedBatch(_createSamples);
             frameDataWriter.WriteManagedBatch(_destroySamples);
             frameDataWriter.WriteManagedBatch(_updateSamples);
-            frameDataWriter.WriteManagedBatch(_rendererUpdateSamples);
         }
         
         public override void Clear()
@@ -47,7 +40,6 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
             _createSamples.Clear();
             _destroySamples.Clear();
             _updateSamples.Clear();
-            _rendererUpdateSamples.Clear();
         }
     }
 }

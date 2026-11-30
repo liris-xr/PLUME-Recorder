@@ -28,7 +28,7 @@ namespace PLUME.Sample.Unity {
             "bXBsZS51bml0eRokcGx1bWUvc2FtcGxlL3VuaXR5L2lkZW50aWZpZXJzLnBy",
             "b3RvGiJwbHVtZS9zYW1wbGUvdW5pdHkvcmVuZGVyaW5nLnByb3RvGiBwbHVt",
             "ZS9zYW1wbGUvY29tbW9uL2JvdW5kcy5wcm90bxohcGx1bWUvc2FtcGxlL2Nv",
-            "bW1vbi92ZWN0b3I0LnByb3RvIt0JCg5SZW5kZXJlclVwZGF0ZRJFCgljb21w",
+            "bW1vbi92ZWN0b3I0LnByb3RvIuMLCg5SZW5kZXJlclVwZGF0ZRJFCgljb21w",
             "b25lbnQYASABKAsyJy5wbHVtZS5zYW1wbGUudW5pdHkuQ29tcG9uZW50SWRl",
             "bnRpZmllclIJY29tcG9uZW50Eh0KB2VuYWJsZWQYAiABKAhIAFIHZW5hYmxl",
             "ZIgBARJPCgltYXRlcmlhbHMYAyABKAsyLC5wbHVtZS5zYW1wbGUudW5pdHku",
@@ -48,19 +48,25 @@ namespace PLUME.Sample.Unity {
             "c2FnZYgBARJPCgxwcm9iZV9hbmNob3IYCyABKAsyJy5wbHVtZS5zYW1wbGUu",
             "dW5pdHkuQ29tcG9uZW50SWRlbnRpZmllckgJUgtwcm9iZUFuY2hvcogBARIt",
             "ChBzb3J0aW5nX2xheWVyX2lkGAwgASgFSApSDnNvcnRpbmdMYXllcklkiAEB",
-            "EigKDXNvcnRpbmdfb3JkZXIYDSABKAVIC1IMc29ydGluZ09yZGVyiAEBGkIK",
-            "CU1hdGVyaWFscxI1CgNpZHMYASADKAsyIy5wbHVtZS5zYW1wbGUudW5pdHku",
-            "QXNzZXRJZGVudGlmaWVyUgNpZHNCCgoIX2VuYWJsZWRCDAoKX21hdGVyaWFs",
-            "c0IPCg1fbG9jYWxfYm91bmRzQhEKD19saWdodG1hcF9pbmRleEIYChZfbGln",
-            "aHRtYXBfc2NhbGVfb2Zmc2V0QhoKGF9yZWFsdGltZV9saWdodG1hcF9pbmRl",
-            "eEIhCh9fcmVhbHRpbWVfbGlnaHRtYXBfc2NhbGVfb2Zmc2V0QhQKEl9saWdo",
-            "dF9wcm9iZV91c2FnZUIZChdfcmVmbGVjdGlvbl9wcm9iZV91c2FnZUIPCg1f",
-            "cHJvYmVfYW5jaG9yQhMKEV9zb3J0aW5nX2xheWVyX2lkQhAKDl9zb3J0aW5n",
-            "X29yZGVyQhWqAhJQTFVNRS5TYW1wbGUuVW5pdHliBnByb3RvMw=="));
+            "EigKDXNvcnRpbmdfb3JkZXIYDSABKAVIC1IMc29ydGluZ09yZGVyiAEBEloK",
+            "E3NoYWRvd19jYXN0aW5nX21vZGUYDiABKA4yJS5wbHVtZS5zYW1wbGUudW5p",
+            "dHkuU2hhZG93Q2FzdGluZ01vZGVIDFIRc2hhZG93Q2FzdGluZ01vZGWIAQES",
+            "LAoPcmVjZWl2ZV9zaGFkb3dzGA8gASgISA1SDnJlY2VpdmVTaGFkb3dziAEB",
+            "EjUKFHJlbmRlcmluZ19sYXllcl9tYXNrGBAgASgNSA5SEnJlbmRlcmluZ0xh",
+            "eWVyTWFza4gBARpCCglNYXRlcmlhbHMSNQoDaWRzGAEgAygLMiMucGx1bWUu",
+            "c2FtcGxlLnVuaXR5LkFzc2V0SWRlbnRpZmllclIDaWRzQgoKCF9lbmFibGVk",
+            "QgwKCl9tYXRlcmlhbHNCDwoNX2xvY2FsX2JvdW5kc0IRCg9fbGlnaHRtYXBf",
+            "aW5kZXhCGAoWX2xpZ2h0bWFwX3NjYWxlX29mZnNldEIaChhfcmVhbHRpbWVf",
+            "bGlnaHRtYXBfaW5kZXhCIQofX3JlYWx0aW1lX2xpZ2h0bWFwX3NjYWxlX29m",
+            "ZnNldEIUChJfbGlnaHRfcHJvYmVfdXNhZ2VCGQoXX3JlZmxlY3Rpb25fcHJv",
+            "YmVfdXNhZ2VCDwoNX3Byb2JlX2FuY2hvckITChFfc29ydGluZ19sYXllcl9p",
+            "ZEIQCg5fc29ydGluZ19vcmRlckIWChRfc2hhZG93X2Nhc3RpbmdfbW9kZUIS",
+            "ChBfcmVjZWl2ZV9zaGFkb3dzQhcKFV9yZW5kZXJpbmdfbGF5ZXJfbWFza0IV",
+            "qgISUExVTUUuU2FtcGxlLlVuaXR5YgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, global::PLUME.Sample.Unity.RenderingReflection.Descriptor, global::PLUME.Sample.Common.BoundsReflection.Descriptor, global::PLUME.Sample.Common.Vector4Reflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.RendererUpdate), global::PLUME.Sample.Unity.RendererUpdate.Parser, new[]{ "Component", "Enabled", "Materials", "LocalBounds", "LightmapIndex", "LightmapScaleOffset", "RealtimeLightmapIndex", "RealtimeLightmapScaleOffset", "LightProbeUsage", "ReflectionProbeUsage", "ProbeAnchor", "SortingLayerId", "SortingOrder" }, new[]{ "Enabled", "Materials", "LocalBounds", "LightmapIndex", "LightmapScaleOffset", "RealtimeLightmapIndex", "RealtimeLightmapScaleOffset", "LightProbeUsage", "ReflectionProbeUsage", "ProbeAnchor", "SortingLayerId", "SortingOrder" }, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.RendererUpdate.Types.Materials), global::PLUME.Sample.Unity.RendererUpdate.Types.Materials.Parser, new[]{ "Ids" }, null, null, null, null)})
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.RendererUpdate), global::PLUME.Sample.Unity.RendererUpdate.Parser, new[]{ "Component", "Enabled", "Materials", "LocalBounds", "LightmapIndex", "LightmapScaleOffset", "RealtimeLightmapIndex", "RealtimeLightmapScaleOffset", "LightProbeUsage", "ReflectionProbeUsage", "ProbeAnchor", "SortingLayerId", "SortingOrder", "ShadowCastingMode", "ReceiveShadows", "RenderingLayerMask" }, new[]{ "Enabled", "Materials", "LocalBounds", "LightmapIndex", "LightmapScaleOffset", "RealtimeLightmapIndex", "RealtimeLightmapScaleOffset", "LightProbeUsage", "ReflectionProbeUsage", "ProbeAnchor", "SortingLayerId", "SortingOrder", "ShadowCastingMode", "ReceiveShadows", "RenderingLayerMask" }, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.RendererUpdate.Types.Materials), global::PLUME.Sample.Unity.RendererUpdate.Types.Materials.Parser, new[]{ "Ids" }, null, null, null, null)})
           }));
     }
     #endregion
@@ -117,6 +123,9 @@ namespace PLUME.Sample.Unity {
       probeAnchor_ = other.probeAnchor_ != null ? other.probeAnchor_.Clone() : null;
       sortingLayerId_ = other.sortingLayerId_;
       sortingOrder_ = other.sortingOrder_;
+      shadowCastingMode_ = other.shadowCastingMode_;
+      receiveShadows_ = other.receiveShadows_;
+      renderingLayerMask_ = other.renderingLayerMask_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -390,6 +399,87 @@ namespace PLUME.Sample.Unity {
       _hasBits0 &= ~64;
     }
 
+    /// <summary>Field number for the "shadow_casting_mode" field.</summary>
+    public const int ShadowCastingModeFieldNumber = 14;
+    private readonly static global::PLUME.Sample.Unity.ShadowCastingMode ShadowCastingModeDefaultValue = global::PLUME.Sample.Unity.ShadowCastingMode.Off;
+
+    private global::PLUME.Sample.Unity.ShadowCastingMode shadowCastingMode_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.ShadowCastingMode ShadowCastingMode {
+      get { if ((_hasBits0 & 128) != 0) { return shadowCastingMode_; } else { return ShadowCastingModeDefaultValue; } }
+      set {
+        _hasBits0 |= 128;
+        shadowCastingMode_ = value;
+      }
+    }
+    /// <summary>Gets whether the "shadow_casting_mode" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasShadowCastingMode {
+      get { return (_hasBits0 & 128) != 0; }
+    }
+    /// <summary>Clears the value of the "shadow_casting_mode" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearShadowCastingMode() {
+      _hasBits0 &= ~128;
+    }
+
+    /// <summary>Field number for the "receive_shadows" field.</summary>
+    public const int ReceiveShadowsFieldNumber = 15;
+    private readonly static bool ReceiveShadowsDefaultValue = false;
+
+    private bool receiveShadows_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool ReceiveShadows {
+      get { if ((_hasBits0 & 256) != 0) { return receiveShadows_; } else { return ReceiveShadowsDefaultValue; } }
+      set {
+        _hasBits0 |= 256;
+        receiveShadows_ = value;
+      }
+    }
+    /// <summary>Gets whether the "receive_shadows" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasReceiveShadows {
+      get { return (_hasBits0 & 256) != 0; }
+    }
+    /// <summary>Clears the value of the "receive_shadows" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearReceiveShadows() {
+      _hasBits0 &= ~256;
+    }
+
+    /// <summary>Field number for the "rendering_layer_mask" field.</summary>
+    public const int RenderingLayerMaskFieldNumber = 16;
+    private readonly static uint RenderingLayerMaskDefaultValue = 0;
+
+    private uint renderingLayerMask_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint RenderingLayerMask {
+      get { if ((_hasBits0 & 512) != 0) { return renderingLayerMask_; } else { return RenderingLayerMaskDefaultValue; } }
+      set {
+        _hasBits0 |= 512;
+        renderingLayerMask_ = value;
+      }
+    }
+    /// <summary>Gets whether the "rendering_layer_mask" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasRenderingLayerMask {
+      get { return (_hasBits0 & 512) != 0; }
+    }
+    /// <summary>Clears the value of the "rendering_layer_mask" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearRenderingLayerMask() {
+      _hasBits0 &= ~512;
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -418,6 +508,9 @@ namespace PLUME.Sample.Unity {
       if (!object.Equals(ProbeAnchor, other.ProbeAnchor)) return false;
       if (SortingLayerId != other.SortingLayerId) return false;
       if (SortingOrder != other.SortingOrder) return false;
+      if (ShadowCastingMode != other.ShadowCastingMode) return false;
+      if (ReceiveShadows != other.ReceiveShadows) return false;
+      if (RenderingLayerMask != other.RenderingLayerMask) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -438,6 +531,9 @@ namespace PLUME.Sample.Unity {
       if (probeAnchor_ != null) hash ^= ProbeAnchor.GetHashCode();
       if (HasSortingLayerId) hash ^= SortingLayerId.GetHashCode();
       if (HasSortingOrder) hash ^= SortingOrder.GetHashCode();
+      if (HasShadowCastingMode) hash ^= ShadowCastingMode.GetHashCode();
+      if (HasReceiveShadows) hash ^= ReceiveShadows.GetHashCode();
+      if (HasRenderingLayerMask) hash ^= RenderingLayerMask.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -508,6 +604,18 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(104);
         output.WriteInt32(SortingOrder);
       }
+      if (HasShadowCastingMode) {
+        output.WriteRawTag(112);
+        output.WriteEnum((int) ShadowCastingMode);
+      }
+      if (HasReceiveShadows) {
+        output.WriteRawTag(120);
+        output.WriteBool(ReceiveShadows);
+      }
+      if (HasRenderingLayerMask) {
+        output.WriteRawTag(128, 1);
+        output.WriteUInt32(RenderingLayerMask);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -570,6 +678,18 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(104);
         output.WriteInt32(SortingOrder);
       }
+      if (HasShadowCastingMode) {
+        output.WriteRawTag(112);
+        output.WriteEnum((int) ShadowCastingMode);
+      }
+      if (HasReceiveShadows) {
+        output.WriteRawTag(120);
+        output.WriteBool(ReceiveShadows);
+      }
+      if (HasRenderingLayerMask) {
+        output.WriteRawTag(128, 1);
+        output.WriteUInt32(RenderingLayerMask);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -618,6 +738,15 @@ namespace PLUME.Sample.Unity {
       }
       if (HasSortingOrder) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(SortingOrder);
+      }
+      if (HasShadowCastingMode) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) ShadowCastingMode);
+      }
+      if (HasReceiveShadows) {
+        size += 1 + 1;
+      }
+      if (HasRenderingLayerMask) {
+        size += 2 + pb::CodedOutputStream.ComputeUInt32Size(RenderingLayerMask);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -687,6 +816,15 @@ namespace PLUME.Sample.Unity {
       }
       if (other.HasSortingOrder) {
         SortingOrder = other.SortingOrder;
+      }
+      if (other.HasShadowCastingMode) {
+        ShadowCastingMode = other.ShadowCastingMode;
+      }
+      if (other.HasReceiveShadows) {
+        ReceiveShadows = other.ReceiveShadows;
+      }
+      if (other.HasRenderingLayerMask) {
+        RenderingLayerMask = other.RenderingLayerMask;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -777,6 +915,18 @@ namespace PLUME.Sample.Unity {
             SortingOrder = input.ReadInt32();
             break;
           }
+          case 112: {
+            ShadowCastingMode = (global::PLUME.Sample.Unity.ShadowCastingMode) input.ReadEnum();
+            break;
+          }
+          case 120: {
+            ReceiveShadows = input.ReadBool();
+            break;
+          }
+          case 128: {
+            RenderingLayerMask = input.ReadUInt32();
+            break;
+          }
         }
       }
     #endif
@@ -864,6 +1014,18 @@ namespace PLUME.Sample.Unity {
           }
           case 104: {
             SortingOrder = input.ReadInt32();
+            break;
+          }
+          case 112: {
+            ShadowCastingMode = (global::PLUME.Sample.Unity.ShadowCastingMode) input.ReadEnum();
+            break;
+          }
+          case 120: {
+            ReceiveShadows = input.ReadBool();
+            break;
+          }
+          case 128: {
+            RenderingLayerMask = input.ReadUInt32();
             break;
           }
         }

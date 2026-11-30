@@ -1,189 +1,145 @@
 using System.Collections.Generic;
-using System.Linq;
+using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Hooks;
 using PLUME.Base.Module.Unity.Common;
-using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
-using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.Unity;
 using UnityEngine;
+using UnityEngine.Scripting;
 using static PLUME.Core.Utils.SampleUtils;
 
 namespace PLUME.Base.Module.Unity.Renderer
 {
-    public abstract class RendererRecorderModule<TR, TF> : ComponentRecorderModule<TR, TF>
-        where TR : UnityEngine.Renderer where TF : IFrameData
+    /// <summary>
+    /// Records the properties shared by every renderer, whatever its type, including renderers that no module creates
+    /// (e.g. the ones of visual effects and particle systems, or internal types), which the viewer adopts. Creation
+    /// and type-specific properties are recorded by the modules of each renderer type.
+    /// </summary>
+    [Preserve]
+    public class RendererRecorderModule : PolledComponentRecorderModule<UnityEngine.Renderer,
+        RendererRecorderModule.State, Empty, Empty, RendererUpdate, Empty>
     {
-        // Update samples for the current frame and for each component, entries are only added when a property changes
-        private readonly Dictionary<IComponentSafeRef<TR>, RendererUpdate> _updateSamples = new();
-
-        // Last recorded enabled state per renderer. Scripts toggle it through the hooked setter, animators without
-        // notification: the enabled state of renderers that can be animated is polled every frame.
-        private readonly RecordedObjectStates<bool> _enabledStates;
-        private readonly RecordedObjectStates<bool> _animated;
-
-        protected RendererRecorderModule()
+        public struct State
         {
-            _enabledStates = CreateObjectStates<bool>();
-            _animated = CreateObjectStates<bool>();
+            public UnityEngine.Renderer Renderer;
+            public bool Enabled;
+            public UnityEngine.Rendering.ShadowCastingMode ShadowCastingMode;
+            public bool ReceiveShadows;
+            public uint RenderingLayerMask;
+            public UnityEngine.Rendering.LightProbeUsage LightProbeUsage;
+            public UnityEngine.Rendering.ReflectionProbeUsage ReflectionProbeUsage;
+            public UnityEngine.Transform ProbeAnchor;
+            public int SortingLayerId;
+            public int SortingOrder;
+            public int LightmapIndex;
+            public Vector4 LightmapScaleOffset;
+            public int RealtimeLightmapIndex;
+            public Vector4 RealtimeLightmapScaleOffset;
+            public int MaterialsHash;
         }
+
+        // The shared materials of the renderer being polled: filled by ReadState, written by WriteChanges.
+        private readonly List<Material> _materials = new();
+
+        protected override bool PollOnlyChanged => true;
+
+        protected override bool RecordLifecycle => false;
+
+        protected override Empty CreateCreateSample(ComponentIdentifier id) => new();
+
+        protected override Empty CreateDestroySample(ComponentIdentifier id) => new();
+
+        protected override RendererUpdate CreateUpdateSample(ComponentIdentifier id) => new() { Component = id };
 
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
 
-            RendererHooks.OnEnabledChanged += (r, _) => OnEnabledUpdate(r, ctx);
-            RendererHooks.OnMaterialsChanged += (r, materials) => OnMaterialsChanged(r, materials, ctx);
-            RendererHooks.OnSharedMaterialsChanged += (r, materials) => OnMaterialsChanged(r, materials, ctx);
-            RendererHooks.OnProbesOrSortingChanged += r => OnProbesOrSortingChanged(r, ctx);
-            GameObjectHooks.OnComponentAdded += (_, component) =>
+            // These setters are redirected to hooks, so their calls are not notified as changes.
+            RendererHooks.OnEnabledChanged += (renderer, _) => ChangeHooks.NotifyChanged(renderer);
+            RendererHooks.OnMaterialsChanged += (renderer, _) => ChangeHooks.NotifyChanged(renderer);
+            RendererHooks.OnSharedMaterialsChanged += (renderer, _) => ChangeHooks.NotifyChanged(renderer);
+        }
+
+        protected override State ReadState(UnityEngine.Renderer renderer)
+        {
+            renderer.GetSharedMaterials(_materials);
+            var materialsHash = _materials.Count;
+            foreach (var material in _materials)
+                materialsHash = materialsHash * 31 + (material is null ? 0 : material.GetInstanceID());
+
+            return new State
             {
-                if (ctx.IsRecordingWith(this))
-                    AnimatedComponents.MarkAnimatedUnder(component, RecordedComponents, _animated);
+                Renderer = renderer,
+                Enabled = renderer.enabled,
+                ShadowCastingMode = renderer.shadowCastingMode,
+                ReceiveShadows = renderer.receiveShadows,
+                RenderingLayerMask = renderer.renderingLayerMask,
+                LightProbeUsage = renderer.lightProbeUsage,
+                ReflectionProbeUsage = renderer.reflectionProbeUsage,
+                ProbeAnchor = renderer.probeAnchor,
+                SortingLayerId = renderer.sortingLayerID,
+                SortingOrder = renderer.sortingOrder,
+                LightmapIndex = renderer.lightmapIndex,
+                LightmapScaleOffset = renderer.lightmapScaleOffset,
+                RealtimeLightmapIndex = renderer.realtimeLightmapIndex,
+                RealtimeLightmapScaleOffset = renderer.realtimeLightmapScaleOffset,
+                MaterialsHash = materialsHash
             };
         }
 
-        protected override void OnStartRecordingObject(IComponentSafeRef<TR> objSafeRef, RecorderContext ctx)
+        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
         {
-            base.OnStartRecordingObject(objSafeRef, ctx);
+            if (!has)
+                sample.Get().LocalBounds = c.Renderer.localBounds.ToPayload();
 
-            if (TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
-                _animated[index] = AnimatedComponents.CanBeAnimated(objSafeRef.Component);
-        }
+            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
+                sample.Get().Enabled = c.Enabled;
+            if (StateDiff.Changed(has, (int)p.ShadowCastingMode, (int)c.ShadowCastingMode))
+                sample.Get().ShadowCastingMode = c.ShadowCastingMode.ToPayload();
+            if (StateDiff.Changed(has, p.ReceiveShadows, c.ReceiveShadows))
+                sample.Get().ReceiveShadows = c.ReceiveShadows;
+            if (StateDiff.Changed(has, (int)p.RenderingLayerMask, (int)c.RenderingLayerMask))
+                sample.Get().RenderingLayerMask = c.RenderingLayerMask;
+            if (StateDiff.Changed(has, (int)p.LightProbeUsage, (int)c.LightProbeUsage))
+                sample.Get().LightProbeUsage = c.LightProbeUsage.ToPayload();
+            if (StateDiff.Changed(has, (int)p.ReflectionProbeUsage, (int)c.ReflectionProbeUsage))
+                sample.Get().ReflectionProbeUsage = c.ReflectionProbeUsage.ToPayload();
+            if (StateDiff.Changed(has, p.ProbeAnchor, c.ProbeAnchor))
+                sample.Get().ProbeAnchor = GetComponentIdentifierPayload(c.ProbeAnchor);
+            if (StateDiff.Changed(has, p.SortingLayerId, c.SortingLayerId))
+                sample.Get().SortingLayerId = c.SortingLayerId;
+            if (StateDiff.Changed(has, p.SortingOrder, c.SortingOrder))
+                sample.Get().SortingOrder = c.SortingOrder;
+            if (StateDiff.Changed(has, p.LightmapIndex, c.LightmapIndex))
+                sample.Get().LightmapIndex = c.LightmapIndex;
+            if (StateDiff.Changed(has, p.LightmapScaleOffset, c.LightmapScaleOffset))
+                sample.Get().LightmapScaleOffset = c.LightmapScaleOffset.ToPayload();
+            if (StateDiff.Changed(has, p.RealtimeLightmapIndex, c.RealtimeLightmapIndex))
+                sample.Get().RealtimeLightmapIndex = c.RealtimeLightmapIndex;
+            if (StateDiff.Changed(has, p.RealtimeLightmapScaleOffset, c.RealtimeLightmapScaleOffset))
+                sample.Get().RealtimeLightmapScaleOffset = c.RealtimeLightmapScaleOffset.ToPayload();
 
-        protected override void OnObjectMarkedCreated(IComponentSafeRef<TR> objSafeRef, RecorderContext ctx)
-        {
-            base.OnObjectMarkedCreated(objSafeRef, ctx);
-
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
-            updateSample.Enabled = objSafeRef.Component.enabled;
-            if (TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
-                _enabledStates.Set(index, updateSample.Enabled);
-            updateSample.Materials = new RendererUpdate.Types.Materials();
-            updateSample.LocalBounds = objSafeRef.Component.localBounds.ToPayload();
-            updateSample.LightmapIndex = objSafeRef.Component.lightmapIndex;
-            updateSample.LightmapScaleOffset = objSafeRef.Component.lightmapScaleOffset.ToPayload();
-            updateSample.RealtimeLightmapIndex = objSafeRef.Component.realtimeLightmapIndex;
-            updateSample.RealtimeLightmapScaleOffset = objSafeRef.Component.realtimeLightmapScaleOffset.ToPayload();
-            WriteProbesAndSorting(objSafeRef.Component, updateSample);
-
-            updateSample.Materials.Ids.AddRange(objSafeRef.Component.sharedMaterials.Select(m =>
-                GetAssetIdentifierPayload(ctx.SafeRefProvider.GetOrCreateAssetSafeRef(m))));
-        }
-
-        protected override void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
-        {
-            base.BeforeCollectFrameData(frameInfo, ctx);
-
-            var recorded = RecordedComponents;
-
-            for (var i = 0; i < recorded.Count; i++)
+            if (StateDiff.Changed(has, p.MaterialsHash, c.MaterialsHash) && !HasEngineMaterial(_materials))
             {
-                if (!_animated[i])
-                    continue;
-
-                var objSafeRef = recorded[i];
-                var renderer = objSafeRef.Component;
-
-                if (renderer == null)
-                    continue;
-
-                var enabled = renderer.enabled;
-
-                if (_enabledStates.TryGet(i, out var previous) && previous == enabled)
-                    continue;
-
-                GetOrCreateUpdateSample(objSafeRef).Enabled = enabled;
-                _enabledStates.Set(i, enabled);
+                var materials = new RendererUpdate.Types.Materials();
+                foreach (var material in _materials)
+                    materials.Ids.Add(GetAssetIdentifierPayload(material));
+                sample.Get().Materials = materials;
             }
         }
 
-        protected IEnumerable<RendererUpdate> GetRendererUpdateSamples()
+        // Materials generated and kept up to date by the engine (e.g. by visual effects) cannot be replayed, and
+        // assigning them would override the ones the viewer's engine generates.
+        private static bool HasEngineMaterial(List<Material> materials)
         {
-            return _updateSamples.Values;
-        }
+            foreach (var material in materials)
+            {
+                if (material != null && (material.hideFlags & HideFlags.DontSave) != 0)
+                    return true;
+            }
 
-        protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
-        {
-            base.AfterCollectFrameData(frameInfo, ctx);
-            _updateSamples.Clear();
-        }
-
-        private RendererUpdate GetOrCreateUpdateSample(IComponentSafeRef<TR> objSafeRef)
-        {
-            if (_updateSamples.TryGetValue(objSafeRef, out var sample))
-                return sample;
-            _updateSamples[objSafeRef] = new RendererUpdate { Component = GetComponentIdentifierPayload(objSafeRef) };
-            return _updateSamples[objSafeRef];
-        }
-
-        private static void WriteProbesAndSorting(TR renderer, RendererUpdate updateSample)
-        {
-            updateSample.LightProbeUsage = renderer.lightProbeUsage.ToPayload();
-            updateSample.ReflectionProbeUsage = renderer.reflectionProbeUsage.ToPayload();
-            updateSample.ProbeAnchor = GetComponentIdentifierPayload(renderer.probeAnchor);
-            updateSample.SortingLayerId = renderer.sortingLayerID;
-            updateSample.SortingOrder = renderer.sortingOrder;
-        }
-
-        private void OnProbesOrSortingChanged(UnityEngine.Renderer renderer, RecorderContext ctx)
-        {
-            if (renderer is not TR typedRenderer || !ctx.IsRecordingWith(this))
-                return;
-
-            var objSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(typedRenderer);
-
-            if (IsRecordingObject(objSafeRef))
-                WriteProbesAndSorting(typedRenderer, GetOrCreateUpdateSample(objSafeRef));
-        }
-
-        private void OnEnabledUpdate(UnityEngine.Renderer renderer, RecorderContext ctx)
-        {
-            if (renderer is not TR typedRenderer)
-                return;
-
-            if (!ctx.IsRecordingWith(this))
-                return;
-
-            var objSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(typedRenderer);
-
-            if (!TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
-                return;
-
-            var enabled = objSafeRef.Component.enabled;
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
-            updateSample.Enabled = enabled;
-            _enabledStates.Set(index, enabled);
-        }
-
-        /// <summary>
-        /// This method is called when the <see cref="SkinnedMeshRenderer.materials"/> or <see cref="SkinnedMeshRenderer.sharedMaterials"/> is set
-        /// or when the <see cref="SkinnedMeshRenderer.materials"/> property is queried, which might result in a mesh instantiation
-        /// (cf. https://docs.unity3d.com/ScriptReference/MeshFilter-mesh.html).
-        /// </summary>
-        private void OnMaterialsChanged(UnityEngine.Renderer renderer, IEnumerable<Material> materials,
-            RecorderContext ctx)
-        {
-            if (renderer is not TR typedRenderer)
-                return;
-
-            if (!ctx.IsRecordingWith(this))
-                return;
-
-            var objSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(typedRenderer);
-
-            if (!IsRecordingObject(objSafeRef))
-                return;
-
-            // When the material is instantiated (not shared with other renderers), the sharedMaterial property points to the
-            // same instance as the material property. So we handle both cases at once.
-            var materialsAssetSafeRefs = materials
-                .Select(m => ctx.SafeRefProvider.GetOrCreateAssetSafeRef(m))
-                .ToList();
-
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
-            updateSample.Materials = new RendererUpdate.Types.Materials();
-            updateSample.Materials.Ids.AddRange(materialsAssetSafeRefs.Select(GetAssetIdentifierPayload));
+            return false;
         }
     }
 }

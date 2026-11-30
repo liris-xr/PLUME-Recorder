@@ -1,4 +1,4 @@
-using PLUME.Base.Module.Unity.UI.Common;
+using PLUME.Base.Module.Unity.Common;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.UI;
 using UnityEngine.Scripting;
@@ -7,7 +7,7 @@ using Empty = Google.Protobuf.WellKnownTypes.Empty;
 namespace PLUME.Base.Module.Unity.UI.Interaction
 {
     [Preserve]
-    public class ScrollbarRecorderModule : PolledUIComponentRecorderModule<UnityEngine.UI.Scrollbar,
+    public class ScrollbarRecorderModule : PolledComponentRecorderModule<UnityEngine.UI.Scrollbar,
         ScrollbarRecorderModule.State, ScrollbarCreate, ScrollbarDestroy, ScrollbarUpdate, Empty>
     {
         public struct State
@@ -34,13 +34,13 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
 
         protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
         {
-            if (UIDiff.Changed(has, p.Value, c.Value))
+            if (StateDiff.Changed(has, p.Value, c.Value))
                 sample.Get().Value = c.Value;
-            if (UIDiff.Changed(has, p.Size, c.Size))
+            if (StateDiff.Changed(has, p.Size, c.Size))
                 sample.Get().Size = c.Size;
-            if (UIDiff.Changed(has, p.NumberOfSteps, c.NumberOfSteps))
+            if (StateDiff.Changed(has, p.NumberOfSteps, c.NumberOfSteps))
                 sample.Get().NumberOfSteps = c.NumberOfSteps;
-            if (UIDiff.Changed(has, p.Direction, c.Direction))
+            if (StateDiff.Changed(has, p.Direction, c.Direction))
                 sample.Get().Direction = (ScrollbarDirection)c.Direction;
         }
     }

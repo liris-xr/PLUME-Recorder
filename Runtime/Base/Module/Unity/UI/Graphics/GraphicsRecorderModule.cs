@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using PLUME.Base.Module.Unity.UI.Common;
+using PLUME.Base.Module.Unity.Common;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
@@ -96,15 +96,15 @@ namespace PLUME.Base.Module.Unity.UI.Graphics
 
             var has = _graphicStates.TryGet(index, out var previous);
 
-            if (UIDiff.Changed(has, previous.Enabled, current.Enabled))
+            if (StateDiff.Changed(has, previous.Enabled, current.Enabled))
                 GetOrCreateUpdateSample(objSafeRef).Enabled = current.Enabled;
-            if (UIDiff.Changed(has, previous.Color, current.Color))
+            if (StateDiff.Changed(has, previous.Color, current.Color))
                 GetOrCreateUpdateSample(objSafeRef).Color = current.Color.ToPayload();
-            if (UIDiff.Changed(has, previous.Material, current.Material))
+            if (StateDiff.Changed(has, previous.Material, current.Material))
                 GetOrCreateUpdateSample(objSafeRef).Material = GetAssetIdentifierPayload(current.Material);
-            if (UIDiff.Changed(has, previous.RaycastTarget, current.RaycastTarget))
+            if (StateDiff.Changed(has, previous.RaycastTarget, current.RaycastTarget))
                 GetOrCreateUpdateSample(objSafeRef).RaycastTarget = current.RaycastTarget;
-            if (UIDiff.Changed(has, previous.RaycastPadding, current.RaycastPadding))
+            if (StateDiff.Changed(has, previous.RaycastPadding, current.RaycastPadding))
                 GetOrCreateUpdateSample(objSafeRef).RaycastPadding = current.RaycastPadding.ToPayload();
 
             _graphicStates.Set(index, current);

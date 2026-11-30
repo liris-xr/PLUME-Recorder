@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using PLUME.Base.Module.Unity.UI.Common;
+using PLUME.Base.Module.Unity.Common;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.Unity.UI;
@@ -69,10 +69,10 @@ namespace PLUME.Base.Module.Unity.UI.CanvasRenderer
 
             var has = _states.TryGet(index, out var previous);
 
-            if (UIDiff.Changed(has, previous.CullTransparentMesh, current.CullTransparentMesh))
+            if (StateDiff.Changed(has, previous.CullTransparentMesh, current.CullTransparentMesh))
                 GetOrCreateUpdateSample(objSafeRef).CullTransparentMesh = current.CullTransparentMesh;
             // Selectable color tint transitions and CrossFadeColor/CrossFadeAlpha tweens only write this color.
-            if (UIDiff.Changed(has, previous.Color, current.Color))
+            if (StateDiff.Changed(has, previous.Color, current.Color))
                 GetOrCreateUpdateSample(objSafeRef).Color = current.Color.ToPayload();
 
             _states.Set(index, current);

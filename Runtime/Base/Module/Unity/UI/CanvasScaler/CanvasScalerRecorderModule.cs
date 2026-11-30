@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using PLUME.Base.Module.Unity.UI.Common;
+using PLUME.Base.Module.Unity.Common;
 using PLUME.Base.Module.Unity.UI.Canvas;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
@@ -99,17 +99,17 @@ namespace PLUME.Base.Module.Unity.UI.CanvasScaler
             var current = ReadCanvasState(canvas);
             var has = _states.TryGet(index, out var previous);
 
-            if (UIDiff.Changed(has, previous.Enabled, current.Enabled))
+            if (StateDiff.Changed(has, previous.Enabled, current.Enabled))
                 GetOrCreateUpdateSample(objSafeRef).Enabled = current.Enabled;
-            if (UIDiff.Changed(has, (int)previous.RenderMode, (int)current.RenderMode))
+            if (StateDiff.Changed(has, (int)previous.RenderMode, (int)current.RenderMode))
                 GetOrCreateUpdateSample(objSafeRef).RenderMode = current.RenderMode.ToPayload();
-            if (UIDiff.Changed(has, previous.PlaneDistance, current.PlaneDistance))
+            if (StateDiff.Changed(has, previous.PlaneDistance, current.PlaneDistance))
                 GetOrCreateUpdateSample(objSafeRef).PlaneDistance = current.PlaneDistance;
-            if (UIDiff.Changed(has, previous.OverrideSorting, current.OverrideSorting))
+            if (StateDiff.Changed(has, previous.OverrideSorting, current.OverrideSorting))
                 GetOrCreateUpdateSample(objSafeRef).OverrideSorting = current.OverrideSorting;
-            if (UIDiff.Changed(has, previous.SortingOrder, current.SortingOrder))
+            if (StateDiff.Changed(has, previous.SortingOrder, current.SortingOrder))
                 GetOrCreateUpdateSample(objSafeRef).SortingOrder = current.SortingOrder;
-            if (UIDiff.Changed(has, previous.WorldCamera, current.WorldCamera))
+            if (StateDiff.Changed(has, previous.WorldCamera, current.WorldCamera))
                 GetOrCreateUpdateSample(objSafeRef).WorldCamera = GetComponentIdentifierPayload(current.WorldCamera);
 
             _states.Set(index, current);

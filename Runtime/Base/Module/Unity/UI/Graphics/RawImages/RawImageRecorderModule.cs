@@ -1,12 +1,12 @@
 using System.Collections.Generic;
-using PLUME.Base.Module.Unity.UI.Common;
+using PLUME.Base.Module.Unity.Common;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.Unity.UI;
 using UnityEngine;
 using UnityEngine.Scripting;
 using RawImageSafeRef = PLUME.Core.Object.SafeRef.IComponentSafeRef<UnityEngine.UI.RawImage>;
-using RawImageFrameData = PLUME.Base.Module.Unity.UI.Common.UIComponentFrameData<PLUME.Sample.Unity.UI.RawImageCreate,
+using RawImageFrameData = PLUME.Base.Module.Unity.Common.ComponentFrameData<PLUME.Sample.Unity.UI.RawImageCreate,
     PLUME.Sample.Unity.UI.RawImageDestroy, PLUME.Sample.Unity.UI.RawImageUpdate, PLUME.Sample.Unity.UI.GraphicUpdate>;
 using static PLUME.Core.Utils.SampleUtils;
 
@@ -71,9 +71,9 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.RawImages
 
             // Render textures and runtime textures are not in the asset bundle; their identifier still tells which
             // texture was shown.
-            if (UIDiff.Changed(has, previous.Texture, current.Texture))
+            if (StateDiff.Changed(has, previous.Texture, current.Texture))
                 GetOrCreateUpdateSample(objSafeRef).Texture = GetAssetIdentifierPayload(current.Texture);
-            if (UIDiff.Changed(has, previous.UVRect, current.UVRect))
+            if (StateDiff.Changed(has, previous.UVRect, current.UVRect))
                 GetOrCreateUpdateSample(objSafeRef).UvRect = current.UVRect.ToPayload();
 
             _states.Set(index, current);

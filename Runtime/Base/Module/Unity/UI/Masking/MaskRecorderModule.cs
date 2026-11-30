@@ -1,5 +1,5 @@
 using Google.Protobuf.WellKnownTypes;
-using PLUME.Base.Module.Unity.UI.Common;
+using PLUME.Base.Module.Unity.Common;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.UI;
 using UnityEngine.Scripting;
@@ -7,7 +7,7 @@ using UnityEngine.Scripting;
 namespace PLUME.Base.Module.Unity.UI.Masking
 {
     [Preserve]
-    public class MaskRecorderModule : PolledUIComponentRecorderModule<UnityEngine.UI.Mask,
+    public class MaskRecorderModule : PolledComponentRecorderModule<UnityEngine.UI.Mask,
         MaskRecorderModule.State, MaskCreate, MaskDestroy, MaskUpdate, Empty>
     {
         public struct State
@@ -30,9 +30,9 @@ namespace PLUME.Base.Module.Unity.UI.Masking
 
         protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
         {
-            if (UIDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (UIDiff.Changed(has, p.ShowMaskGraphic, c.ShowMaskGraphic))
+            if (StateDiff.Changed(has, p.ShowMaskGraphic, c.ShowMaskGraphic))
                 sample.Get().ShowMaskGraphic = c.ShowMaskGraphic;
         }
     }

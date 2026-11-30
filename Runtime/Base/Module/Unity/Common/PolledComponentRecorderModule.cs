@@ -7,21 +7,20 @@ using PLUME.Sample.Unity;
 using UnityEngine;
 using static PLUME.Core.Utils.SampleUtils;
 
-namespace PLUME.Base.Module.Unity.UI.Common
+namespace PLUME.Base.Module.Unity.Common
 {
     /// <summary>
-    /// Records a Unity UI component by polling it once per frame and emitting an update sample holding only the
-    /// properties that changed since the last recorded state.
+    /// Records a component by polling it once per frame and emitting an update sample holding only the properties
+    /// that changed since the last recorded state.
     /// <para>
-    /// Polling is used instead of setter hooks because most UI state is written from inside Unity's own assemblies
-    /// (layout rebuilds, Selectable transitions, CanvasRenderer tweens, Animator bindings), where hooks injected into
-    /// user code never run. The first poll of a component, or its creation, records every property.
+    /// Polling is used for state written outside hooked calls (engine internals, Animator bindings, layout rebuilds).
+    /// The first poll of a component, or its creation, records every property.
     /// </para>
     /// </summary>
     /// <typeparam name="TC">Recorded component type. Derived component types are recorded too.</typeparam>
     /// <typeparam name="TState">Snapshot of the recorded properties, compared frame to frame.</typeparam>
-    public abstract class PolledUIComponentRecorderModule<TC, TState, TCreate, TDestroy, TUpdate, TEvent> :
-        ComponentRecorderModule<TC, UIComponentFrameData<TCreate, TDestroy, TUpdate, TEvent>>
+    public abstract class PolledComponentRecorderModule<TC, TState, TCreate, TDestroy, TUpdate, TEvent> :
+        ComponentRecorderModule<TC, ComponentFrameData<TCreate, TDestroy, TUpdate, TEvent>>
         where TC : Component
         where TState : struct
         where TCreate : IMessage
@@ -38,7 +37,7 @@ namespace PLUME.Base.Module.Unity.UI.Common
 
         private UpdateSampleBuilder _builder;
 
-        protected PolledUIComponentRecorderModule()
+        protected PolledComponentRecorderModule()
         {
             _lastStates = CreateObjectStates<TState>();
         }
@@ -66,13 +65,13 @@ namespace PLUME.Base.Module.Unity.UI.Common
         /// <summary>Lazily creates the update sample of the component being polled.</summary>
         protected sealed class UpdateSampleBuilder
         {
-            private readonly PolledUIComponentRecorderModule<TC, TState, TCreate, TDestroy, TUpdate, TEvent> _module;
+            private readonly PolledComponentRecorderModule<TC, TState, TCreate, TDestroy, TUpdate, TEvent> _module;
             internal IComponentSafeRef<TC> SafeRef;
             internal TUpdate Sample;
             internal bool HasSample;
 
             internal UpdateSampleBuilder(
-                PolledUIComponentRecorderModule<TC, TState, TCreate, TDestroy, TUpdate, TEvent> module)
+                PolledComponentRecorderModule<TC, TState, TCreate, TDestroy, TUpdate, TEvent> module)
             {
                 _module = module;
             }
@@ -122,7 +121,7 @@ namespace PLUME.Base.Module.Unity.UI.Common
             _eventSamples.Clear();
         }
 
-        protected override UIComponentFrameData<TCreate, TDestroy, TUpdate, TEvent> CollectFrameData(
+        protected override ComponentFrameData<TCreate, TDestroy, TUpdate, TEvent> CollectFrameData(
             FrameInfo frameInfo, RecorderContext ctx)
         {
             var recorded = RecordedComponents;
@@ -131,7 +130,7 @@ namespace PLUME.Base.Module.Unity.UI.Common
             for (var i = 0; i < recorded.Count; i++)
                 PollComponent(recorded[i], i);
 
-            var frameData = UIComponentFrameData<TCreate, TDestroy, TUpdate, TEvent>.Pool.Get();
+            var frameData = ComponentFrameData<TCreate, TDestroy, TUpdate, TEvent>.Pool.Get();
             frameData.AddCreateSamples(_createSamples);
             frameData.AddDestroySamples(_destroySamples);
             frameData.AddUpdateSamples(_updateSamples);

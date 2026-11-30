@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using PLUME.Base.Module.Unity.UI.Common;
+using PLUME.Base.Module.Unity.Common;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.UI;
 using UnityEngine;
@@ -12,7 +12,7 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
     /// Shared recording of the selected value and option labels of a dropdown. Option labels are hashed every frame
     /// (no allocation) and only sent when they change.
     /// </summary>
-    public abstract class DropdownRecorderModuleBase<TC> : PolledUIComponentRecorderModule<TC,
+    public abstract class DropdownRecorderModuleBase<TC> : PolledComponentRecorderModule<TC,
         DropdownRecorderModuleBase<TC>.State, DropdownCreate, DropdownDestroy, DropdownUpdate, Empty>
         where TC : Component
     {
@@ -53,10 +53,10 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
 
         protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
         {
-            if (UIDiff.Changed(has, p.Value, c.Value))
+            if (StateDiff.Changed(has, p.Value, c.Value))
                 sample.Get().Value = c.Value;
 
-            if (UIDiff.Changed(has, p.OptionsHash, c.OptionsHash))
+            if (StateDiff.Changed(has, p.OptionsHash, c.OptionsHash))
             {
                 var options = new DropdownUpdate.Types.DropdownOptions();
                 var count = GetOptionCount(c.Component);

@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using PLUME.Base.Module.Unity.UI.Common;
+using PLUME.Base.Module.Unity.Common;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
@@ -17,7 +17,7 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
     /// <see cref="SelectableRecorderModule"/>.
     /// </summary>
     [Preserve]
-    public class ButtonRecorderModule : PolledUIComponentRecorderModule<UnityEngine.UI.Button,
+    public class ButtonRecorderModule : PolledComponentRecorderModule<UnityEngine.UI.Button,
         ButtonRecorderModule.State, Empty, Empty, Empty, ButtonClick>
     {
         public struct State

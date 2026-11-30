@@ -21,6 +21,8 @@ namespace PLUME.Base.Hooks
         public delegate void OnPropertyBlockMaterialIndexChangedDelegate(Renderer renderer,
             MaterialPropertyBlock properties, int materialIndex);
 
+        public delegate void OnProbesOrSortingChangedDelegate(Renderer renderer);
+
         public static event OnEnabledChangedDelegate OnEnabledChanged = delegate { };
         public static event OnMaterialChangedDelegate OnMaterialChanged = delegate { };
         public static event OnMaterialChangedDelegate OnSharedMaterialChanged = delegate { };
@@ -29,6 +31,9 @@ namespace PLUME.Base.Hooks
         public static event OnPropertyBlockChangedDelegate OnPropertyBlockChanged = delegate { };
         public static event OnPropertyBlockMaterialIndexChangedDelegate OnPropertyBlockMaterialIndexChanged =
             delegate { };
+
+        // Raised when the light or reflection probe usage, the probe anchor or the sorting layer or order changes.
+        public static event OnProbesOrSortingChangedDelegate OnProbesOrSortingChanged = delegate { };
         
         public void RegisterHooks(HooksRegistry hooksRegistry)
         {
@@ -60,6 +65,24 @@ namespace PLUME.Base.Hooks
 
             hooksRegistry.RegisterHook(typeof(RendererHooks).GetMethod(nameof(SetSharedMaterialsAndNotify)),
                 typeof(Renderer).GetMethod(nameof(Renderer.SetSharedMaterials), new[] {typeof(List<Material>)}));
+
+            hooksRegistry.RegisterHook(typeof(RendererHooks).GetMethod(nameof(SetLightProbeUsageAndNotify)),
+                typeof(Renderer).GetProperty(nameof(Renderer.lightProbeUsage))!.GetSetMethod());
+
+            hooksRegistry.RegisterHook(typeof(RendererHooks).GetMethod(nameof(SetReflectionProbeUsageAndNotify)),
+                typeof(Renderer).GetProperty(nameof(Renderer.reflectionProbeUsage))!.GetSetMethod());
+
+            hooksRegistry.RegisterHook(typeof(RendererHooks).GetMethod(nameof(SetProbeAnchorAndNotify)),
+                typeof(Renderer).GetProperty(nameof(Renderer.probeAnchor))!.GetSetMethod());
+
+            hooksRegistry.RegisterHook(typeof(RendererHooks).GetMethod(nameof(SetSortingLayerIDAndNotify)),
+                typeof(Renderer).GetProperty(nameof(Renderer.sortingLayerID))!.GetSetMethod());
+
+            hooksRegistry.RegisterHook(typeof(RendererHooks).GetMethod(nameof(SetSortingLayerNameAndNotify)),
+                typeof(Renderer).GetProperty(nameof(Renderer.sortingLayerName))!.GetSetMethod());
+
+            hooksRegistry.RegisterHook(typeof(RendererHooks).GetMethod(nameof(SetSortingOrderAndNotify)),
+                typeof(Renderer).GetProperty(nameof(Renderer.sortingOrder))!.GetSetMethod());
         }
         
         internal static void NotifyEnabledChanged(Renderer renderer, bool enabled)
@@ -152,6 +175,56 @@ namespace PLUME.Base.Hooks
                 HookErrors.Report($"{nameof(RendererHooks)}.{nameof(OnPropertyBlockChanged)}",
                     "Failed to record a renderer property block change. The application is not affected.", e);
             }
+        }
+
+        private static void NotifyProbesOrSortingChanged(Renderer renderer)
+        {
+            try
+            {
+                OnProbesOrSortingChanged(renderer);
+            }
+            catch (Exception e)
+            {
+                HookErrors.Report($"{nameof(RendererHooks)}.{nameof(OnProbesOrSortingChanged)}",
+                    "Failed to record a renderer probes or sorting change. The application is not affected.", e);
+            }
+        }
+
+        public static void SetLightProbeUsageAndNotify(Renderer renderer, UnityEngine.Rendering.LightProbeUsage usage)
+        {
+            renderer.lightProbeUsage = usage;
+            NotifyProbesOrSortingChanged(renderer);
+        }
+
+        public static void SetReflectionProbeUsageAndNotify(Renderer renderer,
+            UnityEngine.Rendering.ReflectionProbeUsage usage)
+        {
+            renderer.reflectionProbeUsage = usage;
+            NotifyProbesOrSortingChanged(renderer);
+        }
+
+        public static void SetProbeAnchorAndNotify(Renderer renderer, Transform anchor)
+        {
+            renderer.probeAnchor = anchor;
+            NotifyProbesOrSortingChanged(renderer);
+        }
+
+        public static void SetSortingLayerIDAndNotify(Renderer renderer, int layerID)
+        {
+            renderer.sortingLayerID = layerID;
+            NotifyProbesOrSortingChanged(renderer);
+        }
+
+        public static void SetSortingLayerNameAndNotify(Renderer renderer, string layerName)
+        {
+            renderer.sortingLayerName = layerName;
+            NotifyProbesOrSortingChanged(renderer);
+        }
+
+        public static void SetSortingOrderAndNotify(Renderer renderer, int order)
+        {
+            renderer.sortingOrder = order;
+            NotifyProbesOrSortingChanged(renderer);
         }
 
         public static void SetEnabledAndNotify(Renderer renderer, bool enabled)

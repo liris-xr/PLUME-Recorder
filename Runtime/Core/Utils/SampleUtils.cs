@@ -521,6 +521,18 @@ namespace PLUME.Core.Utils
             };
         }
 
+        public static LightProbeUsage ToPayload(this UnityEngine.Rendering.LightProbeUsage lightProbeUsage)
+        {
+            return lightProbeUsage switch
+            {
+                UnityEngine.Rendering.LightProbeUsage.Off => LightProbeUsage.Off,
+                UnityEngine.Rendering.LightProbeUsage.BlendProbes => LightProbeUsage.BlendProbes,
+                UnityEngine.Rendering.LightProbeUsage.UseProxyVolume => LightProbeUsage.UseProxyVolume,
+                UnityEngine.Rendering.LightProbeUsage.CustomProvided => LightProbeUsage.CustomProvided,
+                _ => UnknownEnumValue<UnityEngine.Rendering.LightProbeUsage, LightProbeUsage>(lightProbeUsage)
+            };
+        }
+
         public static Matrix4x4 ToPayload(this UnityEngine.Matrix4x4 mtx)
         {
             return new Matrix4x4

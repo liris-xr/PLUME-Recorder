@@ -58,7 +58,11 @@ namespace PLUME.Base.Module.Unity.LensFlares
             SampleCount = flare.sampleCount,
             OcclusionOffset = flare.occlusionOffset,
             AllowOffScreen = flare.allowOffScreen,
+#if UNITY_6000_0_OR_NEWER
+            VolumetricCloudOcclusion = flare.environmentOcclusion
+#else
             VolumetricCloudOcclusion = flare.volumetricCloudOcclusion
+#endif
         };
 
         protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)

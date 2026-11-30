@@ -207,10 +207,7 @@ namespace PLUME.Core.Recorder.Module.Frame
                 states.RemoveSwapBack(index);
         }
 
-        /// <summary>
-        /// Creates a state stored for each recorded object, at its index in <see cref="RecordedObjects"/>. To be
-        /// created once, when the module is constructed.
-        /// </summary>
+        /// <summary>Creates a per-object state store. To be called once, from the module's constructor.</summary>
         protected RecordedObjectStates<T> CreateObjectStates<T>()
         {
             var states = new RecordedObjectStates<T>();
@@ -218,10 +215,7 @@ namespace PLUME.Core.Recorder.Module.Frame
             return states;
         }
 
-        /// <summary>
-        /// Index of a recorded object in <see cref="RecordedObjects"/> (and in the object states), for the callbacks
-        /// of a single object. The frame loops have it already.
-        /// </summary>
+        /// <summary>Index of a recorded object in <see cref="RecordedObjects"/> and in the object states.</summary>
         protected bool TryGetRecordedObjectIndex(TObjectIdentifier identifier, out int index)
         {
             return _recordedObjectIndices.TryGetValue(identifier, out index);

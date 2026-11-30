@@ -41,7 +41,6 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
 
         protected abstract UnityEvent<string> GetOnEndEdit(TC inputField);
 
-        /// <summary>Reads the caret and selection of the field into <paramref name="state"/>.</summary>
         protected abstract void ReadCaret(TC inputField, ref State state);
 
         protected override InputFieldCreate CreateCreateSample(ComponentIdentifier id) => new() { Component = id };

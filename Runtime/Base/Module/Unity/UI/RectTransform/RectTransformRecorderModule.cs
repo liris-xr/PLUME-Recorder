@@ -21,11 +21,8 @@ namespace PLUME.Base.Module.Unity.UI.RectTransform
         private readonly Dictionary<RectTransformSafeRef, RectTransformDestroy> _destroySamples = new();
         private readonly Dictionary<RectTransformSafeRef, RectTransformUpdate> _updateSamples = new();
 
-        // Last recorded state of each RectTransform, compared every frame to record only what changed. Besides the
-        // layout, the hierarchy state is checked: Unity's UI package cannot be hooked, since the hooks reference it,
-        // and it changes its own objects. It activates them (e.g. a ScrollRect hiding its scrollbar), creates them (e.g.
-        // a dropdown's list and blocker, an input field's caret) and adds components to them.
-        // Stored at each object's index, so that the frame loop reads and writes it without any lookup.
+        // Last recorded layout and hierarchy state. The hierarchy is polled because Unity's UI package, which the hooks
+        // reference and so cannot be hooked, activates, creates and adds components to its own objects.
         private readonly RecordedObjectStates<State> _states;
 
         public RectTransformRecorderModule()
@@ -45,13 +42,7 @@ namespace PLUME.Base.Module.Unity.UI.RectTransform
         {
             base.OnObjectMarkedCreated(objSafeRef, ctx);
 
-            var layout = new Layout(objSafeRef.Component);
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
-            updateSample.AnchorMin = layout.AnchorMin.ToPayload();
-            updateSample.AnchorMax = layout.AnchorMax.ToPayload();
-            updateSample.Pivot = layout.Pivot.ToPayload();
-            updateSample.SizeDelta = layout.SizeDelta.ToPayload();
-            updateSample.AnchoredPosition = layout.AnchoredPosition.ToPayload();
+            RecordLayoutChanges(objSafeRef, true, default, new Layout(objSafeRef.Component));
             _createSamples[objSafeRef] = new RectTransformCreate { Component = GetComponentIdentifierPayload(objSafeRef) };
         }
 
@@ -83,53 +74,46 @@ namespace PLUME.Base.Module.Unity.UI.RectTransform
         {
             base.BeforeCollectFrameData(frameInfo, ctx);
 
-            // Objects found here start being recorded, and are appended to the list: they are checked in this loop too.
+            // Objects found here are appended to the list, and checked in this loop too.
             // ReSharper disable once ForCanBeConvertedToForeach
             for (var i = 0; i < RecordedComponents.Count; i++)
             {
                 var objSafeRef = RecordedComponents[i];
                 var rectTransform = objSafeRef.Component;
 
-                // Destroyed in this frame, not removed yet.
                 if (rectTransform == null)
                     continue;
 
                 ref var last = ref _states[i];
+                var state = new State(rectTransform, last.GameObject);
 
-                // No previous state (should not happen): the layout is recorded in full rather than failing the module.
-                var hasLast = last.GameObject is not null;
-                var state = new State(rectTransform, hasLast ? last.GameObject : rectTransform.gameObject);
-
-                if (hasLast && state.Equals(last))
+                if (state.Equals(last))
                     continue;
 
-                if (!hasLast || !state.Layout.Equals(last.Layout))
-                    RecordLayoutChanges(objSafeRef, hasLast, last.Layout, state.Layout);
+                if (!state.Layout.Equals(last.Layout))
+                    RecordLayoutChanges(objSafeRef, false, last.Layout, state.Layout);
 
-                if (hasLast)
-                    NotifyHierarchyChanges(rectTransform, last, state);
-
+                NotifyHierarchyChanges(rectTransform, last, state);
                 last = state;
             }
         }
 
-        private void RecordLayoutChanges(RectTransformSafeRef objSafeRef, bool hasLast, in Layout last, in Layout layout)
+        private void RecordLayoutChanges(RectTransformSafeRef objSafeRef, bool full, in Layout last, in Layout layout)
         {
             var updateSample = GetOrCreateUpdateSample(objSafeRef);
-            if (!hasLast || layout.AnchorMin != last.AnchorMin)
+            if (full || layout.AnchorMin != last.AnchorMin)
                 updateSample.AnchorMin = layout.AnchorMin.ToPayload();
-            if (!hasLast || layout.AnchorMax != last.AnchorMax)
+            if (full || layout.AnchorMax != last.AnchorMax)
                 updateSample.AnchorMax = layout.AnchorMax.ToPayload();
-            if (!hasLast || layout.Pivot != last.Pivot)
+            if (full || layout.Pivot != last.Pivot)
                 updateSample.Pivot = layout.Pivot.ToPayload();
-            if (!hasLast || layout.SizeDelta != last.SizeDelta)
+            if (full || layout.SizeDelta != last.SizeDelta)
                 updateSample.SizeDelta = layout.SizeDelta.ToPayload();
-            if (!hasLast || layout.AnchoredPosition != last.AnchoredPosition)
+            if (full || layout.AnchoredPosition != last.AnchoredPosition)
                 updateSample.AnchoredPosition = layout.AnchoredPosition.ToPayload();
         }
 
-        // Changes made through hooked calls are notified again here: notifying a recorded object as created, or an
-        // unchanged active state, records nothing new.
+        // Also raised for changes the hooks already notified: recording nothing new.
         private static void NotifyHierarchyChanges(UnityEngine.RectTransform rectTransform, in State last, in State state)
         {
             var go = state.GameObject;
@@ -166,7 +150,7 @@ namespace PLUME.Base.Module.Unity.UI.RectTransform
 
         private readonly struct State
         {
-            // Cached: a component's GameObject never changes, and reading it is a native call.
+            // Cached: reading it is a native call.
             public readonly UnityEngine.GameObject GameObject;
             public readonly Layout Layout;
             public readonly bool ActiveSelf;

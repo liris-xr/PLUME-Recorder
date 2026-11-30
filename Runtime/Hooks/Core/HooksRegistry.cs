@@ -81,10 +81,8 @@ namespace PLUME.Core.Hooks
         }
 
         /// <summary>
-        /// Registers each public static method named <paramref name="hookName"/> of <paramref name="hooksType"/> as
-        /// the hook of the public static method named <paramref name="targetName"/> of <paramref name="targetType"/>
-        /// with the same signature. A hook whose overload does not exist in this Unity version is skipped with an
-        /// error, as any hook with a missing target.
+        /// Registers each public static <paramref name="hookName"/> overload as the hook of the
+        /// <paramref name="targetName"/> overload with the same signature, skipped with an error if there is none.
         /// </summary>
         public void RegisterOverloadHooks(Type hooksType, string hookName, Type targetType, string targetName)
         {

@@ -177,10 +177,8 @@ namespace PLUME.Base.Module.Unity.Events
             }
         }
 
-        /// <summary>
-        /// The fields holding UnityEvents: UnityEvent fields, and lists or arrays of elements with UnityEvent fields
-        /// (e.g. EventTrigger's triggers). Events nested deeper are not recorded.
-        /// </summary>
+        // UnityEvent fields, and lists or arrays of elements with UnityEvent fields (e.g. EventTrigger's triggers).
+        // Events nested deeper are not recorded.
         private static EventField[] GetEventFields(Type componentType)
         {
             if (EventFieldsByType.TryGetValue(componentType, out var fields))
@@ -222,10 +220,6 @@ namespace PLUME.Base.Module.Unity.Events
                 : null;
         }
 
-        /// <summary>
-        /// A UnityEvent field of a component, or a list of elements whose UnityEvent fields are
-        /// <see cref="ElementEventFields"/>.
-        /// </summary>
         private readonly struct EventField
         {
             public readonly FieldInfo Field;

@@ -3,10 +3,9 @@ using System;
 namespace PLUME.Core.Recorder.Module.Frame
 {
     /// <summary>
-    /// A module's state for each recorded object, stored at the object's index in the recorded objects list. Modules
-    /// polling every recorded object each frame read and write it by that index, without any lookup. Kept in sync by
-    /// <see cref="ObjectRecorderModule{TObjectIdentifier,TObjectSafeRef,TFrameData}"/>: an unset state is added for
-    /// each recorded object and moved with it when another one is removed.
+    /// A module's state per recorded object, stored at the object's index in the recorded objects list so that frame
+    /// loops access it without lookup. Kept in sync by
+    /// <see cref="ObjectRecorderModule{TObjectIdentifier,TObjectSafeRef,TFrameData}"/>.
     /// </summary>
     public sealed class RecordedObjectStates<T> : IRecordedObjectStates
     {
@@ -14,7 +13,6 @@ namespace PLUME.Core.Recorder.Module.Frame
         private bool[] _isSet = new bool[64];
         private int _count;
 
-        /// <summary>The state of the recorded object at <paramref name="index"/>, by reference.</summary>
         public ref T this[int index]
         {
             get
@@ -24,7 +22,6 @@ namespace PLUME.Core.Recorder.Module.Frame
             }
         }
 
-        /// <summary>Gets the state of the recorded object at <paramref name="index"/>, if it was set.</summary>
         public bool TryGet(int index, out T state)
         {
             CheckIndex(index);
@@ -39,7 +36,6 @@ namespace PLUME.Core.Recorder.Module.Frame
             _isSet[index] = true;
         }
 
-        /// <summary>Unsets the state of the recorded object at <paramref name="index"/>.</summary>
         public void Reset(int index)
         {
             CheckIndex(index);

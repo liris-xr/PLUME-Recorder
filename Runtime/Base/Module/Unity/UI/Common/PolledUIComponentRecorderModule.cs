@@ -31,17 +31,17 @@ namespace PLUME.Base.Module.Unity.UI.Common
     {
         private readonly RecordedObjectStates<TState> _lastStates;
 
-        protected PolledUIComponentRecorderModule()
-        {
-            _lastStates = CreateObjectStates<TState>();
-        }
-
         private readonly List<TCreate> _createSamples = new();
         private readonly List<TDestroy> _destroySamples = new();
         private readonly List<TUpdate> _updateSamples = new();
         private readonly List<TEvent> _eventSamples = new();
 
         private UpdateSampleBuilder _builder;
+
+        protected PolledUIComponentRecorderModule()
+        {
+            _lastStates = CreateObjectStates<TState>();
+        }
 
         /// <summary>Whether creation and destruction samples are emitted. Disabled for modules recording a facet
         /// of a component whose lifecycle is already recorded by another module.</summary>

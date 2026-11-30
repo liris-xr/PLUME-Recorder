@@ -27,48 +27,53 @@ namespace PLUME.Sample.Unity {
             "CiVwbHVtZS9zYW1wbGUvdW5pdHkvaW5wdXRfYWN0aW9uLnByb3RvEhJwbHVt",
             "ZS5zYW1wbGUudW5pdHkaIXBsdW1lL3NhbXBsZS9jb21tb24vdmVjdG9yMi5w",
             "cm90bxohcGx1bWUvc2FtcGxlL2NvbW1vbi92ZWN0b3IzLnByb3RvGiRwbHVt",
-            "ZS9zYW1wbGUvY29tbW9uL3F1YXRlcm5pb24ucHJvdG8ilAQKC0lucHV0QWN0",
+            "ZS9zYW1wbGUvY29tbW9uL3F1YXRlcm5pb24ucHJvdG8i0AQKC0lucHV0QWN0",
             "aW9uEhIKBG5hbWUYASABKAlSBG5hbWUSIwoNYmluZGluZ19wYXRocxgCIAMo",
             "CVIMYmluZGluZ1BhdGhzEjcKBHR5cGUYAyABKA4yIy5wbHVtZS5zYW1wbGUu",
-            "dW5pdHkuSW5wdXRBY3Rpb25UeXBlUgR0eXBlEhoKB2Jvb2xlYW4YBCABKAhI",
-            "AFIHYm9vbGVhbhIaCgdpbnRlZ2VyGAUgASgFSABSB2ludGVnZXISFgoFZmxv",
-            "YXQYBiABKAJIAFIFZmxvYXQSGAoGZG91YmxlGAcgASgBSABSBmRvdWJsZRI4",
-            "Cgd2ZWN0b3IyGAggASgLMhwucGx1bWUuc2FtcGxlLmNvbW1vbi5WZWN0b3Iy",
-            "SABSB3ZlY3RvcjISOAoHdmVjdG9yMxgJIAEoCzIcLnBsdW1lLnNhbXBsZS5j",
-            "b21tb24uVmVjdG9yM0gAUgd2ZWN0b3IzEkEKCnF1YXRlcm5pb24YCiABKAsy",
-            "Hy5wbHVtZS5zYW1wbGUuY29tbW9uLlF1YXRlcm5pb25IAFIKcXVhdGVybmlv",
-            "bhIwCgNyYXcYDCABKAsyHC5wbHVtZS5zYW1wbGUudW5pdHkuUmF3VmFsdWVI",
-            "AFIDcmF3EjcKBmJ1dHRvbhgLIAEoCzIfLnBsdW1lLnNhbXBsZS51bml0eS5C",
-            "dXR0b25TdGF0ZVIGYnV0dG9uQgcKBXZhbHVlIkgKC0J1dHRvblN0YXRlEhgK",
-            "B3ByZXNzZWQYASABKAhSB3ByZXNzZWQSHwoLcHJlc3NfcG9pbnQYAiABKAJS",
-            "CnByZXNzUG9pbnQiMgoIUmF3VmFsdWUSEgoEdHlwZRgBIAEoCVIEdHlwZRIS",
-            "CgRkYXRhGAIgASgMUgRkYXRhInMKDlJhd1ZhbHVlTGF5b3V0EhIKBHR5cGUY",
-            "ASABKAlSBHR5cGUSEgoEc2l6ZRgCIAEoDVIEc2l6ZRI5CgZmaWVsZHMYAyAD",
-            "KAsyIS5wbHVtZS5zYW1wbGUudW5pdHkuUmF3VmFsdWVGaWVsZFIGZmllbGRz",
-            "IswBCg1SYXdWYWx1ZUZpZWxkEhIKBG5hbWUYASABKAlSBG5hbWUSFgoGb2Zm",
-            "c2V0GAIgASgNUgZvZmZzZXQSMgoEdHlwZRgDIAEoDjIeLnBsdW1lLnNhbXBs",
-            "ZS51bml0eS5TY2FsYXJUeXBlUgR0eXBlEhQKBWNvdW50GAQgASgNUgVjb3Vu",
-            "dBJFCgtlbnVtZXJhdGlvbhgFIAEoCzIjLnBsdW1lLnNhbXBsZS51bml0eS5F",
-            "bnVtRGVzY3JpcHRpb25SC2VudW1lcmF0aW9uImEKD0VudW1EZXNjcmlwdGlv",
-            "bhIUCgVmbGFncxgBIAEoCFIFZmxhZ3MSOAoHbWVtYmVycxgCIAMoCzIeLnBs",
-            "dW1lLnNhbXBsZS51bml0eS5FbnVtTWVtYmVyUgdtZW1iZXJzIjYKCkVudW1N",
-            "ZW1iZXISEgoEbmFtZRgBIAEoCVIEbmFtZRIUCgV2YWx1ZRgCIAEoA1IFdmFs",
-            "dWUqwwIKClNjYWxhclR5cGUSGwoXU0NBTEFSX1RZUEVfVU5TUEVDSUZJRUQQ",
-            "ABIUChBTQ0FMQVJfVFlQRV9CT09MEAESFAoQU0NBTEFSX1RZUEVfSU5UOBAC",
-            "EhUKEVNDQUxBUl9UWVBFX1VJTlQ4EAMSFQoRU0NBTEFSX1RZUEVfSU5UMTYQ",
-            "BBIWChJTQ0FMQVJfVFlQRV9VSU5UMTYQBRIVChFTQ0FMQVJfVFlQRV9JTlQz",
-            "MhAGEhYKElNDQUxBUl9UWVBFX1VJTlQzMhAHEhUKEVNDQUxBUl9UWVBFX0lO",
-            "VDY0EAgSFgoSU0NBTEFSX1RZUEVfVUlOVDY0EAkSFwoTU0NBTEFSX1RZUEVf",
-            "RkxPQVQzMhAKEhcKE1NDQUxBUl9UWVBFX0ZMT0FUNjQQCxIWChJTQ0FMQVJf",
-            "VFlQRV9DSEFSMTYQDCqbAQoPSW5wdXRBY3Rpb25UeXBlEhsKF0lOUFVUX0FD",
-            "VElPTl9UWVBFX1ZBTFVFEAASKgodSU5QVVRfQUNUSU9OX1RZUEVfVU5TUEVD",
-            "SUZJRUQQ////////////ARIcChhJTlBVVF9BQ1RJT05fVFlQRV9CVVRUT04Q",
-            "ARIhCh1JTlBVVF9BQ1RJT05fVFlQRV9QQVNTVEhST1VHSBACQhWqAhJQTFVN",
-            "RS5TYW1wbGUuVW5pdHliBnByb3RvMw=="));
+            "dW5pdHkuSW5wdXRBY3Rpb25UeXBlUgR0eXBlEjoKBXBoYXNlGA0gASgOMiQu",
+            "cGx1bWUuc2FtcGxlLnVuaXR5LklucHV0QWN0aW9uUGhhc2VSBXBoYXNlEhoK",
+            "B2Jvb2xlYW4YBCABKAhIAFIHYm9vbGVhbhIaCgdpbnRlZ2VyGAUgASgFSABS",
+            "B2ludGVnZXISFgoFZmxvYXQYBiABKAJIAFIFZmxvYXQSGAoGZG91YmxlGAcg",
+            "ASgBSABSBmRvdWJsZRI4Cgd2ZWN0b3IyGAggASgLMhwucGx1bWUuc2FtcGxl",
+            "LmNvbW1vbi5WZWN0b3IySABSB3ZlY3RvcjISOAoHdmVjdG9yMxgJIAEoCzIc",
+            "LnBsdW1lLnNhbXBsZS5jb21tb24uVmVjdG9yM0gAUgd2ZWN0b3IzEkEKCnF1",
+            "YXRlcm5pb24YCiABKAsyHy5wbHVtZS5zYW1wbGUuY29tbW9uLlF1YXRlcm5p",
+            "b25IAFIKcXVhdGVybmlvbhIwCgNyYXcYDCABKAsyHC5wbHVtZS5zYW1wbGUu",
+            "dW5pdHkuUmF3VmFsdWVIAFIDcmF3EjcKBmJ1dHRvbhgLIAEoCzIfLnBsdW1l",
+            "LnNhbXBsZS51bml0eS5CdXR0b25TdGF0ZVIGYnV0dG9uQgcKBXZhbHVlIkgK",
+            "C0J1dHRvblN0YXRlEhgKB3ByZXNzZWQYASABKAhSB3ByZXNzZWQSHwoLcHJl",
+            "c3NfcG9pbnQYAiABKAJSCnByZXNzUG9pbnQiMgoIUmF3VmFsdWUSEgoEdHlw",
+            "ZRgBIAEoCVIEdHlwZRISCgRkYXRhGAIgASgMUgRkYXRhInMKDlJhd1ZhbHVl",
+            "TGF5b3V0EhIKBHR5cGUYASABKAlSBHR5cGUSEgoEc2l6ZRgCIAEoDVIEc2l6",
+            "ZRI5CgZmaWVsZHMYAyADKAsyIS5wbHVtZS5zYW1wbGUudW5pdHkuUmF3VmFs",
+            "dWVGaWVsZFIGZmllbGRzIswBCg1SYXdWYWx1ZUZpZWxkEhIKBG5hbWUYASAB",
+            "KAlSBG5hbWUSFgoGb2Zmc2V0GAIgASgNUgZvZmZzZXQSMgoEdHlwZRgDIAEo",
+            "DjIeLnBsdW1lLnNhbXBsZS51bml0eS5TY2FsYXJUeXBlUgR0eXBlEhQKBWNv",
+            "dW50GAQgASgNUgVjb3VudBJFCgtlbnVtZXJhdGlvbhgFIAEoCzIjLnBsdW1l",
+            "LnNhbXBsZS51bml0eS5FbnVtRGVzY3JpcHRpb25SC2VudW1lcmF0aW9uImEK",
+            "D0VudW1EZXNjcmlwdGlvbhIUCgVmbGFncxgBIAEoCFIFZmxhZ3MSOAoHbWVt",
+            "YmVycxgCIAMoCzIeLnBsdW1lLnNhbXBsZS51bml0eS5FbnVtTWVtYmVyUgdt",
+            "ZW1iZXJzIjYKCkVudW1NZW1iZXISEgoEbmFtZRgBIAEoCVIEbmFtZRIUCgV2",
+            "YWx1ZRgCIAEoA1IFdmFsdWUqwwIKClNjYWxhclR5cGUSGwoXU0NBTEFSX1RZ",
+            "UEVfVU5TUEVDSUZJRUQQABIUChBTQ0FMQVJfVFlQRV9CT09MEAESFAoQU0NB",
+            "TEFSX1RZUEVfSU5UOBACEhUKEVNDQUxBUl9UWVBFX1VJTlQ4EAMSFQoRU0NB",
+            "TEFSX1RZUEVfSU5UMTYQBBIWChJTQ0FMQVJfVFlQRV9VSU5UMTYQBRIVChFT",
+            "Q0FMQVJfVFlQRV9JTlQzMhAGEhYKElNDQUxBUl9UWVBFX1VJTlQzMhAHEhUK",
+            "EVNDQUxBUl9UWVBFX0lOVDY0EAgSFgoSU0NBTEFSX1RZUEVfVUlOVDY0EAkS",
+            "FwoTU0NBTEFSX1RZUEVfRkxPQVQzMhAKEhcKE1NDQUxBUl9UWVBFX0ZMT0FU",
+            "NjQQCxIWChJTQ0FMQVJfVFlQRV9DSEFSMTYQDCqZAQoQSW5wdXRBY3Rpb25Q",
+            "aGFzZRIiCh5JTlBVVF9BQ1RJT05fUEhBU0VfVU5TUEVDSUZJRUQQABIeChpJ",
+            "TlBVVF9BQ1RJT05fUEhBU0VfU1RBUlRFRBABEiAKHElOUFVUX0FDVElPTl9Q",
+            "SEFTRV9QRVJGT1JNRUQQAhIfChtJTlBVVF9BQ1RJT05fUEhBU0VfQ0FOQ0VM",
+            "RUQQAyqbAQoPSW5wdXRBY3Rpb25UeXBlEhsKF0lOUFVUX0FDVElPTl9UWVBF",
+            "X1ZBTFVFEAASKgodSU5QVVRfQUNUSU9OX1RZUEVfVU5TUEVDSUZJRUQQ////",
+            "////////ARIcChhJTlBVVF9BQ1RJT05fVFlQRV9CVVRUT04QARIhCh1JTlBV",
+            "VF9BQ1RJT05fVFlQRV9QQVNTVEhST1VHSBACQhWqAhJQTFVNRS5TYW1wbGUu",
+            "VW5pdHliBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Common.Vector2Reflection.Descriptor, global::PLUME.Sample.Common.Vector3Reflection.Descriptor, global::PLUME.Sample.Common.QuaternionReflection.Descriptor, },
-          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.ScalarType), typeof(global::PLUME.Sample.Unity.InputActionType), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.InputAction), global::PLUME.Sample.Unity.InputAction.Parser, new[]{ "Name", "BindingPaths", "Type", "Boolean", "Integer", "Float", "Double", "Vector2", "Vector3", "Quaternion", "Raw", "Button" }, new[]{ "Value" }, null, null, null),
+          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.ScalarType), typeof(global::PLUME.Sample.Unity.InputActionPhase), typeof(global::PLUME.Sample.Unity.InputActionType), }, null, new pbr::GeneratedClrTypeInfo[] {
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.InputAction), global::PLUME.Sample.Unity.InputAction.Parser, new[]{ "Name", "BindingPaths", "Type", "Phase", "Boolean", "Integer", "Float", "Double", "Vector2", "Vector3", "Quaternion", "Raw", "Button" }, new[]{ "Value" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.ButtonState), global::PLUME.Sample.Unity.ButtonState.Parser, new[]{ "Pressed", "PressPoint" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.RawValue), global::PLUME.Sample.Unity.RawValue.Parser, new[]{ "Type", "Data" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.RawValueLayout), global::PLUME.Sample.Unity.RawValueLayout.Parser, new[]{ "Type", "Size", "Fields" }, null, null, null, null),
@@ -98,6 +103,16 @@ namespace PLUME.Sample.Unity {
     /// UTF-16 code unit
     /// </summary>
     [pbr::OriginalName("SCALAR_TYPE_CHAR16")] Char16 = 12,
+  }
+
+  /// <summary>
+  /// The callback of the action that the sample records, e.g. CANCELED when a button is released.
+  /// </summary>
+  public enum InputActionPhase {
+    [pbr::OriginalName("INPUT_ACTION_PHASE_UNSPECIFIED")] Unspecified = 0,
+    [pbr::OriginalName("INPUT_ACTION_PHASE_STARTED")] Started = 1,
+    [pbr::OriginalName("INPUT_ACTION_PHASE_PERFORMED")] Performed = 2,
+    [pbr::OriginalName("INPUT_ACTION_PHASE_CANCELED")] Canceled = 3,
   }
 
   public enum InputActionType {
@@ -148,6 +163,7 @@ namespace PLUME.Sample.Unity {
       name_ = other.name_;
       bindingPaths_ = other.bindingPaths_.Clone();
       type_ = other.type_;
+      phase_ = other.phase_;
       button_ = other.button_ != null ? other.button_.Clone() : null;
       switch (other.ValueCase) {
         case ValueOneofCase.Boolean:
@@ -217,6 +233,18 @@ namespace PLUME.Sample.Unity {
       get { return type_; }
       set {
         type_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "phase" field.</summary>
+    public const int PhaseFieldNumber = 13;
+    private global::PLUME.Sample.Unity.InputActionPhase phase_ = global::PLUME.Sample.Unity.InputActionPhase.Unspecified;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.InputActionPhase Phase {
+      get { return phase_; }
+      set {
+        phase_ = value;
       }
     }
 
@@ -432,6 +460,7 @@ namespace PLUME.Sample.Unity {
       if (Name != other.Name) return false;
       if(!bindingPaths_.Equals(other.bindingPaths_)) return false;
       if (Type != other.Type) return false;
+      if (Phase != other.Phase) return false;
       if (Boolean != other.Boolean) return false;
       if (Integer != other.Integer) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Float, other.Float)) return false;
@@ -452,6 +481,7 @@ namespace PLUME.Sample.Unity {
       if (Name.Length != 0) hash ^= Name.GetHashCode();
       hash ^= bindingPaths_.GetHashCode();
       if (Type != global::PLUME.Sample.Unity.InputActionType.Value) hash ^= Type.GetHashCode();
+      if (Phase != global::PLUME.Sample.Unity.InputActionPhase.Unspecified) hash ^= Phase.GetHashCode();
       if (HasBoolean) hash ^= Boolean.GetHashCode();
       if (HasInteger) hash ^= Integer.GetHashCode();
       if (HasFloat) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Float);
@@ -525,6 +555,10 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(98);
         output.WriteMessage(Raw);
       }
+      if (Phase != global::PLUME.Sample.Unity.InputActionPhase.Unspecified) {
+        output.WriteRawTag(104);
+        output.WriteEnum((int) Phase);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -580,6 +614,10 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(98);
         output.WriteMessage(Raw);
       }
+      if (Phase != global::PLUME.Sample.Unity.InputActionPhase.Unspecified) {
+        output.WriteRawTag(104);
+        output.WriteEnum((int) Phase);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -596,6 +634,9 @@ namespace PLUME.Sample.Unity {
       size += bindingPaths_.CalculateSize(_repeated_bindingPaths_codec);
       if (Type != global::PLUME.Sample.Unity.InputActionType.Value) {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Type);
+      }
+      if (Phase != global::PLUME.Sample.Unity.InputActionPhase.Unspecified) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Phase);
       }
       if (HasBoolean) {
         size += 1 + 1;
@@ -642,6 +683,9 @@ namespace PLUME.Sample.Unity {
       bindingPaths_.Add(other.bindingPaths_);
       if (other.Type != global::PLUME.Sample.Unity.InputActionType.Value) {
         Type = other.Type;
+      }
+      if (other.Phase != global::PLUME.Sample.Unity.InputActionPhase.Unspecified) {
+        Phase = other.Phase;
       }
       if (other.button_ != null) {
         if (button_ == null) {
@@ -778,6 +822,10 @@ namespace PLUME.Sample.Unity {
             Raw = subBuilder;
             break;
           }
+          case 104: {
+            Phase = (global::PLUME.Sample.Unity.InputActionPhase) input.ReadEnum();
+            break;
+          }
         }
       }
     #endif
@@ -866,6 +914,10 @@ namespace PLUME.Sample.Unity {
             }
             input.ReadMessage(subBuilder);
             Raw = subBuilder;
+            break;
+          }
+          case 104: {
+            Phase = (global::PLUME.Sample.Unity.InputActionPhase) input.ReadEnum();
             break;
           }
         }

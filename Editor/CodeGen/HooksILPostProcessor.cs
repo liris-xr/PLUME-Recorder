@@ -38,8 +38,7 @@ namespace PLUME.Editor.CodeGen
             "UniTask.DOTween",
             "UniTask.Linq",
             "UniTask.TextMeshPro",
-            "UnityEngine",
-            "UnityEngine.UI"
+            "UnityEngine"
         };
 
         private static readonly Lazy<HooksRegistry> Hooks = new(DiscoverHooks);

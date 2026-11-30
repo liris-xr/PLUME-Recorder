@@ -29,10 +29,10 @@ namespace PLUME.Base.Module.Unity.Scene
         
         public override void Serialize(FrameDataWriter frameDataWriter)
         {
-            frameDataWriter.WriteManagedBatch(_loadSceneSamples);
-            frameDataWriter.WriteManagedBatch(_unloadScenesSamples);
-            if(_changeActiveSceneSample != null)
-                frameDataWriter.WriteManaged(_changeActiveSceneSample);
+            frameDataWriter.Destroys.WriteManagedBatch(_unloadScenesSamples);
+            frameDataWriter.Creates.WriteManagedBatch(_loadSceneSamples);
+            if (_changeActiveSceneSample != null)
+                frameDataWriter.Creates.WriteManaged(_changeActiveSceneSample);
         }
 
         public override void Clear()

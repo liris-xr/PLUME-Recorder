@@ -18,7 +18,7 @@ namespace PLUME.Base.Module.Unity.HDRP
         public override void Serialize(FrameDataWriter frameDataWriter)
         {
             if (_hdrpGlobalSettingsUpdateSample != null)
-                frameDataWriter.WriteManaged(_hdrpGlobalSettingsUpdateSample);
+                frameDataWriter.Updates.WriteManaged(_hdrpGlobalSettingsUpdateSample);
         }
 
         public override void Clear()

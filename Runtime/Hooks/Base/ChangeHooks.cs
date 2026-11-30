@@ -27,10 +27,11 @@ namespace PLUME.Base.Hooks
                          "UnityEngine.SphereCollider", "UnityEngine.CapsuleCollider", "UnityEngine.MeshCollider",
                          "UnityEngine.CharacterController", "UnityEngine.LODGroup", "UnityEngine.Renderer",
                          "UnityEngine.SpriteRenderer", "UnityEngine.TrailRenderer", "UnityEngine.Camera",
-                         "UnityEngine.Light",
+                         "UnityEngine.Light", "UnityEngine.Terrain",
                          "UnityEngine.ReflectionProbe", "UnityEngine.Rendering.Volume",
                          "UnityEngine.Rendering.LensFlareComponentSRP",
                          "UnityEngine.Rendering.HighDefinition.HDAdditionalLightData",
+                         "UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData",
                          "UnityEngine.Rendering.HighDefinition.DecalProjector",
                          "UnityEngine.Rendering.HighDefinition.LocalVolumetricFog",
                          "UnityEngine.Rendering.HighDefinition.StaticLightingSky"

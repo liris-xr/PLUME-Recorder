@@ -153,7 +153,7 @@ namespace Tests.Editor
             module.AfterEnqueueFrameData(frameInfo, _ctx);
 
             var before = _out.Length;
-            module.SerializeFrameData(frameInfo, new FrameDataWriter(_out));
+            module.SerializeFrameDataTo(frameInfo, _out);
             return _out.Length - before;
         }
     }

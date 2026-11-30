@@ -27,6 +27,9 @@ namespace PLUME.Base.Module.Unity.Transform.Job
                 var createdInFrame = state.Status == TransformState.LifeStatus.AliveCreatedInFrame;
                 var destroyedInFrame = state.Status == TransformState.LifeStatus.DestroyedInFrame;
 
+                if (state.Status == TransformState.LifeStatus.Discarded)
+                    continue;
+
                 if (destroyedInFrame)
                 {
                     DestroySamples.AddNoResize(new TransformDestroy(identifier));

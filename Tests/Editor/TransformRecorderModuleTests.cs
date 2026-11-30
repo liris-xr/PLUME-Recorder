@@ -183,7 +183,7 @@ namespace Tests.Editor
             _ctx.StopRecordingDestroyedObjectsIfRequested();
             module.EnqueueFrameData(frameInfo, _ctx);
             module.AfterEnqueueFrameData(frameInfo, _ctx);
-            module.SerializeFrameData(frameInfo, new FrameDataWriter(_out));
+            module.SerializeFrameDataTo(frameInfo, _out);
         }
     }
 }

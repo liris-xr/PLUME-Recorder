@@ -6,7 +6,8 @@ namespace PLUME.Base.Module.Unity.Common
 {
     /// <summary>
     /// Frame data holding the create, destroy and update samples of one component type, plus an optional batch of
-    /// event samples (e.g. clicks). Each list is homogeneous, as required by <see cref="FrameDataWriter.WriteManagedBatch{T}"/>.
+    /// event samples (e.g. clicks). Each list is homogeneous, as required by
+    /// <see cref="FrameDataSection.WriteManagedBatch{T}"/>.
     /// </summary>
     public class ComponentFrameData<TCreate, TDestroy, TUpdate, TEvent> :
         PooledFrameData<ComponentFrameData<TCreate, TDestroy, TUpdate, TEvent>>
@@ -32,10 +33,10 @@ namespace PLUME.Base.Module.Unity.Common
 
         public override void Serialize(FrameDataWriter frameDataWriter)
         {
-            frameDataWriter.WriteManagedBatch(_createSamples);
-            frameDataWriter.WriteManagedBatch(_destroySamples);
-            frameDataWriter.WriteManagedBatch(_updateSamples);
-            frameDataWriter.WriteManagedBatch(_eventSamples);
+            frameDataWriter.Destroys.WriteManagedBatch(_destroySamples);
+            frameDataWriter.Creates.WriteManagedBatch(_createSamples);
+            frameDataWriter.Updates.WriteManagedBatch(_updateSamples);
+            frameDataWriter.Events.WriteManagedBatch(_eventSamples);
         }
 
         public override void Clear()

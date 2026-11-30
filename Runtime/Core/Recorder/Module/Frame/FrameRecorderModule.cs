@@ -305,7 +305,7 @@ namespace PLUME.Core.Recorder.Module.Frame
 
             // This buffer is reused for each frame.
             var frameDataRawBytes = new NativeList<byte>(Allocator.Persistent);
-            var frameDataWriter = new FrameDataWriter(frameDataRawBytes);
+            var frameDataWriter = new FrameDataWriter(Allocator.Persistent);
 
             var frameSampleTypeUrl = SampleTypeUrl.Alloc(Sample.ProtoBurst.Unity.Frame.TypeUrl, Allocator.Persistent);
 
@@ -332,6 +332,7 @@ namespace PLUME.Core.Recorder.Module.Frame
             {
                 frameSampleTypeUrl.Dispose();
                 frameDataRawBytes.Dispose();
+                frameDataWriter.Dispose();
                 Profiler.EndThreadProfiling();
             }
         }
@@ -340,6 +341,7 @@ namespace PLUME.Core.Recorder.Module.Frame
             ref NativeList<byte> frameDataRawBytes, FrameDataWriter frameDataWriter, SampleTypeUrl frameSampleTypeUrl)
         {
             frameDataRawBytes.Clear();
+            frameDataWriter.Clear();
 
             // ReSharper disable once LoopCanBeConvertedToQuery
             foreach (var module in _frameDataRecorderModules)
@@ -356,6 +358,8 @@ namespace PLUME.Core.Recorder.Module.Frame
                     ctx.Faults.Disable(module, nameof(IFrameDataRecorderModule.SerializeFrameData), e);
                 }
             }
+
+            frameDataWriter.CopyTo(frameDataRawBytes);
 
             using var frameSample = Sample.ProtoBurst.Unity.Frame.Pack(frame.FrameNumber, ref frameDataRawBytes, Allocator.Persistent);
             using var frameSampleBytes = frameSample.ToBytes(Allocator.Persistent);

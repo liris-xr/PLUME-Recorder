@@ -1,3 +1,5 @@
+using PLUME.Base.Module.Unity.Common;
+using Google.Protobuf.WellKnownTypes;
 using System.Collections.Generic;
 using PLUME.Base.Hooks;
 using PLUME.Core.Recorder;
@@ -7,6 +9,11 @@ using UnityEngine.Scripting;
 using RectTransformSafeRef = PLUME.Core.Object.SafeRef.IComponentSafeRef<UnityEngine.RectTransform>;
 using static PLUME.Core.Utils.SampleUtils;
 using Vector2 = UnityEngine.Vector2;
+using RectTransformFrameData = PLUME.Base.Module.Unity.Common.ComponentFrameData<
+    PLUME.Sample.Unity.UI.RectTransformCreate,
+    PLUME.Sample.Unity.UI.RectTransformDestroy,
+    PLUME.Sample.Unity.UI.RectTransformUpdate,
+    Google.Protobuf.WellKnownTypes.Empty>;
 
 namespace PLUME.Base.Module.Unity.UI.RectTransform
 {
@@ -17,9 +24,9 @@ namespace PLUME.Base.Module.Unity.UI.RectTransform
     [Preserve]
     public class RectTransformRecorderModule : ComponentRecorderModule<UnityEngine.RectTransform, RectTransformFrameData>
     {
-        private readonly Dictionary<RectTransformSafeRef, RectTransformCreate> _createSamples = new();
-        private readonly Dictionary<RectTransformSafeRef, RectTransformDestroy> _destroySamples = new();
-        private readonly Dictionary<RectTransformSafeRef, RectTransformUpdate> _updateSamples = new();
+        private readonly FrameSamples<RectTransformSafeRef, RectTransformCreate, RectTransformDestroy,
+            RectTransformUpdate, Empty> _samples =
+            new(objSafeRef => new RectTransformUpdate { Component = GetComponentIdentifierPayload(objSafeRef) });
 
         // Last recorded layout and hierarchy state. The hierarchy is polled because Unity's UI package, which the hooks
         // reference and so cannot be hooked, activates, creates and adds components to its own objects.
@@ -43,31 +50,23 @@ namespace PLUME.Base.Module.Unity.UI.RectTransform
             base.OnObjectMarkedCreated(objSafeRef, ctx);
 
             RecordLayoutChanges(objSafeRef, true, default, new Layout(objSafeRef.Component));
-            _createSamples[objSafeRef] = new RectTransformCreate { Component = GetComponentIdentifierPayload(objSafeRef) };
+            _samples.Create(objSafeRef,
+                new RectTransformCreate { Component = GetComponentIdentifierPayload(objSafeRef) });
         }
 
         protected override void OnObjectMarkedDestroyed(RectTransformSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedDestroyed(objSafeRef, ctx);
-            _destroySamples[objSafeRef] = new RectTransformDestroy { Component = GetComponentIdentifierPayload(objSafeRef) };
+            _samples.Destroy(objSafeRef,
+                new RectTransformDestroy { Component = GetComponentIdentifierPayload(objSafeRef) });
         }
 
         protected override void OnStopRecording(RecorderContext ctx)
         {
             base.OnStopRecording(ctx);
-            _createSamples.Clear();
-            _destroySamples.Clear();
-            _updateSamples.Clear();
+            _samples.Clear();
         }
 
-        private RectTransformUpdate GetOrCreateUpdateSample(RectTransformSafeRef objSafeRef)
-        {
-            if (_updateSamples.TryGetValue(objSafeRef, out var sample))
-                return sample;
-            sample = new RectTransformUpdate { Component = GetComponentIdentifierPayload(objSafeRef) };
-            _updateSamples[objSafeRef] = sample;
-            return sample;
-        }
 
         // Before the frame data is collected, so that the other modules record the hierarchy changes in this frame.
         protected override void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
@@ -100,7 +99,7 @@ namespace PLUME.Base.Module.Unity.UI.RectTransform
 
         private void RecordLayoutChanges(RectTransformSafeRef objSafeRef, bool full, in Layout last, in Layout layout)
         {
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
+            var updateSample = _samples.Update(objSafeRef);
             if (full || layout.AnchorMin != last.AnchorMin)
                 updateSample.AnchorMin = layout.AnchorMin.ToPayload();
             if (full || layout.AnchorMax != last.AnchorMax)
@@ -134,18 +133,14 @@ namespace PLUME.Base.Module.Unity.UI.RectTransform
         protected override RectTransformFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             var frameData = RectTransformFrameData.Pool.Get();
-            frameData.AddCreateSamples(_createSamples.Values);
-            frameData.AddDestroySamples(_destroySamples.Values);
-            frameData.AddUpdateSamples(_updateSamples.Values);
+            _samples.CopyTo(frameData);
             return frameData;
         }
 
         protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             base.AfterCollectFrameData(frameInfo, ctx);
-            _createSamples.Clear();
-            _destroySamples.Clear();
-            _updateSamples.Clear();
+            _samples.Clear();
         }
 
         private readonly struct State

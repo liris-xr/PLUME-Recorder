@@ -17,7 +17,7 @@ namespace PLUME.Base.Module
         public override void Serialize(FrameDataWriter frameDataWriter)
         {
             if (_renderSettingsUpdateSample != null)
-                frameDataWriter.WriteManaged(_renderSettingsUpdateSample);
+                frameDataWriter.Updates.WriteManaged(_renderSettingsUpdateSample);
         }
 
         public override void Clear()

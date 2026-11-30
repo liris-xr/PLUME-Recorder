@@ -63,7 +63,7 @@ namespace Tests.Editor
                 frameModule.BeforeEnqueueFrameData(frameInfo, ctx);
                 frameModule.EnqueueFrameData(frameInfo, ctx);
                 frameModule.AfterEnqueueFrameData(frameInfo, ctx);
-                frameModule.SerializeFrameData(frameInfo, new FrameDataWriter(output));
+                frameModule.SerializeFrameDataTo(frameInfo, output);
             }
 
             try

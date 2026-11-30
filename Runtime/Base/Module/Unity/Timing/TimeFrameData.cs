@@ -22,7 +22,7 @@ namespace PLUME.Base.Module.Unity.Timing
 
         public override void Serialize(FrameDataWriter frameDataWriter)
         {
-            frameDataWriter.WriteManaged(_timeUpdateSample);
+            frameDataWriter.Updates.WriteManaged(_timeUpdateSample);
         }
 
         public override void Clear()

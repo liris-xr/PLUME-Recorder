@@ -232,14 +232,19 @@ namespace PLUME.Core.Recorder.Module.Frame
         /// <summary>
         /// Whether the object was asked to stop being recorded during this frame (it is until the frame is collected).
         /// </summary>
+        // Checked for every object every frame: skips hashing the identifier when nothing is being stopped.
         protected bool IsStoppingRecordingObject(TObjectIdentifier identifier)
         {
-            return _objectsToStopRecordingIdentifiers.Contains(identifier);
+            return _objectsToStopRecordingIdentifiers.Count > 0 &&
+                   _objectsToStopRecordingIdentifiers.Contains(identifier);
         }
 
+        /// <summary>Whether the object is recorded and not being stopped: a stopped object records no more sample.
+        /// </summary>
         public bool IsRecordingObject(TObjectSafeRef objSafeRef)
         {
-            return _recordedObjectIndices.ContainsKey(objSafeRef.Identifier);
+            return _recordedObjectIndices.ContainsKey(objSafeRef.Identifier) &&
+                   !IsStoppingRecordingObject(objSafeRef.Identifier);
         }
 
         protected void CheckIsRecording(RecorderContext ctx)

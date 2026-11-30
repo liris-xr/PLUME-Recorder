@@ -96,7 +96,8 @@ namespace PLUME.Base.Module.Unity.Animators
             for (var i = 0; i < recorded.Count; i++)
             {
                 var animator = recorded[i].Component;
-                if (animator != null && animator.isInitialized)
+                if (animator != null && animator.isActiveAndEnabled && animator.isInitialized &&
+                    !IsStoppingRecordingObject(recorded[i].Identifier))
                     Poll(recorded[i], animator, _values[i] ??= new AnimatorValues());
             }
 

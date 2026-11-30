@@ -40,19 +40,33 @@ namespace PLUME.Sample.Unity {
             "bhI5CgZidXR0b24YCyABKAsyHy5wbHVtZS5zYW1wbGUudW5pdHkuQnV0dG9u",
             "VmFsdWVIAFIGYnV0dG9uEjAKA3JhdxgMIAEoCzIcLnBsdW1lLnNhbXBsZS51",
             "bml0eS5SYXdWYWx1ZUgAUgNyYXdCBwoFdmFsdWUiMgoIUmF3VmFsdWUSEgoE",
-            "dHlwZRgBIAEoCVIEdHlwZRISCgRkYXRhGAIgASgMUgRkYXRhIlsKC0J1dHRv",
-            "blZhbHVlEhgKB2Jvb2xlYW4YASABKAhSB2Jvb2xlYW4SFAoFZmxvYXQYAiAB",
-            "KAJSBWZsb2F0EhwKCXRocmVzaG9sZBgDIAEoAlIJdGhyZXNob2xkKpsBCg9J",
-            "bnB1dEFjdGlvblR5cGUSGwoXSU5QVVRfQUNUSU9OX1RZUEVfVkFMVUUQABIq",
-            "Ch1JTlBVVF9BQ1RJT05fVFlQRV9VTlNQRUNJRklFRBD///////////8BEhwK",
-            "GElOUFVUX0FDVElPTl9UWVBFX0JVVFRPThABEiEKHUlOUFVUX0FDVElPTl9U",
-            "WVBFX1BBU1NUSFJPVUdIEAJCFaoCElBMVU1FLlNhbXBsZS5Vbml0eWIGcHJv",
-            "dG8z"));
+            "dHlwZRgBIAEoCVIEdHlwZRISCgRkYXRhGAIgASgMUgRkYXRhInMKDlJhd1Zh",
+            "bHVlTGF5b3V0EhIKBHR5cGUYASABKAlSBHR5cGUSEgoEc2l6ZRgCIAEoDVIE",
+            "c2l6ZRI5CgZmaWVsZHMYAyADKAsyIS5wbHVtZS5zYW1wbGUudW5pdHkuUmF3",
+            "VmFsdWVGaWVsZFIGZmllbGRzIoUBCg1SYXdWYWx1ZUZpZWxkEhIKBG5hbWUY",
+            "ASABKAlSBG5hbWUSFgoGb2Zmc2V0GAIgASgNUgZvZmZzZXQSMgoEdHlwZRgD",
+            "IAEoDjIeLnBsdW1lLnNhbXBsZS51bml0eS5TY2FsYXJUeXBlUgR0eXBlEhQK",
+            "BWNvdW50GAQgASgNUgVjb3VudCJbCgtCdXR0b25WYWx1ZRIYCgdib29sZWFu",
+            "GAEgASgIUgdib29sZWFuEhQKBWZsb2F0GAIgASgCUgVmbG9hdBIcCgl0aHJl",
+            "c2hvbGQYAyABKAJSCXRocmVzaG9sZCrDAgoKU2NhbGFyVHlwZRIbChdTQ0FM",
+            "QVJfVFlQRV9VTlNQRUNJRklFRBAAEhQKEFNDQUxBUl9UWVBFX0JPT0wQARIU",
+            "ChBTQ0FMQVJfVFlQRV9JTlQ4EAISFQoRU0NBTEFSX1RZUEVfVUlOVDgQAxIV",
+            "ChFTQ0FMQVJfVFlQRV9JTlQxNhAEEhYKElNDQUxBUl9UWVBFX1VJTlQxNhAF",
+            "EhUKEVNDQUxBUl9UWVBFX0lOVDMyEAYSFgoSU0NBTEFSX1RZUEVfVUlOVDMy",
+            "EAcSFQoRU0NBTEFSX1RZUEVfSU5UNjQQCBIWChJTQ0FMQVJfVFlQRV9VSU5U",
+            "NjQQCRIXChNTQ0FMQVJfVFlQRV9GTE9BVDMyEAoSFwoTU0NBTEFSX1RZUEVf",
+            "RkxPQVQ2NBALEhYKElNDQUxBUl9UWVBFX0NIQVIxNhAMKpsBCg9JbnB1dEFj",
+            "dGlvblR5cGUSGwoXSU5QVVRfQUNUSU9OX1RZUEVfVkFMVUUQABIqCh1JTlBV",
+            "VF9BQ1RJT05fVFlQRV9VTlNQRUNJRklFRBD///////////8BEhwKGElOUFVU",
+            "X0FDVElPTl9UWVBFX0JVVFRPThABEiEKHUlOUFVUX0FDVElPTl9UWVBFX1BB",
+            "U1NUSFJPVUdIEAJCFaoCElBMVU1FLlNhbXBsZS5Vbml0eWIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Common.Vector2Reflection.Descriptor, global::PLUME.Sample.Common.Vector3Reflection.Descriptor, global::PLUME.Sample.Common.QuaternionReflection.Descriptor, },
-          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.InputActionType), }, null, new pbr::GeneratedClrTypeInfo[] {
+          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.ScalarType), typeof(global::PLUME.Sample.Unity.InputActionType), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.InputAction), global::PLUME.Sample.Unity.InputAction.Parser, new[]{ "Name", "BindingPaths", "Type", "Boolean", "Integer", "Float", "Double", "Vector2", "Vector3", "Quaternion", "Button", "Raw" }, new[]{ "Value" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.RawValue), global::PLUME.Sample.Unity.RawValue.Parser, new[]{ "Type", "Data" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.RawValueLayout), global::PLUME.Sample.Unity.RawValueLayout.Parser, new[]{ "Type", "Size", "Fields" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.RawValueField), global::PLUME.Sample.Unity.RawValueField.Parser, new[]{ "Name", "Offset", "Type", "Count" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.ButtonValue), global::PLUME.Sample.Unity.ButtonValue.Parser, new[]{ "Boolean", "Float", "Threshold" }, null, null, null, null)
           }));
     }
@@ -60,6 +74,25 @@ namespace PLUME.Sample.Unity {
 
   }
   #region Enums
+  public enum ScalarType {
+    [pbr::OriginalName("SCALAR_TYPE_UNSPECIFIED")] Unspecified = 0,
+    [pbr::OriginalName("SCALAR_TYPE_BOOL")] Bool = 1,
+    [pbr::OriginalName("SCALAR_TYPE_INT8")] Int8 = 2,
+    [pbr::OriginalName("SCALAR_TYPE_UINT8")] Uint8 = 3,
+    [pbr::OriginalName("SCALAR_TYPE_INT16")] Int16 = 4,
+    [pbr::OriginalName("SCALAR_TYPE_UINT16")] Uint16 = 5,
+    [pbr::OriginalName("SCALAR_TYPE_INT32")] Int32 = 6,
+    [pbr::OriginalName("SCALAR_TYPE_UINT32")] Uint32 = 7,
+    [pbr::OriginalName("SCALAR_TYPE_INT64")] Int64 = 8,
+    [pbr::OriginalName("SCALAR_TYPE_UINT64")] Uint64 = 9,
+    [pbr::OriginalName("SCALAR_TYPE_FLOAT32")] Float32 = 10,
+    [pbr::OriginalName("SCALAR_TYPE_FLOAT64")] Float64 = 11,
+    /// <summary>
+    /// UTF-16 code unit
+    /// </summary>
+    [pbr::OriginalName("SCALAR_TYPE_CHAR16")] Char16 = 12,
+  }
+
   public enum InputActionType {
     [pbr::OriginalName("INPUT_ACTION_TYPE_VALUE")] Value = 0,
     [pbr::OriginalName("INPUT_ACTION_TYPE_UNSPECIFIED")] Unspecified = -1,
@@ -843,7 +876,7 @@ namespace PLUME.Sample.Unity {
   }
 
   /// <summary>
-  /// A value stored as its memory layout, to be decoded according to its type.
+  /// A value stored as its memory bytes, decoded with the RawValueLayout of its type.
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class RawValue : pb::IMessage<RawValue>
@@ -1083,6 +1116,592 @@ namespace PLUME.Sample.Unity {
 
   }
 
+  /// <summary>
+  /// Memory layout (little-endian) of a RawValue type, measured from the recording application and recorded once per
+  /// record, before the first value of the type.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class RawValueLayout : pb::IMessage<RawValueLayout>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<RawValueLayout> _parser = new pb::MessageParser<RawValueLayout>(() => new RawValueLayout());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<RawValueLayout> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::PLUME.Sample.Unity.InputActionReflection.Descriptor.MessageTypes[2]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public RawValueLayout() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public RawValueLayout(RawValueLayout other) : this() {
+      type_ = other.type_;
+      size_ = other.size_;
+      fields_ = other.fields_.Clone();
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public RawValueLayout Clone() {
+      return new RawValueLayout(this);
+    }
+
+    /// <summary>Field number for the "type" field.</summary>
+    public const int TypeFieldNumber = 1;
+    private string type_ = "";
+    /// <summary>
+    /// Full name of the C# type, as in RawValue.type
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Type {
+      get { return type_; }
+      set {
+        type_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "size" field.</summary>
+    public const int SizeFieldNumber = 2;
+    private uint size_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint Size {
+      get { return size_; }
+      set {
+        size_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "fields" field.</summary>
+    public const int FieldsFieldNumber = 3;
+    private static readonly pb::FieldCodec<global::PLUME.Sample.Unity.RawValueField> _repeated_fields_codec
+        = pb::FieldCodec.ForMessage(26, global::PLUME.Sample.Unity.RawValueField.Parser);
+    private readonly pbc::RepeatedField<global::PLUME.Sample.Unity.RawValueField> fields_ = new pbc::RepeatedField<global::PLUME.Sample.Unity.RawValueField>();
+    /// <summary>
+    /// Scalar fields, nested structures flattened with dotted names (e.g. "position.x")
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::PLUME.Sample.Unity.RawValueField> Fields {
+      get { return fields_; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as RawValueLayout);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(RawValueLayout other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Type != other.Type) return false;
+      if (Size != other.Size) return false;
+      if(!fields_.Equals(other.fields_)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Type.Length != 0) hash ^= Type.GetHashCode();
+      if (Size != 0) hash ^= Size.GetHashCode();
+      hash ^= fields_.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Type.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Type);
+      }
+      if (Size != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(Size);
+      }
+      fields_.WriteTo(output, _repeated_fields_codec);
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Type.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Type);
+      }
+      if (Size != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(Size);
+      }
+      fields_.WriteTo(ref output, _repeated_fields_codec);
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Type.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Type);
+      }
+      if (Size != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Size);
+      }
+      size += fields_.CalculateSize(_repeated_fields_codec);
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(RawValueLayout other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Type.Length != 0) {
+        Type = other.Type;
+      }
+      if (other.Size != 0) {
+        Size = other.Size;
+      }
+      fields_.Add(other.fields_);
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            Type = input.ReadString();
+            break;
+          }
+          case 16: {
+            Size = input.ReadUInt32();
+            break;
+          }
+          case 26: {
+            fields_.AddEntriesFrom(input, _repeated_fields_codec);
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            Type = input.ReadString();
+            break;
+          }
+          case 16: {
+            Size = input.ReadUInt32();
+            break;
+          }
+          case 26: {
+            fields_.AddEntriesFrom(ref input, _repeated_fields_codec);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class RawValueField : pb::IMessage<RawValueField>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<RawValueField> _parser = new pb::MessageParser<RawValueField>(() => new RawValueField());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<RawValueField> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::PLUME.Sample.Unity.InputActionReflection.Descriptor.MessageTypes[3]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public RawValueField() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public RawValueField(RawValueField other) : this() {
+      name_ = other.name_;
+      offset_ = other.offset_;
+      type_ = other.type_;
+      count_ = other.count_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public RawValueField Clone() {
+      return new RawValueField(this);
+    }
+
+    /// <summary>Field number for the "name" field.</summary>
+    public const int NameFieldNumber = 1;
+    private string name_ = "";
+    /// <summary>
+    /// "value" for a scalar type
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Name {
+      get { return name_; }
+      set {
+        name_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "offset" field.</summary>
+    public const int OffsetFieldNumber = 2;
+    private uint offset_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint Offset {
+      get { return offset_; }
+      set {
+        offset_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "type" field.</summary>
+    public const int TypeFieldNumber = 3;
+    private global::PLUME.Sample.Unity.ScalarType type_ = global::PLUME.Sample.Unity.ScalarType.Unspecified;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.ScalarType Type {
+      get { return type_; }
+      set {
+        type_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "count" field.</summary>
+    public const int CountFieldNumber = 4;
+    private uint count_;
+    /// <summary>
+    /// Number of consecutive elements: 1, or the length of a fixed-size buffer
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint Count {
+      get { return count_; }
+      set {
+        count_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as RawValueField);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(RawValueField other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Name != other.Name) return false;
+      if (Offset != other.Offset) return false;
+      if (Type != other.Type) return false;
+      if (Count != other.Count) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Name.Length != 0) hash ^= Name.GetHashCode();
+      if (Offset != 0) hash ^= Offset.GetHashCode();
+      if (Type != global::PLUME.Sample.Unity.ScalarType.Unspecified) hash ^= Type.GetHashCode();
+      if (Count != 0) hash ^= Count.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Name.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Name);
+      }
+      if (Offset != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(Offset);
+      }
+      if (Type != global::PLUME.Sample.Unity.ScalarType.Unspecified) {
+        output.WriteRawTag(24);
+        output.WriteEnum((int) Type);
+      }
+      if (Count != 0) {
+        output.WriteRawTag(32);
+        output.WriteUInt32(Count);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Name.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Name);
+      }
+      if (Offset != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(Offset);
+      }
+      if (Type != global::PLUME.Sample.Unity.ScalarType.Unspecified) {
+        output.WriteRawTag(24);
+        output.WriteEnum((int) Type);
+      }
+      if (Count != 0) {
+        output.WriteRawTag(32);
+        output.WriteUInt32(Count);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Name.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Name);
+      }
+      if (Offset != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Offset);
+      }
+      if (Type != global::PLUME.Sample.Unity.ScalarType.Unspecified) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Type);
+      }
+      if (Count != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Count);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(RawValueField other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Name.Length != 0) {
+        Name = other.Name;
+      }
+      if (other.Offset != 0) {
+        Offset = other.Offset;
+      }
+      if (other.Type != global::PLUME.Sample.Unity.ScalarType.Unspecified) {
+        Type = other.Type;
+      }
+      if (other.Count != 0) {
+        Count = other.Count;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            Name = input.ReadString();
+            break;
+          }
+          case 16: {
+            Offset = input.ReadUInt32();
+            break;
+          }
+          case 24: {
+            Type = (global::PLUME.Sample.Unity.ScalarType) input.ReadEnum();
+            break;
+          }
+          case 32: {
+            Count = input.ReadUInt32();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            Name = input.ReadString();
+            break;
+          }
+          case 16: {
+            Offset = input.ReadUInt32();
+            break;
+          }
+          case 24: {
+            Type = (global::PLUME.Sample.Unity.ScalarType) input.ReadEnum();
+            break;
+          }
+          case 32: {
+            Count = input.ReadUInt32();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class ButtonValue : pb::IMessage<ButtonValue>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1098,7 +1717,7 @@ namespace PLUME.Sample.Unity {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::PLUME.Sample.Unity.InputActionReflection.Descriptor.MessageTypes[2]; }
+      get { return global::PLUME.Sample.Unity.InputActionReflection.Descriptor.MessageTypes[4]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

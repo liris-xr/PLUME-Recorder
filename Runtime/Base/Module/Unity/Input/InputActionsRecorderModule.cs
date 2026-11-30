@@ -24,6 +24,9 @@ namespace PLUME.Base.Module.Unity.Input
         private RecorderContext _ctx;
         private readonly HashSet<InputAction> _subscribedActions = new();
 
+        // Types whose layout is in the record, recorded before their first raw value.
+        private readonly HashSet<Type> _recordedLayouts = new();
+
         protected override void OnStartRecording(RecorderContext ctx)
         {
             base.OnStartRecording(ctx);
@@ -71,6 +74,7 @@ namespace PLUME.Base.Module.Unity.Input
             foreach (var action in _subscribedActions)
                 action.performed -= OnActionPerformed;
             _subscribedActions.Clear();
+            _recordedLayouts.Clear();
         }
 
         private void Subscribe(InputAction action)
@@ -112,7 +116,13 @@ namespace PLUME.Base.Module.Unity.Input
             // Called by the Input System: an exception escaping it would skip the application's own callbacks.
             try
             {
-                _ctx.CurrentRecord.RecordTimestampedManagedSample(CreateSample(context));
+                var sample = CreateSample(context);
+
+                if (sample.ValueCase == Sample.Unity.InputAction.ValueOneofCase.Raw &&
+                    _recordedLayouts.Add(context.valueType))
+                    _ctx.CurrentRecord.RecordTimelessManagedSample(RawValueLayouts.Get(context.valueType));
+
+                _ctx.CurrentRecord.RecordTimestampedManagedSample(sample);
             }
             catch (Exception e)
             {
@@ -157,7 +167,7 @@ namespace PLUME.Base.Module.Unity.Input
             else if (valueType == typeof(double))
                 sample.Double = context.ReadValue<double>();
             else if (valueType != null)
-                sample.Raw = ReadRawValue(context, valueType);
+                sample.Raw = ReadRawValue(context, RawValueLayouts.Get(valueType));
 
             return sample;
         }
@@ -184,21 +194,18 @@ namespace PLUME.Base.Module.Unity.Input
             return new ButtonValue { Float = magnitude, Boolean = magnitude >= threshold, Threshold = threshold };
         }
 
-        // A value of a type that the sample does not represent (e.g. an XR pose), stored as its memory layout.
-        private static unsafe RawValue ReadRawValue(InputAction.CallbackContext context, Type valueType)
+        // A value of a type that the sample does not represent (e.g. an XR pose), stored as its memory bytes, which
+        // the layout of its type decodes.
+        private static unsafe RawValue ReadRawValue(InputAction.CallbackContext context, RawValueLayout layout)
         {
-            var data = new byte[context.valueSizeInBytes];
+            var data = new byte[layout.Size];
             if (data.Length > 0)
             {
                 fixed (byte* buffer = data)
                     context.ReadValue(buffer, data.Length);
             }
 
-            return new RawValue
-            {
-                Type = valueType.FullName ?? valueType.Name,
-                Data = UnsafeByteOperations.UnsafeWrap(data)
-            };
+            return new RawValue { Type = layout.Type, Data = UnsafeByteOperations.UnsafeWrap(data) };
         }
     }
 }

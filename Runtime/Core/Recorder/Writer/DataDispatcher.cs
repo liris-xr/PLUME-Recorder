@@ -9,6 +9,10 @@ namespace PLUME.Core.Recorder.Writer
 {
     public class DataDispatcher
     {
+        // Timestamped samples are written this long after their timestamp, so that samples recorded slightly late
+        // (e.g. by other threads) are still written in timestamp order.
+        private const ulong WriteDelayNanoseconds = 1_000_000;
+
         // Read by the dispatcher thread.
         private volatile bool _running;
         private Thread _dispatcherThread;
@@ -49,7 +53,8 @@ namespace PLUME.Core.Recorder.Writer
                     // Data that fails to be written is lost, but the thread must survive to write the rest.
                     try
                     {
-                        DispatchAvailableData(record, tmpTimelessDataChunks, tmpDataChunksTimestamped);
+                        DispatchData(record, tmpTimelessDataChunks, tmpDataChunksTimestamped,
+                            Math.Max(record.Time, WriteDelayNanoseconds) - WriteDelayNanoseconds);
                     }
                     catch (Exception e)
                     {
@@ -61,11 +66,11 @@ namespace PLUME.Core.Recorder.Writer
                         Thread.Sleep(1);
                 }
 
-                DispatchRemainingData(record, tmpTimelessDataChunks, tmpDataChunksTimestamped);
+                DispatchData(record, tmpTimelessDataChunks, tmpDataChunksTimestamped, null);
             }
             catch (Exception e)
             {
-                ErrorReporter.Report($"{nameof(DataDispatcher)}.{nameof(DispatchRemainingData)}",
+                ErrorReporter.Report($"{nameof(DataDispatcher)}.{nameof(DispatchData)}",
                     "Failed to write the end of the record. The record file may be truncated.", e);
             }
             finally
@@ -76,42 +81,16 @@ namespace PLUME.Core.Recorder.Writer
             }
         }
 
-        private void DispatchAvailableData(Record record, DataChunks tmpTimelessDataChunks,
-            DataChunksTimestamped tmpDataChunksTimestamped)
+        private void DispatchData(Record record, DataChunks timeless, DataChunksTimestamped timestamped,
+            ulong? maxTimestamp)
         {
-            var timestamp = record.Time;
-            var timeBarrier = timestamp - 1_000_000;
+            record.RemoveSamplesToWrite(timeless, timestamped, maxTimestamp);
 
-            tmpTimelessDataChunks.Clear();
-            tmpDataChunksTimestamped.Clear();
+            if (!timeless.IsEmpty())
+                DispatchTimelessDataChunks(timeless);
 
-            if (record.TryRemoveAllTimelessDataChunks(tmpTimelessDataChunks))
-            {
-                DispatchTimelessDataChunks(tmpTimelessDataChunks);
-            }
-
-            if (record.TryRemoveAllTimestampedDataChunksBeforeTimestamp(timeBarrier, tmpDataChunksTimestamped,
-                    true))
-            {
-                DispatchTimestampedDataChunks(tmpDataChunksTimestamped);
-            }
-        }
-
-        private void DispatchRemainingData(Record record, DataChunks tmpTimelessDataChunks,
-            DataChunksTimestamped tmpDataChunksTimestamped)
-        {
-            tmpTimelessDataChunks.Clear();
-            tmpDataChunksTimestamped.Clear();
-
-            if (record.TryRemoveAllTimelessDataChunks(tmpTimelessDataChunks))
-            {
-                DispatchTimelessDataChunks(tmpTimelessDataChunks);
-            }
-
-            if (record.TryRemoveAllTimestampedDataChunks(tmpDataChunksTimestamped))
-            {
-                DispatchTimestampedDataChunks(tmpDataChunksTimestamped);
-            }
+            if (!timestamped.IsEmpty())
+                DispatchTimestampedDataChunks(timestamped);
         }
 
         private void DispatchTimelessDataChunks(DataChunks dataChunks)

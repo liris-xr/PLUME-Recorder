@@ -29,6 +29,14 @@ namespace Tests.Editor
         [Test]
         public void UnnamedActionWithoutMap_HasAnEmptyName() =>
             Assert.That(InputActionsRecorderModule.GetActionName(new InputAction()), Is.Empty);
+
+        [Test]
+        public void EventTime_IsMappedToTheRecordClock() =>
+            Assert.That(InputActionsRecorderModule.ToRecordTime(12.5, -10), Is.EqualTo(2_500_000_000));
+
+        [Test]
+        public void EventBeforeTheRecord_IsAtItsStart() =>
+            Assert.That(InputActionsRecorderModule.ToRecordTime(9, -10), Is.Zero);
     }
 }
 #endif

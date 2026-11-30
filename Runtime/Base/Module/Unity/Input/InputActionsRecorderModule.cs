@@ -11,6 +11,7 @@ using PLUME.Sample.Unity;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.Scripting;
 using InputAction = UnityEngine.InputSystem.InputAction;
 using InputActionPhase = UnityEngine.InputSystem.InputActionPhase;
@@ -27,10 +28,18 @@ namespace PLUME.Base.Module.Unity.Input
 
         private readonly HashSet<Type> _recordedLayouts = new();
 
+        // Record time minus Input System time, in seconds. Measured before each input update rather than per callback,
+        // so that the callbacks of one event (e.g. started and performed) get the same timestamp, and kept close to the
+        // clocks' drift.
+        private double _inputClockOffset;
+
         protected override void OnStartRecording(RecorderContext ctx)
         {
             base.OnStartRecording(ctx);
             _ctx = ctx;
+
+            MeasureInputClockOffset();
+            InputSystem.onBeforeUpdate += MeasureInputClockOffset;
 
             var enabledActions = InputSystem.ListEnabledActions();
 
@@ -69,6 +78,7 @@ namespace PLUME.Base.Module.Unity.Input
         protected override void OnStopRecording(RecorderContext ctx)
         {
             base.OnStopRecording(ctx);
+            InputSystem.onBeforeUpdate -= MeasureInputClockOffset;
             InputSystem.onActionChange -= OnActionChange;
 
             foreach (var action in _subscribedActions)
@@ -131,7 +141,8 @@ namespace PLUME.Base.Module.Unity.Input
                     _recordedLayouts.Add(context.valueType))
                     _ctx.CurrentRecord.RecordTimelessManagedSample(RawValueLayouts.Get(context.valueType));
 
-                _ctx.CurrentRecord.RecordTimestampedManagedSample(sample);
+                var timestamp = ToRecordTime(context.time, _inputClockOffset);
+                _ctx.CurrentRecord.RecordTimestampedManagedSample(sample, timestamp);
             }
             catch (Exception e)
             {
@@ -139,6 +150,13 @@ namespace PLUME.Base.Module.Unity.Input
                     "Failed to record an input action. That action is missing from the record.", e);
             }
         }
+
+        private void MeasureInputClockOffset() =>
+            _inputClockOffset = _ctx.CurrentRecord.Time / 1e9 - InputState.currentTime;
+
+        // When the input happened, on the record clock, rather than when it was processed, up to a frame later.
+        internal static ulong ToRecordTime(double eventTime, double inputClockOffset) =>
+            (ulong)(Math.Max(0, eventTime + inputClockOffset) * 1e9);
 
         internal static Sample.Unity.InputAction CreateSample(InputAction.CallbackContext context)
         {

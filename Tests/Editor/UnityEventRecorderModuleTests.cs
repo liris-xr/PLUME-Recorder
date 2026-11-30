@@ -69,6 +69,23 @@ namespace Tests.Editor
         }
 
         [Test]
+        public void InspectorListener_OnEventInAList_NotifiesTheChange()
+        {
+            var trigger = Create<UnityEngine.EventSystems.EventTrigger>();
+            var entry = new UnityEngine.EventSystems.EventTrigger.Entry
+                { eventID = UnityEngine.EventSystems.EventTriggerType.PointerClick };
+            UnityEventTools.AddBoolPersistentListener(entry.callback, _target.SetActive, false);
+            EnableInEditMode(entry.callback);
+            trigger.triggers.Add(entry);
+            StartRecording(trigger);
+
+            entry.callback.Invoke(null);
+
+            Assert.IsFalse(_target.activeSelf);
+            Assert.AreEqual(1, _notified);
+        }
+
+        [Test]
         public void InspectorListener_OnGenericEvent_NotifiesTheChange()
         {
             var toggle = Create<Toggle>();

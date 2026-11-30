@@ -15,6 +15,15 @@ namespace PLUME.Base.Module.Unity.Camera
         private readonly Dictionary<CameraSafeRef, CameraDestroy> _destroySamples = new();
         private readonly Dictionary<CameraSafeRef, CameraUpdate> _updateSamples = new();
 
+        // Last recorded output size of each camera: it changes with the window (or the XR display), and the viewer
+        // reproduces it.
+        private readonly RecordedObjectStates<UnityEngine.Rect> _pixelRects;
+
+        public CameraRecorderModule()
+        {
+            _pixelRects = CreateObjectStates<UnityEngine.Rect>();
+        }
+
         protected override void OnObjectMarkedCreated(CameraSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedCreated(objSafeRef, ctx);
@@ -55,6 +64,8 @@ namespace PLUME.Base.Module.Unity.Camera
             updateSample.GateFit = camera.gateFit.ToPayload();
             updateSample.Rect = camera.rect.ToPayload();
             updateSample.PixelRect = camera.pixelRect.ToPayload();
+            if (TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
+                _pixelRects.Set(index, camera.pixelRect);
             updateSample.TargetTexture = GetAssetIdentifierPayload(camera.targetTexture);
             updateSample.TargetDisplay = camera.targetDisplay;
             updateSample.WorldToCameraMatrix = camera.worldToCameraMatrix.ToPayload();
@@ -88,6 +99,27 @@ namespace PLUME.Base.Module.Unity.Camera
 
         protected override CameraFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
+            // ReSharper disable once ForCanBeConvertedToForeach
+            for (var i = 0; i < RecordedComponents.Count; i++)
+            {
+                var objSafeRef = RecordedComponents[i];
+                var camera = objSafeRef.Component;
+
+                // Destroyed in this frame, not removed yet.
+                if (camera == null)
+                    continue;
+
+                var pixelRect = camera.pixelRect;
+
+                if (_pixelRects.TryGet(i, out var last) && last == pixelRect)
+                    continue;
+
+                var updateSample = GetOrCreateUpdateSample(objSafeRef);
+                updateSample.PixelRect = pixelRect.ToPayload();
+                updateSample.Aspect = camera.aspect;
+                _pixelRects.Set(i, pixelRect);
+            }
+
             var frameData = CameraFrameData.Pool.Get();
             frameData.AddCreateSamples(_createSamples.Values);
             frameData.AddDestroySamples(_destroySamples.Values);

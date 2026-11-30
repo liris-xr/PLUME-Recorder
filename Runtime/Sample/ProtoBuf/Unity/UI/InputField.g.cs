@@ -26,24 +26,37 @@ namespace PLUME.Sample.Unity.UI {
           string.Concat(
             "CidwbHVtZS9zYW1wbGUvdW5pdHkvdWkvaW5wdXRfZmllbGQucHJvdG8SFXBs",
             "dW1lLnNhbXBsZS51bml0eS51aRokcGx1bWUvc2FtcGxlL3VuaXR5L2lkZW50",
-            "aWZpZXJzLnByb3RvIlkKEElucHV0RmllbGRDcmVhdGUSRQoJY29tcG9uZW50",
-            "GAEgASgLMicucGx1bWUuc2FtcGxlLnVuaXR5LkNvbXBvbmVudElkZW50aWZp",
-            "ZXJSCWNvbXBvbmVudCJaChFJbnB1dEZpZWxkRGVzdHJveRJFCgljb21wb25l",
-            "bnQYASABKAsyJy5wbHVtZS5zYW1wbGUudW5pdHkuQ29tcG9uZW50SWRlbnRp",
-            "ZmllclIJY29tcG9uZW50Iq4BChBJbnB1dEZpZWxkVXBkYXRlEkUKCWNvbXBv",
-            "bmVudBgBIAEoCzInLnBsdW1lLnNhbXBsZS51bml0eS5Db21wb25lbnRJZGVu",
-            "dGlmaWVyUgljb21wb25lbnQSFwoEdGV4dBgCIAEoCUgAUgR0ZXh0iAEBEiIK",
-            "CmlzX2ZvY3VzZWQYAyABKAhIAVIJaXNGb2N1c2VkiAEBQgcKBV90ZXh0Qg0K",
-            "C19pc19mb2N1c2VkIm4KEUlucHV0RmllbGRFbmRFZGl0EkUKCWNvbXBvbmVu",
-            "dBgBIAEoCzInLnBsdW1lLnNhbXBsZS51bml0eS5Db21wb25lbnRJZGVudGlm",
-            "aWVyUgljb21wb25lbnQSEgoEdGV4dBgCIAEoCVIEdGV4dEIYqgIVUExVTUUu",
-            "U2FtcGxlLlVuaXR5LlVJYgZwcm90bzM="));
+            "aWZpZXJzLnByb3RvGh9wbHVtZS9zYW1wbGUvY29tbW9uL2NvbG9yLnByb3Rv",
+            "IlkKEElucHV0RmllbGRDcmVhdGUSRQoJY29tcG9uZW50GAEgASgLMicucGx1",
+            "bWUuc2FtcGxlLnVuaXR5LkNvbXBvbmVudElkZW50aWZpZXJSCWNvbXBvbmVu",
+            "dCJaChFJbnB1dEZpZWxkRGVzdHJveRJFCgljb21wb25lbnQYASABKAsyJy5w",
+            "bHVtZS5zYW1wbGUudW5pdHkuQ29tcG9uZW50SWRlbnRpZmllclIJY29tcG9u",
+            "ZW50It4FChBJbnB1dEZpZWxkVXBkYXRlEkUKCWNvbXBvbmVudBgBIAEoCzIn",
+            "LnBsdW1lLnNhbXBsZS51bml0eS5Db21wb25lbnRJZGVudGlmaWVyUgljb21w",
+            "b25lbnQSFwoEdGV4dBgCIAEoCUgAUgR0ZXh0iAEBEiIKCmlzX2ZvY3VzZWQY",
+            "AyABKAhIAVIJaXNGb2N1c2VkiAEBEioKDmNhcmV0X3Bvc2l0aW9uGAQgASgF",
+            "SAJSDWNhcmV0UG9zaXRpb26IAQESPwoZc2VsZWN0aW9uX2FuY2hvcl9wb3Np",
+            "dGlvbhgFIAEoBUgDUhdzZWxlY3Rpb25BbmNob3JQb3NpdGlvbogBARJACgtj",
+            "YXJldF9jb2xvchgGIAEoCzIaLnBsdW1lLnNhbXBsZS5jb21tb24uQ29sb3JI",
+            "BFIKY2FyZXRDb2xvcogBARJICg9zZWxlY3Rpb25fY29sb3IYByABKAsyGi5w",
+            "bHVtZS5zYW1wbGUuY29tbW9uLkNvbG9ySAVSDnNlbGVjdGlvbkNvbG9yiAEB",
+            "EiQKC2NhcmV0X3dpZHRoGAggASgFSAZSCmNhcmV0V2lkdGiIAQESUwoOdGV4",
+            "dF9jb21wb25lbnQYCSABKAsyJy5wbHVtZS5zYW1wbGUudW5pdHkuQ29tcG9u",
+            "ZW50SWRlbnRpZmllckgHUg10ZXh0Q29tcG9uZW50iAEBEi0KEGNhcmV0X2Js",
+            "aW5rX3JhdGUYCiABKAJICFIOY2FyZXRCbGlua1JhdGWIAQFCBwoFX3RleHRC",
+            "DQoLX2lzX2ZvY3VzZWRCEQoPX2NhcmV0X3Bvc2l0aW9uQhwKGl9zZWxlY3Rp",
+            "b25fYW5jaG9yX3Bvc2l0aW9uQg4KDF9jYXJldF9jb2xvckISChBfc2VsZWN0",
+            "aW9uX2NvbG9yQg4KDF9jYXJldF93aWR0aEIRCg9fdGV4dF9jb21wb25lbnRC",
+            "EwoRX2NhcmV0X2JsaW5rX3JhdGUibgoRSW5wdXRGaWVsZEVuZEVkaXQSRQoJ",
+            "Y29tcG9uZW50GAEgASgLMicucGx1bWUuc2FtcGxlLnVuaXR5LkNvbXBvbmVu",
+            "dElkZW50aWZpZXJSCWNvbXBvbmVudBISCgR0ZXh0GAIgASgJUgR0ZXh0Qhiq",
+            "AhVQTFVNRS5TYW1wbGUuVW5pdHkuVUliBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-          new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, },
+          new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, global::PLUME.Sample.Common.ColorReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.UI.InputFieldCreate), global::PLUME.Sample.Unity.UI.InputFieldCreate.Parser, new[]{ "Component" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.UI.InputFieldDestroy), global::PLUME.Sample.Unity.UI.InputFieldDestroy.Parser, new[]{ "Component" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.UI.InputFieldUpdate), global::PLUME.Sample.Unity.UI.InputFieldUpdate.Parser, new[]{ "Component", "Text", "IsFocused" }, new[]{ "Text", "IsFocused" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.UI.InputFieldUpdate), global::PLUME.Sample.Unity.UI.InputFieldUpdate.Parser, new[]{ "Component", "Text", "IsFocused", "CaretPosition", "SelectionAnchorPosition", "CaretColor", "SelectionColor", "CaretWidth", "TextComponent", "CaretBlinkRate" }, new[]{ "Text", "IsFocused", "CaretPosition", "SelectionAnchorPosition", "CaretColor", "SelectionColor", "CaretWidth", "TextComponent", "CaretBlinkRate" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.UI.InputFieldEndEdit), global::PLUME.Sample.Unity.UI.InputFieldEndEdit.Parser, new[]{ "Component", "Text" }, null, null, null, null)
           }));
     }
@@ -505,6 +518,13 @@ namespace PLUME.Sample.Unity.UI {
       component_ = other.component_ != null ? other.component_.Clone() : null;
       text_ = other.text_;
       isFocused_ = other.isFocused_;
+      caretPosition_ = other.caretPosition_;
+      selectionAnchorPosition_ = other.selectionAnchorPosition_;
+      caretColor_ = other.caretColor_ != null ? other.caretColor_.Clone() : null;
+      selectionColor_ = other.selectionColor_ != null ? other.selectionColor_.Clone() : null;
+      caretWidth_ = other.caretWidth_;
+      textComponent_ = other.textComponent_ != null ? other.textComponent_.Clone() : null;
+      caretBlinkRate_ = other.caretBlinkRate_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -579,6 +599,164 @@ namespace PLUME.Sample.Unity.UI {
       _hasBits0 &= ~1;
     }
 
+    /// <summary>Field number for the "caret_position" field.</summary>
+    public const int CaretPositionFieldNumber = 4;
+    private readonly static int CaretPositionDefaultValue = 0;
+
+    private int caretPosition_;
+    /// <summary>
+    /// Caret (selection focus) and selection anchor positions, as indices in the text string (which, for
+    /// TMP_InputField, may contain rich text tags). The selection spans from the anchor to the caret, the caret is
+    /// shown when they are equal.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CaretPosition {
+      get { if ((_hasBits0 & 2) != 0) { return caretPosition_; } else { return CaretPositionDefaultValue; } }
+      set {
+        _hasBits0 |= 2;
+        caretPosition_ = value;
+      }
+    }
+    /// <summary>Gets whether the "caret_position" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasCaretPosition {
+      get { return (_hasBits0 & 2) != 0; }
+    }
+    /// <summary>Clears the value of the "caret_position" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearCaretPosition() {
+      _hasBits0 &= ~2;
+    }
+
+    /// <summary>Field number for the "selection_anchor_position" field.</summary>
+    public const int SelectionAnchorPositionFieldNumber = 5;
+    private readonly static int SelectionAnchorPositionDefaultValue = 0;
+
+    private int selectionAnchorPosition_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int SelectionAnchorPosition {
+      get { if ((_hasBits0 & 4) != 0) { return selectionAnchorPosition_; } else { return SelectionAnchorPositionDefaultValue; } }
+      set {
+        _hasBits0 |= 4;
+        selectionAnchorPosition_ = value;
+      }
+    }
+    /// <summary>Gets whether the "selection_anchor_position" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasSelectionAnchorPosition {
+      get { return (_hasBits0 & 4) != 0; }
+    }
+    /// <summary>Clears the value of the "selection_anchor_position" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearSelectionAnchorPosition() {
+      _hasBits0 &= ~4;
+    }
+
+    /// <summary>Field number for the "caret_color" field.</summary>
+    public const int CaretColorFieldNumber = 6;
+    private global::PLUME.Sample.Common.Color caretColor_;
+    /// <summary>
+    /// Color of the caret as displayed (the text color unless a custom caret color is set)
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Common.Color CaretColor {
+      get { return caretColor_; }
+      set {
+        caretColor_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "selection_color" field.</summary>
+    public const int SelectionColorFieldNumber = 7;
+    private global::PLUME.Sample.Common.Color selectionColor_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Common.Color SelectionColor {
+      get { return selectionColor_; }
+      set {
+        selectionColor_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "caret_width" field.</summary>
+    public const int CaretWidthFieldNumber = 8;
+    private readonly static int CaretWidthDefaultValue = 0;
+
+    private int caretWidth_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CaretWidth {
+      get { if ((_hasBits0 & 8) != 0) { return caretWidth_; } else { return CaretWidthDefaultValue; } }
+      set {
+        _hasBits0 |= 8;
+        caretWidth_ = value;
+      }
+    }
+    /// <summary>Gets whether the "caret_width" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasCaretWidth {
+      get { return (_hasBits0 & 8) != 0; }
+    }
+    /// <summary>Clears the value of the "caret_width" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearCaretWidth() {
+      _hasBits0 &= ~8;
+    }
+
+    /// <summary>Field number for the "text_component" field.</summary>
+    public const int TextComponentFieldNumber = 9;
+    private global::PLUME.Sample.Unity.ComponentIdentifier textComponent_;
+    /// <summary>
+    /// Text component the caret and selection are drawn over
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.ComponentIdentifier TextComponent {
+      get { return textComponent_; }
+      set {
+        textComponent_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "caret_blink_rate" field.</summary>
+    public const int CaretBlinkRateFieldNumber = 10;
+    private readonly static float CaretBlinkRateDefaultValue = 0F;
+
+    private float caretBlinkRate_;
+    /// <summary>
+    /// Blinks per second, 0 for a caret that does not blink. Blinking restarts when the caret moves.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float CaretBlinkRate {
+      get { if ((_hasBits0 & 16) != 0) { return caretBlinkRate_; } else { return CaretBlinkRateDefaultValue; } }
+      set {
+        _hasBits0 |= 16;
+        caretBlinkRate_ = value;
+      }
+    }
+    /// <summary>Gets whether the "caret_blink_rate" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasCaretBlinkRate {
+      get { return (_hasBits0 & 16) != 0; }
+    }
+    /// <summary>Clears the value of the "caret_blink_rate" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearCaretBlinkRate() {
+      _hasBits0 &= ~16;
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -597,6 +775,13 @@ namespace PLUME.Sample.Unity.UI {
       if (!object.Equals(Component, other.Component)) return false;
       if (Text != other.Text) return false;
       if (IsFocused != other.IsFocused) return false;
+      if (CaretPosition != other.CaretPosition) return false;
+      if (SelectionAnchorPosition != other.SelectionAnchorPosition) return false;
+      if (!object.Equals(CaretColor, other.CaretColor)) return false;
+      if (!object.Equals(SelectionColor, other.SelectionColor)) return false;
+      if (CaretWidth != other.CaretWidth) return false;
+      if (!object.Equals(TextComponent, other.TextComponent)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(CaretBlinkRate, other.CaretBlinkRate)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -607,6 +792,13 @@ namespace PLUME.Sample.Unity.UI {
       if (component_ != null) hash ^= Component.GetHashCode();
       if (HasText) hash ^= Text.GetHashCode();
       if (HasIsFocused) hash ^= IsFocused.GetHashCode();
+      if (HasCaretPosition) hash ^= CaretPosition.GetHashCode();
+      if (HasSelectionAnchorPosition) hash ^= SelectionAnchorPosition.GetHashCode();
+      if (caretColor_ != null) hash ^= CaretColor.GetHashCode();
+      if (selectionColor_ != null) hash ^= SelectionColor.GetHashCode();
+      if (HasCaretWidth) hash ^= CaretWidth.GetHashCode();
+      if (textComponent_ != null) hash ^= TextComponent.GetHashCode();
+      if (HasCaretBlinkRate) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(CaretBlinkRate);
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -637,6 +829,34 @@ namespace PLUME.Sample.Unity.UI {
         output.WriteRawTag(24);
         output.WriteBool(IsFocused);
       }
+      if (HasCaretPosition) {
+        output.WriteRawTag(32);
+        output.WriteInt32(CaretPosition);
+      }
+      if (HasSelectionAnchorPosition) {
+        output.WriteRawTag(40);
+        output.WriteInt32(SelectionAnchorPosition);
+      }
+      if (caretColor_ != null) {
+        output.WriteRawTag(50);
+        output.WriteMessage(CaretColor);
+      }
+      if (selectionColor_ != null) {
+        output.WriteRawTag(58);
+        output.WriteMessage(SelectionColor);
+      }
+      if (HasCaretWidth) {
+        output.WriteRawTag(64);
+        output.WriteInt32(CaretWidth);
+      }
+      if (textComponent_ != null) {
+        output.WriteRawTag(74);
+        output.WriteMessage(TextComponent);
+      }
+      if (HasCaretBlinkRate) {
+        output.WriteRawTag(85);
+        output.WriteFloat(CaretBlinkRate);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -659,6 +879,34 @@ namespace PLUME.Sample.Unity.UI {
         output.WriteRawTag(24);
         output.WriteBool(IsFocused);
       }
+      if (HasCaretPosition) {
+        output.WriteRawTag(32);
+        output.WriteInt32(CaretPosition);
+      }
+      if (HasSelectionAnchorPosition) {
+        output.WriteRawTag(40);
+        output.WriteInt32(SelectionAnchorPosition);
+      }
+      if (caretColor_ != null) {
+        output.WriteRawTag(50);
+        output.WriteMessage(CaretColor);
+      }
+      if (selectionColor_ != null) {
+        output.WriteRawTag(58);
+        output.WriteMessage(SelectionColor);
+      }
+      if (HasCaretWidth) {
+        output.WriteRawTag(64);
+        output.WriteInt32(CaretWidth);
+      }
+      if (textComponent_ != null) {
+        output.WriteRawTag(74);
+        output.WriteMessage(TextComponent);
+      }
+      if (HasCaretBlinkRate) {
+        output.WriteRawTag(85);
+        output.WriteFloat(CaretBlinkRate);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -677,6 +925,27 @@ namespace PLUME.Sample.Unity.UI {
       }
       if (HasIsFocused) {
         size += 1 + 1;
+      }
+      if (HasCaretPosition) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(CaretPosition);
+      }
+      if (HasSelectionAnchorPosition) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(SelectionAnchorPosition);
+      }
+      if (caretColor_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(CaretColor);
+      }
+      if (selectionColor_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(SelectionColor);
+      }
+      if (HasCaretWidth) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(CaretWidth);
+      }
+      if (textComponent_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(TextComponent);
+      }
+      if (HasCaretBlinkRate) {
+        size += 1 + 4;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -701,6 +970,36 @@ namespace PLUME.Sample.Unity.UI {
       }
       if (other.HasIsFocused) {
         IsFocused = other.IsFocused;
+      }
+      if (other.HasCaretPosition) {
+        CaretPosition = other.CaretPosition;
+      }
+      if (other.HasSelectionAnchorPosition) {
+        SelectionAnchorPosition = other.SelectionAnchorPosition;
+      }
+      if (other.caretColor_ != null) {
+        if (caretColor_ == null) {
+          CaretColor = new global::PLUME.Sample.Common.Color();
+        }
+        CaretColor.MergeFrom(other.CaretColor);
+      }
+      if (other.selectionColor_ != null) {
+        if (selectionColor_ == null) {
+          SelectionColor = new global::PLUME.Sample.Common.Color();
+        }
+        SelectionColor.MergeFrom(other.SelectionColor);
+      }
+      if (other.HasCaretWidth) {
+        CaretWidth = other.CaretWidth;
+      }
+      if (other.textComponent_ != null) {
+        if (textComponent_ == null) {
+          TextComponent = new global::PLUME.Sample.Unity.ComponentIdentifier();
+        }
+        TextComponent.MergeFrom(other.TextComponent);
+      }
+      if (other.HasCaretBlinkRate) {
+        CaretBlinkRate = other.CaretBlinkRate;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -736,6 +1035,43 @@ namespace PLUME.Sample.Unity.UI {
             IsFocused = input.ReadBool();
             break;
           }
+          case 32: {
+            CaretPosition = input.ReadInt32();
+            break;
+          }
+          case 40: {
+            SelectionAnchorPosition = input.ReadInt32();
+            break;
+          }
+          case 50: {
+            if (caretColor_ == null) {
+              CaretColor = new global::PLUME.Sample.Common.Color();
+            }
+            input.ReadMessage(CaretColor);
+            break;
+          }
+          case 58: {
+            if (selectionColor_ == null) {
+              SelectionColor = new global::PLUME.Sample.Common.Color();
+            }
+            input.ReadMessage(SelectionColor);
+            break;
+          }
+          case 64: {
+            CaretWidth = input.ReadInt32();
+            break;
+          }
+          case 74: {
+            if (textComponent_ == null) {
+              TextComponent = new global::PLUME.Sample.Unity.ComponentIdentifier();
+            }
+            input.ReadMessage(TextComponent);
+            break;
+          }
+          case 85: {
+            CaretBlinkRate = input.ReadFloat();
+            break;
+          }
         }
       }
     #endif
@@ -768,6 +1104,43 @@ namespace PLUME.Sample.Unity.UI {
           }
           case 24: {
             IsFocused = input.ReadBool();
+            break;
+          }
+          case 32: {
+            CaretPosition = input.ReadInt32();
+            break;
+          }
+          case 40: {
+            SelectionAnchorPosition = input.ReadInt32();
+            break;
+          }
+          case 50: {
+            if (caretColor_ == null) {
+              CaretColor = new global::PLUME.Sample.Common.Color();
+            }
+            input.ReadMessage(CaretColor);
+            break;
+          }
+          case 58: {
+            if (selectionColor_ == null) {
+              SelectionColor = new global::PLUME.Sample.Common.Color();
+            }
+            input.ReadMessage(SelectionColor);
+            break;
+          }
+          case 64: {
+            CaretWidth = input.ReadInt32();
+            break;
+          }
+          case 74: {
+            if (textComponent_ == null) {
+              TextComponent = new global::PLUME.Sample.Unity.ComponentIdentifier();
+            }
+            input.ReadMessage(TextComponent);
+            break;
+          }
+          case 85: {
+            CaretBlinkRate = input.ReadFloat();
             break;
           }
         }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using PLUME.Base.Hooks;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.Unity.UI;
@@ -20,19 +21,24 @@ namespace PLUME.Base.Module.Unity.UI.RectTransform
         private readonly Dictionary<RectTransformSafeRef, RectTransformDestroy> _destroySamples = new();
         private readonly Dictionary<RectTransformSafeRef, RectTransformUpdate> _updateSamples = new();
 
-        // Last recorded layout of each RectTransform, to record only what changed.
-        private readonly Dictionary<RectTransformSafeRef, Layout> _layouts = new();
+        // Last recorded state of each RectTransform, compared every frame to record only what changed. Besides the
+        // layout, the hierarchy state is checked: Unity's UI package cannot be hooked, since the hooks reference it,
+        // and it changes its own objects. It activates them (e.g. a ScrollRect hiding its scrollbar), creates them (e.g.
+        // a dropdown's list and blocker, an input field's caret) and adds components to them.
+        // Stored at each object's index, so that the frame loop reads and writes it without any lookup.
+        private readonly RecordedObjectStates<State> _states;
+
+        public RectTransformRecorderModule()
+        {
+            _states = CreateObjectStates<State>();
+        }
 
         protected override void OnStartRecordingObject(RectTransformSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnStartRecordingObject(objSafeRef, ctx);
-            _layouts[objSafeRef] = new Layout(objSafeRef.Component);
-        }
 
-        protected override void OnStopRecordingObject(RectTransformSafeRef objSafeRef, RecorderContext ctx)
-        {
-            base.OnStopRecordingObject(objSafeRef, ctx);
-            _layouts.Remove(objSafeRef);
+            if (TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
+                _states[index] = new State(objSafeRef.Component, objSafeRef.Component.gameObject);
         }
 
         protected override void OnObjectMarkedCreated(RectTransformSafeRef objSafeRef, RecorderContext ctx)
@@ -58,7 +64,6 @@ namespace PLUME.Base.Module.Unity.UI.RectTransform
         protected override void OnStopRecording(RecorderContext ctx)
         {
             base.OnStopRecording(ctx);
-            _layouts.Clear();
             _createSamples.Clear();
             _destroySamples.Clear();
             _updateSamples.Clear();
@@ -73,8 +78,12 @@ namespace PLUME.Base.Module.Unity.UI.RectTransform
             return sample;
         }
 
-        private void RecordLayoutChanges()
+        // Before the frame data is collected, so that the other modules record the hierarchy changes in this frame.
+        protected override void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
+            base.BeforeCollectFrameData(frameInfo, ctx);
+
+            // Objects found here start being recorded, and are appended to the list: they are checked in this loop too.
             // ReSharper disable once ForCanBeConvertedToForeach
             for (var i = 0; i < RecordedComponents.Count; i++)
             {
@@ -85,33 +94,61 @@ namespace PLUME.Base.Module.Unity.UI.RectTransform
                 if (rectTransform == null)
                     continue;
 
-                // No previous layout (should not happen): recorded in full rather than failing the module.
-                var hasLast = _layouts.TryGetValue(objSafeRef, out var last);
-                var layout = new Layout(rectTransform);
+                ref var last = ref _states[i];
 
-                if (hasLast && layout.Equals(last))
+                // No previous state (should not happen): the layout is recorded in full rather than failing the module.
+                var hasLast = last.GameObject is not null;
+                var state = new State(rectTransform, hasLast ? last.GameObject : rectTransform.gameObject);
+
+                if (hasLast && state.Equals(last))
                     continue;
 
-                var updateSample = GetOrCreateUpdateSample(objSafeRef);
-                if (!hasLast || layout.AnchorMin != last.AnchorMin)
-                    updateSample.AnchorMin = layout.AnchorMin.ToPayload();
-                if (!hasLast || layout.AnchorMax != last.AnchorMax)
-                    updateSample.AnchorMax = layout.AnchorMax.ToPayload();
-                if (!hasLast || layout.Pivot != last.Pivot)
-                    updateSample.Pivot = layout.Pivot.ToPayload();
-                if (!hasLast || layout.SizeDelta != last.SizeDelta)
-                    updateSample.SizeDelta = layout.SizeDelta.ToPayload();
-                if (!hasLast || layout.AnchoredPosition != last.AnchoredPosition)
-                    updateSample.AnchoredPosition = layout.AnchoredPosition.ToPayload();
+                if (!hasLast || !state.Layout.Equals(last.Layout))
+                    RecordLayoutChanges(objSafeRef, hasLast, last.Layout, state.Layout);
 
-                _layouts[objSafeRef] = layout;
+                if (hasLast)
+                    NotifyHierarchyChanges(rectTransform, last, state);
+
+                last = state;
+            }
+        }
+
+        private void RecordLayoutChanges(RectTransformSafeRef objSafeRef, bool hasLast, in Layout last, in Layout layout)
+        {
+            var updateSample = GetOrCreateUpdateSample(objSafeRef);
+            if (!hasLast || layout.AnchorMin != last.AnchorMin)
+                updateSample.AnchorMin = layout.AnchorMin.ToPayload();
+            if (!hasLast || layout.AnchorMax != last.AnchorMax)
+                updateSample.AnchorMax = layout.AnchorMax.ToPayload();
+            if (!hasLast || layout.Pivot != last.Pivot)
+                updateSample.Pivot = layout.Pivot.ToPayload();
+            if (!hasLast || layout.SizeDelta != last.SizeDelta)
+                updateSample.SizeDelta = layout.SizeDelta.ToPayload();
+            if (!hasLast || layout.AnchoredPosition != last.AnchoredPosition)
+                updateSample.AnchoredPosition = layout.AnchoredPosition.ToPayload();
+        }
+
+        // Changes made through hooked calls are notified again here: notifying a recorded object as created, or an
+        // unchanged active state, records nothing new.
+        private static void NotifyHierarchyChanges(UnityEngine.RectTransform rectTransform, in State last, in State state)
+        {
+            var go = state.GameObject;
+
+            if (state.ActiveSelf != last.ActiveSelf)
+                GameObjectHooks.NotifyActiveChanged(go, state.ActiveSelf);
+
+            if (state.ComponentCount != last.ComponentCount)
+                ObjectHooks.NotifyInstantiated(go);
+
+            if (state.ChildCount != last.ChildCount)
+            {
+                for (var c = 0; c < rectTransform.childCount; c++)
+                    ObjectHooks.NotifyInstantiated(rectTransform.GetChild(c).gameObject);
             }
         }
 
         protected override RectTransformFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
-            RecordLayoutChanges();
-
             var frameData = RectTransformFrameData.Pool.Get();
             frameData.AddCreateSamples(_createSamples.Values);
             frameData.AddDestroySamples(_destroySamples.Values);
@@ -125,6 +162,28 @@ namespace PLUME.Base.Module.Unity.UI.RectTransform
             _createSamples.Clear();
             _destroySamples.Clear();
             _updateSamples.Clear();
+        }
+
+        private readonly struct State
+        {
+            // Cached: a component's GameObject never changes, and reading it is a native call.
+            public readonly UnityEngine.GameObject GameObject;
+            public readonly Layout Layout;
+            public readonly bool ActiveSelf;
+            public readonly int ChildCount;
+            public readonly int ComponentCount;
+
+            public State(UnityEngine.RectTransform rectTransform, UnityEngine.GameObject go)
+            {
+                GameObject = go;
+                Layout = new Layout(rectTransform);
+                ActiveSelf = go.activeSelf;
+                ChildCount = rectTransform.childCount;
+                ComponentCount = go.GetComponentCount();
+            }
+
+            public bool Equals(in State other) => ActiveSelf == other.ActiveSelf && ChildCount == other.ChildCount &&
+                                                  ComponentCount == other.ComponentCount && Layout.Equals(other.Layout);
         }
 
         private readonly struct Layout

@@ -18,6 +18,9 @@ namespace PLUME.Core.Recorder.Module.Frame
 
         protected IReadOnlyList<TObjectSafeRef> RecordedObjects => _recordedObjects;
 
+        // Per-object states of the module, kept at the same indices as _recordedObjects.
+        private readonly List<IRecordedObjectStates> _objectStates = new();
+
         /// <summary>
         /// List of objects to remove from the recorded objects list after frame data collection.
         /// </summary>
@@ -35,6 +38,8 @@ namespace PLUME.Core.Recorder.Module.Frame
             base.OnStopRecording(ctx);
             _recordedObjects.Clear();
             _recordedObjectIndices.Clear();
+            foreach (var states in _objectStates)
+                states.Clear();
             _objectsToStopRecording.Clear();
             _objectsToStopRecordingIdentifiers.Clear();
         }
@@ -74,6 +79,8 @@ namespace PLUME.Core.Recorder.Module.Frame
                 return false;
 
             _recordedObjects.Add(objSafeRef);
+            foreach (var states in _objectStates)
+                states.Add();
 
             try
             {
@@ -186,7 +193,7 @@ namespace PLUME.Core.Recorder.Module.Frame
             if (!_recordedObjectIndices.Remove(identifier, out var index))
                 return;
 
-            // Swap back: move the last object into the removed one's place.
+            // Swap back: move the last object (and its states) into the removed one's place.
             var lastIndex = _recordedObjects.Count - 1;
             if (index != lastIndex)
             {
@@ -196,6 +203,28 @@ namespace PLUME.Core.Recorder.Module.Frame
             }
 
             _recordedObjects.RemoveAt(lastIndex);
+            foreach (var states in _objectStates)
+                states.RemoveSwapBack(index);
+        }
+
+        /// <summary>
+        /// Creates a state stored for each recorded object, at its index in <see cref="RecordedObjects"/>. To be
+        /// created once, when the module is constructed.
+        /// </summary>
+        protected RecordedObjectStates<T> CreateObjectStates<T>()
+        {
+            var states = new RecordedObjectStates<T>();
+            _objectStates.Add(states);
+            return states;
+        }
+
+        /// <summary>
+        /// Index of a recorded object in <see cref="RecordedObjects"/> (and in the object states), for the callbacks
+        /// of a single object. The frame loops have it already.
+        /// </summary>
+        protected bool TryGetRecordedObjectIndex(TObjectIdentifier identifier, out int index)
+        {
+            return _recordedObjectIndices.TryGetValue(identifier, out index);
         }
 
         protected virtual bool IsDestroyed(TObjectSafeRef objSafeRef)

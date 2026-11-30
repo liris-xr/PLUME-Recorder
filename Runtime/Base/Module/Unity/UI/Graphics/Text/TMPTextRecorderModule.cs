@@ -43,7 +43,12 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.Text
 
         // Last recorded state per text, compared every frame. Text set by scripts after creation (questionnaire
         // labels, scores, timers...) is the common case, and TMP exposes no hookable setter for it from user code.
-        private readonly Dictionary<TMPTextSafeRef, TMPTextState> _states = new();
+        private readonly RecordedObjectStates<TMPTextState> _states;
+
+        public TMPTextRecorderModule()
+        {
+            _states = CreateObjectStates<TMPTextState>();
+        }
 
         // The TMP material getter instantiates a material on first access; the shared material is the asset.
         protected override Material GetRecordedMaterial(TextMeshProUGUI graphic) => graphic.fontSharedMaterial;
@@ -52,26 +57,17 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.Text
         {
             base.OnObjectMarkedCreated(objSafeRef, ctx);
             _createSamples[objSafeRef] = new TMPTextCreate { Component = GetComponentIdentifierPayload(objSafeRef) };
-            _states.Remove(objSafeRef);
-            PollText(objSafeRef);
+            if (!TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
+                return;
+
+            _states.Reset(index);
+            PollText(objSafeRef, index);
         }
 
         protected override void OnObjectMarkedDestroyed(TMPTextSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedDestroyed(objSafeRef, ctx);
             _destroySamples[objSafeRef] = new TMPTextDestroy { Component = GetComponentIdentifierPayload(objSafeRef) };
-        }
-
-        protected override void OnStopRecordingObject(TMPTextSafeRef objSafeRef, RecorderContext ctx)
-        {
-            base.OnStopRecordingObject(objSafeRef, ctx);
-            _states.Remove(objSafeRef);
-        }
-
-        protected override void OnStopRecording(RecorderContext ctx)
-        {
-            base.OnStopRecording(ctx);
-            _states.Clear();
         }
 
         protected override void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
@@ -82,10 +78,10 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.Text
 
             // ReSharper disable once ForCanBeConvertedToForeach
             for (var i = 0; i < recorded.Count; i++)
-                PollText(recorded[i]);
+                PollText(recorded[i], i);
         }
 
-        private void PollText(TMPTextSafeRef objSafeRef)
+        private void PollText(TMPTextSafeRef objSafeRef, int index)
         {
             var text = objSafeRef.Component;
 
@@ -116,7 +112,7 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.Text
                 Margin = text.margin
             };
 
-            var has = _states.TryGetValue(objSafeRef, out var p);
+            var has = _states.TryGet(index, out var p);
 
             if (UIDiff.Changed(has, p.Text, current.Text))
                 GetOrCreateUpdateSample(objSafeRef).Text = current.Text ?? "";
@@ -155,7 +151,7 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.Text
             if (UIDiff.Changed(has, p.Margin, current.Margin))
                 GetOrCreateUpdateSample(objSafeRef).Margin = current.Margin.ToPayload();
 
-            _states[objSafeRef] = current;
+            _states.Set(index, current);
         }
 
         private TMPTextUpdate GetOrCreateUpdateSample(TMPTextSafeRef objSafeRef)

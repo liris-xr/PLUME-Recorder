@@ -29,7 +29,12 @@ namespace PLUME.Base.Module.Unity.UI.Common
         where TUpdate : IMessage
         where TEvent : IMessage
     {
-        private readonly Dictionary<IComponentSafeRef<TC>, TState> _lastStates = new();
+        private readonly RecordedObjectStates<TState> _lastStates;
+
+        protected PolledUIComponentRecorderModule()
+        {
+            _lastStates = CreateObjectStates<TState>();
+        }
 
         private readonly List<TCreate> _createSamples = new();
         private readonly List<TDestroy> _destroySamples = new();
@@ -93,8 +98,11 @@ namespace PLUME.Base.Module.Unity.UI.Common
                 _createSamples.Add(CreateCreateSample(GetComponentIdentifierPayload(objSafeRef)));
 
             // Record the full state now rather than at the next poll, so the update lands in the creation frame.
-            _lastStates.Remove(objSafeRef);
-            PollComponent(objSafeRef);
+            if (!TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
+                return;
+
+            _lastStates.Reset(index);
+            PollComponent(objSafeRef, index);
         }
 
         protected override void OnObjectMarkedDestroyed(IComponentSafeRef<TC> objSafeRef, RecorderContext ctx)
@@ -105,16 +113,9 @@ namespace PLUME.Base.Module.Unity.UI.Common
                 _destroySamples.Add(CreateDestroySample(GetComponentIdentifierPayload(objSafeRef)));
         }
 
-        protected override void OnStopRecordingObject(IComponentSafeRef<TC> objSafeRef, RecorderContext ctx)
-        {
-            base.OnStopRecordingObject(objSafeRef, ctx);
-            _lastStates.Remove(objSafeRef);
-        }
-
         protected override void OnStopRecording(RecorderContext ctx)
         {
             base.OnStopRecording(ctx);
-            _lastStates.Clear();
             _createSamples.Clear();
             _destroySamples.Clear();
             _updateSamples.Clear();
@@ -128,7 +129,7 @@ namespace PLUME.Base.Module.Unity.UI.Common
 
             // ReSharper disable once ForCanBeConvertedToForeach
             for (var i = 0; i < recorded.Count; i++)
-                PollComponent(recorded[i]);
+                PollComponent(recorded[i], i);
 
             var frameData = UIComponentFrameData<TCreate, TDestroy, TUpdate, TEvent>.Pool.Get();
             frameData.AddCreateSamples(_createSamples);
@@ -147,7 +148,7 @@ namespace PLUME.Base.Module.Unity.UI.Common
             _eventSamples.Clear();
         }
 
-        private void PollComponent(IComponentSafeRef<TC> objSafeRef)
+        private void PollComponent(IComponentSafeRef<TC> objSafeRef, int index)
         {
             var component = objSafeRef.Component;
 
@@ -156,7 +157,7 @@ namespace PLUME.Base.Module.Unity.UI.Common
                 return;
 
             var current = ReadState(component);
-            var hasPrevious = _lastStates.TryGetValue(objSafeRef, out var previous);
+            var hasPrevious = _lastStates.TryGet(index, out var previous);
 
             _builder ??= new UpdateSampleBuilder(this);
             _builder.SafeRef = objSafeRef;
@@ -170,7 +171,7 @@ namespace PLUME.Base.Module.Unity.UI.Common
 
             _builder.SafeRef = null;
             _builder.Sample = default;
-            _lastStates[objSafeRef] = current;
+            _lastStates.Set(index, current);
         }
     }
 }

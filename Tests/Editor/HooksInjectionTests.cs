@@ -43,6 +43,54 @@ namespace Tests.Editor
             CollectionAssert.IsSubsetOf(_created, notified);
         }
 
+#if PLUME_INSTANTIATE_ASYNC
+        [Test]
+        public void InstantiatingWithSceneOrParameters_InAnotherAssembly_NotifiesEveryCreation()
+        {
+            var original = new GameObject("original");
+            _created.Add(original);
+            var notified = new HashSet<GameObject>();
+            void OnCreated(GameObject go) => notified.Add(go);
+
+            GameObjectHooks.OnCreated += OnCreated;
+            try
+            {
+                _created.AddRange(Fixture.InstantiateWithParameters(original, original.scene));
+            }
+            finally
+            {
+                GameObjectHooks.OnCreated -= OnCreated;
+            }
+
+            Assert.AreEqual(4, _created.Count);
+            CollectionAssert.IsSubsetOf(_created.GetRange(1, 3), notified);
+        }
+
+        [Test]
+        public void InstantiatingAsynchronously_InAnotherAssembly_NotifiesTheInstancesOnCompletion()
+        {
+            var original = new GameObject("original");
+            _created.Add(original);
+            var notified = new HashSet<GameObject>();
+            void OnCreated(GameObject go) => notified.Add(go);
+
+            GameObjectHooks.OnCreated += OnCreated;
+            try
+            {
+                var operation = Fixture.InstantiateAsync(original, 2);
+                operation.WaitForCompletion();
+                _created.AddRange(operation.Result);
+            }
+            finally
+            {
+                GameObjectHooks.OnCreated -= OnCreated;
+            }
+
+            Assert.AreEqual(3, _created.Count);
+            CollectionAssert.IsSubsetOf(_created.GetRange(1, 2), notified);
+        }
+#endif
+
         [Test]
         public void AddingComponents_InAnotherAssembly_NotifiesGenericAndNonGenericCalls()
         {

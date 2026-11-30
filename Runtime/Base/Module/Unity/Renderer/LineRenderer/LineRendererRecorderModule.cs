@@ -31,7 +31,12 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
         // Last recorded state per line, compared every frame. Only allocation-free getters are polled; the gradient
         // and width curve (whose getters allocate) are read only when their endpoints change. Changes confined to
         // inner gradient or curve keys are still caught by the setter hooks below when they run.
-        private readonly Dictionary<LineRendererSafeRef, LineState> _states = new();
+        private readonly RecordedObjectStates<LineState> _states;
+
+        public LineRendererRecorderModule()
+        {
+            _states = CreateObjectStates<LineState>();
+        }
 
         protected override void OnCreate(RecorderContext ctx)
         {
@@ -43,18 +48,6 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
             LineRendererHooks.OnWidthMultiplierChanged += (r, widthMultiplier) => OnWidthMultiplierChanged(r, widthMultiplier, ctx);
         }
 
-        protected override void OnStopRecordingObject(LineRendererSafeRef objSafeRef, RecorderContext ctx)
-        {
-            base.OnStopRecordingObject(objSafeRef, ctx);
-            _states.Remove(objSafeRef);
-        }
-
-        protected override void OnStopRecording(RecorderContext ctx)
-        {
-            base.OnStopRecording(ctx);
-            _states.Clear();
-        }
-
         protected override void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             base.BeforeCollectFrameData(frameInfo, ctx);
@@ -63,7 +56,7 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
 
             // ReSharper disable once ForCanBeConvertedToForeach
             for (var i = 0; i < recorded.Count; i++)
-                PollLine(recorded[i]);
+                PollLine(recorded[i], i);
         }
 
         private static LineState ReadLineState(UnityEngine.LineRenderer lineRenderer)
@@ -80,7 +73,7 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
             };
         }
 
-        private void PollLine(LineRendererSafeRef objSafeRef)
+        private void PollLine(LineRendererSafeRef objSafeRef, int index)
         {
             var lineRenderer = objSafeRef.Component;
 
@@ -91,9 +84,9 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
 
             // No baseline yet (recording started without a creation mark): store it, the creation sample or the
             // hooks hold the full state.
-            if (!_states.TryGetValue(objSafeRef, out var previous))
+            if (!_states.TryGet(index, out var previous))
             {
-                _states[objSafeRef] = current;
+                _states.Set(index, current);
                 return;
             }
 
@@ -110,7 +103,7 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
             if (previous.UseWorldSpace != current.UseWorldSpace)
                 GetOrCreateUpdateSample(objSafeRef).UseWorldSpace = current.UseWorldSpace;
 
-            _states[objSafeRef] = current;
+            _states.Set(index, current);
         }
         
         private void OnWidthCurveChanged(UnityEngine.LineRenderer lineRenderer, AnimationCurve widthCurve, RecorderContext ctx)
@@ -175,7 +168,8 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
             updateSample.UseWorldSpace = lineRenderer.useWorldSpace;
             updateSample.MaskInteraction = lineRenderer.maskInteraction.ToPayload();
             updateSample.WidthMultiplier = lineRenderer.widthMultiplier;
-            _states[objSafeRef] = ReadLineState(lineRenderer);
+            if (TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
+                _states.Set(index, ReadLineState(lineRenderer));
 
             _createSamples[objSafeRef] = new LineRendererCreate { Component = GetComponentIdentifierPayload(objSafeRef) };
         }

@@ -1,0 +1,99 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using PLUME.Base.Module.Unity.Camera;
+using PLUME.Base.Module.Unity.UI.Graphics.Text;
+using PLUME.Core.Object.SafeRef;
+using PLUME.Core.Recorder;
+using PLUME.Core.Recorder.Module;
+using PLUME.Core.Recorder.Module.Frame;
+using PLUME.Core.Settings;
+using Unity.Collections;
+using UnityEngine;
+
+namespace Tests.Editor
+{
+    /// <summary>
+    /// State changed where no hook runs (Unity's own packages, the window being resized) must be recorded by polling.
+    /// This editor assembly is not hooked: its calls are made as Unity's packages make them.
+    /// </summary>
+    [TestFixture]
+    public class PolledStateRecorderModuleTests
+    {
+        private RecorderContext _ctx;
+        private IRecorderModule _module;
+        private NativeList<byte> _out;
+        private GameObject _go;
+        private int _frame;
+
+        [TearDown]
+        public void TearDown()
+        {
+            _module.StopRecording(_ctx);
+            _ctx.Status = RecorderStatus.Stopped;
+            _out.Dispose();
+            Object.DestroyImmediate(_go);
+        }
+
+        [Test]
+        public void LegacyTextChangedOutsideHooks_IsRecorded()
+        {
+            var text = Record<UnityEngine.UI.Text>(new TextRecorderModule());
+
+            Assert.That(RunFrame(), Is.GreaterThan(0), "Creation should be recorded.");
+            Assert.That(RunFrame(), Is.Zero);
+
+            text.text = "changed";
+            Assert.That(RunFrame(), Is.GreaterThan(0), "Text change should be recorded.");
+
+            text.fontSize += 2;
+            Assert.That(RunFrame(), Is.GreaterThan(0), "Font size change should be recorded.");
+
+            Assert.That(RunFrame(), Is.Zero);
+        }
+
+        [Test]
+        public void CameraOutputSizeChange_IsRecorded()
+        {
+            var camera = Record<Camera>(new CameraRecorderModule());
+
+            Assert.That(RunFrame(), Is.GreaterThan(0), "Creation should be recorded.");
+            Assert.That(RunFrame(), Is.Zero);
+
+            camera.rect = new Rect(0, 0, 0.5f, 0.5f);
+            Assert.That(RunFrame(), Is.GreaterThan(0), "Output size change should be recorded.");
+
+            Assert.That(RunFrame(), Is.Zero);
+        }
+
+        private T Record<T>(IRecorderModule module) where T : Component
+        {
+            _module = module;
+            _ctx = new RecorderContext(new List<IRecorderModule> { module }.AsReadOnly(), new SafeRefProvider(),
+                new FileSettingsProvider());
+            module.Create(_ctx);
+            module.StartRecording(_ctx);
+            _ctx.Status = RecorderStatus.Recording;
+            _out = new NativeList<byte>(Allocator.Persistent);
+            _frame = 0;
+
+            _go = new GameObject("recorded", typeof(RectTransform));
+            var component = _go.AddComponent<T>();
+            var safeRef = _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(component);
+            ((IObjectRecorderModule)module).StartRecordingObject(safeRef, true, _ctx);
+            return component;
+        }
+
+        private int RunFrame()
+        {
+            var frameInfo = new FrameInfo((ulong)_frame, _frame++);
+            var module = (IFrameDataRecorderModule)_module;
+            module.BeforeEnqueueFrameData(frameInfo, _ctx);
+            module.EnqueueFrameData(frameInfo, _ctx);
+            module.AfterEnqueueFrameData(frameInfo, _ctx);
+
+            var before = _out.Length;
+            module.SerializeFrameData(frameInfo, new FrameDataWriter(_out));
+            return _out.Length - before;
+        }
+    }
+}

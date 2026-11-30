@@ -12,7 +12,6 @@ namespace PLUME.Core.Object.SafeRef
 
         public readonly GameObject GameObject;
         public readonly GameObjectIdentifier Identifier;
-        public SceneSafeRef SceneSafeRef { get; internal set; }
 
         public GameObject Object => GameObject;
         UnityEngine.Object IObjectSafeRef.Object => GameObject;
@@ -33,16 +32,13 @@ namespace PLUME.Core.Object.SafeRef
         {
             Identifier = GameObjectIdentifier.Null;
             GameObject = null;
-            SceneSafeRef = SceneSafeRef.Null;
         }
 
-        internal GameObjectSafeRef(GameObject go, Guid guid, Guid transformGuid, SceneSafeRef sceneSafeRef)
+        internal GameObjectSafeRef(GameObject go, Guid guid, Guid transformGuid)
         {
-            var runtimeId = go.GetInstanceID();
-            var transformRuntimeId = go.transform.GetInstanceID();
-            Identifier = new GameObjectIdentifier(runtimeId, guid, transformRuntimeId, transformGuid, sceneSafeRef.Identifier);
+            Identifier = new GameObjectIdentifier(go.GetInstanceID(), guid, go.transform.GetInstanceID(),
+                transformGuid);
             GameObject = go;
-            SceneSafeRef = sceneSafeRef;
         }
 
         public bool Equals(GameObjectSafeRef other)

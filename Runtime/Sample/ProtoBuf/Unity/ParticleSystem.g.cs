@@ -30,51 +30,55 @@ namespace PLUME.Sample.Unity {
             "bnQYASABKAsyJy5wbHVtZS5zYW1wbGUudW5pdHkuQ29tcG9uZW50SWRlbnRp",
             "ZmllclIJY29tcG9uZW50Il4KFVBhcnRpY2xlU3lzdGVtRGVzdHJveRJFCglj",
             "b21wb25lbnQYASABKAsyJy5wbHVtZS5zYW1wbGUudW5pdHkuQ29tcG9uZW50",
-            "SWRlbnRpZmllclIJY29tcG9uZW50Io8EChRQYXJ0aWNsZVN5c3RlbVVwZGF0",
+            "SWRlbnRpZmllclIJY29tcG9uZW50Iv8EChRQYXJ0aWNsZVN5c3RlbVVwZGF0",
             "ZRJFCgljb21wb25lbnQYASABKAsyJy5wbHVtZS5zYW1wbGUudW5pdHkuQ29t",
             "cG9uZW50SWRlbnRpZmllclIJY29tcG9uZW50EkAKBnNvdXJjZRgCIAEoCzIj",
             "LnBsdW1lLnNhbXBsZS51bml0eS5Bc3NldElkZW50aWZpZXJIAFIGc291cmNl",
-            "iAEBEiQKC3NvdXJjZV9wYXRoGAMgASgJSAFSCnNvdXJjZVBhdGiIAQESVwoQ",
-            "c291cmNlX2NvbXBvbmVudBgEIAEoCzInLnBsdW1lLnNhbXBsZS51bml0eS5D",
-            "b21wb25lbnRJZGVudGlmaWVySAJSD3NvdXJjZUNvbXBvbmVudIgBARJcCgxz",
-            "dWJfZW1pdHRlcnMYBSABKAsyNC5wbHVtZS5zYW1wbGUudW5pdHkuUGFydGlj",
-            "bGVTeXN0ZW1VcGRhdGUuU3ViRW1pdHRlcnNIA1ILc3ViRW1pdHRlcnOIAQEa",
-            "UAoLU3ViRW1pdHRlcnMSQQoMc3ViX2VtaXR0ZXJzGAEgAygLMh4ucGx1bWUu",
-            "c2FtcGxlLnVuaXR5LlN1YkVtaXR0ZXJSC3N1YkVtaXR0ZXJzQgkKB19zb3Vy",
-            "Y2VCDgoMX3NvdXJjZV9wYXRoQhMKEV9zb3VyY2VfY29tcG9uZW50Qg8KDV9z",
-            "dWJfZW1pdHRlcnMi0AEKClN1YkVtaXR0ZXISPwoGc3lzdGVtGAEgASgLMicu",
-            "cGx1bWUuc2FtcGxlLnVuaXR5LkNvbXBvbmVudElkZW50aWZpZXJSBnN5c3Rl",
-            "bRI2CgR0eXBlGAIgASgOMiIucGx1bWUuc2FtcGxlLnVuaXR5LlN1YkVtaXR0",
-            "ZXJUeXBlUgR0eXBlEh4KCnByb3BlcnRpZXMYAyABKAVSCnByb3BlcnRpZXMS",
-            "KQoQZW1pdF9wcm9iYWJpbGl0eRgEIAEoAlIPZW1pdFByb2JhYmlsaXR5IugF",
-            "ChNQYXJ0aWNsZVN5c3RlbUV2ZW50EkUKCWNvbXBvbmVudBgBIAEoCzInLnBs",
-            "dW1lLnNhbXBsZS51bml0eS5Db21wb25lbnRJZGVudGlmaWVyUgljb21wb25l",
-            "bnQSQgoEcGxheRgCIAEoCzIsLnBsdW1lLnNhbXBsZS51bml0eS5QYXJ0aWNs",
-            "ZVN5c3RlbUV2ZW50LlBsYXlIAFIEcGxheRJCCgRzdG9wGAMgASgLMiwucGx1",
-            "bWUuc2FtcGxlLnVuaXR5LlBhcnRpY2xlU3lzdGVtRXZlbnQuU3RvcEgAUgRz",
-            "dG9wEkUKBXBhdXNlGAQgASgLMi0ucGx1bWUuc2FtcGxlLnVuaXR5LlBhcnRp",
-            "Y2xlU3lzdGVtRXZlbnQuUGF1c2VIAFIFcGF1c2USRQoFY2xlYXIYBSABKAsy",
-            "LS5wbHVtZS5zYW1wbGUudW5pdHkuUGFydGljbGVTeXN0ZW1FdmVudC5DbGVh",
-            "ckgAUgVjbGVhchJCCgRlbWl0GAYgASgLMiwucGx1bWUuc2FtcGxlLnVuaXR5",
-            "LlBhcnRpY2xlU3lzdGVtRXZlbnQuRW1pdEgAUgRlbWl0Ek4KCHNpbXVsYXRl",
-            "GAcgASgLMjAucGx1bWUuc2FtcGxlLnVuaXR5LlBhcnRpY2xlU3lzdGVtRXZl",
-            "bnQuU2ltdWxhdGVIAFIIc2ltdWxhdGUaJwoEUGxheRIfCgtyYW5kb21fc2Vl",
-            "ZBgBIAEoDVIKcmFuZG9tU2VlZBocCgRTdG9wEhQKBWNsZWFyGAEgASgIUgVj",
-            "bGVhchoHCgVQYXVzZRoHCgVDbGVhchocCgRFbWl0EhQKBWNvdW50GAEgASgF",
-            "UgVjb3VudBpgCghTaW11bGF0ZRISCgR0aW1lGAEgASgCUgR0aW1lEhgKB3Jl",
-            "c3RhcnQYAiABKAhSB3Jlc3RhcnQSJgoPZml4ZWRfdGltZV9zdGVwGAMgASgI",
-            "Ug1maXhlZFRpbWVTdGVwQgcKBWV2ZW50Ks4BCg5TdWJFbWl0dGVyVHlwZRIa",
-            "ChZTVUJfRU1JVFRFUl9UWVBFX0JJUlRIEAASKQocU1VCX0VNSVRURVJfVFlQ",
-            "RV9VTlNQRUNJRklFRBD///////////8BEh4KGlNVQl9FTUlUVEVSX1RZUEVf",
-            "Q09MTElTSU9OEAESGgoWU1VCX0VNSVRURVJfVFlQRV9ERUFUSBACEhwKGFNV",
-            "Ql9FTUlUVEVSX1RZUEVfVFJJR0dFUhADEhsKF1NVQl9FTUlUVEVSX1RZUEVf",
-            "TUFOVUFMEARCFaoCElBMVU1FLlNhbXBsZS5Vbml0eWIGcHJvdG8z"));
+            "iAEBEiQKC3NvdXJjZV9wYXRoGAMgASgJSAFSCnNvdXJjZVBhdGiIAQESbAoT",
+            "c291cmNlX3NjZW5lX3N5c3RlbRgEIAEoCzI3LnBsdW1lLnNhbXBsZS51bml0",
+            "eS5QYXJ0aWNsZVN5c3RlbVVwZGF0ZS5FeHBvcnRlZFN5c3RlbUgCUhFzb3Vy",
+            "Y2VTY2VuZVN5c3RlbYgBARJcCgxzdWJfZW1pdHRlcnMYBSABKAsyNC5wbHVt",
+            "ZS5zYW1wbGUudW5pdHkuUGFydGljbGVTeXN0ZW1VcGRhdGUuU3ViRW1pdHRl",
+            "cnNIA1ILc3ViRW1pdHRlcnOIAQEaVgoORXhwb3J0ZWRTeXN0ZW0SHQoKc2Nl",
+            "bmVfZ3VpZBgBIAEoCVIJc2NlbmVHdWlkEiUKDmNvbXBvbmVudF9ndWlkGAIg",
+            "ASgJUg1jb21wb25lbnRHdWlkGlAKC1N1YkVtaXR0ZXJzEkEKDHN1Yl9lbWl0",
+            "dGVycxgBIAMoCzIeLnBsdW1lLnNhbXBsZS51bml0eS5TdWJFbWl0dGVyUgtz",
+            "dWJFbWl0dGVyc0IJCgdfc291cmNlQg4KDF9zb3VyY2VfcGF0aEIWChRfc291",
+            "cmNlX3NjZW5lX3N5c3RlbUIPCg1fc3ViX2VtaXR0ZXJzItABCgpTdWJFbWl0",
+            "dGVyEj8KBnN5c3RlbRgBIAEoCzInLnBsdW1lLnNhbXBsZS51bml0eS5Db21w",
+            "b25lbnRJZGVudGlmaWVyUgZzeXN0ZW0SNgoEdHlwZRgCIAEoDjIiLnBsdW1l",
+            "LnNhbXBsZS51bml0eS5TdWJFbWl0dGVyVHlwZVIEdHlwZRIeCgpwcm9wZXJ0",
+            "aWVzGAMgASgFUgpwcm9wZXJ0aWVzEikKEGVtaXRfcHJvYmFiaWxpdHkYBCAB",
+            "KAJSD2VtaXRQcm9iYWJpbGl0eSLoBQoTUGFydGljbGVTeXN0ZW1FdmVudBJF",
+            "Cgljb21wb25lbnQYASABKAsyJy5wbHVtZS5zYW1wbGUudW5pdHkuQ29tcG9u",
+            "ZW50SWRlbnRpZmllclIJY29tcG9uZW50EkIKBHBsYXkYAiABKAsyLC5wbHVt",
+            "ZS5zYW1wbGUudW5pdHkuUGFydGljbGVTeXN0ZW1FdmVudC5QbGF5SABSBHBs",
+            "YXkSQgoEc3RvcBgDIAEoCzIsLnBsdW1lLnNhbXBsZS51bml0eS5QYXJ0aWNs",
+            "ZVN5c3RlbUV2ZW50LlN0b3BIAFIEc3RvcBJFCgVwYXVzZRgEIAEoCzItLnBs",
+            "dW1lLnNhbXBsZS51bml0eS5QYXJ0aWNsZVN5c3RlbUV2ZW50LlBhdXNlSABS",
+            "BXBhdXNlEkUKBWNsZWFyGAUgASgLMi0ucGx1bWUuc2FtcGxlLnVuaXR5LlBh",
+            "cnRpY2xlU3lzdGVtRXZlbnQuQ2xlYXJIAFIFY2xlYXISQgoEZW1pdBgGIAEo",
+            "CzIsLnBsdW1lLnNhbXBsZS51bml0eS5QYXJ0aWNsZVN5c3RlbUV2ZW50LkVt",
+            "aXRIAFIEZW1pdBJOCghzaW11bGF0ZRgHIAEoCzIwLnBsdW1lLnNhbXBsZS51",
+            "bml0eS5QYXJ0aWNsZVN5c3RlbUV2ZW50LlNpbXVsYXRlSABSCHNpbXVsYXRl",
+            "GicKBFBsYXkSHwoLcmFuZG9tX3NlZWQYASABKA1SCnJhbmRvbVNlZWQaHAoE",
+            "U3RvcBIUCgVjbGVhchgBIAEoCFIFY2xlYXIaBwoFUGF1c2UaBwoFQ2xlYXIa",
+            "HAoERW1pdBIUCgVjb3VudBgBIAEoBVIFY291bnQaYAoIU2ltdWxhdGUSEgoE",
+            "dGltZRgBIAEoAlIEdGltZRIYCgdyZXN0YXJ0GAIgASgIUgdyZXN0YXJ0EiYK",
+            "D2ZpeGVkX3RpbWVfc3RlcBgDIAEoCFINZml4ZWRUaW1lU3RlcEIHCgVldmVu",
+            "dCrOAQoOU3ViRW1pdHRlclR5cGUSGgoWU1VCX0VNSVRURVJfVFlQRV9CSVJU",
+            "SBAAEikKHFNVQl9FTUlUVEVSX1RZUEVfVU5TUEVDSUZJRUQQ////////////",
+            "ARIeChpTVUJfRU1JVFRFUl9UWVBFX0NPTExJU0lPThABEhoKFlNVQl9FTUlU",
+            "VEVSX1RZUEVfREVBVEgQAhIcChhTVUJfRU1JVFRFUl9UWVBFX1RSSUdHRVIQ",
+            "AxIbChdTVUJfRU1JVFRFUl9UWVBFX01BTlVBTBAEQhWqAhJQTFVNRS5TYW1w",
+            "bGUuVW5pdHliBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.SubEmitterType), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.ParticleSystemCreate), global::PLUME.Sample.Unity.ParticleSystemCreate.Parser, new[]{ "Component" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.ParticleSystemDestroy), global::PLUME.Sample.Unity.ParticleSystemDestroy.Parser, new[]{ "Component" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.ParticleSystemUpdate), global::PLUME.Sample.Unity.ParticleSystemUpdate.Parser, new[]{ "Component", "Source", "SourcePath", "SourceComponent", "SubEmitters" }, new[]{ "Source", "SourcePath", "SourceComponent", "SubEmitters" }, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.ParticleSystemUpdate.Types.SubEmitters), global::PLUME.Sample.Unity.ParticleSystemUpdate.Types.SubEmitters.Parser, new[]{ "SubEmitters_" }, null, null, null, null)}),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.ParticleSystemUpdate), global::PLUME.Sample.Unity.ParticleSystemUpdate.Parser, new[]{ "Component", "Source", "SourcePath", "SourceSceneSystem", "SubEmitters" }, new[]{ "Source", "SourcePath", "SourceSceneSystem", "SubEmitters" }, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.ParticleSystemUpdate.Types.ExportedSystem), global::PLUME.Sample.Unity.ParticleSystemUpdate.Types.ExportedSystem.Parser, new[]{ "SceneGuid", "ComponentGuid" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.ParticleSystemUpdate.Types.SubEmitters), global::PLUME.Sample.Unity.ParticleSystemUpdate.Types.SubEmitters.Parser, new[]{ "SubEmitters_" }, null, null, null, null)}),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.SubEmitter), global::PLUME.Sample.Unity.SubEmitter.Parser, new[]{ "System", "Type", "Properties", "EmitProbability" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.ParticleSystemEvent), global::PLUME.Sample.Unity.ParticleSystemEvent.Parser, new[]{ "Component", "Play", "Stop", "Pause", "Clear", "Emit", "Simulate" }, new[]{ "Event" }, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.ParticleSystemEvent.Types.Play), global::PLUME.Sample.Unity.ParticleSystemEvent.Types.Play.Parser, new[]{ "RandomSeed" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.ParticleSystemEvent.Types.Stop), global::PLUME.Sample.Unity.ParticleSystemEvent.Types.Stop.Parser, new[]{ "Clear" }, null, null, null, null),
@@ -556,7 +560,7 @@ namespace PLUME.Sample.Unity {
       component_ = other.component_ != null ? other.component_.Clone() : null;
       source_ = other.source_ != null ? other.source_.Clone() : null;
       sourcePath_ = other.sourcePath_;
-      sourceComponent_ = other.sourceComponent_ != null ? other.sourceComponent_.Clone() : null;
+      sourceSceneSystem_ = other.sourceSceneSystem_ != null ? other.sourceSceneSystem_.Clone() : null;
       subEmitters_ = other.subEmitters_ != null ? other.subEmitters_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
@@ -623,19 +627,18 @@ namespace PLUME.Sample.Unity {
       sourcePath_ = null;
     }
 
-    /// <summary>Field number for the "source_component" field.</summary>
-    public const int SourceComponentFieldNumber = 4;
-    private global::PLUME.Sample.Unity.ComponentIdentifier sourceComponent_;
+    /// <summary>Field number for the "source_scene_system" field.</summary>
+    public const int SourceSceneSystemFieldNumber = 4;
+    private global::PLUME.Sample.Unity.ParticleSystemUpdate.Types.ExportedSystem sourceSceneSystem_;
     /// <summary>
-    /// Scene system whose settings are exported with the bundle, for systems placed in a scene or copied from one:
-    /// a copy named by its GUID in the prefab Assets/PLUME/Generated/ParticleSystems/&lt;scene GUID>.prefab
+    /// Scene system whose settings are exported with the bundle, for systems placed in a scene or copied from one
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public global::PLUME.Sample.Unity.ComponentIdentifier SourceComponent {
-      get { return sourceComponent_; }
+    public global::PLUME.Sample.Unity.ParticleSystemUpdate.Types.ExportedSystem SourceSceneSystem {
+      get { return sourceSceneSystem_; }
       set {
-        sourceComponent_ = value;
+        sourceSceneSystem_ = value;
       }
     }
 
@@ -672,7 +675,7 @@ namespace PLUME.Sample.Unity {
       if (!object.Equals(Component, other.Component)) return false;
       if (!object.Equals(Source, other.Source)) return false;
       if (SourcePath != other.SourcePath) return false;
-      if (!object.Equals(SourceComponent, other.SourceComponent)) return false;
+      if (!object.Equals(SourceSceneSystem, other.SourceSceneSystem)) return false;
       if (!object.Equals(SubEmitters, other.SubEmitters)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -684,7 +687,7 @@ namespace PLUME.Sample.Unity {
       if (component_ != null) hash ^= Component.GetHashCode();
       if (source_ != null) hash ^= Source.GetHashCode();
       if (HasSourcePath) hash ^= SourcePath.GetHashCode();
-      if (sourceComponent_ != null) hash ^= SourceComponent.GetHashCode();
+      if (sourceSceneSystem_ != null) hash ^= SourceSceneSystem.GetHashCode();
       if (subEmitters_ != null) hash ^= SubEmitters.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -716,9 +719,9 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(26);
         output.WriteString(SourcePath);
       }
-      if (sourceComponent_ != null) {
+      if (sourceSceneSystem_ != null) {
         output.WriteRawTag(34);
-        output.WriteMessage(SourceComponent);
+        output.WriteMessage(SourceSceneSystem);
       }
       if (subEmitters_ != null) {
         output.WriteRawTag(42);
@@ -746,9 +749,9 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(26);
         output.WriteString(SourcePath);
       }
-      if (sourceComponent_ != null) {
+      if (sourceSceneSystem_ != null) {
         output.WriteRawTag(34);
-        output.WriteMessage(SourceComponent);
+        output.WriteMessage(SourceSceneSystem);
       }
       if (subEmitters_ != null) {
         output.WriteRawTag(42);
@@ -773,8 +776,8 @@ namespace PLUME.Sample.Unity {
       if (HasSourcePath) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(SourcePath);
       }
-      if (sourceComponent_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(SourceComponent);
+      if (sourceSceneSystem_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(SourceSceneSystem);
       }
       if (subEmitters_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(SubEmitters);
@@ -806,11 +809,11 @@ namespace PLUME.Sample.Unity {
       if (other.HasSourcePath) {
         SourcePath = other.SourcePath;
       }
-      if (other.sourceComponent_ != null) {
-        if (sourceComponent_ == null) {
-          SourceComponent = new global::PLUME.Sample.Unity.ComponentIdentifier();
+      if (other.sourceSceneSystem_ != null) {
+        if (sourceSceneSystem_ == null) {
+          SourceSceneSystem = new global::PLUME.Sample.Unity.ParticleSystemUpdate.Types.ExportedSystem();
         }
-        SourceComponent.MergeFrom(other.SourceComponent);
+        SourceSceneSystem.MergeFrom(other.SourceSceneSystem);
       }
       if (other.subEmitters_ != null) {
         if (subEmitters_ == null) {
@@ -856,10 +859,10 @@ namespace PLUME.Sample.Unity {
             break;
           }
           case 34: {
-            if (sourceComponent_ == null) {
-              SourceComponent = new global::PLUME.Sample.Unity.ComponentIdentifier();
+            if (sourceSceneSystem_ == null) {
+              SourceSceneSystem = new global::PLUME.Sample.Unity.ParticleSystemUpdate.Types.ExportedSystem();
             }
-            input.ReadMessage(SourceComponent);
+            input.ReadMessage(SourceSceneSystem);
             break;
           }
           case 42: {
@@ -907,10 +910,10 @@ namespace PLUME.Sample.Unity {
             break;
           }
           case 34: {
-            if (sourceComponent_ == null) {
-              SourceComponent = new global::PLUME.Sample.Unity.ComponentIdentifier();
+            if (sourceSceneSystem_ == null) {
+              SourceSceneSystem = new global::PLUME.Sample.Unity.ParticleSystemUpdate.Types.ExportedSystem();
             }
-            input.ReadMessage(SourceComponent);
+            input.ReadMessage(SourceSceneSystem);
             break;
           }
           case 42: {
@@ -930,6 +933,245 @@ namespace PLUME.Sample.Unity {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static partial class Types {
+      /// <summary>
+      /// The copy named &lt;component_guid> in the prefab Assets/PLUME/Generated/ParticleSystems/&lt;scene_guid>.prefab, both
+      /// GUIDs as in the scene's GUID registry
+      /// </summary>
+      [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+      public sealed partial class ExportedSystem : pb::IMessage<ExportedSystem>
+      #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          , pb::IBufferMessage
+      #endif
+      {
+        private static readonly pb::MessageParser<ExportedSystem> _parser = new pb::MessageParser<ExportedSystem>(() => new ExportedSystem());
+        private pb::UnknownFieldSet _unknownFields;
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static pb::MessageParser<ExportedSystem> Parser { get { return _parser; } }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static pbr::MessageDescriptor Descriptor {
+          get { return global::PLUME.Sample.Unity.ParticleSystemUpdate.Descriptor.NestedTypes[0]; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        pbr::MessageDescriptor pb::IMessage.Descriptor {
+          get { return Descriptor; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public ExportedSystem() {
+          OnConstruction();
+        }
+
+        partial void OnConstruction();
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public ExportedSystem(ExportedSystem other) : this() {
+          sceneGuid_ = other.sceneGuid_;
+          componentGuid_ = other.componentGuid_;
+          _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public ExportedSystem Clone() {
+          return new ExportedSystem(this);
+        }
+
+        /// <summary>Field number for the "scene_guid" field.</summary>
+        public const int SceneGuidFieldNumber = 1;
+        private string sceneGuid_ = "";
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public string SceneGuid {
+          get { return sceneGuid_; }
+          set {
+            sceneGuid_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+          }
+        }
+
+        /// <summary>Field number for the "component_guid" field.</summary>
+        public const int ComponentGuidFieldNumber = 2;
+        private string componentGuid_ = "";
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public string ComponentGuid {
+          get { return componentGuid_; }
+          set {
+            componentGuid_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+          }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override bool Equals(object other) {
+          return Equals(other as ExportedSystem);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public bool Equals(ExportedSystem other) {
+          if (ReferenceEquals(other, null)) {
+            return false;
+          }
+          if (ReferenceEquals(other, this)) {
+            return true;
+          }
+          if (SceneGuid != other.SceneGuid) return false;
+          if (ComponentGuid != other.ComponentGuid) return false;
+          return Equals(_unknownFields, other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override int GetHashCode() {
+          int hash = 1;
+          if (SceneGuid.Length != 0) hash ^= SceneGuid.GetHashCode();
+          if (ComponentGuid.Length != 0) hash ^= ComponentGuid.GetHashCode();
+          if (_unknownFields != null) {
+            hash ^= _unknownFields.GetHashCode();
+          }
+          return hash;
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override string ToString() {
+          return pb::JsonFormatter.ToDiagnosticString(this);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void WriteTo(pb::CodedOutputStream output) {
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          output.WriteRawMessage(this);
+        #else
+          if (SceneGuid.Length != 0) {
+            output.WriteRawTag(10);
+            output.WriteString(SceneGuid);
+          }
+          if (ComponentGuid.Length != 0) {
+            output.WriteRawTag(18);
+            output.WriteString(ComponentGuid);
+          }
+          if (_unknownFields != null) {
+            _unknownFields.WriteTo(output);
+          }
+        #endif
+        }
+
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+          if (SceneGuid.Length != 0) {
+            output.WriteRawTag(10);
+            output.WriteString(SceneGuid);
+          }
+          if (ComponentGuid.Length != 0) {
+            output.WriteRawTag(18);
+            output.WriteString(ComponentGuid);
+          }
+          if (_unknownFields != null) {
+            _unknownFields.WriteTo(ref output);
+          }
+        }
+        #endif
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize() {
+          int size = 0;
+          if (SceneGuid.Length != 0) {
+            size += 1 + pb::CodedOutputStream.ComputeStringSize(SceneGuid);
+          }
+          if (ComponentGuid.Length != 0) {
+            size += 1 + pb::CodedOutputStream.ComputeStringSize(ComponentGuid);
+          }
+          if (_unknownFields != null) {
+            size += _unknownFields.CalculateSize();
+          }
+          return size;
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void MergeFrom(ExportedSystem other) {
+          if (other == null) {
+            return;
+          }
+          if (other.SceneGuid.Length != 0) {
+            SceneGuid = other.SceneGuid;
+          }
+          if (other.ComponentGuid.Length != 0) {
+            ComponentGuid = other.ComponentGuid;
+          }
+          _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void MergeFrom(pb::CodedInputStream input) {
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          input.ReadRawMessage(this);
+        #else
+          uint tag;
+          while ((tag = input.ReadTag()) != 0) {
+          if ((tag & 7) == 4) {
+            // Abort on any end group tag.
+            return;
+          }
+          switch(tag) {
+              default:
+                _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+                break;
+              case 10: {
+                SceneGuid = input.ReadString();
+                break;
+              }
+              case 18: {
+                ComponentGuid = input.ReadString();
+                break;
+              }
+            }
+          }
+        #endif
+        }
+
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+          uint tag;
+          while ((tag = input.ReadTag()) != 0) {
+          if ((tag & 7) == 4) {
+            // Abort on any end group tag.
+            return;
+          }
+          switch(tag) {
+              default:
+                _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+                break;
+              case 10: {
+                SceneGuid = input.ReadString();
+                break;
+              }
+              case 18: {
+                ComponentGuid = input.ReadString();
+                break;
+              }
+            }
+          }
+        }
+        #endif
+
+      }
+
       [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
       public sealed partial class SubEmitters : pb::IMessage<SubEmitters>
       #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -945,7 +1187,7 @@ namespace PLUME.Sample.Unity {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public static pbr::MessageDescriptor Descriptor {
-          get { return global::PLUME.Sample.Unity.ParticleSystemUpdate.Descriptor.NestedTypes[0]; }
+          get { return global::PLUME.Sample.Unity.ParticleSystemUpdate.Descriptor.NestedTypes[1]; }
         }
 
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

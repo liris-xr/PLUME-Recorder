@@ -64,8 +64,7 @@ namespace PLUME.Core.Utils
         public static readonly GameObjectIdentifier NullGameObjectIdentifierPayload = new()
         {
             Guid = NullGuid,
-            TransformGuid = NullGuid,
-            Scene = NullSceneIdentifierPayload
+            TransformGuid = NullGuid
         };
 
         public static readonly ComponentIdentifier NullComponentIdentifierPayload = new()
@@ -154,17 +153,11 @@ namespace PLUME.Core.Utils
                 return NullGameObjectIdentifierPayload;
             }
 
-            // Rebuilt only if the GameObject moved to another scene.
-            var scene = GetSceneIdentifierPayload(go.SceneSafeRef);
             var cache = (IIdentifierPayloadCache<GameObjectIdentifier>)go;
-            if (cache.Payload != null && ReferenceEquals(cache.Payload.Scene, scene))
-                return cache.Payload;
-
-            return cache.Payload = new GameObjectIdentifier
+            return cache.Payload ??= new GameObjectIdentifier
             {
                 Guid = go.Identifier.Guid.ToString(),
-                TransformGuid = go.Identifier.TransformGuid.ToString(),
-                Scene = scene
+                TransformGuid = go.Identifier.TransformGuid.ToString()
             };
         }
 
@@ -178,9 +171,10 @@ namespace PLUME.Core.Utils
             var cache = (IIdentifierPayloadCache<SceneIdentifier>)sceneSafeRef;
             return cache.Payload ??= new SceneIdentifier
             {
-                Guid = sceneSafeRef.Identifier.Guid.ToString(),
-                AssetBundlePath = sceneSafeRef.Identifier.Path.ToString(),
-                Name = sceneSafeRef.Identifier.Name.ToString()
+                Guid = sceneSafeRef.Guid.ToString(),
+                AssetBundlePath = sceneSafeRef.Path,
+                Name = sceneSafeRef.Scene.name ?? "",
+                RuntimeId = sceneSafeRef.Scene.handle
             };
         }
 

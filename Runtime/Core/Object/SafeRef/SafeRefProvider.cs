@@ -33,6 +33,10 @@ namespace PLUME.Core.Object.SafeRef
         private readonly Dictionary<int, IObjectSafeRef> _cachedObjectRefs = new();
         private readonly Dictionary<int, SceneSafeRef> _cachedSceneRefs = new();
         private readonly Dictionary<int, SceneGuidRegistry> _cachedSceneRegistries = new();
+
+        // Per scene handle: whether the scene's objects get GUIDs derived from their registry GUIDs and the handle,
+        // as another loaded instance of the scene already uses the registry GUIDs.
+        private readonly Dictionary<int, bool> _derivesObjectGuids = new();
         private readonly List<int> _evictedInstanceIds = new();
         private int _evictionThreshold = MinEvictionThreshold;
 
@@ -49,7 +53,7 @@ namespace PLUME.Core.Object.SafeRef
             // Unique per scene asset, even for duplicated scenes sharing their registry GUID.
             var sceneGuid = ParseRegistryGuid(
                 SceneGuidResolver.Resolve(GetSceneGuidRegistry(scene).SceneGuid, SceneGuidResolver.GetSceneKey(scene)));
-            var sceneSafeRef = new SceneSafeRef(scene, sceneGuid, scene.path);
+            var sceneSafeRef = new SceneSafeRef(scene, sceneGuid, scene.path ?? "");
             _cachedSceneRefs[scene.handle] = sceneSafeRef;
             return sceneSafeRef;
         }
@@ -67,12 +71,7 @@ namespace PLUME.Core.Object.SafeRef
             if (!go.scene.IsValid())
                 return GameObjectSafeRef.Null;
 
-            var sceneGuidRegistry = GetSceneGuidRegistry(go.scene);
-            var transform = go.transform;
-            var goGuid = GetGuid(sceneGuidRegistry, go);
-            var transformGuid = GetGuid(sceneGuidRegistry, transform);
-            var sceneSafeRef = GetOrCreateSceneSafeRef(go.scene);
-            goRef = new GameObjectSafeRef(go, goGuid, transformGuid, sceneSafeRef);
+            goRef = new GameObjectSafeRef(go, GetGuid(go.scene, go), GetGuid(go.scene, go.transform));
             Cache(instanceId, goRef);
             return goRef;
         }
@@ -97,7 +96,7 @@ namespace PLUME.Core.Object.SafeRef
             // identity when Unity replaces it by a RectTransform (e.g. when a UI component is added).
             var guid = component is Transform
                 ? gameObjectRef.Identifier.TransformGuid
-                : GetGuid(GetSceneGuidRegistry(go.scene), component);
+                : GetGuid(go.scene, component);
             componentSafeRef = (IComponentSafeRef<TC>)CreateComponentSafeRef(component, guid, gameObjectRef);
             Cache(instanceId, componentSafeRef);
             return componentSafeRef;
@@ -132,12 +131,36 @@ namespace PLUME.Core.Object.SafeRef
             _cachedObjectRefs.Clear();
             _cachedSceneRefs.Clear();
             _cachedSceneRegistries.Clear();
+            _derivesObjectGuids.Clear();
             _evictionThreshold = MinEvictionThreshold;
         }
 
-        private static Guid GetGuid(SceneGuidRegistry sceneGuidRegistry, UnityObject obj)
+        private Guid GetGuid(Scene scene, UnityObject obj)
         {
-            return sceneGuidRegistry.TryGetEntry(obj, out var entry) ? ParseRegistryGuid(entry.guid) : Guid.NewRandom();
+            if (!GetSceneGuidRegistry(scene).TryGetEntry(obj, out var entry))
+                return Guid.NewRandom();
+
+            return ParseRegistryGuid(DerivesObjectGuids(scene)
+                ? SceneGuidResolver.DeriveGuid(entry.guid, scene.handle.ToString())
+                : entry.guid);
+        }
+
+        // Decided once per scene instance, when its first object is identified (at the latest when it loads).
+        private bool DerivesObjectGuids(Scene scene)
+        {
+            if (_derivesObjectGuids.TryGetValue(scene.handle, out var derives))
+                return derives;
+
+            var registryGuid = GetSceneGuidRegistry(scene).SceneGuid;
+            for (var i = 0; i < SceneManager.sceneCount && !derives; i++)
+            {
+                var other = SceneManager.GetSceneAt(i);
+                derives = other.handle != scene.handle && other.isLoaded &&
+                          GetSceneGuidRegistry(other).SceneGuid == registryGuid;
+            }
+
+            _derivesObjectGuids[scene.handle] = derives;
+            return derives;
         }
 
         /// <summary>

@@ -1,6 +1,7 @@
 using System;
 using PLUME.Core.Hooks;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.Scripting;
 
 namespace PLUME.Base.Hooks
@@ -68,10 +69,9 @@ namespace PLUME.Base.Hooks
                 return;
             }
 
-            var previousParent = t.parent;
+            var (previousParent, previousScene) = (t.parent, t.gameObject.scene);
             t.SetParent(parent);
-            if (parent != previousParent)
-                NotifyParentChanged(t, parent);
+            NotifyReparented(t, previousParent, previousScene);
         }
 
         public static void SetParentAndNotify(Transform t, Transform parent, bool worldPositionStays)
@@ -82,10 +82,9 @@ namespace PLUME.Base.Hooks
                 return;
             }
 
-            var previousParent = t.parent;
+            var (previousParent, previousScene) = (t.parent, t.gameObject.scene);
             t.SetParent(parent, worldPositionStays);
-            if (parent != previousParent)
-                NotifyParentChanged(t, parent);
+            NotifyReparented(t, previousParent, previousScene);
         }
 
         public static void SetParentPropertyAndNotify(Transform t, Transform parent)
@@ -96,10 +95,22 @@ namespace PLUME.Base.Hooks
                 return;
             }
 
-            var previousParent = t.parent;
+            var (previousParent, previousScene) = (t.parent, t.gameObject.scene);
             t.parent = parent;
-            if (parent != previousParent)
-                NotifyParentChanged(t, parent);
+            NotifyReparented(t, previousParent, previousScene);
+        }
+
+        // A parent in another scene moves the object to that scene.
+        private static void NotifyReparented(Transform t, Transform previousParent, Scene previousScene)
+        {
+            if (t.parent == previousParent)
+                return;
+
+            NotifyParentChanged(t, t.parent);
+
+            var scene = t.gameObject.scene;
+            if (scene != previousScene)
+                SceneManagerHooks.NotifyGameObjectMovedToScene(t.gameObject, previousScene, scene);
         }
 
         public static void SetSiblingIndexAndNotify(Transform t, int siblingIdx)

@@ -25,30 +25,33 @@ namespace PLUME.Sample.Unity {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CiRwbHVtZS9zYW1wbGUvdW5pdHkvaWRlbnRpZmllcnMucHJvdG8SEnBsdW1l",
-            "LnNhbXBsZS51bml0eSKMAQoUR2FtZU9iamVjdElkZW50aWZpZXISEgoEZ3Vp",
-            "ZBgBIAEoCVIEZ3VpZBIlCg50cmFuc2Zvcm1fZ3VpZBgCIAEoCVINdHJhbnNm",
-            "b3JtR3VpZBI5CgVzY2VuZRgDIAEoCzIjLnBsdW1lLnNhbXBsZS51bml0eS5T",
-            "Y2VuZUlkZW50aWZpZXJSBXNjZW5lInQKE0NvbXBvbmVudElkZW50aWZpZXIS",
-            "EgoEZ3VpZBgBIAEoCVIEZ3VpZBJJCgtnYW1lX29iamVjdBgCIAEoCzIoLnBs",
-            "dW1lLnNhbXBsZS51bml0eS5HYW1lT2JqZWN0SWRlbnRpZmllclIKZ2FtZU9i",
-            "amVjdCJRCg9Bc3NldElkZW50aWZpZXISEgoEZ3VpZBgBIAEoCVIEZ3VpZBIq",
-            "ChFhc3NldF9idW5kbGVfcGF0aBgCIAEoCVIPYXNzZXRCdW5kbGVQYXRoImUK",
-            "D1NjZW5lSWRlbnRpZmllchISCgRndWlkGAEgASgJUgRndWlkEhIKBG5hbWUY",
-            "AiABKAlSBG5hbWUSKgoRYXNzZXRfYnVuZGxlX3BhdGgYAyABKAlSD2Fzc2V0",
-            "QnVuZGxlUGF0aEIVqgISUExVTUUuU2FtcGxlLlVuaXR5YgZwcm90bzM="));
+            "LnNhbXBsZS51bml0eSJXChRHYW1lT2JqZWN0SWRlbnRpZmllchISCgRndWlk",
+            "GAEgASgJUgRndWlkEiUKDnRyYW5zZm9ybV9ndWlkGAIgASgJUg10cmFuc2Zv",
+            "cm1HdWlkSgQIAxAEInQKE0NvbXBvbmVudElkZW50aWZpZXISEgoEZ3VpZBgB",
+            "IAEoCVIEZ3VpZBJJCgtnYW1lX29iamVjdBgCIAEoCzIoLnBsdW1lLnNhbXBs",
+            "ZS51bml0eS5HYW1lT2JqZWN0SWRlbnRpZmllclIKZ2FtZU9iamVjdCJRCg9B",
+            "c3NldElkZW50aWZpZXISEgoEZ3VpZBgBIAEoCVIEZ3VpZBIqChFhc3NldF9i",
+            "dW5kbGVfcGF0aBgCIAEoCVIPYXNzZXRCdW5kbGVQYXRoIoQBCg9TY2VuZUlk",
+            "ZW50aWZpZXISEgoEZ3VpZBgBIAEoCVIEZ3VpZBISCgRuYW1lGAIgASgJUgRu",
+            "YW1lEioKEWFzc2V0X2J1bmRsZV9wYXRoGAMgASgJUg9hc3NldEJ1bmRsZVBh",
+            "dGgSHQoKcnVudGltZV9pZBgEIAEoBVIJcnVudGltZUlkQhWqAhJQTFVNRS5T",
+            "YW1wbGUuVW5pdHliBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.GameObjectIdentifier), global::PLUME.Sample.Unity.GameObjectIdentifier.Parser, new[]{ "Guid", "TransformGuid", "Scene" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.GameObjectIdentifier), global::PLUME.Sample.Unity.GameObjectIdentifier.Parser, new[]{ "Guid", "TransformGuid" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.ComponentIdentifier), global::PLUME.Sample.Unity.ComponentIdentifier.Parser, new[]{ "Guid", "GameObject" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AssetIdentifier), global::PLUME.Sample.Unity.AssetIdentifier.Parser, new[]{ "Guid", "AssetBundlePath" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.SceneIdentifier), global::PLUME.Sample.Unity.SceneIdentifier.Parser, new[]{ "Guid", "Name", "AssetBundlePath" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.SceneIdentifier), global::PLUME.Sample.Unity.SceneIdentifier.Parser, new[]{ "Guid", "Name", "AssetBundlePath", "RuntimeId" }, null, null, null, null)
           }));
     }
     #endregion
 
   }
   #region Messages
+  /// <summary>
+  /// The scene of a game object is not part of its identity, as it moves between scenes: see GameObjectUpdate.scene.
+  /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class GameObjectIdentifier : pb::IMessage<GameObjectIdentifier>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -86,7 +89,6 @@ namespace PLUME.Sample.Unity {
     public GameObjectIdentifier(GameObjectIdentifier other) : this() {
       guid_ = other.guid_;
       transformGuid_ = other.transformGuid_;
-      scene_ = other.scene_ != null ? other.scene_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -120,18 +122,6 @@ namespace PLUME.Sample.Unity {
       }
     }
 
-    /// <summary>Field number for the "scene" field.</summary>
-    public const int SceneFieldNumber = 3;
-    private global::PLUME.Sample.Unity.SceneIdentifier scene_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public global::PLUME.Sample.Unity.SceneIdentifier Scene {
-      get { return scene_; }
-      set {
-        scene_ = value;
-      }
-    }
-
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -149,7 +139,6 @@ namespace PLUME.Sample.Unity {
       }
       if (Guid != other.Guid) return false;
       if (TransformGuid != other.TransformGuid) return false;
-      if (!object.Equals(Scene, other.Scene)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -159,7 +148,6 @@ namespace PLUME.Sample.Unity {
       int hash = 1;
       if (Guid.Length != 0) hash ^= Guid.GetHashCode();
       if (TransformGuid.Length != 0) hash ^= TransformGuid.GetHashCode();
-      if (scene_ != null) hash ^= Scene.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -186,10 +174,6 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(18);
         output.WriteString(TransformGuid);
       }
-      if (scene_ != null) {
-        output.WriteRawTag(26);
-        output.WriteMessage(Scene);
-      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -208,10 +192,6 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(18);
         output.WriteString(TransformGuid);
       }
-      if (scene_ != null) {
-        output.WriteRawTag(26);
-        output.WriteMessage(Scene);
-      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -227,9 +207,6 @@ namespace PLUME.Sample.Unity {
       }
       if (TransformGuid.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(TransformGuid);
-      }
-      if (scene_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Scene);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -248,12 +225,6 @@ namespace PLUME.Sample.Unity {
       }
       if (other.TransformGuid.Length != 0) {
         TransformGuid = other.TransformGuid;
-      }
-      if (other.scene_ != null) {
-        if (scene_ == null) {
-          Scene = new global::PLUME.Sample.Unity.SceneIdentifier();
-        }
-        Scene.MergeFrom(other.Scene);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -282,13 +253,6 @@ namespace PLUME.Sample.Unity {
             TransformGuid = input.ReadString();
             break;
           }
-          case 26: {
-            if (scene_ == null) {
-              Scene = new global::PLUME.Sample.Unity.SceneIdentifier();
-            }
-            input.ReadMessage(Scene);
-            break;
-          }
         }
       }
     #endif
@@ -314,13 +278,6 @@ namespace PLUME.Sample.Unity {
           }
           case 18: {
             TransformGuid = input.ReadString();
-            break;
-          }
-          case 26: {
-            if (scene_ == null) {
-              Scene = new global::PLUME.Sample.Unity.SceneIdentifier();
-            }
-            input.ReadMessage(Scene);
             break;
           }
         }
@@ -847,6 +804,7 @@ namespace PLUME.Sample.Unity {
       guid_ = other.guid_;
       name_ = other.name_;
       assetBundlePath_ = other.assetBundlePath_;
+      runtimeId_ = other.runtimeId_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -859,6 +817,9 @@ namespace PLUME.Sample.Unity {
     /// <summary>Field number for the "guid" field.</summary>
     public const int GuidFieldNumber = 1;
     private string guid_ = "";
+    /// <summary>
+    /// The scene asset, the same in every record (e.g. to compare trials)
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Guid {
@@ -892,6 +853,21 @@ namespace PLUME.Sample.Unity {
       }
     }
 
+    /// <summary>Field number for the "runtime_id" field.</summary>
+    public const int RuntimeIdFieldNumber = 4;
+    private int runtimeId_;
+    /// <summary>
+    /// The loaded instance of the scene in this record: a scene reloaded, or loaded twice, has a new one
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int RuntimeId {
+      get { return runtimeId_; }
+      set {
+        runtimeId_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -910,6 +886,7 @@ namespace PLUME.Sample.Unity {
       if (Guid != other.Guid) return false;
       if (Name != other.Name) return false;
       if (AssetBundlePath != other.AssetBundlePath) return false;
+      if (RuntimeId != other.RuntimeId) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -920,6 +897,7 @@ namespace PLUME.Sample.Unity {
       if (Guid.Length != 0) hash ^= Guid.GetHashCode();
       if (Name.Length != 0) hash ^= Name.GetHashCode();
       if (AssetBundlePath.Length != 0) hash ^= AssetBundlePath.GetHashCode();
+      if (RuntimeId != 0) hash ^= RuntimeId.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -950,6 +928,10 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(26);
         output.WriteString(AssetBundlePath);
       }
+      if (RuntimeId != 0) {
+        output.WriteRawTag(32);
+        output.WriteInt32(RuntimeId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -972,6 +954,10 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(26);
         output.WriteString(AssetBundlePath);
       }
+      if (RuntimeId != 0) {
+        output.WriteRawTag(32);
+        output.WriteInt32(RuntimeId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -990,6 +976,9 @@ namespace PLUME.Sample.Unity {
       }
       if (AssetBundlePath.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(AssetBundlePath);
+      }
+      if (RuntimeId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(RuntimeId);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1011,6 +1000,9 @@ namespace PLUME.Sample.Unity {
       }
       if (other.AssetBundlePath.Length != 0) {
         AssetBundlePath = other.AssetBundlePath;
+      }
+      if (other.RuntimeId != 0) {
+        RuntimeId = other.RuntimeId;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1043,6 +1035,10 @@ namespace PLUME.Sample.Unity {
             AssetBundlePath = input.ReadString();
             break;
           }
+          case 32: {
+            RuntimeId = input.ReadInt32();
+            break;
+          }
         }
       }
     #endif
@@ -1072,6 +1068,10 @@ namespace PLUME.Sample.Unity {
           }
           case 26: {
             AssetBundlePath = input.ReadString();
+            break;
+          }
+          case 32: {
+            RuntimeId = input.ReadInt32();
             break;
           }
         }

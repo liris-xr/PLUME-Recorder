@@ -109,6 +109,12 @@ namespace Tests.HooksFixture
             Object.InstantiateAsync(original, count);
 #endif
 
+        public static void MoveToScene(GameObject go, Scene scene) => SceneManager.MoveGameObjectToScene(go, scene);
+
+        public static void KeepAcrossScenes(Object obj) => Object.DontDestroyOnLoad(obj);
+
+        public static void SetParent(Transform t, Transform parent) => t.SetParent(parent);
+
         public static void AddComponents(GameObject go)
         {
             go.AddComponent<BoxCollider>();

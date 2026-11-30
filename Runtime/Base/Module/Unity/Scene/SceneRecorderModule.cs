@@ -3,11 +3,13 @@ using System.Linq;
 using PLUME.Core;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
+using PLUME.Core.Scripts;
 using PLUME.Core.Utils;
 using PLUME.Sample.Unity;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Scripting;
+using UnityRuntimeGuid;
 using LoadSceneMode = UnityEngine.SceneManagement.LoadSceneMode;
 
 namespace PLUME.Base.Module.Unity.Scene
@@ -47,10 +49,7 @@ namespace PLUME.Base.Module.Unity.Scene
                 var scene = SceneManager.GetSceneAt(sceneIdx);
                 var loadMode = SceneManager.sceneCount > 1 ? LoadSceneMode.Additive : LoadSceneMode.Single;
                 if (scene.isLoaded)
-                {
-                    RecordLoadScene(scene, loadMode, ctx);
-                    OnLoadScene(scene, SceneManager.sceneCount > 1 ? LoadSceneMode.Additive : LoadSceneMode.Single, ctx);
-                }
+                    OnLoadScene(scene, loadMode, ctx);
             }
 
             RecordChangeActiveScene(SceneManager.GetActiveScene(), ctx);
@@ -163,8 +162,8 @@ namespace PLUME.Base.Module.Unity.Scene
             if (SceneManager.GetActiveScene() == _lastActiveScene)
                 return;
 
-            RecordChangeActiveScene(SceneManager.GetActiveScene(), ctx);
-            _lastActiveScene = scene;
+            _lastActiveScene = SceneManager.GetActiveScene();
+            RecordChangeActiveScene(_lastActiveScene.Value, ctx);
         }
 
         private void OnChangeActiveScene(UnityEngine.SceneManagement.Scene oldActive,
@@ -196,13 +195,18 @@ namespace PLUME.Base.Module.Unity.Scene
             _loadSceneSamples.Add(loadSceneSample);
 
             var gameObjects = Object.FindObjectsByType<UnityEngine.GameObject>(FindObjectsInactive.Include,
-                FindObjectsSortMode.None).Where(go => go.scene == scene);
+                FindObjectsSortMode.None).Where(go => go.scene == scene && !IsRecorderObject(go));
 
             foreach (var go in gameObjects)
             {
                 ctx.StartRecordingGameObjectInternal(go);
             }
         }
+
+        // The recorder's own objects: its scene objects (GUID registry), and the ones it creates while recording.
+        private bool IsRecorderObject(UnityEngine.GameObject go) =>
+            go == _dontDestroyOnLoadHandle || go.TryGetComponent<SceneGuidRegistry>(out _) ||
+            go.TryGetComponent<ApplicationPauseDetector>(out _);
 
         private void RecordUnloadScene(UnityEngine.SceneManagement.Scene scene, RecorderContext ctx)
         {

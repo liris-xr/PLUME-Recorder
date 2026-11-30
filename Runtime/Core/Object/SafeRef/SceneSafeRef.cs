@@ -1,17 +1,20 @@
-﻿using PLUME.Sample.ProtoBurst.Unity;
-using Unity.Collections;
-using UnityEngine.SceneManagement;
+﻿using UnityEngine.SceneManagement;
 
 namespace PLUME.Core.Object.SafeRef
 {
+    /// <summary>A loaded instance of a scene: a scene reloaded, or loaded twice, is another instance.</summary>
     public class SceneSafeRef : IIdentifierPayloadCache<PLUME.Sample.Unity.SceneIdentifier>
     {
-        public static readonly SceneSafeRef Null = new();
+        public static readonly SceneSafeRef Null = new(default, Guid.Null, "");
 
         public Scene Scene { get; }
-        public SceneIdentifier Identifier { get; }
 
-        public bool IsNull => Identifier.Equals(SceneIdentifier.Null);
+        /// <summary>The scene asset's GUID, the same for each of its instances.</summary>
+        public Guid Guid { get; }
+
+        public string Path { get; }
+
+        public bool IsNull => ReferenceEquals(this, Null);
 
         private PLUME.Sample.Unity.SceneIdentifier _payload;
 
@@ -21,36 +24,17 @@ namespace PLUME.Core.Object.SafeRef
             set => _payload = value;
         }
 
-        internal SceneSafeRef()
-        {
-            Scene = default;
-            Identifier = SceneIdentifier.Null;
-        }
-        
-        internal SceneSafeRef(Scene scene, Guid guid, FixedString512Bytes path)
+        internal SceneSafeRef(Scene scene, Guid guid, string path)
         {
             Scene = scene;
-            Identifier = new SceneIdentifier(guid, scene.name ?? "", path);
+            Guid = guid;
+            Path = path;
         }
 
-        public bool Equals(SceneSafeRef other)
-        {
-            if (ReferenceEquals(null, other)) return false;
-            if (ReferenceEquals(this, other)) return true;
-            return Identifier.Equals(other.Identifier);
-        }
+        public bool Equals(SceneSafeRef other) => other != null && Scene.handle == other.Scene.handle;
 
-        public override bool Equals(object obj)
-        {
-            if (ReferenceEquals(null, obj)) return false;
-            if (ReferenceEquals(this, obj)) return true;
-            if (obj.GetType() != GetType()) return false;
-            return Equals((SceneSafeRef)obj);
-        }
+        public override bool Equals(object obj) => obj is SceneSafeRef other && Equals(other);
 
-        public override int GetHashCode()
-        {
-            return Identifier.GetHashCode();
-        }
+        public override int GetHashCode() => Scene.handle;
     }
 }

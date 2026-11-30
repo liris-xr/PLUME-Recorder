@@ -147,12 +147,13 @@ namespace PLUME.Base.Module.Unity.Input
                 _ => throw new ArgumentOutOfRangeException()
             };
 
+            if (context.action.type == InputActionType.Button)
+                sample.Button = ReadButtonState(context.control);
+
             // Read with the value's own type, which does not box it.
             var valueType = context.valueType;
 
-            if (context.action.type == InputActionType.Button)
-                sample.Button = ReadButtonValue(context, valueType);
-            else if (valueType == typeof(float))
+            if (valueType == typeof(float))
                 sample.Float = context.ReadValue<float>();
             else if (valueType == typeof(Vector2))
                 sample.Vector2 = context.ReadValue<Vector2>().ToPayload();
@@ -172,26 +173,14 @@ namespace PLUME.Base.Module.Unity.Input
             return sample;
         }
 
-        // A button can be bound to a control of any type (e.g. a stick), which then actuates it by its magnitude: only
-        // float values can be read as a button.
-        private static ButtonValue ReadButtonValue(InputAction.CallbackContext context, Type valueType)
+        // A button can be bound to a control of any type (e.g. a stick), which then actuates it by its magnitude.
+        private static ButtonState ReadButtonState(InputControl control)
         {
-            var threshold = context.control is ButtonControl button
+            var pressPoint = control is ButtonControl button
                 ? button.pressPointOrDefault
                 : InputSystem.settings.defaultButtonPressPoint;
 
-            if (valueType == typeof(float))
-            {
-                return new ButtonValue
-                {
-                    Float = context.ReadValue<float>(),
-                    Boolean = context.ReadValueAsButton(),
-                    Threshold = threshold
-                };
-            }
-
-            var magnitude = context.control.magnitude;
-            return new ButtonValue { Float = magnitude, Boolean = magnitude >= threshold, Threshold = threshold };
+            return new ButtonState { Pressed = control.IsActuated(pressPoint), PressPoint = pressPoint };
         }
 
         // A value of a type that the sample does not represent (e.g. an XR pose), stored as its memory bytes, which

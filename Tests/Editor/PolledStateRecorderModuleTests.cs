@@ -6,6 +6,9 @@ using PLUME.Base.Module.Unity.Renderer.SpriteRenderer;
 #if PHYSICS_ENABLED
 using PLUME.Base.Module.Unity.Colliders;
 #endif
+#if PARTICLE_SYSTEM_ENABLED
+using PLUME.Base.Module.Unity.Particles;
+#endif
 using PLUME.Base.Module.Unity.UI.Graphics.Text;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
@@ -97,6 +100,26 @@ namespace Tests.Editor
 
             Assert.That(RunFrame(), Is.Zero);
         }
+
+#if PARTICLE_SYSTEM_ENABLED
+        [Test]
+        public void ParticleSystemPlayAndPause_AreRecorded()
+        {
+            var system = Record<ParticleSystem>(new ParticleSystemRecorderModule());
+            system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            Assert.That(RunFrame(), Is.GreaterThan(0), "Creation should be recorded.");
+            Assert.That(RunFrame(), Is.Zero);
+
+            system.Play();
+            Assert.That(RunFrame(), Is.GreaterThan(0), "Play should be recorded.");
+            Assert.That(RunFrame(), Is.Zero, "A playing system records nothing.");
+
+            system.Pause();
+            Assert.That(RunFrame(), Is.GreaterThan(0), "Pause should be recorded.");
+            Assert.That(RunFrame(), Is.Zero);
+        }
+#endif
 
 #if PHYSICS_ENABLED
         [Test]

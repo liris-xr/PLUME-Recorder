@@ -35,6 +35,12 @@ namespace PLUME.Base.Module.LSL
         private SampleTypeUrl _streamSampleType;
 
         private readonly List<BufferedInlet> _resolvedStreams = new();
+
+        // Streams no longer resolved, closed by the recorder thread, the only one pulling from them.
+        private readonly List<BufferedInlet> _forgottenStreams = new();
+
+        // A restarted source keeps its stream ID.
+        private readonly Dictionary<string, uint> _streamIdsBySourceId = new();
         private Thread _streamResolverThread;
         private Thread _streamRecorderThread;
 
@@ -105,65 +111,78 @@ namespace PLUME.Base.Module.LSL
         protected override void OnStopRecording(RecorderContext ctx)
         {
             base.OnStopRecording(ctx);
-            // Threads are null when OnStartRecording failed before starting them.
+            // Threads are null when OnStartRecording failed before starting them. The recorder thread pulls the
+            // samples left before exiting.
             _streamResolverThread?.Join();
             _streamResolverThread = null;
-
-            lock (_resolvedStreams)
-            {
-                foreach (var resolvedStream in _resolvedStreams)
-                {
-                    resolvedStream.Close();
-                }
-
-                _resolvedStreams.Clear();
-            }
-
             _streamRecorderThread?.Join();
             _streamRecorderThread = null;
 
-            lock (_resolvedStreams)
-            {
-                _resolvedStreams.Clear();
-            }
+            foreach (var stream in _resolvedStreams.Concat(_forgottenStreams))
+                stream.Close();
+
+            _resolvedStreams.Clear();
+            _forgottenStreams.Clear();
+            _streamIdsBySourceId.Clear();
         }
 
         private void LslStreamRecorderLoop(RecorderContext ctx)
         {
             Profiler.BeginThreadProfiling("PLUME", "LslRecorderModule.StreamRecorder");
 
-            while (ctx.IsRecording)
+            var streams = new List<BufferedInlet>();
+            bool recording;
+
+            do
             {
+                // Read before pulling: the last pass pulls everything received before the recording stopped.
+                recording = ctx.IsRecording;
+
                 lock (_resolvedStreams)
                 {
-                    foreach (var stream in _resolvedStreams)
-                    {
-                        // Samples that fail to be recorded are lost, but the thread must survive to record the rest.
-                        try
-                        {
-                            int nPulledSamples;
+                    foreach (var forgottenStream in _forgottenStreams)
+                        forgottenStream.Close();
 
-                            do
-                            {
-                                nPulledSamples = stream.PullChunk();
-
-                                if (nPulledSamples > 0)
-                                {
-                                    RecordStreamSampleChunk(stream, nPulledSamples, stream.GetDataBuffer(),
-                                        stream.GetTimestampBuffer(), ctx);
-                                }
-                            } while (nPulledSamples != 0);
-                        }
-                        catch (Exception e)
-                        {
-                            ErrorReporter.Report($"{nameof(LslRecorderModule)}.{nameof(LslStreamRecorderLoop)}",
-                                $"Failed to record samples of LSL stream {stream.Name}. They are lost, recording continues.", e);
-                        }
-                    }
+                    _forgottenStreams.Clear();
+                    streams.Clear();
+                    streams.AddRange(_resolvedStreams);
                 }
-            }
+
+                var pulledAny = false;
+                foreach (var stream in streams)
+                    pulledAny |= PullStream(stream, ctx);
+
+                // Nothing received: the inlets buffer the samples meanwhile.
+                if (!pulledAny && recording)
+                    Thread.Sleep(1);
+            } while (recording);
 
             Profiler.EndThreadProfiling();
+        }
+
+        // Whether samples were pulled. Samples that fail to be recorded are lost, but the thread must survive to
+        // record the rest.
+        private bool PullStream(BufferedInlet stream, RecorderContext ctx)
+        {
+            var pulledAny = false;
+
+            try
+            {
+                int nPulledSamples;
+                while ((nPulledSamples = stream.PullChunk()) > 0)
+                {
+                    pulledAny = true;
+                    RecordStreamSampleChunk(stream, nPulledSamples, stream.GetDataBuffer(),
+                        stream.GetTimestampBuffer(), ctx);
+                }
+            }
+            catch (Exception e)
+            {
+                ErrorReporter.Report($"{nameof(LslRecorderModule)}.{nameof(LslStreamRecorderLoop)}",
+                    $"Failed to record samples of LSL stream {stream.Name}. They are lost, recording continues.", e);
+            }
+
+            return pulledAny;
         }
 
         private void LslStreamResolverLoop(RecorderContext ctx)
@@ -220,7 +239,13 @@ namespace PLUME.Base.Module.LSL
                             BufferedInlet bufferedInlet = null;
                             try
                             {
-                                bufferedInlet = CreateBufferedInlet(channelFormat, streamInfo, nextLslStreamId++);
+                                if (string.IsNullOrEmpty(streamSourceId) ||
+                                    !_streamIdsBySourceId.TryGetValue(streamSourceId, out var streamId))
+                                    streamId = nextLslStreamId++;
+
+                                bufferedInlet = CreateBufferedInlet(channelFormat, streamInfo, streamId);
+                                if (!string.IsNullOrEmpty(streamSourceId))
+                                    _streamIdsBySourceId[streamSourceId] = streamId;
 
                                 Logger.Log($"Resolved new stream {streamName} with UID {streamUid} and source ID {streamSourceId}");
                                 RecordOpenStream(bufferedInlet, ctx);
@@ -247,15 +272,11 @@ namespace PLUME.Base.Module.LSL
                             lock (_resolvedStreams)
                             {
                                 if (!string.IsNullOrEmpty(sourceId) &&
-                                    _resolvedStreams.FirstOrDefault(s => s.Uid != uid && s.SourceId == sourceId) != null)
-                                {
+                                    _resolvedStreams.Any(s => s.Uid != uid && s.SourceId == sourceId))
                                     continue;
-                                }
 
-                                lock (_resolvedStreams)
-                                {
-                                    _resolvedStreams.Remove(forgottenStream);
-                                }
+                                _resolvedStreams.Remove(forgottenStream);
+                                _forgottenStreams.Add(forgottenStream);
                             }
 
                             Logger.Log($"Lost stream {name} with UID {uid} and source ID {sourceId}.");
@@ -331,9 +352,10 @@ namespace PLUME.Base.Module.LSL
             double[] sampleTimestamps,
             RecorderContext ctx)
         {
+            var timeCorrection = inlet.TimeCorrection();
+
             for (var i = 0; i < nSamples; i++)
             {
-                var timeCorrection = inlet.TimeCorrection();
                 var sampleTimestamp = sampleTimestamps[i];
 
                 // LSL timestamp corrected using the NTP protocol. Precision of these estimates should be below 1 ms.

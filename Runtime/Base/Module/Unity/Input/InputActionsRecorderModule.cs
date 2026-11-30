@@ -147,7 +147,7 @@ namespace PLUME.Base.Module.Unity.Input
             };
 
             if (context.action.type == InputActionType.Button)
-                sample.Button = ReadButtonState(context.control);
+                sample.Button = ReadButtonState(context);
 
             // Read with the value's own type, which does not box it.
             var valueType = context.valueType;
@@ -172,14 +172,14 @@ namespace PLUME.Base.Module.Unity.Input
             return sample;
         }
 
-        // A button can be bound to a control of any type (e.g. a stick), which then actuates it by its magnitude.
-        private static ButtonState ReadButtonState(InputControl control)
+        // The press point that InputAction.IsPressed uses, which Unity updates before calling back.
+        private static ButtonState ReadButtonState(InputAction.CallbackContext context)
         {
-            var pressPoint = control is ButtonControl button
+            var pressPoint = context.control is ButtonControl button
                 ? button.pressPointOrDefault
                 : InputSystem.settings.defaultButtonPressPoint;
 
-            return new ButtonState { Pressed = control.IsActuated(pressPoint), PressPoint = pressPoint };
+            return new ButtonState { Pressed = context.action.IsPressed(), PressPoint = pressPoint };
         }
 
         private static unsafe RawValue ReadRawValue(InputAction.CallbackContext context, RawValueLayout layout)

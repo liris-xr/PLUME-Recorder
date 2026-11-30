@@ -58,35 +58,35 @@ namespace PLUME.Base.Module.Unity.HDRP
             AffectsTransparency = projector.affectsTransparency
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (StateDiff.Changed(has, p.Material, c.Material))
+            if (StateDiff.Take(full, ref r.Material, c.Material))
                 sample.Get().Material = GetAssetIdentifierPayload(c.Material);
-            if (StateDiff.Changed(has, p.Size, c.Size))
+            if (StateDiff.Take(full, ref r.Size, c.Size))
                 sample.Get().Size = c.Size.ToPayload();
-            if (StateDiff.Changed(has, p.Pivot, c.Pivot))
+            if (StateDiff.Take(full, ref r.Pivot, c.Pivot))
                 sample.Get().Pivot = c.Pivot.ToPayload();
-            if (StateDiff.Changed(has, p.UvScale, c.UvScale))
+            if (StateDiff.Take(full, ref r.UvScale, c.UvScale))
                 sample.Get().UvScale = c.UvScale.ToPayload();
-            if (StateDiff.Changed(has, p.UvBias, c.UvBias))
+            if (StateDiff.Take(full, ref r.UvBias, c.UvBias))
                 sample.Get().UvBias = c.UvBias.ToPayload();
-            if (StateDiff.Changed(has, p.FadeFactor, c.FadeFactor))
+            if (StateDiff.Take(full, ref r.FadeFactor, c.FadeFactor))
                 sample.Get().FadeFactor = c.FadeFactor;
-            if (StateDiff.Changed(has, p.DrawDistance, c.DrawDistance))
+            if (StateDiff.Take(full, ref r.DrawDistance, c.DrawDistance))
                 sample.Get().DrawDistance = c.DrawDistance;
-            if (StateDiff.Changed(has, p.FadeScale, c.FadeScale))
+            if (StateDiff.Take(full, ref r.FadeScale, c.FadeScale))
                 sample.Get().FadeScale = c.FadeScale;
-            if (StateDiff.Changed(has, p.StartAngleFade, c.StartAngleFade))
+            if (StateDiff.Take(full, ref r.StartAngleFade, c.StartAngleFade))
                 sample.Get().StartAngleFade = c.StartAngleFade;
-            if (StateDiff.Changed(has, p.EndAngleFade, c.EndAngleFade))
+            if (StateDiff.Take(full, ref r.EndAngleFade, c.EndAngleFade))
                 sample.Get().EndAngleFade = c.EndAngleFade;
-            if (!has || p.DecalLayerMask != c.DecalLayerMask)
+            if (StateDiff.Take(full, ref r.DecalLayerMask, c.DecalLayerMask))
                 sample.Get().DecalLayerMask = c.DecalLayerMask;
-            if (StateDiff.Changed(has, (int)p.ScaleMode, (int)c.ScaleMode))
+            if (StateDiff.Take(full, ref r.ScaleMode, c.ScaleMode))
                 sample.Get().ScaleMode = c.ScaleMode.ToPayload();
-            if (StateDiff.Changed(has, p.AffectsTransparency, c.AffectsTransparency))
+            if (StateDiff.Take(full, ref r.AffectsTransparency, c.AffectsTransparency))
                 sample.Get().AffectsTransparency = c.AffectsTransparency;
         }
     }

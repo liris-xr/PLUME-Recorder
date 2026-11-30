@@ -34,17 +34,17 @@ namespace PLUME.Base.Module.Unity.UI.Group
             IgnoreParentGroups = group.ignoreParentGroups
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (StateDiff.Changed(has, p.Alpha, c.Alpha))
+            if (StateDiff.Take(full, ref r.Alpha, c.Alpha))
                 sample.Get().Alpha = c.Alpha;
-            if (StateDiff.Changed(has, p.Interactable, c.Interactable))
+            if (StateDiff.Take(full, ref r.Interactable, c.Interactable))
                 sample.Get().Interactable = c.Interactable;
-            if (StateDiff.Changed(has, p.BlocksRaycasts, c.BlocksRaycasts))
+            if (StateDiff.Take(full, ref r.BlocksRaycasts, c.BlocksRaycasts))
                 sample.Get().BlocksRaycasts = c.BlocksRaycasts;
-            if (StateDiff.Changed(has, p.IgnoreParentGroups, c.IgnoreParentGroups))
+            if (StateDiff.Take(full, ref r.IgnoreParentGroups, c.IgnoreParentGroups))
                 sample.Get().IgnoreParentGroups = c.IgnoreParentGroups;
         }
     }

@@ -60,25 +60,25 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
             return state;
         }
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Text, c.Text))
+            if (StateDiff.Take(full, ref r.Text, c.Text))
                 sample.Get().Text = c.Text ?? "";
-            if (StateDiff.Changed(has, p.IsFocused, c.IsFocused))
+            if (StateDiff.Take(full, ref r.IsFocused, c.IsFocused))
                 sample.Get().IsFocused = c.IsFocused;
-            if (StateDiff.Changed(has, p.CaretPosition, c.CaretPosition))
+            if (StateDiff.Take(full, ref r.CaretPosition, c.CaretPosition))
                 sample.Get().CaretPosition = c.CaretPosition;
-            if (StateDiff.Changed(has, p.SelectionAnchorPosition, c.SelectionAnchorPosition))
+            if (StateDiff.Take(full, ref r.SelectionAnchorPosition, c.SelectionAnchorPosition))
                 sample.Get().SelectionAnchorPosition = c.SelectionAnchorPosition;
-            if (StateDiff.Changed(has, p.CaretColor, c.CaretColor))
+            if (StateDiff.Take(full, ref r.CaretColor, c.CaretColor))
                 sample.Get().CaretColor = c.CaretColor.ToPayload();
-            if (StateDiff.Changed(has, p.SelectionColor, c.SelectionColor))
+            if (StateDiff.Take(full, ref r.SelectionColor, c.SelectionColor))
                 sample.Get().SelectionColor = c.SelectionColor.ToPayload();
-            if (StateDiff.Changed(has, p.CaretWidth, c.CaretWidth))
+            if (StateDiff.Take(full, ref r.CaretWidth, c.CaretWidth))
                 sample.Get().CaretWidth = c.CaretWidth;
-            if (StateDiff.Changed(has, p.CaretBlinkRate, c.CaretBlinkRate))
+            if (StateDiff.Take(full, ref r.CaretBlinkRate, c.CaretBlinkRate))
                 sample.Get().CaretBlinkRate = c.CaretBlinkRate;
-            if (StateDiff.Changed(has, p.TextComponent, c.TextComponent))
+            if (StateDiff.Take(full, ref r.TextComponent, c.TextComponent))
                 sample.Get().TextComponent = GetComponentIdentifierPayload(c.TextComponent);
         }
 

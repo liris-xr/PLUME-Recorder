@@ -67,8 +67,12 @@ namespace PLUME.Base.Module.Unity.Camera
 
         protected override CameraUpdate CreateUpdateSample(ComponentIdentifier id) => new() { Component = id };
 
-        protected override bool ChangedWithoutNotification(in State previous) =>
-            previous.Camera != null && previous.Camera.pixelRect != previous.PixelRect;
+        // XR and window resizes write these without notification.
+        protected override bool ChangedWithoutNotification(UnityEngine.Camera camera, in State recorded) =>
+            camera != null && (camera.pixelRect != recorded.PixelRect ||
+                               StateDiff.Changed(recorded.FieldOfView, camera.fieldOfView) ||
+                               StateDiff.Changed(recorded.Aspect, camera.aspect) ||
+                               StateDiff.Changed(recorded.StereoSeparation, camera.stereoSeparation));
 
         protected override State ReadState(UnityEngine.Camera camera) => new()
         {
@@ -113,9 +117,9 @@ namespace PLUME.Base.Module.Unity.Camera
             StereoTargetEye = camera.stereoTargetEye
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (!has)
+            if (full)
             {
                 var camera = c.Camera;
                 sample.Get().LayerCullDistances = new CameraLayerCullDistances();
@@ -126,81 +130,81 @@ namespace PLUME.Base.Module.Unity.Camera
                 sample.Get().NonJitteredProjectionMatrix = camera.nonJitteredProjectionMatrix.ToPayload();
             }
 
-            if (StateDiff.Changed(has, p.NearClipPlane, c.NearClipPlane))
+            if (StateDiff.Take(full, ref r.NearClipPlane, c.NearClipPlane))
                 sample.Get().NearClipPlane = c.NearClipPlane;
-            if (StateDiff.Changed(has, p.FarClipPlane, c.FarClipPlane))
+            if (StateDiff.Take(full, ref r.FarClipPlane, c.FarClipPlane))
                 sample.Get().FarClipPlane = c.FarClipPlane;
-            if (StateDiff.Changed(has, p.FieldOfView, c.FieldOfView))
+            if (StateDiff.Take(full, ref r.FieldOfView, c.FieldOfView))
                 sample.Get().FieldOfView = c.FieldOfView;
-            if (StateDiff.Changed(has, (int)p.RenderingPath, (int)c.RenderingPath))
+            if (StateDiff.Take(full, ref r.RenderingPath, c.RenderingPath))
                 sample.Get().RenderingPath = c.RenderingPath.ToPayload();
-            if (StateDiff.Changed(has, p.AllowHdr, c.AllowHdr))
+            if (StateDiff.Take(full, ref r.AllowHdr, c.AllowHdr))
                 sample.Get().AllowHdr = c.AllowHdr;
-            if (StateDiff.Changed(has, p.AllowMsaa, c.AllowMsaa))
+            if (StateDiff.Take(full, ref r.AllowMsaa, c.AllowMsaa))
                 sample.Get().AllowMsaa = c.AllowMsaa;
-            if (StateDiff.Changed(has, p.AllowDynamicResolution, c.AllowDynamicResolution))
+            if (StateDiff.Take(full, ref r.AllowDynamicResolution, c.AllowDynamicResolution))
                 sample.Get().AllowDynamicResolution = c.AllowDynamicResolution;
-            if (StateDiff.Changed(has, p.ForceIntoRenderTexture, c.ForceIntoRenderTexture))
+            if (StateDiff.Take(full, ref r.ForceIntoRenderTexture, c.ForceIntoRenderTexture))
                 sample.Get().ForceIntoRenderTexture = c.ForceIntoRenderTexture;
-            if (StateDiff.Changed(has, p.Orthographic, c.Orthographic))
+            if (StateDiff.Take(full, ref r.Orthographic, c.Orthographic))
                 sample.Get().Orthographic = c.Orthographic;
-            if (StateDiff.Changed(has, p.OrthographicSize, c.OrthographicSize))
+            if (StateDiff.Take(full, ref r.OrthographicSize, c.OrthographicSize))
                 sample.Get().OrthographicSize = c.OrthographicSize;
-            if (StateDiff.Changed(has, (int)p.OpaqueSortMode, (int)c.OpaqueSortMode))
+            if (StateDiff.Take(full, ref r.OpaqueSortMode, c.OpaqueSortMode))
                 sample.Get().OpaqueSortMode = c.OpaqueSortMode.ToPayload();
-            if (StateDiff.Changed(has, (int)p.TransparencySortMode, (int)c.TransparencySortMode))
+            if (StateDiff.Take(full, ref r.TransparencySortMode, c.TransparencySortMode))
                 sample.Get().TransparencySortMode = c.TransparencySortMode.ToPayload();
-            if (StateDiff.Changed(has, p.TransparencySortAxis, c.TransparencySortAxis))
+            if (StateDiff.Take(full, ref r.TransparencySortAxis, c.TransparencySortAxis))
                 sample.Get().TransparencySortAxis = c.TransparencySortAxis.ToPayload();
-            if (StateDiff.Changed(has, p.Depth, c.Depth))
+            if (StateDiff.Take(full, ref r.Depth, c.Depth))
                 sample.Get().Depth = c.Depth;
-            if (StateDiff.Changed(has, p.Aspect, c.Aspect))
+            if (StateDiff.Take(full, ref r.Aspect, c.Aspect))
                 sample.Get().Aspect = c.Aspect;
-            if (StateDiff.Changed(has, p.CullingMask, c.CullingMask))
+            if (StateDiff.Take(full, ref r.CullingMask, c.CullingMask))
                 sample.Get().CullingMask = c.CullingMask;
-            if (StateDiff.Changed(has, p.EventMask, c.EventMask))
+            if (StateDiff.Take(full, ref r.EventMask, c.EventMask))
                 sample.Get().EventMask = c.EventMask;
-            if (StateDiff.Changed(has, p.LayerCullSpherical, c.LayerCullSpherical))
+            if (StateDiff.Take(full, ref r.LayerCullSpherical, c.LayerCullSpherical))
                 sample.Get().LayerCullSpherical = c.LayerCullSpherical;
-            if (StateDiff.Changed(has, (int)p.CameraType, (int)c.CameraType))
+            if (StateDiff.Take(full, ref r.CameraType, c.CameraType))
                 sample.Get().CameraType = (uint)c.CameraType;
-            if (StateDiff.Changed(has, p.UseOcclusionCulling, c.UseOcclusionCulling))
+            if (StateDiff.Take(full, ref r.UseOcclusionCulling, c.UseOcclusionCulling))
                 sample.Get().UseOcclusionCulling = c.UseOcclusionCulling;
-            if (StateDiff.Changed(has, p.BackgroundColor, c.BackgroundColor))
+            if (StateDiff.Take(full, ref r.BackgroundColor, c.BackgroundColor))
                 sample.Get().BackgroundColor = c.BackgroundColor.ToPayload();
-            if (StateDiff.Changed(has, (int)p.ClearFlags, (int)c.ClearFlags))
+            if (StateDiff.Take(full, ref r.ClearFlags, c.ClearFlags))
                 sample.Get().ClearFlags = (uint)c.ClearFlags;
-            if (StateDiff.Changed(has, (int)p.DepthTextureMode, (int)c.DepthTextureMode))
+            if (StateDiff.Take(full, ref r.DepthTextureMode, c.DepthTextureMode))
                 sample.Get().DepthTextureMode = (uint)c.DepthTextureMode;
-            if (StateDiff.Changed(has, p.ClearStencilAfterLightingPass, c.ClearStencilAfterLightingPass))
+            if (StateDiff.Take(full, ref r.ClearStencilAfterLightingPass, c.ClearStencilAfterLightingPass))
                 sample.Get().ClearStencilAfterLightingPass = c.ClearStencilAfterLightingPass;
-            if (StateDiff.Changed(has, p.UsePhysicalProperties, c.UsePhysicalProperties))
+            if (StateDiff.Take(full, ref r.UsePhysicalProperties, c.UsePhysicalProperties))
                 sample.Get().UsePhysicalProperties = c.UsePhysicalProperties;
-            if (StateDiff.Changed(has, p.SensorSize, c.SensorSize))
+            if (StateDiff.Take(full, ref r.SensorSize, c.SensorSize))
                 sample.Get().SensorSize = c.SensorSize.ToPayload();
-            if (StateDiff.Changed(has, p.LensShift, c.LensShift))
+            if (StateDiff.Take(full, ref r.LensShift, c.LensShift))
                 sample.Get().LensShift = c.LensShift.ToPayload();
-            if (StateDiff.Changed(has, p.FocalLength, c.FocalLength))
+            if (StateDiff.Take(full, ref r.FocalLength, c.FocalLength))
                 sample.Get().FocalLength = c.FocalLength;
-            if (StateDiff.Changed(has, (int)p.GateFit, (int)c.GateFit))
+            if (StateDiff.Take(full, ref r.GateFit, c.GateFit))
                 sample.Get().GateFit = c.GateFit.ToPayload();
-            if (StateDiff.Changed(has, p.Rect, c.Rect))
+            if (StateDiff.Take(full, ref r.Rect, c.Rect))
                 sample.Get().Rect = c.Rect.ToPayload();
-            if (StateDiff.Changed(has, p.PixelRect, c.PixelRect))
+            if (StateDiff.Take(full, ref r.PixelRect, c.PixelRect))
                 sample.Get().PixelRect = c.PixelRect.ToPayload();
-            if (StateDiff.Changed(has, p.TargetTexture, c.TargetTexture))
+            if (StateDiff.Take(full, ref r.TargetTexture, c.TargetTexture))
                 sample.Get().TargetTexture = GetAssetIdentifierPayload(c.TargetTexture);
-            if (StateDiff.Changed(has, p.TargetDisplay, c.TargetDisplay))
+            if (StateDiff.Take(full, ref r.TargetDisplay, c.TargetDisplay))
                 sample.Get().TargetDisplay = c.TargetDisplay;
-            if (StateDiff.Changed(has, p.UseJitteredProjectionMatrixForTransparentRendering,
+            if (StateDiff.Take(full, ref r.UseJitteredProjectionMatrixForTransparentRendering,
                     c.UseJitteredProjectionMatrixForTransparentRendering))
                 sample.Get().UseJitteredProjectionMatrixForTransparentRendering =
                     c.UseJitteredProjectionMatrixForTransparentRendering;
-            if (StateDiff.Changed(has, p.StereoSeparation, c.StereoSeparation))
+            if (StateDiff.Take(full, ref r.StereoSeparation, c.StereoSeparation))
                 sample.Get().StereoSeparation = c.StereoSeparation;
-            if (StateDiff.Changed(has, p.StereoConvergence, c.StereoConvergence))
+            if (StateDiff.Take(full, ref r.StereoConvergence, c.StereoConvergence))
                 sample.Get().StereoConvergence = c.StereoConvergence;
-            if (StateDiff.Changed(has, (int)p.StereoTargetEye, (int)c.StereoTargetEye))
+            if (StateDiff.Take(full, ref r.StereoTargetEye, c.StereoTargetEye))
                 sample.Get().StereoTargetEye = c.StereoTargetEye.ToPayload();
         }
     }

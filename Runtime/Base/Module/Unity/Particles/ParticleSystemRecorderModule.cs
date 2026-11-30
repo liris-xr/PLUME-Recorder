@@ -168,22 +168,25 @@ namespace PLUME.Base.Module.Unity.Particles
             RandomSeed = system.randomSeed
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (!has)
+            if (full)
                 WriteSource(c.System, sample.Get());
 
-            // A new seed means the system was played again.
-            var played = c.IsPlaying && !c.IsPaused &&
-                         (!has || !p.IsPlaying || p.IsPaused || p.RandomSeed != c.RandomSeed);
+            // A new seed, or emitting again while stopped particles are still alive, means the system was played.
+            var played = c.IsPlaying && !c.IsPaused && (full || !r.IsPlaying || r.IsPaused ||
+                                                        r.RandomSeed != c.RandomSeed || (!r.IsEmitting && c.IsEmitting));
 
             if (played)
                 AddEvent(c.System, new ParticleSystemEvent
                     { Play = new ParticleSystemEvent.Types.Play { RandomSeed = c.RandomSeed } });
-            else if (has && c.IsPaused && !p.IsPaused)
+            else if (!full && c.IsPaused && !r.IsPaused)
                 AddEvent(c.System, new ParticleSystemEvent { Pause = new ParticleSystemEvent.Types.Pause() });
-            else if (has && p.IsEmitting && !c.IsEmitting && c.IsPlaying)
+            // Not playing either when stopped with its particles cleared.
+            else if (!full && r.IsEmitting && !c.IsEmitting)
                 AddEvent(c.System, new ParticleSystemEvent { Stop = new ParticleSystemEvent.Types.Stop() });
+
+            r = c;
         }
 
         private void AddEvent(ParticleSystem system, ParticleSystemEvent sample)

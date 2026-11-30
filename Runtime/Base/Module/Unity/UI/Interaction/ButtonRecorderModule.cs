@@ -36,7 +36,7 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
 
         protected override State ReadState(UnityEngine.UI.Button button) => default;
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
         }
 

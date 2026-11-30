@@ -49,15 +49,15 @@ namespace PLUME.Base.Module.Unity.UI.Effects
             UseGraphicAlpha = shadow.useGraphicAlpha
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (StateDiff.Changed(has, p.EffectColor, c.EffectColor))
+            if (StateDiff.Take(full, ref r.EffectColor, c.EffectColor))
                 sample.Get().EffectColor = c.EffectColor.ToPayload();
-            if (StateDiff.Changed(has, p.EffectDistance, c.EffectDistance))
+            if (StateDiff.Take(full, ref r.EffectDistance, c.EffectDistance))
                 sample.Get().EffectDistance = c.EffectDistance.ToPayload();
-            if (StateDiff.Changed(has, p.UseGraphicAlpha, c.UseGraphicAlpha))
+            if (StateDiff.Take(full, ref r.UseGraphicAlpha, c.UseGraphicAlpha))
                 sample.Get().UseGraphicAlpha = c.UseGraphicAlpha;
         }
     }

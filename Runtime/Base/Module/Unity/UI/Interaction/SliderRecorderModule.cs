@@ -34,17 +34,17 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
             Direction = (int)slider.direction
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Value, c.Value))
+            if (StateDiff.Take(full, ref r.Value, c.Value))
                 sample.Get().Value = c.Value;
-            if (StateDiff.Changed(has, p.MinValue, c.MinValue))
+            if (StateDiff.Take(full, ref r.MinValue, c.MinValue))
                 sample.Get().MinValue = c.MinValue;
-            if (StateDiff.Changed(has, p.MaxValue, c.MaxValue))
+            if (StateDiff.Take(full, ref r.MaxValue, c.MaxValue))
                 sample.Get().MaxValue = c.MaxValue;
-            if (StateDiff.Changed(has, p.WholeNumbers, c.WholeNumbers))
+            if (StateDiff.Take(full, ref r.WholeNumbers, c.WholeNumbers))
                 sample.Get().WholeNumbers = c.WholeNumbers;
-            if (StateDiff.Changed(has, p.Direction, c.Direction))
+            if (StateDiff.Take(full, ref r.Direction, c.Direction))
                 sample.Get().Direction = (SliderDirection)c.Direction;
         }
     }

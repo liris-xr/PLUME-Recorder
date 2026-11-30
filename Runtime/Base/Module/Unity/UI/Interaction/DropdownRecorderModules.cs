@@ -51,12 +51,12 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
             };
         }
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Value, c.Value))
+            if (StateDiff.Take(full, ref r.Value, c.Value))
                 sample.Get().Value = c.Value;
 
-            if (StateDiff.Changed(has, p.OptionsHash, c.OptionsHash))
+            if (StateDiff.Take(full, ref r.OptionsHash, c.OptionsHash))
             {
                 var options = new DropdownUpdate.Types.DropdownOptions();
                 var count = GetOptionCount(c.Component);

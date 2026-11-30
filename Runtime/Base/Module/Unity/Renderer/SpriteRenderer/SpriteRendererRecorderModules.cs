@@ -62,27 +62,27 @@ namespace PLUME.Base.Module.Unity.Renderer.SpriteRenderer
             SpriteSortPoint = renderer.spriteSortPoint
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Sprite, c.Sprite))
+            if (StateDiff.Take(full, ref r.Sprite, c.Sprite))
                 sample.Get().Sprite = GetAssetIdentifierPayload(c.Sprite);
-            if (StateDiff.Changed(has, p.Color, c.Color))
+            if (StateDiff.Take(full, ref r.Color, c.Color))
                 sample.Get().Color = c.Color.ToPayload();
-            if (StateDiff.Changed(has, p.FlipX, c.FlipX))
+            if (StateDiff.Take(full, ref r.FlipX, c.FlipX))
                 sample.Get().FlipX = c.FlipX;
-            if (StateDiff.Changed(has, p.FlipY, c.FlipY))
+            if (StateDiff.Take(full, ref r.FlipY, c.FlipY))
                 sample.Get().FlipY = c.FlipY;
-            if (StateDiff.Changed(has, (int)p.DrawMode, (int)c.DrawMode))
+            if (StateDiff.Take(full, ref r.DrawMode, c.DrawMode))
                 sample.Get().DrawMode = c.DrawMode.ToPayload();
-            if (StateDiff.Changed(has, p.Size, c.Size))
+            if (StateDiff.Take(full, ref r.Size, c.Size))
                 sample.Get().Size = c.Size.ToPayload();
-            if (StateDiff.Changed(has, (int)p.TileMode, (int)c.TileMode))
+            if (StateDiff.Take(full, ref r.TileMode, c.TileMode))
                 sample.Get().TileMode = c.TileMode.ToPayload();
-            if (StateDiff.Changed(has, p.AdaptiveModeThreshold, c.AdaptiveModeThreshold))
+            if (StateDiff.Take(full, ref r.AdaptiveModeThreshold, c.AdaptiveModeThreshold))
                 sample.Get().AdaptiveModeThreshold = c.AdaptiveModeThreshold;
-            if (StateDiff.Changed(has, (int)p.MaskInteraction, (int)c.MaskInteraction))
+            if (StateDiff.Take(full, ref r.MaskInteraction, c.MaskInteraction))
                 sample.Get().MaskInteraction = c.MaskInteraction.ToPayload();
-            if (StateDiff.Changed(has, (int)p.SpriteSortPoint, (int)c.SpriteSortPoint))
+            if (StateDiff.Take(full, ref r.SpriteSortPoint, c.SpriteSortPoint))
                 sample.Get().SpriteSortPoint = c.SpriteSortPoint.ToPayload();
         }
     }

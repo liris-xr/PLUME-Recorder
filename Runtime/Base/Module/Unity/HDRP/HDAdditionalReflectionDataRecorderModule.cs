@@ -88,42 +88,45 @@ namespace PLUME.Base.Module.Unity.HDRP
             };
         }
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, (int)p.Mode, (int)c.Mode))
+            if (StateDiff.Take(full, ref r.Mode, c.Mode))
                 sample.Get().Mode = c.Mode.ToPayload();
-            if (StateDiff.Changed(has, p.BakedTexture, c.BakedTexture))
+            if (StateDiff.Take(full, ref r.BakedTexture, c.BakedTexture))
                 sample.Get().BakedTexture = GetAssetIdentifierPayload(c.BakedTexture);
-            if (StateDiff.Changed(has, p.CustomTexture, c.CustomTexture))
+            if (StateDiff.Take(full, ref r.CustomTexture, c.CustomTexture))
                 sample.Get().CustomTexture = GetAssetIdentifierPayload(c.CustomTexture);
-            if (StateDiff.Changed(has, p.Multiplier, c.Multiplier))
+            if (StateDiff.Take(full, ref r.Multiplier, c.Multiplier))
                 sample.Get().Multiplier = c.Multiplier;
-            if (StateDiff.Changed(has, p.Weight, c.Weight))
+            if (StateDiff.Take(full, ref r.Weight, c.Weight))
                 sample.Get().Weight = c.Weight;
-            if (StateDiff.Changed(has, p.FadeDistance, c.FadeDistance))
+            if (StateDiff.Take(full, ref r.FadeDistance, c.FadeDistance))
                 sample.Get().FadeDistance = c.FadeDistance;
-            if (StateDiff.Changed(has, p.RangeCompressionFactor, c.RangeCompressionFactor))
+            if (StateDiff.Take(full, ref r.RangeCompressionFactor, c.RangeCompressionFactor))
                 sample.Get().RangeCompressionFactor = c.RangeCompressionFactor;
-            if (!has || p.LightLayers != c.LightLayers)
+            if (StateDiff.Take(full, ref r.LightLayers, c.LightLayers))
                 sample.Get().LightLayers = c.LightLayers;
-            if (StateDiff.Changed(has, p.ProxyVolume, c.ProxyVolume))
+            if (StateDiff.Take(full, ref r.ProxyVolume, c.ProxyVolume))
                 sample.Get().ProxyVolume = GetComponentIdentifierPayload(c.ProxyVolume);
-            if (!has || InfluenceChanged(p.Influence, c.Influence))
+            if (full || InfluenceChanged(r.Influence, c.Influence))
+            {
+                r.Influence = c.Influence;
                 sample.Get().InfluenceVolume = ToPayload(c.Influence);
+            }
         }
 
         private static bool InfluenceChanged(in Influence p, in Influence c) =>
             p.Shape != c.Shape ||
-            StateDiff.Changed(true, p.BoxSize, c.BoxSize) ||
-            StateDiff.Changed(true, p.BoxBlendDistancePositive, c.BoxBlendDistancePositive) ||
-            StateDiff.Changed(true, p.BoxBlendDistanceNegative, c.BoxBlendDistanceNegative) ||
-            StateDiff.Changed(true, p.BoxBlendNormalDistancePositive, c.BoxBlendNormalDistancePositive) ||
-            StateDiff.Changed(true, p.BoxBlendNormalDistanceNegative, c.BoxBlendNormalDistanceNegative) ||
-            StateDiff.Changed(true, p.BoxSideFadePositive, c.BoxSideFadePositive) ||
-            StateDiff.Changed(true, p.BoxSideFadeNegative, c.BoxSideFadeNegative) ||
-            StateDiff.Changed(true, p.SphereRadius, c.SphereRadius) ||
-            StateDiff.Changed(true, p.SphereBlendDistance, c.SphereBlendDistance) ||
-            StateDiff.Changed(true, p.SphereBlendNormalDistance, c.SphereBlendNormalDistance);
+            StateDiff.Changed(p.BoxSize, c.BoxSize) ||
+            StateDiff.Changed(p.BoxBlendDistancePositive, c.BoxBlendDistancePositive) ||
+            StateDiff.Changed(p.BoxBlendDistanceNegative, c.BoxBlendDistanceNegative) ||
+            StateDiff.Changed(p.BoxBlendNormalDistancePositive, c.BoxBlendNormalDistancePositive) ||
+            StateDiff.Changed(p.BoxBlendNormalDistanceNegative, c.BoxBlendNormalDistanceNegative) ||
+            StateDiff.Changed(p.BoxSideFadePositive, c.BoxSideFadePositive) ||
+            StateDiff.Changed(p.BoxSideFadeNegative, c.BoxSideFadeNegative) ||
+            StateDiff.Changed(p.SphereRadius, c.SphereRadius) ||
+            StateDiff.Changed(p.SphereBlendDistance, c.SphereBlendDistance) ||
+            StateDiff.Changed(p.SphereBlendNormalDistance, c.SphereBlendNormalDistance);
 
         private static InfluenceVolume ToPayload(in Influence influence) => new()
         {

@@ -139,26 +139,27 @@ namespace PLUME.Base.Module.Unity.VisualEffects
             Pause = effect.pause
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
             // Read once: its getter allocates.
-            if (!has)
+            if (full)
                 sample.Get().InitialEventName = c.Effect.initialEventName ?? string.Empty;
 
-            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (StateDiff.Changed(has, p.Asset, c.Asset))
+            var assetChanged = StateDiff.Take(full, ref r.Asset, c.Asset);
+            if (assetChanged)
                 sample.Get().VisualEffectAsset = GetAssetIdentifierPayload(c.Asset);
-            if (!has || p.StartSeed != c.StartSeed)
+            if (StateDiff.Take(full, ref r.StartSeed, c.StartSeed))
                 sample.Get().StartSeed = c.StartSeed;
-            if (StateDiff.Changed(has, p.ResetSeedOnPlay, c.ResetSeedOnPlay))
+            if (StateDiff.Take(full, ref r.ResetSeedOnPlay, c.ResetSeedOnPlay))
                 sample.Get().ResetSeedOnPlay = c.ResetSeedOnPlay;
-            if (StateDiff.Changed(has, p.PlayRate, c.PlayRate))
+            if (StateDiff.Take(full, ref r.PlayRate, c.PlayRate))
                 sample.Get().PlayRate = c.PlayRate;
-            if (StateDiff.Changed(has, p.Pause, c.Pause))
+            if (StateDiff.Take(full, ref r.Pause, c.Pause))
                 sample.Get().Pause = c.Pause;
 
-            WriteProperties(has && !StateDiff.Changed(true, p.Asset, c.Asset), c, sample);
+            WriteProperties(!assetChanged, c, sample);
         }
 
         // Every exposed property when the effect starts being recorded or changes asset, else the ones set since.

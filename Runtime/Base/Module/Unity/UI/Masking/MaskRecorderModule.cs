@@ -28,11 +28,11 @@ namespace PLUME.Base.Module.Unity.UI.Masking
             ShowMaskGraphic = mask.showMaskGraphic
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (StateDiff.Changed(has, p.ShowMaskGraphic, c.ShowMaskGraphic))
+            if (StateDiff.Take(full, ref r.ShowMaskGraphic, c.ShowMaskGraphic))
                 sample.Get().ShowMaskGraphic = c.ShowMaskGraphic;
         }
     }

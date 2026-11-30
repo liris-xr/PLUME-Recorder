@@ -89,39 +89,39 @@ namespace PLUME.Base.Module.Unity.Renderer
             };
         }
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (!has)
+            if (full)
                 sample.Get().LocalBounds = GetLocalBounds(c.Renderer).ToPayload();
 
-            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (StateDiff.Changed(has, (int)p.ShadowCastingMode, (int)c.ShadowCastingMode))
+            if (StateDiff.Take(full, ref r.ShadowCastingMode, c.ShadowCastingMode))
                 sample.Get().ShadowCastingMode = c.ShadowCastingMode.ToPayload();
-            if (StateDiff.Changed(has, p.ReceiveShadows, c.ReceiveShadows))
+            if (StateDiff.Take(full, ref r.ReceiveShadows, c.ReceiveShadows))
                 sample.Get().ReceiveShadows = c.ReceiveShadows;
-            if (StateDiff.Changed(has, (int)p.RenderingLayerMask, (int)c.RenderingLayerMask))
+            if (StateDiff.Take(full, ref r.RenderingLayerMask, c.RenderingLayerMask))
                 sample.Get().RenderingLayerMask = c.RenderingLayerMask;
-            if (StateDiff.Changed(has, (int)p.LightProbeUsage, (int)c.LightProbeUsage))
+            if (StateDiff.Take(full, ref r.LightProbeUsage, c.LightProbeUsage))
                 sample.Get().LightProbeUsage = c.LightProbeUsage.ToPayload();
-            if (StateDiff.Changed(has, (int)p.ReflectionProbeUsage, (int)c.ReflectionProbeUsage))
+            if (StateDiff.Take(full, ref r.ReflectionProbeUsage, c.ReflectionProbeUsage))
                 sample.Get().ReflectionProbeUsage = c.ReflectionProbeUsage.ToPayload();
-            if (StateDiff.Changed(has, p.ProbeAnchor, c.ProbeAnchor))
+            if (StateDiff.Take(full, ref r.ProbeAnchor, c.ProbeAnchor))
                 sample.Get().ProbeAnchor = GetComponentIdentifierPayload(c.ProbeAnchor);
-            if (StateDiff.Changed(has, p.SortingLayerId, c.SortingLayerId))
+            if (StateDiff.Take(full, ref r.SortingLayerId, c.SortingLayerId))
                 sample.Get().SortingLayerId = c.SortingLayerId;
-            if (StateDiff.Changed(has, p.SortingOrder, c.SortingOrder))
+            if (StateDiff.Take(full, ref r.SortingOrder, c.SortingOrder))
                 sample.Get().SortingOrder = c.SortingOrder;
-            if (StateDiff.Changed(has, p.LightmapIndex, c.LightmapIndex))
+            if (StateDiff.Take(full, ref r.LightmapIndex, c.LightmapIndex))
                 sample.Get().LightmapIndex = c.LightmapIndex;
-            if (StateDiff.Changed(has, p.LightmapScaleOffset, c.LightmapScaleOffset))
+            if (StateDiff.Take(full, ref r.LightmapScaleOffset, c.LightmapScaleOffset))
                 sample.Get().LightmapScaleOffset = c.LightmapScaleOffset.ToPayload();
-            if (StateDiff.Changed(has, p.RealtimeLightmapIndex, c.RealtimeLightmapIndex))
+            if (StateDiff.Take(full, ref r.RealtimeLightmapIndex, c.RealtimeLightmapIndex))
                 sample.Get().RealtimeLightmapIndex = c.RealtimeLightmapIndex;
-            if (StateDiff.Changed(has, p.RealtimeLightmapScaleOffset, c.RealtimeLightmapScaleOffset))
+            if (StateDiff.Take(full, ref r.RealtimeLightmapScaleOffset, c.RealtimeLightmapScaleOffset))
                 sample.Get().RealtimeLightmapScaleOffset = c.RealtimeLightmapScaleOffset.ToPayload();
 
-            if (StateDiff.Changed(has, p.MaterialsHash, c.MaterialsHash) && !HasEngineMaterial(_materials))
+            if (StateDiff.Take(full, ref r.MaterialsHash, c.MaterialsHash) && !HasEngineMaterial(_materials))
             {
                 var materials = new RendererUpdate.Types.Materials();
                 foreach (var material in _materials)

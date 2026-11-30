@@ -16,6 +16,31 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.Text
         private readonly Dictionary<TextSafeRef, TextDestroy> _destroySamples = new();
         private readonly Dictionary<TextSafeRef, TextUpdate> _updateSamples = new();
 
+        // Last recorded state per text, compared every frame: Unity's UI package sets texts itself (input fields,
+        // dropdown captions) where no hook runs.
+        private readonly RecordedObjectStates<State> _states;
+
+        public TextRecorderModule()
+        {
+            _states = CreateObjectStates<State>();
+        }
+
+        private struct State
+        {
+            public string Text;
+            public int FontSize;
+            public UnityEngine.FontStyle FontStyle;
+            public UnityEngine.TextAnchor Alignment;
+
+            public State(UnityEngine.UI.Text text)
+            {
+                Text = text.text;
+                FontSize = text.fontSize;
+                FontStyle = text.fontStyle;
+                Alignment = text.alignment;
+            }
+        }
+
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
@@ -43,6 +68,38 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.Text
             updateSample.ResizeTextMinSize = text.resizeTextMinSize;
             updateSample.ResizeTextMaxSize = text.resizeTextMaxSize;
             _createSamples[objSafeRef] = new TextCreate { Component = GetComponentIdentifierPayload(objSafeRef) };
+            if (TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
+                _states.Set(index, new State(text));
+        }
+
+        protected override void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
+        {
+            base.BeforeCollectFrameData(frameInfo, ctx);
+
+            // ReSharper disable once ForCanBeConvertedToForeach
+            for (var i = 0; i < RecordedComponents.Count; i++)
+            {
+                var objSafeRef = RecordedComponents[i];
+                var text = objSafeRef.Component;
+
+                // Destroyed in this frame, not removed yet.
+                if (text == null)
+                    continue;
+
+                var state = new State(text);
+                var hasLast = _states.TryGet(i, out var last);
+
+                if (!hasLast || state.Text != last.Text)
+                    GetOrCreateUpdateSample(objSafeRef).Text = state.Text ?? "";
+                if (!hasLast || state.FontSize != last.FontSize)
+                    GetOrCreateUpdateSample(objSafeRef).FontSize = state.FontSize;
+                if (!hasLast || state.FontStyle != last.FontStyle)
+                    GetOrCreateUpdateSample(objSafeRef).FontStyle = state.FontStyle.ToPayload();
+                if (!hasLast || state.Alignment != last.Alignment)
+                    GetOrCreateUpdateSample(objSafeRef).Alignment = state.Alignment.ToPayload();
+
+                _states.Set(i, state);
+            }
         }
 
         protected override void OnObjectMarkedDestroyed(TextSafeRef objSafeRef, RecorderContext ctx)
@@ -63,6 +120,13 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.Text
 
             var updateSample = GetOrCreateUpdateSample(objSafeRef);
             updateSample.Text = value;
+
+            // Already recorded: not recorded again when polled.
+            if (TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index) && _states.TryGet(index, out var state))
+            {
+                state.Text = value;
+                _states.Set(index, state);
+            }
         }
 
         private TextUpdate GetOrCreateUpdateSample(TextSafeRef objSafeRef)

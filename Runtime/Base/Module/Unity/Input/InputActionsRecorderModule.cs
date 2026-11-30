@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Google.Protobuf;
 using PLUME.Core;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
@@ -21,27 +22,28 @@ namespace PLUME.Base.Module.Unity.Input
     public class InputActionsRecorderModule : RecorderModule
     {
         private RecorderContext _ctx;
-        private List<InputAction> _enabledActions;
+        private readonly HashSet<InputAction> _subscribedActions = new();
 
         protected override void OnStartRecording(RecorderContext ctx)
         {
             base.OnStartRecording(ctx);
             _ctx = ctx;
 
-            _enabledActions = InputSystem.ListEnabledActions();
+            var enabledActions = InputSystem.ListEnabledActions();
 
-            foreach (var action in _enabledActions)
-            {
-                action.performed += OnActionPerformed;
-            }
+            foreach (var action in enabledActions)
+                Subscribe(action);
 
-            if (_enabledActions.Count == 0)
+            // Actions enabled later (e.g. by a component enabled during the recording) are recorded from then on.
+            InputSystem.onActionChange += OnActionChange;
+
+            if (enabledActions.Count == 0)
             {
-                Logger.LogWarning("No enabled input action found. No input action will be recorded.");
+                Logger.LogWarning("No enabled input action found yet: input actions are recorded once enabled.");
             }
             else
             {
-                var actionMapNames = _enabledActions
+                var actionMapNames = enabledActions
                     .Where(a => a.actionMap != null)
                     .Select(a => a.actionMap.asset == null
                         ? a.actionMap.name
@@ -56,25 +58,41 @@ namespace PLUME.Base.Module.Unity.Input
                     Logger.Log(
                         $"Recording {actionMapNames.Count} input action map(s): {string.Join(", ", actionMapNames)}");
 
-                var actionNames = _enabledActions.Select(GetActionName).OrderBy(name => name);
-                Logger.Log($"Recording {_enabledActions.Count} input action(s): {string.Join(", ", actionNames)}");
+                var actionNames = enabledActions.Select(GetActionName).OrderBy(name => name);
+                Logger.Log($"Recording {enabledActions.Count} input action(s): {string.Join(", ", actionNames)}");
             }
         }
 
         protected override void OnStopRecording(RecorderContext ctx)
         {
             base.OnStopRecording(ctx);
+            InputSystem.onActionChange -= OnActionChange;
 
-            // Null when OnStartRecording failed before listing the actions.
-            if (_enabledActions == null)
-                return;
-            
-            foreach (var action in _enabledActions)
-            {
+            foreach (var action in _subscribedActions)
                 action.performed -= OnActionPerformed;
+            _subscribedActions.Clear();
+        }
+
+        private void Subscribe(InputAction action)
+        {
+            if (_subscribedActions.Add(action))
+                action.performed += OnActionPerformed;
+        }
+
+        private void OnActionChange(object obj, InputActionChange change)
+        {
+            switch (change)
+            {
+                case InputActionChange.ActionEnabled when obj is InputAction action:
+                    Subscribe(action);
+                    break;
+                case InputActionChange.ActionMapEnabled when obj is InputActionMap map:
+                    foreach (var action in map.actions)
+                        Subscribe(action);
+                    break;
             }
         }
-        
+
         /// <summary>
         /// The name recorded for an action: "Map/Action", or "Action" for an action without map (e.g. those of a
         /// tracked pose driver) or with an unnamed map, as <see cref="InputAction.ToString"/> names them.
@@ -94,82 +112,93 @@ namespace PLUME.Base.Module.Unity.Input
             // Called by the Input System: an exception escaping it would skip the application's own callbacks.
             try
             {
-                var inputActionSample = new Sample.Unity.InputAction { Name = GetActionName(context.action) };
-
-                // The path in effect, which a runtime rebinding overrides.
-                foreach (var binding in context.action.bindings)
-                    inputActionSample.BindingPaths.Add(binding.effectivePath ?? "");
-
-                // TODO: add support for composite actions
-                switch (context.action.type)
-                {
-                    case InputActionType.Value:
-                        inputActionSample.Type = Sample.Unity.InputActionType.Value;
-                        break;
-                    case InputActionType.Button:
-                        inputActionSample.Type = Sample.Unity.InputActionType.Button;
-                        break;
-                    case InputActionType.PassThrough:
-                        inputActionSample.Type = Sample.Unity.InputActionType.Passthrough;
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException();
-                }
-
-                if (context.action.type == InputActionType.Button)
-                {
-                    var b = context.ReadValueAsButton();
-                    var f = context.ReadValue<float>();
-
-                    var buttonValue = new ButtonValue
-                    {
-                        Boolean = b,
-                        Float = f
-                    };
-
-                    if (context.control is ButtonControl btnControl)
-                        buttonValue.Threshold = btnControl.pressPointOrDefault;
-                    else
-                        buttonValue.Threshold = InputSystem.settings.defaultButtonPressPoint;
-
-                    inputActionSample.Button = buttonValue;
-                }
-                else
-                {
-                    var value = context.ReadValueAsObject();
-
-                    switch (value)
-                    {
-                        case bool b:
-                            inputActionSample.Boolean = b;
-                            break;
-                        case int i:
-                            inputActionSample.Integer = i;
-                            break;
-                        case float f:
-                            inputActionSample.Float = f;
-                            break;
-                        case double d:
-                            inputActionSample.Double = d;
-                            break;
-                        case Vector2 vec2:
-                            inputActionSample.Vector2 = vec2.ToPayload();
-                            break;
-                        case Vector3 vec3:
-                            inputActionSample.Vector3 = vec3.ToPayload();
-                            break;
-                        case Quaternion q:
-                            inputActionSample.Quaternion = q.ToPayload();
-                            break;
-                    }
-                }
-
-                _ctx.CurrentRecord.RecordTimestampedManagedSample(inputActionSample);
-            } catch (Exception e)
+                _ctx.CurrentRecord.RecordTimestampedManagedSample(CreateSample(context));
+            }
+            catch (Exception e)
             {
                 ErrorReporter.Report($"{nameof(InputActionsRecorderModule)}.{nameof(OnActionPerformed)}",
                     "Failed to record an input action. That action is missing from the record.", e);
             }
+        }
+
+        internal static Sample.Unity.InputAction CreateSample(InputAction.CallbackContext context)
+        {
+            var sample = new Sample.Unity.InputAction { Name = GetActionName(context.action) };
+
+            // The path in effect, which a runtime rebinding overrides.
+            foreach (var binding in context.action.bindings)
+                sample.BindingPaths.Add(binding.effectivePath ?? "");
+
+            sample.Type = context.action.type switch
+            {
+                InputActionType.Value => Sample.Unity.InputActionType.Value,
+                InputActionType.Button => Sample.Unity.InputActionType.Button,
+                InputActionType.PassThrough => Sample.Unity.InputActionType.Passthrough,
+                _ => throw new ArgumentOutOfRangeException()
+            };
+
+            // Read with the value's own type, which does not box it.
+            var valueType = context.valueType;
+
+            if (context.action.type == InputActionType.Button)
+                sample.Button = ReadButtonValue(context, valueType);
+            else if (valueType == typeof(float))
+                sample.Float = context.ReadValue<float>();
+            else if (valueType == typeof(Vector2))
+                sample.Vector2 = context.ReadValue<Vector2>().ToPayload();
+            else if (valueType == typeof(Vector3))
+                sample.Vector3 = context.ReadValue<Vector3>().ToPayload();
+            else if (valueType == typeof(Quaternion))
+                sample.Quaternion = context.ReadValue<Quaternion>().ToPayload();
+            else if (valueType == typeof(int))
+                sample.Integer = context.ReadValue<int>();
+            else if (valueType == typeof(bool))
+                sample.Boolean = context.ReadValue<bool>();
+            else if (valueType == typeof(double))
+                sample.Double = context.ReadValue<double>();
+            else if (valueType != null)
+                sample.Raw = ReadRawValue(context, valueType);
+
+            return sample;
+        }
+
+        // A button can be bound to a control of any type (e.g. a stick), which then actuates it by its magnitude: only
+        // float values can be read as a button.
+        private static ButtonValue ReadButtonValue(InputAction.CallbackContext context, Type valueType)
+        {
+            var threshold = context.control is ButtonControl button
+                ? button.pressPointOrDefault
+                : InputSystem.settings.defaultButtonPressPoint;
+
+            if (valueType == typeof(float))
+            {
+                return new ButtonValue
+                {
+                    Float = context.ReadValue<float>(),
+                    Boolean = context.ReadValueAsButton(),
+                    Threshold = threshold
+                };
+            }
+
+            var magnitude = context.control.magnitude;
+            return new ButtonValue { Float = magnitude, Boolean = magnitude >= threshold, Threshold = threshold };
+        }
+
+        // A value of a type that the sample does not represent (e.g. an XR pose), stored as its memory layout.
+        private static unsafe RawValue ReadRawValue(InputAction.CallbackContext context, Type valueType)
+        {
+            var data = new byte[context.valueSizeInBytes];
+            if (data.Length > 0)
+            {
+                fixed (byte* buffer = data)
+                    context.ReadValue(buffer, data.Length);
+            }
+
+            return new RawValue
+            {
+                Type = valueType.FullName ?? valueType.Name,
+                Data = UnsafeByteOperations.UnsafeWrap(data)
+            };
         }
     }
 }

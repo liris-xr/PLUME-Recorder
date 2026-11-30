@@ -174,9 +174,8 @@ namespace PLUME.Editor
 
             Directory.CreateDirectory(outputPath);
 
-            // Switch platform to build
-            EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Standalone,
-                BuildTarget.StandaloneWindows64);
+            // Built for the viewer's platform without switching the editor's active build target, which would
+            // reimport the project.
             try
             {
                 CompatibilityBuildPipeline.BuildAssetBundles(outputPath, builds, options,

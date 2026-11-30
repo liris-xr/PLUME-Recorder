@@ -5,6 +5,7 @@ using PLUME.Base.Module.Unity.Animators;
 using PLUME.Base.Module.Unity.Camera;
 using PLUME.Base.Module.Unity.GameObject;
 using PLUME.Base.Module.Unity.Light;
+using PLUME.Base.Module.Unity.Renderer;
 using PLUME.Base.Module.Unity.LODGroups;
 using PLUME.Base.Module.Unity.Renderer.SpriteRenderer;
 #if PHYSICS_ENABLED
@@ -171,14 +172,78 @@ namespace Tests.Editor
 #endif
 
         [Test]
+        public void ChangeOfComponentUnderIdleAnimator_IsOnlyReadWhenNotified()
+        {
+            StartRecording(new SpriteRendererPropertiesRecorderModule(), animated: false);
+            _go.AddComponent<Animator>();
+            var sprite = _go.AddComponent<SpriteRenderer>();
+            var safeRef = _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(sprite);
+            ((IObjectRecorderModule)_module).StartRecordingObject(safeRef, true, _ctx);
+            RunFrame();
+
+            // An animator without controller nor playables writes nothing: the sprite is not polled.
+            sprite.color = Color.red;
+            Assert.That(RunFrame(), Is.Zero);
+        }
+
+        [Test]
         public void ChangeOfComponentUnderAnimatorAddedLater_IsRecorded()
         {
             var sprite = Record<SpriteRenderer>(new SpriteRendererPropertiesRecorderModule());
             RunFrame();
 
             Fixture.AddAnimator(_go);
+            _go.GetComponent<Animator>().runtimeAnimatorController = new AnimatorController();
             sprite.color = Color.red;
             Assert.That(RunFrame(), Is.GreaterThan(0));
+        }
+
+        [Test]
+        public void RendererOfATypeWithoutModule_IsRecorded()
+        {
+            var renderer = Record<BillboardRenderer>(new RendererRecorderModule());
+
+            Assert.That(RunFrame(), Is.GreaterThan(0), "Shared properties should be recorded.");
+            Assert.That(RunFrame(), Is.Zero);
+
+            Fixture.SetShadowCastingMode(renderer, UnityEngine.Rendering.ShadowCastingMode.TwoSided);
+            Assert.That(RunFrame(), Is.GreaterThan(0), "Shadow casting change should be recorded.");
+            Assert.That(RunFrame(), Is.Zero);
+        }
+
+        [Test]
+        public void ChangeOfAnimatedRenderer_IsRecorded()
+        {
+            var renderer = Record<MeshRenderer>(new RendererRecorderModule(), animated: true);
+            RunFrame();
+
+            renderer.receiveShadows = !renderer.receiveShadows;
+            Assert.That(RunFrame(), Is.GreaterThan(0));
+            Assert.That(RunFrame(), Is.Zero);
+        }
+
+        [Test]
+        public void MaterialsGeneratedByTheEngine_AreNotRecorded()
+        {
+            var renderer = Record<MeshRenderer>(new RendererRecorderModule());
+            var shader = Shader.Find("Hidden/InternalErrorShader");
+            var generated = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+            var asset = new Material(shader);
+            RunFrame();
+
+            try
+            {
+                Fixture.SetSharedMaterial(renderer, generated);
+                Assert.That(RunFrame(), Is.Zero, "A generated material should not be recorded.");
+
+                Fixture.SetSharedMaterial(renderer, asset);
+                Assert.That(RunFrame(), Is.GreaterThan(0), "A material asset should be recorded.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(generated);
+                Object.DestroyImmediate(asset);
+            }
         }
 
         [Test]
@@ -202,6 +267,7 @@ namespace Tests.Editor
             RunFrame();
 
             Fixture.AddAnimator(_go);
+            _go.GetComponent<Animator>().runtimeAnimatorController = new AnimatorController();
             Assert.That(RunFrame(), Is.Zero);
 
             // Unnotified, as an animation writing m_IsActive.
@@ -288,7 +354,7 @@ namespace Tests.Editor
 
             _go = new GameObject("recorded", typeof(RectTransform));
             if (animated)
-                _go.AddComponent<Animator>();
+                _go.AddComponent<Animator>().runtimeAnimatorController = new AnimatorController();
         }
 
         private int RunFrame()

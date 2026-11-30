@@ -57,6 +57,12 @@ namespace Tests.HooksFixture
 
         public static void AddAnimator(GameObject go) => go.AddComponent<Animator>();
 
+        public static void SetShadowCastingMode(Renderer renderer, UnityEngine.Rendering.ShadowCastingMode mode) =>
+            renderer.shadowCastingMode = mode;
+
+        public static void SetSharedMaterial(Renderer renderer, Material material) =>
+            renderer.sharedMaterial = material;
+
 #if PHYSICS_ENABLED
         public static void SetSize(BoxCollider collider, Vector3 size) => collider.size = size;
 

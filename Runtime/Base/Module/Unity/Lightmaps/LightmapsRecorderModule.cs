@@ -90,6 +90,12 @@ namespace PLUME.Base.Module.Unity.Lightmaps
             _lightmapsUpdateSample = s;
         }
 
+        protected override void OnKeyframe(RecorderContext ctx)
+        {
+            base.OnKeyframe(ctx);
+            _changed = true;
+        }
+
         protected override LightmapsFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             // Several changes in a frame are recorded once.

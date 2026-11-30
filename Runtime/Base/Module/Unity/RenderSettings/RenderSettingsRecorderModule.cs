@@ -112,6 +112,13 @@ namespace PLUME.Base.Module.Unity
             }
         }
         
+        protected override void OnKeyframe(RecorderContext ctx)
+        {
+            base.OnKeyframe(ctx);
+            _recorded = null;
+            _changed = true;
+        }
+
         protected override RenderSettingsFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             // Several changes in a frame are recorded once.

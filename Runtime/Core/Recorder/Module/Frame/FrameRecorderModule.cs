@@ -32,6 +32,8 @@ namespace PLUME.Core.Recorder.Module.Frame
         private BlockingCollection<FrameInfo> _frameQueue;
 
         private ulong _updateInterval; // in nanoseconds, 0 to record every frame
+        private ulong _keyframeInterval; // in nanoseconds, 0 for no keyframe
+        private ulong _nextKeyframeTime; // in nanoseconds
         private ulong _nextUpdateTime; // in nanoseconds
         private int _lastPushedFrame;
 
@@ -47,6 +49,7 @@ namespace PLUME.Core.Recorder.Module.Frame
 
             var settings = ctx.SettingsProvider.GetOrCreate<FrameRecorderModuleSettings>();
             _updateInterval = settings.UpdateRate > 0 ? (ulong)(1_000_000_000 / settings.UpdateRate) : 0;
+            _keyframeInterval = (ulong)(settings.KeyframeInterval * 1_000_000_000);
 
             PlayerLoopUtils.InjectEarlyUpdate<RecorderEarlyUpdate>(() => EarlyUpdate(ctx));
             PlayerLoopUtils.InjectPreUpdate<RecorderPreUpdate>(() => PreUpdate(ctx));
@@ -71,6 +74,7 @@ namespace PLUME.Core.Recorder.Module.Frame
             _lastUpdateTime = 0;
             _lastFixedUpdateTime = 0;
             _nextUpdateTime = 0;
+            _nextKeyframeTime = 0;
             _lastPushedFrame = -1;
             _shouldRunUpdate = true;
             _shouldSerialize = true;
@@ -298,10 +302,19 @@ namespace PLUME.Core.Recorder.Module.Frame
         private void PushFrame(ulong timestamp, int frameNumber, RecorderContext ctx)
         {
             _lastPushedFrame = frameNumber;
-            var frame = new FrameInfo(timestamp, frameNumber);
+
+            // The first frame is a keyframe: every object is created in it.
+            var isKeyframe = _keyframeInterval > 0 && timestamp >= _nextKeyframeTime;
+            if (isKeyframe)
+                _nextKeyframeTime = timestamp + _keyframeInterval;
+
+            var frame = new FrameInfo(timestamp, frameNumber, isKeyframe);
 
             RunPhase(Phase.BeforeEnqueueFrameData, 0, frame, ctx);
-            // Objects found destroyed before collection are recorded destroyed in this very frame.
+            // Objects found destroyed before collection are recorded destroyed in this very frame. A keyframe
+            // recreates every recorded object: all of them are checked.
+            if (isKeyframe)
+                ctx.RequestDestroyedObjectsSweep();
             ctx.StopRecordingDestroyedObjectsIfRequested();
             RunPhase(Phase.EnqueueFrameData, 0, frame, ctx);
             _frameQueue.Add(frame);
@@ -371,8 +384,13 @@ namespace PLUME.Core.Recorder.Module.Frame
 
             frameDataWriter.CopyTo(frameDataRawBytes);
 
-            using var frameSample = Sample.ProtoBurst.Unity.Frame.Pack(frame.FrameNumber, ref frameDataRawBytes, Allocator.Persistent);
+            using var frameSample = Sample.ProtoBurst.Unity.Frame.Pack(frame.FrameNumber, frame.IsKeyframe,
+                ref frameDataRawBytes, Allocator.Persistent);
             using var frameSampleBytes = frameSample.ToBytes(Allocator.Persistent);
+
+            // Announced first: the writer starts the keyframe's segment when its sample is written.
+            if (frame.IsKeyframe)
+                record.AddKeyframe(frame);
             record.RecordTimestampedSample(frameSampleBytes, frameSampleTypeUrl, frame.Timestamp);
         }
     }

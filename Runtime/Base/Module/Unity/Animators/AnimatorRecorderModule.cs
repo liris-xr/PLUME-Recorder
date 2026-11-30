@@ -37,6 +37,19 @@ namespace PLUME.Base.Module.Unity.Animators
             // Normalized time of the current and next state of each layer at the last poll, by state.
             public int[] TrackedStates;
             public float[] TrackedTimes;
+
+            public bool RecordController;
+
+            // Recorded again in full at the next poll. The tracked times are kept: no event is reached twice.
+            public void ResetRecorded()
+            {
+                RecordController = true;
+                Speed = float.NaN;
+                if (Parameters == null)
+                    return;
+                System.Array.Fill(ParameterValues, double.NaN);
+                System.Array.Fill(LayerWeights, float.NaN);
+            }
         }
 
         private readonly RecordedObjectStates<AnimatorValues> _values;
@@ -69,6 +82,9 @@ namespace PLUME.Base.Module.Unity.Animators
         {
             base.OnObjectMarkedCreated(objSafeRef, ctx);
             _samples.Create(objSafeRef, new AnimatorCreate { Component = GetComponentIdentifierPayload(objSafeRef) });
+
+            if (TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
+                _values[index]?.ResetRecorded();
         }
 
         protected override void OnObjectMarkedDestroyed(AnimatorSafeRef objSafeRef, RecorderContext ctx)
@@ -155,6 +171,12 @@ namespace PLUME.Base.Module.Unity.Animators
                 if (controller != null)
                     foreach (var clip in controller.animationClips)
                         values.HasEvents |= GetEvents(clip).Length > 0;
+                values.RecordController = true;
+            }
+
+            if (values.RecordController)
+            {
+                values.RecordController = false;
                 GetSample().Controller = GetAssetIdentifierPayload(controller);
             }
 

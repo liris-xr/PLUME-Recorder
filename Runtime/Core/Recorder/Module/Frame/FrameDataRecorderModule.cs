@@ -13,6 +13,9 @@ namespace PLUME.Core.Recorder.Module.Frame
         
         void IFrameDataRecorderModule.EnqueueFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
+            if (frameInfo.IsKeyframe)
+                OnKeyframe(ctx);
+
             var frameData = CollectFrameData(frameInfo, ctx);
             
             if(frameData == null)
@@ -68,6 +71,14 @@ namespace PLUME.Core.Recorder.Module.Frame
         }
         
         protected abstract TFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx);
+
+        /// <summary>
+        /// Called before collecting a keyframe: the module records in it the full state it holds (e.g. the loaded
+        /// scenes), as if everything was created in it.
+        /// </summary>
+        protected virtual void OnKeyframe(RecorderContext ctx)
+        {
+        }
         
         protected virtual void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {

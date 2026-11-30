@@ -7,10 +7,14 @@ namespace PLUME.Core.Recorder.Module.Frame
         public readonly ulong Timestamp;
         public readonly int FrameNumber;
 
-        public FrameInfo(ulong timestamp, int frameNumber)
+        // Holds the creation and full state of every recorded object, for readers to start from.
+        public readonly bool IsKeyframe;
+
+        public FrameInfo(ulong timestamp, int frameNumber, bool isKeyframe = false)
         {
             Timestamp = timestamp;
             FrameNumber = frameNumber;
+            IsKeyframe = isKeyframe;
         }
     }
 

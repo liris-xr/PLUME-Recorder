@@ -4,17 +4,24 @@ using Google.Protobuf;
 using K4os.Compression.LZ4;
 using K4os.Compression.LZ4.Internal;
 using K4os.Compression.LZ4.Streams;
+using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample;
 using UnityEngine;
 
 namespace PLUME.Core.Recorder.Writer
 {
-    // TODO: add metadata file
-    // TODO: add delayed write
-    // TODO: use memory mapped files
+    /// <summary>
+    /// Writes the record as LZ4 frames, one per keyframe segment: a reader can decode it from the offset of any
+    /// keyframe, listed in the metrics of the .meta file.
+    /// </summary>
     public class FileDataWriter : IDataWriter, IDisposable
     {
-        private readonly Stream _stream;
+        private const LZ4Level CompressionLevel = LZ4Level.L00_FAST;
+
+        private readonly Record _record;
+        private readonly Stream _file;
+        // LZ4 frame of the current segment.
+        private Stream _stream;
         private readonly Stream _metaStream;
         private readonly CodedOutputStream _metaCodedOutputStream;
         
@@ -24,6 +31,7 @@ namespace PLUME.Core.Recorder.Writer
         
         public FileDataWriter(Record record)
         {
+            _record = record;
             var filePath = record.Metadata.GetFilePath(Application.persistentDataPath, ".plm");
             var metaFilePath = filePath + ".meta";
             
@@ -43,7 +51,8 @@ namespace PLUME.Core.Recorder.Writer
                 LZ4Codec.Enforce32 = false;
             }
 
-            _stream = LZ4Stream.Encode(File.Create(filePath), LZ4Level.L00_FAST);
+            _file = File.Create(filePath);
+            _stream = LZ4Stream.Encode(_file, CompressionLevel, leaveOpen: true);
             _metaStream = File.Create(metaFilePath);
             _metaCodedOutputStream = new CodedOutputStream(_metaStream);
             
@@ -66,11 +75,52 @@ namespace PLUME.Core.Recorder.Writer
         public void WriteTimestampedData(DataChunksTimestamped dataChunks)
         {
             if (dataChunks.IsEmpty()) return;
-            _stream.Write(dataChunks.GetDataSpan());
+
+            // Chunks are sorted by timestamp: a keyframe's segment starts with the first chunk not before it.
+            var start = 0;
+            while (_record.TryPeekKeyframe(out var keyframe))
+            {
+                var end = start;
+                while (end < dataChunks.ChunksCount && dataChunks.Timestamps[end] < keyframe.Timestamp)
+                    end++;
+
+                if (end == dataChunks.ChunksCount)
+                    break;
+
+                Write(dataChunks, start, end);
+                StartSegment(keyframe);
+                _record.RemoveKeyframe();
+                start = end;
+            }
+
+            Write(dataChunks, start, dataChunks.ChunksCount);
+
             // Samples recorded with a past timestamp (e.g. input events) can be written after later ones.
             _metrics.IsSequential &= dataChunks.Timestamps[0] >= _metrics.Duration;
             _metrics.Duration = Math.Max(_metrics.Duration, dataChunks.Timestamps[^1]);
             UpdateMetaFileEverySecond();
+        }
+
+        private void Write(DataChunksTimestamped dataChunks, int start, int end)
+        {
+            if (end > start)
+                _stream.Write(dataChunks.GetDataSpan(start, end - start));
+        }
+
+        // The first keyframe starts at the beginning of the file, with the samples recorded before any frame.
+        private void StartSegment(FrameInfo keyframe)
+        {
+            ulong offset = 0;
+            if (_metrics.Keyframes.Count > 0)
+            {
+                // Ends the LZ4 frame.
+                _stream.Dispose();
+                offset = (ulong)_file.Position;
+                _stream = LZ4Stream.Encode(_file, CompressionLevel, leaveOpen: true);
+            }
+
+            _metrics.Keyframes.Add(new Sample.Keyframe
+                { Timestamp = keyframe.Timestamp, FrameNumber = keyframe.FrameNumber, Offset = offset });
         }
 
         private void UpdateMetaFileEverySecond()
@@ -99,6 +149,7 @@ namespace PLUME.Core.Recorder.Writer
         public void Flush()
         {
             _stream.Flush();
+            _file.Flush();
             _metaStream.Flush();
             _metaCodedOutputStream.Flush();
         }
@@ -107,12 +158,14 @@ namespace PLUME.Core.Recorder.Writer
         {
             UpdateMetaFile();
             _stream.Close();
+            _file.Close();
             _metaStream.Close();
         }
 
         public void Dispose()
         {
             _stream.Dispose();
+            _file.Dispose();
             _metaStream.Dispose();
             _metaCodedOutputStream.Dispose();
         }

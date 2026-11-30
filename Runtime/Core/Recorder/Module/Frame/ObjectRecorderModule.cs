@@ -160,6 +160,30 @@ namespace PLUME.Core.Recorder.Module.Frame
             }
         }
 
+        // Every recorded object is recorded created again, with its full state.
+        protected override void OnKeyframe(RecorderContext ctx)
+        {
+            base.OnKeyframe(ctx);
+
+            // ReSharper disable once ForCanBeConvertedToForeach
+            for (var i = 0; i < _recordedObjects.Count; i++)
+            {
+                var objSafeRef = _recordedObjects[i];
+                if (IsStoppingRecordingObject(objSafeRef.Identifier))
+                    continue;
+
+                using var _ = SampleUtils.ConvertingObject(objSafeRef.Object);
+                try
+                {
+                    OnObjectMarkedCreated(objSafeRef, ctx);
+                }
+                catch (Exception e)
+                {
+                    ModuleFaults.ReportObjectFailure(this, nameof(OnObjectMarkedCreated), e);
+                }
+            }
+        }
+
         protected override void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             base.BeforeCollectFrameData(frameInfo, ctx);

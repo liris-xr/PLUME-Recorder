@@ -83,6 +83,22 @@ namespace PLUME.Base.Module.Unity.Scene
             return sceneFrameData;
         }
 
+        // A reader starting from the keyframe has not seen the scenes loaded.
+        protected override void OnKeyframe(RecorderContext ctx)
+        {
+            base.OnKeyframe(ctx);
+
+            foreach (var scene in _loadedScenes)
+            {
+                if (_cachedSceneIdentifiers.TryGetValue(scene, out var sceneIdentifier))
+                    _loadSceneSamples.Add(new LoadScene
+                        { Scene = sceneIdentifier, Mode = LoadSceneMode.Additive.ToPayload() });
+            }
+
+            if (_lastActiveScene.HasValue)
+                RecordChangeActiveScene(_lastActiveScene.Value, ctx);
+        }
+
         protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             base.AfterCollectFrameData(frameInfo, ctx);

@@ -65,39 +65,39 @@ namespace PLUME.Base.Module.Unity.LensFlares
 #endif
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (StateDiff.Changed(has, p.LensFlareData, c.LensFlareData))
+            if (StateDiff.Take(full, ref r.LensFlareData, c.LensFlareData))
                 sample.Get().LensFlareData = GetAssetIdentifierPayload(c.LensFlareData);
-            if (StateDiff.Changed(has, p.Intensity, c.Intensity))
+            if (StateDiff.Take(full, ref r.Intensity, c.Intensity))
                 sample.Get().Intensity = c.Intensity;
-            if (StateDiff.Changed(has, p.Scale, c.Scale))
+            if (StateDiff.Take(full, ref r.Scale, c.Scale))
                 sample.Get().Scale = c.Scale;
-            if (StateDiff.Changed(has, p.MaxAttenuationDistance, c.MaxAttenuationDistance))
+            if (StateDiff.Take(full, ref r.MaxAttenuationDistance, c.MaxAttenuationDistance))
                 sample.Get().MaxAttenuationDistance = c.MaxAttenuationDistance;
-            if (StateDiff.Changed(has, p.MaxAttenuationScale, c.MaxAttenuationScale))
+            if (StateDiff.Take(full, ref r.MaxAttenuationScale, c.MaxAttenuationScale))
                 sample.Get().MaxAttenuationScale = c.MaxAttenuationScale;
-            if (StateDiff.Changed(has, p.DistanceAttenuationCurve, c.DistanceAttenuationCurve))
+            if (StateDiff.Take(full, ref r.DistanceAttenuationCurve, c.DistanceAttenuationCurve))
                 sample.Get().DistanceAttenuationCurve = c.DistanceAttenuationCurve.ToPayload();
-            if (StateDiff.Changed(has, p.ScaleByDistanceCurve, c.ScaleByDistanceCurve))
+            if (StateDiff.Take(full, ref r.ScaleByDistanceCurve, c.ScaleByDistanceCurve))
                 sample.Get().ScaleByDistanceCurve = c.ScaleByDistanceCurve.ToPayload();
-            if (StateDiff.Changed(has, p.AttenuationByLightShape, c.AttenuationByLightShape))
+            if (StateDiff.Take(full, ref r.AttenuationByLightShape, c.AttenuationByLightShape))
                 sample.Get().AttenuationByLightShape = c.AttenuationByLightShape;
-            if (StateDiff.Changed(has, p.RadialScreenAttenuationCurve, c.RadialScreenAttenuationCurve))
+            if (StateDiff.Take(full, ref r.RadialScreenAttenuationCurve, c.RadialScreenAttenuationCurve))
                 sample.Get().RadialScreenAttenuationCurve = c.RadialScreenAttenuationCurve.ToPayload();
-            if (StateDiff.Changed(has, p.UseOcclusion, c.UseOcclusion))
+            if (StateDiff.Take(full, ref r.UseOcclusion, c.UseOcclusion))
                 sample.Get().UseOcclusion = c.UseOcclusion;
-            if (StateDiff.Changed(has, p.OcclusionRadius, c.OcclusionRadius))
+            if (StateDiff.Take(full, ref r.OcclusionRadius, c.OcclusionRadius))
                 sample.Get().OcclusionRadius = c.OcclusionRadius;
-            if (!has || p.SampleCount != c.SampleCount)
+            if (StateDiff.Take(full, ref r.SampleCount, c.SampleCount))
                 sample.Get().SampleCount = c.SampleCount;
-            if (StateDiff.Changed(has, p.OcclusionOffset, c.OcclusionOffset))
+            if (StateDiff.Take(full, ref r.OcclusionOffset, c.OcclusionOffset))
                 sample.Get().OcclusionOffset = c.OcclusionOffset;
-            if (StateDiff.Changed(has, p.AllowOffScreen, c.AllowOffScreen))
+            if (StateDiff.Take(full, ref r.AllowOffScreen, c.AllowOffScreen))
                 sample.Get().AllowOffScreen = c.AllowOffScreen;
-            if (StateDiff.Changed(has, p.VolumetricCloudOcclusion, c.VolumetricCloudOcclusion))
+            if (StateDiff.Take(full, ref r.VolumetricCloudOcclusion, c.VolumetricCloudOcclusion))
                 sample.Get().VolumetricCloudOcclusion = c.VolumetricCloudOcclusion;
         }
     }

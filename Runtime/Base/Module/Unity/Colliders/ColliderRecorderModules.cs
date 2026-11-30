@@ -57,7 +57,7 @@ namespace PLUME.Base.Module.Unity.Colliders
 
         protected abstract TShape ReadShape(TC collider);
 
-        protected abstract void WriteShapeChanges(bool has, in TShape p, in TShape c, UpdateSampleBuilder sample);
+        protected abstract void WriteShapeChanges(bool full, ref TShape r, in TShape c, UpdateSampleBuilder sample);
 
         protected override ColliderDestroy CreateDestroySample(ComponentIdentifier id) => new() { Component = id };
 
@@ -70,19 +70,19 @@ namespace PLUME.Base.Module.Unity.Colliders
             Shape = ReadShape(collider)
         };
 
-        protected sealed override void WriteChanges(bool has, in ColliderState<TShape> p, in ColliderState<TShape> c,
+        protected sealed override void WriteChanges(bool full, ref ColliderState<TShape> r, in ColliderState<TShape> c,
             UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 GetProperties(sample).Enabled = c.Enabled;
-            if (StateDiff.Changed(has, p.IsTrigger, c.IsTrigger))
+            if (StateDiff.Take(full, ref r.IsTrigger, c.IsTrigger))
                 GetProperties(sample).IsTrigger = c.IsTrigger;
-            if (StateDiff.Changed(has, p.Material, c.Material))
+            if (StateDiff.Take(full, ref r.Material, c.Material))
                 GetProperties(sample).Material = GetAssetIdentifierPayload(c.Material);
-            if (StateDiff.Changed(has, p.ContactOffset, c.ContactOffset))
+            if (StateDiff.Take(full, ref r.ContactOffset, c.ContactOffset))
                 GetProperties(sample).ContactOffset = c.ContactOffset;
 
-            WriteShapeChanges(has, p.Shape, c.Shape, sample);
+            WriteShapeChanges(full, ref r.Shape, c.Shape, sample);
         }
 
         private static ColliderProperties GetProperties(UpdateSampleBuilder sample)
@@ -109,11 +109,11 @@ namespace PLUME.Base.Module.Unity.Colliders
         protected override BoxShape ReadShape(UnityEngine.BoxCollider collider) =>
             new() { Center = collider.center, Size = collider.size };
 
-        protected override void WriteShapeChanges(bool has, in BoxShape p, in BoxShape c, UpdateSampleBuilder sample)
+        protected override void WriteShapeChanges(bool full, ref BoxShape r, in BoxShape c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Center, c.Center))
+            if (StateDiff.Take(full, ref r.Center, c.Center))
                 sample.Get().Center = c.Center.ToPayload();
-            if (StateDiff.Changed(has, p.Size, c.Size))
+            if (StateDiff.Take(full, ref r.Size, c.Size))
                 sample.Get().Size = c.Size.ToPayload();
         }
     }
@@ -135,12 +135,12 @@ namespace PLUME.Base.Module.Unity.Colliders
         protected override SphereShape ReadShape(UnityEngine.SphereCollider collider) =>
             new() { Center = collider.center, Radius = collider.radius };
 
-        protected override void WriteShapeChanges(bool has, in SphereShape p, in SphereShape c,
+        protected override void WriteShapeChanges(bool full, ref SphereShape r, in SphereShape c,
             UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Center, c.Center))
+            if (StateDiff.Take(full, ref r.Center, c.Center))
                 sample.Get().Center = c.Center.ToPayload();
-            if (StateDiff.Changed(has, p.Radius, c.Radius))
+            if (StateDiff.Take(full, ref r.Radius, c.Radius))
                 sample.Get().Radius = c.Radius;
         }
     }
@@ -169,16 +169,16 @@ namespace PLUME.Base.Module.Unity.Colliders
             Direction = collider.direction
         };
 
-        protected override void WriteShapeChanges(bool has, in CapsuleShape p, in CapsuleShape c,
+        protected override void WriteShapeChanges(bool full, ref CapsuleShape r, in CapsuleShape c,
             UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Center, c.Center))
+            if (StateDiff.Take(full, ref r.Center, c.Center))
                 sample.Get().Center = c.Center.ToPayload();
-            if (StateDiff.Changed(has, p.Radius, c.Radius))
+            if (StateDiff.Take(full, ref r.Radius, c.Radius))
                 sample.Get().Radius = c.Radius;
-            if (StateDiff.Changed(has, p.Height, c.Height))
+            if (StateDiff.Take(full, ref r.Height, c.Height))
                 sample.Get().Height = c.Height;
-            if (StateDiff.Changed(has, p.Direction, c.Direction))
+            if (StateDiff.Take(full, ref r.Direction, c.Direction))
                 sample.Get().Direction = c.Direction;
         }
     }
@@ -200,11 +200,12 @@ namespace PLUME.Base.Module.Unity.Colliders
         protected override MeshShape ReadShape(UnityEngine.MeshCollider collider) =>
             new() { SharedMesh = collider.sharedMesh, Convex = collider.convex };
 
-        protected override void WriteShapeChanges(bool has, in MeshShape p, in MeshShape c, UpdateSampleBuilder sample)
+        protected override void WriteShapeChanges(bool full, ref MeshShape r, in MeshShape c,
+            UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.SharedMesh, c.SharedMesh))
+            if (StateDiff.Take(full, ref r.SharedMesh, c.SharedMesh))
                 sample.Get().SharedMesh = GetAssetIdentifierPayload(c.SharedMesh);
-            if (StateDiff.Changed(has, p.Convex, c.Convex))
+            if (StateDiff.Take(full, ref r.Convex, c.Convex))
                 sample.Get().Convex = c.Convex;
         }
     }
@@ -241,22 +242,22 @@ namespace PLUME.Base.Module.Unity.Colliders
             MinMoveDistance = controller.minMoveDistance
         };
 
-        protected override void WriteShapeChanges(bool has, in CharacterControllerShape p,
+        protected override void WriteShapeChanges(bool full, ref CharacterControllerShape r,
             in CharacterControllerShape c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Center, c.Center))
+            if (StateDiff.Take(full, ref r.Center, c.Center))
                 sample.Get().Center = c.Center.ToPayload();
-            if (StateDiff.Changed(has, p.Radius, c.Radius))
+            if (StateDiff.Take(full, ref r.Radius, c.Radius))
                 sample.Get().Radius = c.Radius;
-            if (StateDiff.Changed(has, p.Height, c.Height))
+            if (StateDiff.Take(full, ref r.Height, c.Height))
                 sample.Get().Height = c.Height;
-            if (StateDiff.Changed(has, p.SlopeLimit, c.SlopeLimit))
+            if (StateDiff.Take(full, ref r.SlopeLimit, c.SlopeLimit))
                 sample.Get().SlopeLimit = c.SlopeLimit;
-            if (StateDiff.Changed(has, p.StepOffset, c.StepOffset))
+            if (StateDiff.Take(full, ref r.StepOffset, c.StepOffset))
                 sample.Get().StepOffset = c.StepOffset;
-            if (StateDiff.Changed(has, p.SkinWidth, c.SkinWidth))
+            if (StateDiff.Take(full, ref r.SkinWidth, c.SkinWidth))
                 sample.Get().SkinWidth = c.SkinWidth;
-            if (StateDiff.Changed(has, p.MinMoveDistance, c.MinMoveDistance))
+            if (StateDiff.Take(full, ref r.MinMoveDistance, c.MinMoveDistance))
                 sample.Get().MinMoveDistance = c.MinMoveDistance;
         }
     }

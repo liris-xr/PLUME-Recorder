@@ -68,37 +68,37 @@ namespace PLUME.Base.Module.Unity.Renderer.TrailRenderer
             MaskInteraction = trail.maskInteraction
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (!has)
+            if (full)
             {
                 sample.Get().WidthCurve = c.Trail.widthCurve.ToPayload();
                 sample.Get().Color = c.Trail.colorGradient.ToPayload();
             }
 
-            if (StateDiff.Changed(has, p.Emitting, c.Emitting))
+            if (StateDiff.Take(full, ref r.Emitting, c.Emitting))
                 sample.Get().Emitting = c.Emitting;
-            if (StateDiff.Changed(has, p.Time, c.Time))
+            if (StateDiff.Take(full, ref r.Time, c.Time))
                 sample.Get().Time = c.Time;
-            if (StateDiff.Changed(has, p.MinVertexDistance, c.MinVertexDistance))
+            if (StateDiff.Take(full, ref r.MinVertexDistance, c.MinVertexDistance))
                 sample.Get().MinVertexDistance = c.MinVertexDistance;
-            if (StateDiff.Changed(has, p.WidthMultiplier, c.WidthMultiplier))
+            if (StateDiff.Take(full, ref r.WidthMultiplier, c.WidthMultiplier))
                 sample.Get().WidthMultiplier = c.WidthMultiplier;
-            if (StateDiff.Changed(has, p.CornerVertices, c.CornerVertices))
+            if (StateDiff.Take(full, ref r.CornerVertices, c.CornerVertices))
                 sample.Get().CornerVertices = c.CornerVertices;
-            if (StateDiff.Changed(has, p.EndCapVertices, c.EndCapVertices))
+            if (StateDiff.Take(full, ref r.EndCapVertices, c.EndCapVertices))
                 sample.Get().EndCapVertices = c.EndCapVertices;
-            if (StateDiff.Changed(has, (int)p.Alignment, (int)c.Alignment))
+            if (StateDiff.Take(full, ref r.Alignment, c.Alignment))
                 sample.Get().Alignment = c.Alignment.ToPayload();
-            if (StateDiff.Changed(has, (int)p.TextureMode, (int)c.TextureMode))
+            if (StateDiff.Take(full, ref r.TextureMode, c.TextureMode))
                 sample.Get().TextureMode = c.TextureMode.ToPayload();
-            if (StateDiff.Changed(has, p.TextureScale, c.TextureScale))
+            if (StateDiff.Take(full, ref r.TextureScale, c.TextureScale))
                 sample.Get().TextureScale = c.TextureScale.ToPayload();
-            if (StateDiff.Changed(has, p.ShadowBias, c.ShadowBias))
+            if (StateDiff.Take(full, ref r.ShadowBias, c.ShadowBias))
                 sample.Get().ShadowBias = c.ShadowBias;
-            if (StateDiff.Changed(has, p.GenerateLightingData, c.GenerateLightingData))
+            if (StateDiff.Take(full, ref r.GenerateLightingData, c.GenerateLightingData))
                 sample.Get().GenerateLightingData = c.GenerateLightingData;
-            if (StateDiff.Changed(has, (int)p.MaskInteraction, (int)c.MaskInteraction))
+            if (StateDiff.Take(full, ref r.MaskInteraction, c.MaskInteraction))
                 sample.Get().MaskInteraction = c.MaskInteraction.ToPayload();
         }
     }

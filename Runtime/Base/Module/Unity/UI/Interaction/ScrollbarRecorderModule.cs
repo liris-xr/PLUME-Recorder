@@ -32,15 +32,15 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
             Direction = (int)scrollbar.direction
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Value, c.Value))
+            if (StateDiff.Take(full, ref r.Value, c.Value))
                 sample.Get().Value = c.Value;
-            if (StateDiff.Changed(has, p.Size, c.Size))
+            if (StateDiff.Take(full, ref r.Size, c.Size))
                 sample.Get().Size = c.Size;
-            if (StateDiff.Changed(has, p.NumberOfSteps, c.NumberOfSteps))
+            if (StateDiff.Take(full, ref r.NumberOfSteps, c.NumberOfSteps))
                 sample.Get().NumberOfSteps = c.NumberOfSteps;
-            if (StateDiff.Changed(has, p.Direction, c.Direction))
+            if (StateDiff.Take(full, ref r.Direction, c.Direction))
                 sample.Get().Direction = (ScrollbarDirection)c.Direction;
         }
     }

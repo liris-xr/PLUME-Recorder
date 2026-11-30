@@ -12,14 +12,14 @@ namespace PLUME.Base.Module.Unity.Common
 {
     /// <summary>
     /// Records a component by polling it once per frame and emitting an update sample holding only the properties
-    /// that changed since the last recorded state.
+    /// that differ from their last recorded value.
     /// <para>
     /// Polling is used for state written outside hooked calls (engine internals, Animator bindings, layout rebuilds).
     /// The first poll of a component, or its creation, records every property.
     /// </para>
     /// </summary>
     /// <typeparam name="TC">Recorded component type. Derived component types are recorded too.</typeparam>
-    /// <typeparam name="TState">Snapshot of the recorded properties, compared frame to frame.</typeparam>
+    /// <typeparam name="TState">Snapshot of the recorded properties.</typeparam>
     public abstract class PolledComponentRecorderModule<TC, TState, TCreate, TDestroy, TUpdate, TEvent> :
         ComponentRecorderModule<TC, ComponentFrameData<TCreate, TDestroy, TUpdate, TEvent>>
         where TC : Component
@@ -29,7 +29,7 @@ namespace PLUME.Base.Module.Unity.Common
         where TUpdate : IMessage
         where TEvent : IMessage
     {
-        private readonly RecordedObjectStates<TState> _lastStates;
+        private readonly RecordedObjectStates<TState> _recorded;
 
         // With PollOnlyChanged: components notified as changed since the last poll, and the animator above each one.
         private readonly RecordedObjectStates<bool> _changed;
@@ -44,7 +44,7 @@ namespace PLUME.Base.Module.Unity.Common
 
         protected PolledComponentRecorderModule()
         {
-            _lastStates = CreateObjectStates<TState>();
+            _recorded = CreateObjectStates<TState>();
             _changed = CreateObjectStates<bool>();
             _animators = CreateObjectStates<Behaviour>();
         }
@@ -71,17 +71,17 @@ namespace PLUME.Base.Module.Unity.Common
 
         /// <summary>
         /// Whether a component polled only when notified changed without notification, e.g. a camera's output size
-        /// with the window. Called every frame: must be cheap. <paramref name="previous"/> is default when the
-        /// component was never polled.
+        /// with the window. Called every frame: must be cheap.
         /// </summary>
-        protected virtual bool ChangedWithoutNotification(in TState previous) => false;
+        protected virtual bool ChangedWithoutNotification(TC component, in TState recorded) => false;
 
         /// <summary>
         /// Writes into <c>sample.Get()</c> every property of <paramref name="current"/> that differs from
-        /// <paramref name="previous"/>, or every property when <paramref name="hasPrevious"/> is false. The update
-        /// sample is only allocated on the first <c>Get()</c>, so an unchanged component allocates nothing.
+        /// <paramref name="recorded"/>, or every property when <paramref name="full"/>, and updates
+        /// <paramref name="recorded"/> with the written properties (see <see cref="StateDiff"/>). The update sample is
+        /// only allocated on the first <c>Get()</c>, so an unchanged component allocates nothing.
         /// </summary>
-        protected abstract void WriteChanges(bool hasPrevious, in TState previous, in TState current,
+        protected abstract void WriteChanges(bool full, ref TState recorded, in TState current,
             UpdateSampleBuilder sample);
 
         /// <summary>Lazily creates the update sample of the component being polled.</summary>
@@ -117,7 +117,7 @@ namespace PLUME.Base.Module.Unity.Common
             if (!TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
                 return;
 
-            _lastStates.Reset(index);
+            _recorded.Reset(index);
             _changed[index] = true;
         }
 
@@ -163,7 +163,7 @@ namespace PLUME.Base.Module.Unity.Common
             if (!TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
                 return;
 
-            _lastStates.Reset(index);
+            _recorded.Reset(index);
             PollComponent(objSafeRef, index);
         }
 
@@ -193,7 +193,7 @@ namespace PLUME.Base.Module.Unity.Common
             for (var i = 0; i < recorded.Count; i++)
             {
                 if (PollOnlyChanged && !_changed[i] && !animating.IsAnimating(_animators[i]) &&
-                    !ChangedWithoutNotification(in _lastStates[i]))
+                    !ChangedWithoutNotification(recorded[i].Component, in _recorded[i]))
                     continue;
 
                 _changed[i] = false;
@@ -227,21 +227,20 @@ namespace PLUME.Base.Module.Unity.Common
 
             using var _ = ConvertingObject(component);
             var current = ReadState(component);
-            var hasPrevious = _lastStates.TryGet(index, out var previous);
+            var full = !_recorded.IsSet(index);
 
             _builder ??= new UpdateSampleBuilder(this);
             _builder.SafeRef = objSafeRef;
             _builder.HasSample = false;
             _builder.Sample = default;
 
-            WriteChanges(hasPrevious, previous, current, _builder);
+            WriteChanges(full, ref _recorded.SetRef(index), current, _builder);
 
             if (_builder.HasSample)
                 _updateSamples.Add(_builder.Sample);
 
             _builder.SafeRef = null;
             _builder.Sample = default;
-            _lastStates.Set(index, current);
         }
     }
 }

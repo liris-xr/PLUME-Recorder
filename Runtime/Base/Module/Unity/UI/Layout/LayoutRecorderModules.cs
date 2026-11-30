@@ -59,31 +59,31 @@ namespace PLUME.Base.Module.Unity.UI.Layout
             ReverseArrangement = group.reverseArrangement
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (StateDiff.Changed(has, p.Vertical, c.Vertical))
+            if (StateDiff.Take(full, ref r.Vertical, c.Vertical))
                 sample.Get().Vertical = c.Vertical;
-            if (StateDiff.Changed(has, p.Padding, c.Padding))
+            if (StateDiff.Take(full, ref r.Padding, c.Padding))
                 sample.Get().Padding = c.Padding.ToPayload();
-            if (StateDiff.Changed(has, (int)p.ChildAlignment, (int)c.ChildAlignment))
+            if (StateDiff.Take(full, ref r.ChildAlignment, c.ChildAlignment))
                 sample.Get().ChildAlignment = c.ChildAlignment.ToPayload();
-            if (StateDiff.Changed(has, p.Spacing, c.Spacing))
+            if (StateDiff.Take(full, ref r.Spacing, c.Spacing))
                 sample.Get().Spacing = c.Spacing;
-            if (StateDiff.Changed(has, p.ChildControlWidth, c.ChildControlWidth))
+            if (StateDiff.Take(full, ref r.ChildControlWidth, c.ChildControlWidth))
                 sample.Get().ChildControlWidth = c.ChildControlWidth;
-            if (StateDiff.Changed(has, p.ChildControlHeight, c.ChildControlHeight))
+            if (StateDiff.Take(full, ref r.ChildControlHeight, c.ChildControlHeight))
                 sample.Get().ChildControlHeight = c.ChildControlHeight;
-            if (StateDiff.Changed(has, p.ChildForceExpandWidth, c.ChildForceExpandWidth))
+            if (StateDiff.Take(full, ref r.ChildForceExpandWidth, c.ChildForceExpandWidth))
                 sample.Get().ChildForceExpandWidth = c.ChildForceExpandWidth;
-            if (StateDiff.Changed(has, p.ChildForceExpandHeight, c.ChildForceExpandHeight))
+            if (StateDiff.Take(full, ref r.ChildForceExpandHeight, c.ChildForceExpandHeight))
                 sample.Get().ChildForceExpandHeight = c.ChildForceExpandHeight;
-            if (StateDiff.Changed(has, p.ChildScaleWidth, c.ChildScaleWidth))
+            if (StateDiff.Take(full, ref r.ChildScaleWidth, c.ChildScaleWidth))
                 sample.Get().ChildScaleWidth = c.ChildScaleWidth;
-            if (StateDiff.Changed(has, p.ChildScaleHeight, c.ChildScaleHeight))
+            if (StateDiff.Take(full, ref r.ChildScaleHeight, c.ChildScaleHeight))
                 sample.Get().ChildScaleHeight = c.ChildScaleHeight;
-            if (StateDiff.Changed(has, p.ReverseArrangement, c.ReverseArrangement))
+            if (StateDiff.Take(full, ref r.ReverseArrangement, c.ReverseArrangement))
                 sample.Get().ReverseArrangement = c.ReverseArrangement;
         }
     }
@@ -128,25 +128,25 @@ namespace PLUME.Base.Module.Unity.UI.Layout
             ConstraintCount = group.constraintCount
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (StateDiff.Changed(has, p.Padding, c.Padding))
+            if (StateDiff.Take(full, ref r.Padding, c.Padding))
                 sample.Get().Padding = c.Padding.ToPayload();
-            if (StateDiff.Changed(has, (int)p.ChildAlignment, (int)c.ChildAlignment))
+            if (StateDiff.Take(full, ref r.ChildAlignment, c.ChildAlignment))
                 sample.Get().ChildAlignment = c.ChildAlignment.ToPayload();
-            if (StateDiff.Changed(has, p.CellSize, c.CellSize))
+            if (StateDiff.Take(full, ref r.CellSize, c.CellSize))
                 sample.Get().CellSize = c.CellSize.ToPayload();
-            if (StateDiff.Changed(has, p.Spacing, c.Spacing))
+            if (StateDiff.Take(full, ref r.Spacing, c.Spacing))
                 sample.Get().Spacing = c.Spacing.ToPayload();
-            if (StateDiff.Changed(has, p.StartCorner, c.StartCorner))
+            if (StateDiff.Take(full, ref r.StartCorner, c.StartCorner))
                 sample.Get().StartCorner = (GridCorner)c.StartCorner;
-            if (StateDiff.Changed(has, p.StartAxis, c.StartAxis))
+            if (StateDiff.Take(full, ref r.StartAxis, c.StartAxis))
                 sample.Get().StartAxis = (GridAxis)c.StartAxis;
-            if (StateDiff.Changed(has, p.Constraint, c.Constraint))
+            if (StateDiff.Take(full, ref r.Constraint, c.Constraint))
                 sample.Get().Constraint = (GridConstraint)c.Constraint;
-            if (StateDiff.Changed(has, p.ConstraintCount, c.ConstraintCount))
+            if (StateDiff.Take(full, ref r.ConstraintCount, c.ConstraintCount))
                 sample.Get().ConstraintCount = c.ConstraintCount;
         }
     }
@@ -188,25 +188,25 @@ namespace PLUME.Base.Module.Unity.UI.Layout
             LayoutPriority = element.layoutPriority
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (StateDiff.Changed(has, p.IgnoreLayout, c.IgnoreLayout))
+            if (StateDiff.Take(full, ref r.IgnoreLayout, c.IgnoreLayout))
                 sample.Get().IgnoreLayout = c.IgnoreLayout;
-            if (StateDiff.Changed(has, p.MinWidth, c.MinWidth))
+            if (StateDiff.Take(full, ref r.MinWidth, c.MinWidth))
                 sample.Get().MinWidth = c.MinWidth;
-            if (StateDiff.Changed(has, p.MinHeight, c.MinHeight))
+            if (StateDiff.Take(full, ref r.MinHeight, c.MinHeight))
                 sample.Get().MinHeight = c.MinHeight;
-            if (StateDiff.Changed(has, p.PreferredWidth, c.PreferredWidth))
+            if (StateDiff.Take(full, ref r.PreferredWidth, c.PreferredWidth))
                 sample.Get().PreferredWidth = c.PreferredWidth;
-            if (StateDiff.Changed(has, p.PreferredHeight, c.PreferredHeight))
+            if (StateDiff.Take(full, ref r.PreferredHeight, c.PreferredHeight))
                 sample.Get().PreferredHeight = c.PreferredHeight;
-            if (StateDiff.Changed(has, p.FlexibleWidth, c.FlexibleWidth))
+            if (StateDiff.Take(full, ref r.FlexibleWidth, c.FlexibleWidth))
                 sample.Get().FlexibleWidth = c.FlexibleWidth;
-            if (StateDiff.Changed(has, p.FlexibleHeight, c.FlexibleHeight))
+            if (StateDiff.Take(full, ref r.FlexibleHeight, c.FlexibleHeight))
                 sample.Get().FlexibleHeight = c.FlexibleHeight;
-            if (StateDiff.Changed(has, p.LayoutPriority, c.LayoutPriority))
+            if (StateDiff.Take(full, ref r.LayoutPriority, c.LayoutPriority))
                 sample.Get().LayoutPriority = c.LayoutPriority;
         }
     }
@@ -239,13 +239,13 @@ namespace PLUME.Base.Module.Unity.UI.Layout
             AspectRatio = fitter.aspectRatio
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (StateDiff.Changed(has, p.AspectMode, c.AspectMode))
+            if (StateDiff.Take(full, ref r.AspectMode, c.AspectMode))
                 sample.Get().AspectMode = (AspectMode)c.AspectMode;
-            if (StateDiff.Changed(has, p.AspectRatio, c.AspectRatio))
+            if (StateDiff.Take(full, ref r.AspectRatio, c.AspectRatio))
                 sample.Get().AspectRatio = c.AspectRatio;
         }
     }

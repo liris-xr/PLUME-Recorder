@@ -1,150 +1,73 @@
-using System.Collections.Generic;
+using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Module.Unity.Common;
-using PLUME.Base.Module.Unity.UI.Canvas;
-using PLUME.Core.Recorder;
-using PLUME.Core.Recorder.Module.Frame;
+using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.UI;
 using UnityEngine;
 using UnityEngine.Scripting;
-using CanvasSafeRef = PLUME.Core.Object.SafeRef.IComponentSafeRef<UnityEngine.Canvas>;
 using static PLUME.Core.Utils.SampleUtils;
 
 namespace PLUME.Base.Module.Unity.UI.CanvasScaler
 {
     [Preserve]
-    public class CanvasRecorderModule : ComponentRecorderModule<UnityEngine.Canvas, CanvasFrameData>
+    public class CanvasScalerRecorderModule : PolledComponentRecorderModule<UnityEngine.UI.CanvasScaler,
+        CanvasScalerRecorderModule.State, CanvasScalerCreate, CanvasScalerDestroy, CanvasScalerUpdate, Empty>
     {
-        private readonly Dictionary<CanvasSafeRef, CanvasCreate> _createSamples = new();
-        private readonly Dictionary<CanvasSafeRef, CanvasDestroy> _destroySamples = new();
-        private readonly Dictionary<CanvasSafeRef, CanvasUpdate> _updateSamples = new();
-
-        private struct CanvasState
+        public struct State
         {
-            public bool Enabled;
-            public UnityEngine.RenderMode RenderMode;
-            public float PlaneDistance;
-            public bool OverrideSorting;
-            public int SortingOrder;
-            public UnityEngine.Camera WorldCamera;
+            public UnityEngine.UI.CanvasScaler.ScaleMode UiScaleMode;
+            public float ReferencePixelsPerUnit;
+            public float ScaleFactor;
+            public Vector2 ReferenceResolution;
+            public UnityEngine.UI.CanvasScaler.ScreenMatchMode ScreenMatchMode;
+            public float MatchWidthOrHeight;
+            public UnityEngine.UI.CanvasScaler.Unit PhysicalUnit;
+            public float FallbackScreenDpi;
+            public float DefaultSpriteDpi;
+            public float DynamicPixelsPerUnit;
         }
 
-        // Last recorded runtime-mutable state per canvas, compared every frame. Enabling and disabling a canvas is a
-        // common way to show and hide a whole UI.
-        private readonly RecordedObjectStates<CanvasState> _states;
+        protected override CanvasScalerCreate CreateCreateSample(ComponentIdentifier id) => new() { Component = id };
 
-        public CanvasRecorderModule()
+        protected override CanvasScalerDestroy CreateDestroySample(ComponentIdentifier id) => new() { Component = id };
+
+        protected override CanvasScalerUpdate CreateUpdateSample(ComponentIdentifier id) => new() { Component = id };
+
+        protected override State ReadState(UnityEngine.UI.CanvasScaler scaler) => new()
         {
-            _states = CreateObjectStates<CanvasState>();
-        }
+            UiScaleMode = scaler.uiScaleMode,
+            ReferencePixelsPerUnit = scaler.referencePixelsPerUnit,
+            ScaleFactor = scaler.scaleFactor,
+            ReferenceResolution = scaler.referenceResolution,
+            ScreenMatchMode = scaler.screenMatchMode,
+            MatchWidthOrHeight = scaler.matchWidthOrHeight,
+            PhysicalUnit = scaler.physicalUnit,
+            FallbackScreenDpi = scaler.fallbackScreenDPI,
+            DefaultSpriteDpi = scaler.defaultSpriteDPI,
+            DynamicPixelsPerUnit = scaler.dynamicPixelsPerUnit
+        };
 
-        protected override void OnObjectMarkedCreated(CanvasSafeRef objSafeRef, RecorderContext ctx)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            base.OnObjectMarkedCreated(objSafeRef, ctx);
-            
-            var canvas = objSafeRef.Component;
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
-            updateSample.RenderMode = canvas.renderMode.ToPayload();
-            updateSample.ScaleFactor = canvas.scaleFactor;
-            updateSample.ReferencePixelsPerUnit = canvas.referencePixelsPerUnit;
-            updateSample.OverridePixelPerfect = canvas.overridePixelPerfect;
-            updateSample.VertexColorAlwaysGammaSpace = canvas.vertexColorAlwaysGammaSpace;
-            updateSample.PixelPerfect = canvas.pixelPerfect;
-            updateSample.PlaneDistance = canvas.planeDistance;
-            updateSample.OverrideSorting = canvas.overrideSorting;
-            updateSample.SortingOrder = canvas.sortingOrder;
-            updateSample.TargetDisplay = canvas.targetDisplay;
-            updateSample.SortingLayerId = canvas.sortingLayerID;
-            updateSample.AdditionalShaderChannels = (uint) canvas.additionalShaderChannels;
-            updateSample.SortingLayerName = canvas.sortingLayerName;
-            updateSample.UpdateRectTransformForStandalone = canvas.updateRectTransformForStandalone.ToPayload();
-            updateSample.WorldCamera = GetComponentIdentifierPayload(canvas.worldCamera);
-            updateSample.NormalizedSortingGridSize = canvas.normalizedSortingGridSize;
-            updateSample.Enabled = canvas.enabled;
-            _createSamples[objSafeRef] = new CanvasCreate { Component = GetComponentIdentifierPayload(objSafeRef) };
-            if (TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
-                _states.Set(index, ReadCanvasState(canvas));
-        }
-
-        protected override void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
-        {
-            base.BeforeCollectFrameData(frameInfo, ctx);
-
-            var recorded = RecordedComponents;
-
-            // ReSharper disable once ForCanBeConvertedToForeach
-            for (var i = 0; i < recorded.Count; i++)
-                PollCanvas(recorded[i], i);
-        }
-
-        private static CanvasState ReadCanvasState(UnityEngine.Canvas canvas)
-        {
-            return new CanvasState
-            {
-                Enabled = canvas.enabled,
-                RenderMode = canvas.renderMode,
-                PlaneDistance = canvas.planeDistance,
-                OverrideSorting = canvas.overrideSorting,
-                SortingOrder = canvas.sortingOrder,
-                WorldCamera = canvas.worldCamera
-            };
-        }
-
-        private void PollCanvas(CanvasSafeRef objSafeRef, int index)
-        {
-            var canvas = objSafeRef.Component;
-
-            if (canvas == null)
-                return;
-
-            var current = ReadCanvasState(canvas);
-            var has = _states.TryGet(index, out var previous);
-
-            if (StateDiff.Changed(has, previous.Enabled, current.Enabled))
-                GetOrCreateUpdateSample(objSafeRef).Enabled = current.Enabled;
-            if (StateDiff.Changed(has, (int)previous.RenderMode, (int)current.RenderMode))
-                GetOrCreateUpdateSample(objSafeRef).RenderMode = current.RenderMode.ToPayload();
-            if (StateDiff.Changed(has, previous.PlaneDistance, current.PlaneDistance))
-                GetOrCreateUpdateSample(objSafeRef).PlaneDistance = current.PlaneDistance;
-            if (StateDiff.Changed(has, previous.OverrideSorting, current.OverrideSorting))
-                GetOrCreateUpdateSample(objSafeRef).OverrideSorting = current.OverrideSorting;
-            if (StateDiff.Changed(has, previous.SortingOrder, current.SortingOrder))
-                GetOrCreateUpdateSample(objSafeRef).SortingOrder = current.SortingOrder;
-            if (StateDiff.Changed(has, previous.WorldCamera, current.WorldCamera))
-                GetOrCreateUpdateSample(objSafeRef).WorldCamera = GetComponentIdentifierPayload(current.WorldCamera);
-
-            _states.Set(index, current);
-        }
-
-        protected override void OnObjectMarkedDestroyed(CanvasSafeRef objSafeRef, RecorderContext ctx)
-        {
-            base.OnObjectMarkedDestroyed(objSafeRef, ctx);
-            _destroySamples[objSafeRef] = new CanvasDestroy { Component = GetComponentIdentifierPayload(objSafeRef) };
-        }
-
-        private CanvasUpdate GetOrCreateUpdateSample(CanvasSafeRef objSafeRef)
-        {
-            if (_updateSamples.TryGetValue(objSafeRef, out var sample))
-                return sample;
-            sample = new CanvasUpdate { Component = GetComponentIdentifierPayload(objSafeRef) };
-            _updateSamples[objSafeRef] = sample;
-            return sample;
-        }
-
-        protected override CanvasFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
-        {
-            var frameData = CanvasFrameData.Pool.Get();
-            frameData.AddCreateSamples(_createSamples.Values);
-            frameData.AddDestroySamples(_destroySamples.Values);
-            frameData.AddUpdateSamples(_updateSamples.Values);
-            return frameData;
-        }
-
-        protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
-        {
-            base.AfterCollectFrameData(frameInfo, ctx);
-            _createSamples.Clear();
-            _destroySamples.Clear();
-            _updateSamples.Clear();
+            if (StateDiff.Take(full, ref r.UiScaleMode, c.UiScaleMode))
+                sample.Get().UiScaleMode = c.UiScaleMode.ToPayload();
+            if (StateDiff.Take(full, ref r.ReferencePixelsPerUnit, c.ReferencePixelsPerUnit))
+                sample.Get().ReferencePixelsPerUnit = c.ReferencePixelsPerUnit;
+            if (StateDiff.Take(full, ref r.ScaleFactor, c.ScaleFactor))
+                sample.Get().ScaleFactor = c.ScaleFactor;
+            if (StateDiff.Take(full, ref r.ReferenceResolution, c.ReferenceResolution))
+                sample.Get().ReferenceResolution = c.ReferenceResolution.ToPayload();
+            if (StateDiff.Take(full, ref r.ScreenMatchMode, c.ScreenMatchMode))
+                sample.Get().ScreenMatchMode = c.ScreenMatchMode.ToPayload();
+            if (StateDiff.Take(full, ref r.MatchWidthOrHeight, c.MatchWidthOrHeight))
+                sample.Get().MatchWidthOrHeight = c.MatchWidthOrHeight;
+            if (StateDiff.Take(full, ref r.PhysicalUnit, c.PhysicalUnit))
+                sample.Get().PhysicalUnit = c.PhysicalUnit.ToPayload();
+            if (StateDiff.Take(full, ref r.FallbackScreenDpi, c.FallbackScreenDpi))
+                sample.Get().FallbackScreenDpi = c.FallbackScreenDpi;
+            if (StateDiff.Take(full, ref r.DefaultSpriteDpi, c.DefaultSpriteDpi))
+                sample.Get().DefaultSpriteDpi = c.DefaultSpriteDpi;
+            if (StateDiff.Take(full, ref r.DynamicPixelsPerUnit, c.DynamicPixelsPerUnit))
+                sample.Get().DynamicPixelsPerUnit = c.DynamicPixelsPerUnit;
         }
     }
 }

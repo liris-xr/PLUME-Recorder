@@ -47,17 +47,17 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
             TargetGraphic = selectable.targetGraphic
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (StateDiff.Changed(has, p.Interactable, c.Interactable))
+            if (StateDiff.Take(full, ref r.Interactable, c.Interactable))
                 sample.Get().Interactable = c.Interactable;
-            if (StateDiff.Changed(has, p.SelectionState, c.SelectionState))
+            if (StateDiff.Take(full, ref r.SelectionState, c.SelectionState))
                 sample.Get().SelectionState = (SelectionState)c.SelectionState;
-            if (StateDiff.Changed(has, p.Transition, c.Transition))
+            if (StateDiff.Take(full, ref r.Transition, c.Transition))
                 sample.Get().Transition = (SelectableTransition)c.Transition;
-            if (StateDiff.Changed(has, p.TargetGraphic, c.TargetGraphic))
+            if (StateDiff.Take(full, ref r.TargetGraphic, c.TargetGraphic))
                 sample.Get().TargetGraphic = GetComponentIdentifierPayload(c.TargetGraphic);
         }
 

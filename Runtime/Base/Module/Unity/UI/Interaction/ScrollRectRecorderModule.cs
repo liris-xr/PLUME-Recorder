@@ -42,19 +42,19 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
             Viewport = scrollRect.viewport
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (StateDiff.Changed(has, p.NormalizedPosition, c.NormalizedPosition))
+            if (StateDiff.Take(full, ref r.NormalizedPosition, c.NormalizedPosition))
                 sample.Get().NormalizedPosition = c.NormalizedPosition.ToPayload();
-            if (StateDiff.Changed(has, p.Horizontal, c.Horizontal))
+            if (StateDiff.Take(full, ref r.Horizontal, c.Horizontal))
                 sample.Get().Horizontal = c.Horizontal;
-            if (StateDiff.Changed(has, p.Vertical, c.Vertical))
+            if (StateDiff.Take(full, ref r.Vertical, c.Vertical))
                 sample.Get().Vertical = c.Vertical;
-            if (StateDiff.Changed(has, p.Content, c.Content))
+            if (StateDiff.Take(full, ref r.Content, c.Content))
                 sample.Get().Content = GetComponentIdentifierPayload(c.Content);
-            if (StateDiff.Changed(has, p.Viewport, c.Viewport))
+            if (StateDiff.Take(full, ref r.Viewport, c.Viewport))
                 sample.Get().Viewport = GetComponentIdentifierPayload(c.Viewport);
         }
     }

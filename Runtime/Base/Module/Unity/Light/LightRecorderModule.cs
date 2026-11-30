@@ -94,73 +94,73 @@ namespace PLUME.Base.Module.Unity.Light
 #endif
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (StateDiff.Changed(has, (int)p.Type, (int)c.Type))
+            if (StateDiff.Take(full, ref r.Type, c.Type))
                 sample.Get().Type = c.Type.ToPayload();
-            if (StateDiff.Changed(has, (int)p.Shape, (int)c.Shape))
+            if (StateDiff.Take(full, ref r.Shape, c.Shape))
                 sample.Get().Shape = c.Shape.ToPayload();
-            if (StateDiff.Changed(has, p.Intensity, c.Intensity))
+            if (StateDiff.Take(full, ref r.Intensity, c.Intensity))
                 sample.Get().Intensity = c.Intensity;
-            if (StateDiff.Changed(has, p.BounceIntensity, c.BounceIntensity))
+            if (StateDiff.Take(full, ref r.BounceIntensity, c.BounceIntensity))
                 sample.Get().BounceIntensity = c.BounceIntensity;
-            if (StateDiff.Changed(has, p.Range, c.Range))
+            if (StateDiff.Take(full, ref r.Range, c.Range))
                 sample.Get().Range = c.Range;
-            if (StateDiff.Changed(has, p.Color, c.Color))
+            if (StateDiff.Take(full, ref r.Color, c.Color))
                 sample.Get().Color = c.Color.ToPayload();
-            if (StateDiff.Changed(has, p.ColorTemperature, c.ColorTemperature))
+            if (StateDiff.Take(full, ref r.ColorTemperature, c.ColorTemperature))
                 sample.Get().ColorTemperature = c.ColorTemperature;
-            if (StateDiff.Changed(has, p.UseColorTemperature, c.UseColorTemperature))
+            if (StateDiff.Take(full, ref r.UseColorTemperature, c.UseColorTemperature))
                 sample.Get().UseColorTemperature = c.UseColorTemperature;
-            if (StateDiff.Changed(has, p.SpotAngle, c.SpotAngle))
+            if (StateDiff.Take(full, ref r.SpotAngle, c.SpotAngle))
                 sample.Get().SpotAngle = c.SpotAngle;
-            if (StateDiff.Changed(has, p.InnerSpotAngle, c.InnerSpotAngle))
+            if (StateDiff.Take(full, ref r.InnerSpotAngle, c.InnerSpotAngle))
                 sample.Get().InnerSpotAngle = c.InnerSpotAngle;
-            if (StateDiff.Changed(has, (int)p.Shadows, (int)c.Shadows))
+            if (StateDiff.Take(full, ref r.Shadows, c.Shadows))
                 sample.Get().Shadows = c.Shadows.ToPayload();
-            if (StateDiff.Changed(has, p.ShadowStrength, c.ShadowStrength))
+            if (StateDiff.Take(full, ref r.ShadowStrength, c.ShadowStrength))
                 sample.Get().ShadowStrength = c.ShadowStrength;
-            if (StateDiff.Changed(has, (int)p.ShadowResolution, (int)c.ShadowResolution))
+            if (StateDiff.Take(full, ref r.ShadowResolution, c.ShadowResolution))
                 sample.Get().ShadowResolution = c.ShadowResolution.ToPayload();
-            if ((!has || p.ShadowMatrixOverride != c.ShadowMatrixOverride))
+            if (StateDiff.Take(full, ref r.ShadowMatrixOverride, c.ShadowMatrixOverride))
                 sample.Get().ShadowMatrixOverride = c.ShadowMatrixOverride.ToPayload();
-            if (StateDiff.Changed(has, p.UseShadowMatrixOverride, c.UseShadowMatrixOverride))
+            if (StateDiff.Take(full, ref r.UseShadowMatrixOverride, c.UseShadowMatrixOverride))
                 sample.Get().UseShadowMatrixOverride = c.UseShadowMatrixOverride;
-            if (StateDiff.Changed(has, p.ShadowBias, c.ShadowBias))
+            if (StateDiff.Take(full, ref r.ShadowBias, c.ShadowBias))
                 sample.Get().ShadowBias = c.ShadowBias;
-            if (StateDiff.Changed(has, p.ShadowNormalBias, c.ShadowNormalBias))
+            if (StateDiff.Take(full, ref r.ShadowNormalBias, c.ShadowNormalBias))
                 sample.Get().ShadowNormalBias = c.ShadowNormalBias;
-            if (StateDiff.Changed(has, p.ShadowNearPlane, c.ShadowNearPlane))
+            if (StateDiff.Take(full, ref r.ShadowNearPlane, c.ShadowNearPlane))
                 sample.Get().ShadowNearPlane = c.ShadowNearPlane;
-            if (StateDiff.Changed(has, p.UseViewFrustumForShadowCasterCull, c.UseViewFrustumForShadowCasterCull))
+            if (StateDiff.Take(full, ref r.UseViewFrustumForShadowCasterCull, c.UseViewFrustumForShadowCasterCull))
                 sample.Get().UseViewFrustumForShadowCasterCull = c.UseViewFrustumForShadowCasterCull;
-            if (StateDiff.Changed(has, p.ShadowCustomResolution, c.ShadowCustomResolution))
+            if (StateDiff.Take(full, ref r.ShadowCustomResolution, c.ShadowCustomResolution))
                 sample.Get().ShadowCustomResolution = c.ShadowCustomResolution;
-            if (StateDiff.Changed(has, (int)p.LightShadowCasterMode, (int)c.LightShadowCasterMode))
+            if (StateDiff.Take(full, ref r.LightShadowCasterMode, c.LightShadowCasterMode))
                 sample.Get().LightShadowCasterMode = c.LightShadowCasterMode.ToPayload();
-            if (StateDiff.Changed(has, p.RenderingLayerMask, c.RenderingLayerMask))
+            if (StateDiff.Take(full, ref r.RenderingLayerMask, c.RenderingLayerMask))
                 sample.Get().RenderingLayerMask = c.RenderingLayerMask;
-            if (StateDiff.Changed(has, p.CullingMask, c.CullingMask))
+            if (StateDiff.Take(full, ref r.CullingMask, c.CullingMask))
                 sample.Get().CullingMask = c.CullingMask;
-            if (StateDiff.Changed(has, p.BoundingSphereOverride, c.BoundingSphereOverride))
+            if (StateDiff.Take(full, ref r.BoundingSphereOverride, c.BoundingSphereOverride))
                 sample.Get().BoundingSphereOverride = c.BoundingSphereOverride.ToPayload();
-            if (StateDiff.Changed(has, p.UseBoundingSphereOverride, c.UseBoundingSphereOverride))
+            if (StateDiff.Take(full, ref r.UseBoundingSphereOverride, c.UseBoundingSphereOverride))
                 sample.Get().UseBoundingSphereOverride = c.UseBoundingSphereOverride;
-            if (StateDiff.Changed(has, p.Cookie, c.Cookie))
+            if (StateDiff.Take(full, ref r.Cookie, c.Cookie))
                 sample.Get().Cookie = GetAssetIdentifierPayload(c.Cookie);
-            if (StateDiff.Changed(has, p.CookieSize, c.CookieSize))
+            if (StateDiff.Take(full, ref r.CookieSize, c.CookieSize))
                 sample.Get().CookieSize = c.CookieSize;
-            if (StateDiff.Changed(has, p.Flare, c.Flare))
+            if (StateDiff.Take(full, ref r.Flare, c.Flare))
                 sample.Get().Flare = GetAssetIdentifierPayload(c.Flare);
 #if UNITY_6000_0_OR_NEWER
-            if (StateDiff.Changed(has, (int)p.LightUnit, (int)c.LightUnit))
+            if (StateDiff.Take(full, ref r.LightUnit, c.LightUnit))
                 sample.Get().LightUnit = c.LightUnit.ToPayload();
 #endif
 
             // Read when the light starts being recorded only: its getter allocates.
-            if (!has)
+            if (full)
             {
                 sample.Get().LayerShadowCullDistances = new LayerShadowCullDistances();
                 sample.Get().LayerShadowCullDistances.Distances.AddRange(c.Light.layerShadowCullDistances);

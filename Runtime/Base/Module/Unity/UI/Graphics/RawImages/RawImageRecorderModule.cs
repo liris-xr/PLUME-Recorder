@@ -1,109 +1,45 @@
-using System.Collections.Generic;
+using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Module.Unity.Common;
-using PLUME.Core.Recorder;
-using PLUME.Core.Recorder.Module.Frame;
+using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.UI;
 using UnityEngine;
 using UnityEngine.Scripting;
-using RawImageSafeRef = PLUME.Core.Object.SafeRef.IComponentSafeRef<UnityEngine.UI.RawImage>;
-using RawImageFrameData = PLUME.Base.Module.Unity.Common.ComponentFrameData<PLUME.Sample.Unity.UI.RawImageCreate,
-    PLUME.Sample.Unity.UI.RawImageDestroy, PLUME.Sample.Unity.UI.RawImageUpdate, PLUME.Sample.Unity.UI.GraphicUpdate>;
 using static PLUME.Core.Utils.SampleUtils;
 
 namespace PLUME.Base.Module.Unity.UI.Graphics.RawImages
 {
     [Preserve]
-    public class RawImageRecorderModule : GraphicRecorderModule<UnityEngine.UI.RawImage, RawImageFrameData>
+    public class RawImageRecorderModule : PolledComponentRecorderModule<UnityEngine.UI.RawImage,
+        RawImageRecorderModule.State, RawImageCreate, RawImageDestroy, RawImageUpdate, Empty>
     {
-        private struct RawImageState
+        public struct State
         {
             public Texture Texture;
             public Rect UVRect;
         }
 
-        private readonly List<RawImageCreate> _createSamples = new();
-        private readonly List<RawImageDestroy> _destroySamples = new();
-        private readonly Dictionary<RawImageSafeRef, RawImageUpdate> _updateSamples = new();
-        private readonly RecordedObjectStates<RawImageState> _states;
+        protected override RawImageCreate CreateCreateSample(ComponentIdentifier id) => new() { Component = id };
 
-        public RawImageRecorderModule()
+        protected override RawImageDestroy CreateDestroySample(ComponentIdentifier id) => new() { Component = id };
+
+        protected override RawImageUpdate CreateUpdateSample(ComponentIdentifier id) => new() { Component = id };
+
+        protected override State ReadState(UnityEngine.UI.RawImage rawImage) =>
+            new() { Texture = rawImage.texture, UVRect = rawImage.uvRect };
+
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            _states = CreateObjectStates<RawImageState>();
-        }
-
-        protected override void OnObjectMarkedCreated(RawImageSafeRef objSafeRef, RecorderContext ctx)
-        {
-            base.OnObjectMarkedCreated(objSafeRef, ctx);
-            _createSamples.Add(new RawImageCreate { Component = GetComponentIdentifierPayload(objSafeRef) });
-            if (!TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
-                return;
-
-            _states.Reset(index);
-            PollRawImage(objSafeRef, index);
-        }
-
-        protected override void OnObjectMarkedDestroyed(RawImageSafeRef objSafeRef, RecorderContext ctx)
-        {
-            base.OnObjectMarkedDestroyed(objSafeRef, ctx);
-            _destroySamples.Add(new RawImageDestroy { Component = GetComponentIdentifierPayload(objSafeRef) });
-        }
-
-        protected override void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
-        {
-            base.BeforeCollectFrameData(frameInfo, ctx);
-
-            var recorded = RecordedComponents;
-
-            // ReSharper disable once ForCanBeConvertedToForeach
-            for (var i = 0; i < recorded.Count; i++)
-                PollRawImage(recorded[i], i);
-        }
-
-        private void PollRawImage(RawImageSafeRef objSafeRef, int index)
-        {
-            var rawImage = objSafeRef.Component;
-
-            if (rawImage == null)
-                return;
-
-            var current = new RawImageState { Texture = rawImage.texture, UVRect = rawImage.uvRect };
-            var has = _states.TryGet(index, out var previous);
-
             // Render textures and runtime textures are not in the asset bundle; their identifier still tells which
             // texture was shown.
-            if (StateDiff.Changed(has, previous.Texture, current.Texture))
-                GetOrCreateUpdateSample(objSafeRef).Texture = GetAssetIdentifierPayload(current.Texture);
-            if (StateDiff.Changed(has, previous.UVRect, current.UVRect))
-                GetOrCreateUpdateSample(objSafeRef).UvRect = current.UVRect.ToPayload();
-
-            _states.Set(index, current);
+            if (StateDiff.Take(full, ref r.Texture, c.Texture))
+                sample.Get().Texture = GetAssetIdentifierPayload(c.Texture);
+            if (StateDiff.Take(full, ref r.UVRect, c.UVRect))
+                sample.Get().UvRect = c.UVRect.ToPayload();
         }
+    }
 
-        private RawImageUpdate GetOrCreateUpdateSample(RawImageSafeRef objSafeRef)
-        {
-            if (_updateSamples.TryGetValue(objSafeRef, out var sample))
-                return sample;
-            sample = new RawImageUpdate { Component = GetComponentIdentifierPayload(objSafeRef) };
-            _updateSamples[objSafeRef] = sample;
-            return sample;
-        }
-
-        protected override RawImageFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
-        {
-            var frameData = RawImageFrameData.Pool.Get();
-            frameData.AddCreateSamples(_createSamples);
-            frameData.AddDestroySamples(_destroySamples);
-            frameData.AddUpdateSamples(_updateSamples.Values);
-            frameData.AddEventSamples(GetGraphicUpdateSamples());
-            return frameData;
-        }
-
-        protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
-        {
-            base.AfterCollectFrameData(frameInfo, ctx);
-            _createSamples.Clear();
-            _destroySamples.Clear();
-            _updateSamples.Clear();
-        }
+    [Preserve]
+    public class RawImageGraphicRecorderModule : GraphicRecorderModule<UnityEngine.UI.RawImage>
+    {
     }
 }

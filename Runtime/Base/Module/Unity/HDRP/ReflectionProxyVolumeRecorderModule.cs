@@ -39,13 +39,13 @@ namespace PLUME.Base.Module.Unity.HDRP
             return new State { Shape = proxy.shape, BoxSize = proxy.boxSize, SphereRadius = proxy.sphereRadius };
         }
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, (int)p.Shape, (int)c.Shape))
+            if (StateDiff.Take(full, ref r.Shape, c.Shape))
                 sample.Get().Shape = c.Shape.ToPayload();
-            if (StateDiff.Changed(has, p.BoxSize, c.BoxSize))
+            if (StateDiff.Take(full, ref r.BoxSize, c.BoxSize))
                 sample.Get().BoxSize = c.BoxSize.ToPayload();
-            if (StateDiff.Changed(has, p.SphereRadius, c.SphereRadius))
+            if (StateDiff.Take(full, ref r.SphereRadius, c.SphereRadius))
                 sample.Get().SphereRadius = c.SphereRadius;
         }
     }

@@ -14,6 +14,8 @@ using PLUME.Base.Module.Unity.Colliders;
 #if PARTICLE_SYSTEM_ENABLED
 using PLUME.Base.Module.Unity.Particles;
 #endif
+using PLUME.Base.Module.Unity.Common;
+using PLUME.Base.Module.Unity.UI.CanvasRenderer;
 using PLUME.Base.Module.Unity.UI.Graphics.Text;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
@@ -66,6 +68,37 @@ namespace Tests.Editor
             Assert.That(RunFrame(), Is.GreaterThan(0), "Font size change should be recorded.");
 
             Assert.That(RunFrame(), Is.Zero);
+        }
+
+        [Test]
+        public void SlowChange_IsRecordedOnceItExceedsTheTolerance()
+        {
+            var canvasRenderer = Record<CanvasRenderer>(new CanvasRendererRecorderModule());
+            RunFrame();
+
+            var recordedFrames = 0;
+            for (var i = 1; i <= 3; i++)
+            {
+                canvasRenderer.SetColor(new Color(1, 1, 1, 1 - i * StateDiff.Epsilon / 2));
+                if (RunFrame() > 0)
+                    recordedFrames++;
+            }
+
+            Assert.That(recordedFrames, Is.EqualTo(1), "Changes below the tolerance should accumulate until recorded.");
+        }
+
+        [Test]
+        public void ChangeToAndFromNaN_IsRecorded()
+        {
+            var canvasRenderer = Record<CanvasRenderer>(new CanvasRendererRecorderModule());
+            RunFrame();
+
+            canvasRenderer.SetColor(new Color(float.NaN, 1, 1, 1));
+            Assert.That(RunFrame(), Is.GreaterThan(0), "A change to NaN should be recorded.");
+            Assert.That(RunFrame(), Is.Zero);
+
+            canvasRenderer.SetColor(Color.white);
+            Assert.That(RunFrame(), Is.GreaterThan(0), "A change from NaN should be recorded.");
         }
 
         [Test]

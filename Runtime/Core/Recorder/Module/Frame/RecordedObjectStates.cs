@@ -29,6 +29,20 @@ namespace PLUME.Core.Recorder.Module.Frame
             return _isSet[index];
         }
 
+        public bool IsSet(int index)
+        {
+            CheckIndex(index);
+            return _isSet[index];
+        }
+
+        /// <summary>The state at <paramref name="index"/>, marked as set.</summary>
+        public ref T SetRef(int index)
+        {
+            CheckIndex(index);
+            _isSet[index] = true;
+            return ref _states[index];
+        }
+
         public void Set(int index, in T state)
         {
             CheckIndex(index);

@@ -1,159 +1,93 @@
-using System.Collections.Generic;
-using PLUME.Base.Hooks;
-using PLUME.Core.Recorder;
-using PLUME.Core.Recorder.Module.Frame;
+using Google.Protobuf.WellKnownTypes;
+using PLUME.Base.Module.Unity.Common;
+using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.UI;
+using UnityEngine;
 using UnityEngine.Scripting;
-using TextSafeRef = PLUME.Core.Object.SafeRef.IComponentSafeRef<UnityEngine.UI.Text>;
 using static PLUME.Core.Utils.SampleUtils;
 
 namespace PLUME.Base.Module.Unity.UI.Graphics.Text
 {
+    /// <summary>
+    /// Polled every frame: Unity's UI package sets texts itself (input fields, dropdown captions) where no hook runs.
+    /// </summary>
     [Preserve]
-    public class TextRecorderModule : GraphicRecorderModule<UnityEngine.UI.Text, TextFrameData>
+    public class TextRecorderModule : PolledComponentRecorderModule<UnityEngine.UI.Text, TextRecorderModule.State,
+        TextCreate, TextDestroy, TextUpdate, Empty>
     {
-        private readonly Dictionary<TextSafeRef, TextCreate> _createSamples = new();
-        private readonly Dictionary<TextSafeRef, TextDestroy> _destroySamples = new();
-        private readonly Dictionary<TextSafeRef, TextUpdate> _updateSamples = new();
-
-        // Last recorded state per text, compared every frame: Unity's UI package sets texts itself (input fields,
-        // dropdown captions) where no hook runs.
-        private readonly RecordedObjectStates<State> _states;
-
-        public TextRecorderModule()
-        {
-            _states = CreateObjectStates<State>();
-        }
-
-        private struct State
+        public struct State
         {
             public string Text;
-            public int FontSize;
+            public Font Font;
             public UnityEngine.FontStyle FontStyle;
+            public int FontSize;
+            public float LineSpacing;
+            public bool SupportRichText;
             public UnityEngine.TextAnchor Alignment;
-
-            public State(UnityEngine.UI.Text text)
-            {
-                Text = text.text;
-                FontSize = text.fontSize;
-                FontStyle = text.fontStyle;
-                Alignment = text.alignment;
-            }
+            public bool AlignByGeometry;
+            public UnityEngine.HorizontalWrapMode HorizontalOverflow;
+            public UnityEngine.VerticalWrapMode VerticalOverflow;
+            public bool ResizeTextForBestFit;
+            public int ResizeTextMinSize;
+            public int ResizeTextMaxSize;
         }
 
-        protected override void OnCreate(RecorderContext ctx)
+        protected override TextCreate CreateCreateSample(ComponentIdentifier id) => new() { Component = id };
+
+        protected override TextDestroy CreateDestroySample(ComponentIdentifier id) => new() { Component = id };
+
+        protected override TextUpdate CreateUpdateSample(ComponentIdentifier id) => new() { Component = id };
+
+        protected override State ReadState(UnityEngine.UI.Text text) => new()
         {
-            base.OnCreate(ctx);
-            TextHooks.OnTextChanged += (text, value) => OnTextChanged(ctx, text, value);
-        }
-        
-        protected override void OnObjectMarkedCreated(TextSafeRef objSafeRef, RecorderContext ctx)
+            Text = text.text,
+            Font = text.font,
+            FontStyle = text.fontStyle,
+            FontSize = text.fontSize,
+            LineSpacing = text.lineSpacing,
+            SupportRichText = text.supportRichText,
+            Alignment = text.alignment,
+            AlignByGeometry = text.alignByGeometry,
+            HorizontalOverflow = text.horizontalOverflow,
+            VerticalOverflow = text.verticalOverflow,
+            ResizeTextForBestFit = text.resizeTextForBestFit,
+            ResizeTextMinSize = text.resizeTextMinSize,
+            ResizeTextMaxSize = text.resizeTextMaxSize
+        };
+
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            base.OnObjectMarkedCreated(objSafeRef, ctx);
-            
-            var text = objSafeRef.Component;
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
-            updateSample.Text = text.text;
-            updateSample.Font = GetAssetIdentifierPayload(text.font);
-            updateSample.FontStyle = text.fontStyle.ToPayload();
-            updateSample.FontSize = text.fontSize;
-            updateSample.Color = text.color.ToPayload();
-            updateSample.LineSpacing = text.lineSpacing;
-            updateSample.SupportRichText = text.supportRichText;
-            updateSample.Alignment = text.alignment.ToPayload();
-            updateSample.AlignByGeometry = text.alignByGeometry;
-            updateSample.HorizontalOverflow = text.horizontalOverflow.ToPayload();
-            updateSample.VerticalOverflow = text.verticalOverflow.ToPayload();
-            updateSample.ResizeTextForBestFit = text.resizeTextForBestFit;
-            updateSample.ResizeTextMinSize = text.resizeTextMinSize;
-            updateSample.ResizeTextMaxSize = text.resizeTextMaxSize;
-            _createSamples[objSafeRef] = new TextCreate { Component = GetComponentIdentifierPayload(objSafeRef) };
-            if (TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
-                _states.Set(index, new State(text));
+            if (StateDiff.Take(full, ref r.Text, c.Text))
+                sample.Get().Text = c.Text ?? "";
+            if (StateDiff.Take(full, ref r.Font, c.Font))
+                sample.Get().Font = GetAssetIdentifierPayload(c.Font);
+            if (StateDiff.Take(full, ref r.FontStyle, c.FontStyle))
+                sample.Get().FontStyle = c.FontStyle.ToPayload();
+            if (StateDiff.Take(full, ref r.FontSize, c.FontSize))
+                sample.Get().FontSize = c.FontSize;
+            if (StateDiff.Take(full, ref r.LineSpacing, c.LineSpacing))
+                sample.Get().LineSpacing = c.LineSpacing;
+            if (StateDiff.Take(full, ref r.SupportRichText, c.SupportRichText))
+                sample.Get().SupportRichText = c.SupportRichText;
+            if (StateDiff.Take(full, ref r.Alignment, c.Alignment))
+                sample.Get().Alignment = c.Alignment.ToPayload();
+            if (StateDiff.Take(full, ref r.AlignByGeometry, c.AlignByGeometry))
+                sample.Get().AlignByGeometry = c.AlignByGeometry;
+            if (StateDiff.Take(full, ref r.HorizontalOverflow, c.HorizontalOverflow))
+                sample.Get().HorizontalOverflow = c.HorizontalOverflow.ToPayload();
+            if (StateDiff.Take(full, ref r.VerticalOverflow, c.VerticalOverflow))
+                sample.Get().VerticalOverflow = c.VerticalOverflow.ToPayload();
+            if (StateDiff.Take(full, ref r.ResizeTextForBestFit, c.ResizeTextForBestFit))
+                sample.Get().ResizeTextForBestFit = c.ResizeTextForBestFit;
+            if (StateDiff.Take(full, ref r.ResizeTextMinSize, c.ResizeTextMinSize))
+                sample.Get().ResizeTextMinSize = c.ResizeTextMinSize;
+            if (StateDiff.Take(full, ref r.ResizeTextMaxSize, c.ResizeTextMaxSize))
+                sample.Get().ResizeTextMaxSize = c.ResizeTextMaxSize;
         }
+    }
 
-        protected override void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
-        {
-            base.BeforeCollectFrameData(frameInfo, ctx);
-
-            // ReSharper disable once ForCanBeConvertedToForeach
-            for (var i = 0; i < RecordedComponents.Count; i++)
-            {
-                var objSafeRef = RecordedComponents[i];
-                var text = objSafeRef.Component;
-
-                // Destroyed in this frame, not removed yet.
-                if (text == null)
-                    continue;
-
-                var state = new State(text);
-                var hasLast = _states.TryGet(i, out var last);
-
-                if (!hasLast || state.Text != last.Text)
-                    GetOrCreateUpdateSample(objSafeRef).Text = state.Text ?? "";
-                if (!hasLast || state.FontSize != last.FontSize)
-                    GetOrCreateUpdateSample(objSafeRef).FontSize = state.FontSize;
-                if (!hasLast || state.FontStyle != last.FontStyle)
-                    GetOrCreateUpdateSample(objSafeRef).FontStyle = state.FontStyle.ToPayload();
-                if (!hasLast || state.Alignment != last.Alignment)
-                    GetOrCreateUpdateSample(objSafeRef).Alignment = state.Alignment.ToPayload();
-
-                _states.Set(i, state);
-            }
-        }
-
-        protected override void OnObjectMarkedDestroyed(TextSafeRef objSafeRef, RecorderContext ctx)
-        {
-            base.OnObjectMarkedDestroyed(objSafeRef, ctx);
-            _destroySamples[objSafeRef] = new TextDestroy { Component = GetComponentIdentifierPayload(objSafeRef) };
-        }
-        
-        private void OnTextChanged(RecorderContext ctx, UnityEngine.UI.Text text, string value)
-        {
-            if (!ctx.IsRecordingWith(this))
-                return;
-
-            var objSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(text);
-
-            if (!IsRecordingObject(objSafeRef))
-                return;
-
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
-            updateSample.Text = value;
-
-            // Already recorded: not recorded again when polled.
-            if (TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index) && _states.TryGet(index, out var state))
-            {
-                state.Text = value;
-                _states.Set(index, state);
-            }
-        }
-
-        private TextUpdate GetOrCreateUpdateSample(TextSafeRef objSafeRef)
-        {
-            if (_updateSamples.TryGetValue(objSafeRef, out var sample))
-                return sample;
-            sample = new TextUpdate { Component = GetComponentIdentifierPayload(objSafeRef) };
-            _updateSamples[objSafeRef] = sample;
-            return sample;
-        }
-
-        protected override TextFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
-        {
-            var frameData = TextFrameData.Pool.Get();
-            frameData.AddCreateSamples(_createSamples.Values);
-            frameData.AddDestroySamples(_destroySamples.Values);
-            frameData.AddUpdateSamples(_updateSamples.Values);
-            frameData.AddGraphicUpdateSamples(GetGraphicUpdateSamples());
-            return frameData;
-        }
-
-        protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
-        {
-            base.AfterCollectFrameData(frameInfo, ctx);
-            _createSamples.Clear();
-            _destroySamples.Clear();
-            _updateSamples.Clear();
-        }
+    [Preserve]
+    public class TextGraphicRecorderModule : GraphicRecorderModule<UnityEngine.UI.Text>
+    {
     }
 }

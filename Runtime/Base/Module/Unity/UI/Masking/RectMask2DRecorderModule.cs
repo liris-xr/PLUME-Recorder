@@ -32,13 +32,13 @@ namespace PLUME.Base.Module.Unity.UI.Masking
             Softness = mask.softness
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (StateDiff.Changed(has, p.Padding, c.Padding))
+            if (StateDiff.Take(full, ref r.Padding, c.Padding))
                 sample.Get().Padding = c.Padding.ToPayload();
-            if (StateDiff.Changed(has, p.Softness, c.Softness))
+            if (StateDiff.Take(full, ref r.Softness, c.Softness))
                 sample.Get().Softness = c.Softness.ToPayload();
         }
     }

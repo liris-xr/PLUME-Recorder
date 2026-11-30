@@ -59,19 +59,19 @@ namespace PLUME.Base.Module.Unity.LODGroups
             LodCount = group.lodCount
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (StateDiff.Changed(has, p.Size, c.Size))
+            if (StateDiff.Take(full, ref r.Size, c.Size))
                 sample.Get().Size = c.Size;
-            if (StateDiff.Changed(has, p.LocalReferencePoint, c.LocalReferencePoint))
+            if (StateDiff.Take(full, ref r.LocalReferencePoint, c.LocalReferencePoint))
                 sample.Get().LocalReferencePoint = c.LocalReferencePoint.ToPayload();
-            if (StateDiff.Changed(has, (int)p.FadeMode, (int)c.FadeMode))
+            if (StateDiff.Take(full, ref r.FadeMode, c.FadeMode))
                 sample.Get().FadeMode = c.FadeMode.ToPayload();
-            if (StateDiff.Changed(has, p.AnimateCrossFading, c.AnimateCrossFading))
+            if (StateDiff.Take(full, ref r.AnimateCrossFading, c.AnimateCrossFading))
                 sample.Get().AnimateCrossFading = c.AnimateCrossFading;
-            if (StateDiff.Changed(has, p.LodCount, c.LodCount))
+            if (StateDiff.Take(full, ref r.LodCount, c.LodCount))
                 sample.Get().Lods = ReadLods(c.Group);
         }
 

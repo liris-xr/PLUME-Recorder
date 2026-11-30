@@ -74,47 +74,47 @@ namespace PLUME.Base.Module.Unity.ReflectionProbe
             BakedTexture = probe.bakedTexture
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (StateDiff.Changed(has, (int)p.Mode, (int)c.Mode))
+            if (StateDiff.Take(full, ref r.Mode, c.Mode))
                 sample.Get().Mode = c.Mode.ToPayload();
-            if (StateDiff.Changed(has, (int)p.RefreshMode, (int)c.RefreshMode))
+            if (StateDiff.Take(full, ref r.RefreshMode, c.RefreshMode))
                 sample.Get().RefreshMode = c.RefreshMode.ToPayload();
-            if (StateDiff.Changed(has, (int)p.TimeSlicingMode, (int)c.TimeSlicingMode))
+            if (StateDiff.Take(full, ref r.TimeSlicingMode, c.TimeSlicingMode))
                 sample.Get().TimeSlicingMode = c.TimeSlicingMode.ToPayload();
-            if (StateDiff.Changed(has, (int)p.ClearFlags, (int)c.ClearFlags))
+            if (StateDiff.Take(full, ref r.ClearFlags, c.ClearFlags))
                 sample.Get().ClearFlags = c.ClearFlags.ToPayload();
-            if (StateDiff.Changed(has, p.Importance, c.Importance))
+            if (StateDiff.Take(full, ref r.Importance, c.Importance))
                 sample.Get().Importance = c.Importance;
-            if (StateDiff.Changed(has, p.Intensity, c.Intensity))
+            if (StateDiff.Take(full, ref r.Intensity, c.Intensity))
                 sample.Get().Intensity = c.Intensity;
-            if (StateDiff.Changed(has, p.NearClipPlane, c.NearClipPlane))
+            if (StateDiff.Take(full, ref r.NearClipPlane, c.NearClipPlane))
                 sample.Get().NearClipPlane = c.NearClipPlane;
-            if (StateDiff.Changed(has, p.FarClipPlane, c.FarClipPlane))
+            if (StateDiff.Take(full, ref r.FarClipPlane, c.FarClipPlane))
                 sample.Get().FarClipPlane = c.FarClipPlane;
-            if (StateDiff.Changed(has, p.RenderDynamicObjects, c.RenderDynamicObjects))
+            if (StateDiff.Take(full, ref r.RenderDynamicObjects, c.RenderDynamicObjects))
                 sample.Get().RenderDynamicObjects = c.RenderDynamicObjects;
-            if (StateDiff.Changed(has, p.BoxProjection, c.BoxProjection))
+            if (StateDiff.Take(full, ref r.BoxProjection, c.BoxProjection))
                 sample.Get().BoxProjection = c.BoxProjection;
-            if (StateDiff.Changed(has, p.BlendDistance, c.BlendDistance))
+            if (StateDiff.Take(full, ref r.BlendDistance, c.BlendDistance))
                 sample.Get().BlendDistance = c.BlendDistance;
-            if (StateDiff.Changed(has, p.Center, c.Center) || StateDiff.Changed(has, p.Size, c.Size))
+            if (StateDiff.Take(full, ref r.Center, c.Center) || StateDiff.Take(full, ref r.Size, c.Size))
                 sample.Get().Bounds = new Bounds(c.Center, c.Size).ToPayload();
-            if (StateDiff.Changed(has, p.Resolution, c.Resolution))
+            if (StateDiff.Take(full, ref r.Resolution, c.Resolution))
                 sample.Get().Resolution = c.Resolution;
-            if (StateDiff.Changed(has, p.Hdr, c.Hdr))
+            if (StateDiff.Take(full, ref r.Hdr, c.Hdr))
                 sample.Get().Hdr = c.Hdr;
-            if (StateDiff.Changed(has, p.ShadowDistance, c.ShadowDistance))
+            if (StateDiff.Take(full, ref r.ShadowDistance, c.ShadowDistance))
                 sample.Get().ShadowDistance = c.ShadowDistance;
-            if (StateDiff.Changed(has, p.BackgroundColor, c.BackgroundColor))
+            if (StateDiff.Take(full, ref r.BackgroundColor, c.BackgroundColor))
                 sample.Get().BackgroundColor = c.BackgroundColor.ToPayload();
-            if (StateDiff.Changed(has, p.CullingMask, c.CullingMask))
+            if (StateDiff.Take(full, ref r.CullingMask, c.CullingMask))
                 sample.Get().CullingMask = c.CullingMask;
-            if (StateDiff.Changed(has, p.CustomBakedTexture, c.CustomBakedTexture))
+            if (StateDiff.Take(full, ref r.CustomBakedTexture, c.CustomBakedTexture))
                 sample.Get().CustomBakedTexture = GetAssetIdentifierPayload(c.CustomBakedTexture);
-            if (StateDiff.Changed(has, p.BakedTexture, c.BakedTexture))
+            if (StateDiff.Take(full, ref r.BakedTexture, c.BakedTexture))
                 sample.Get().BakedTexture = GetAssetIdentifierPayload(c.BakedTexture);
         }
     }

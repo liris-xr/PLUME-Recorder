@@ -29,11 +29,11 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
             Group = toggle.group
         };
 
-        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (StateDiff.Changed(has, p.IsOn, c.IsOn))
+            if (StateDiff.Take(full, ref r.IsOn, c.IsOn))
                 sample.Get().IsOn = c.IsOn;
-            if (StateDiff.Changed(has, p.Group, c.Group))
+            if (StateDiff.Take(full, ref r.Group, c.Group))
                 sample.Get().Group = GetComponentIdentifierPayload(c.Group);
         }
     }

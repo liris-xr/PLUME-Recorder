@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using PLUME.Base.Hooks;
@@ -29,7 +30,7 @@ namespace PLUME.Base.Module.Unity.Events
         private delegate Action Subscriber(UnityEventBase unityEvent, Action onInvoked);
 
         // Per component type: its UnityEvent fields. Per event type: how to add a listener of the right signature.
-        private static readonly Dictionary<Type, FieldInfo[]> EventFieldsByType = new();
+        private static readonly Dictionary<Type, EventField[]> EventFieldsByType = new();
         private static readonly Dictionary<Type, Subscriber> SubscribersByEventType = new();
 
         private readonly Dictionary<IComponentSafeRef<MonoBehaviour>, List<Action>> _unsubscribers = new();
@@ -42,20 +43,22 @@ namespace PLUME.Base.Module.Unity.Events
             var component = objSafeRef.Component;
             List<Action> unsubscribers = null;
 
-            foreach (var field in GetEventFields(component.GetType()))
+            foreach (var eventField in GetEventFields(component.GetType()))
             {
+                var field = eventField.Field;
+
                 // One event that cannot be subscribed to leaves the others recorded.
                 try
                 {
-                    if (field.GetValue(component) is not UnityEventBase unityEvent)
-                        continue;
+                    foreach (var unityEvent in eventField.GetEvents(component))
+                    {
+                        var subscriber = GetSubscriber(unityEvent.GetType());
+                        if (subscriber == null)
+                            continue;
 
-                    var subscriber = GetSubscriber(unityEvent.GetType());
-                    if (subscriber == null)
-                        continue;
-
-                    unsubscribers ??= new List<Action>();
-                    unsubscribers.Add(subscriber(unityEvent, () => OnEventInvoked(unityEvent, ctx)));
+                        unsubscribers ??= new List<Action>();
+                        unsubscribers.Add(subscriber(unityEvent, () => OnEventInvoked(unityEvent, ctx)));
+                    }
                 }
                 catch (Exception e)
                 {
@@ -174,22 +177,92 @@ namespace PLUME.Base.Module.Unity.Events
             }
         }
 
-        private static FieldInfo[] GetEventFields(Type componentType)
+        /// <summary>
+        /// The fields holding UnityEvents: UnityEvent fields, and lists or arrays of elements with UnityEvent fields
+        /// (e.g. EventTrigger's triggers). Events nested deeper are not recorded.
+        /// </summary>
+        private static EventField[] GetEventFields(Type componentType)
         {
             if (EventFieldsByType.TryGetValue(componentType, out var fields))
                 return fields;
 
-            var eventFields = new List<FieldInfo>();
+            var eventFields = new List<EventField>();
             for (var type = componentType; type != null && type != typeof(MonoBehaviour); type = type.BaseType)
             {
                 foreach (var field in type.GetFields(EventFieldFlags))
                 {
                     if (typeof(UnityEventBase).IsAssignableFrom(field.FieldType))
-                        eventFields.Add(field);
+                    {
+                        eventFields.Add(new EventField(field, null));
+                        continue;
+                    }
+
+                    var elementType = GetListElementType(field.FieldType);
+                    if (elementType == null || typeof(UnityEngine.Object).IsAssignableFrom(elementType))
+                        continue;
+
+                    var elementEventFields = Array.FindAll(elementType.GetFields(EventFieldFlags),
+                        f => typeof(UnityEventBase).IsAssignableFrom(f.FieldType));
+
+                    if (elementEventFields.Length > 0)
+                        eventFields.Add(new EventField(field, elementEventFields));
                 }
             }
 
             return EventFieldsByType[componentType] = eventFields.ToArray();
+        }
+
+        private static Type GetListElementType(Type type)
+        {
+            if (type.IsArray)
+                return type.GetElementType();
+
+            return type.IsGenericType && type.GetGenericTypeDefinition() == typeof(List<>)
+                ? type.GetGenericArguments()[0]
+                : null;
+        }
+
+        /// <summary>
+        /// A UnityEvent field of a component, or a list of elements whose UnityEvent fields are
+        /// <see cref="ElementEventFields"/>.
+        /// </summary>
+        private readonly struct EventField
+        {
+            public readonly FieldInfo Field;
+            public readonly FieldInfo[] ElementEventFields;
+
+            public EventField(FieldInfo field, FieldInfo[] elementEventFields)
+            {
+                Field = field;
+                ElementEventFields = elementEventFields;
+            }
+
+            public IEnumerable<UnityEventBase> GetEvents(object component)
+            {
+                var value = Field.GetValue(component);
+
+                if (ElementEventFields == null)
+                {
+                    if (value is UnityEventBase unityEvent)
+                        yield return unityEvent;
+                    yield break;
+                }
+
+                if (value is not IList elements)
+                    yield break;
+
+                foreach (var element in elements)
+                {
+                    if (element == null)
+                        continue;
+
+                    foreach (var elementEventField in ElementEventFields)
+                    {
+                        if (elementEventField.GetValue(element) is UnityEventBase unityEvent)
+                            yield return unityEvent;
+                    }
+                }
+            }
         }
 
         /// <summary>

@@ -128,9 +128,10 @@ namespace PLUME.Base.Hooks
 
         public static void DontDestroyOnLoadAndNotify(Object obj)
         {
-            // A destroyed GameObject goes to the else branch, so that Unity's own call raises the error instead of
-            // reading its scene.
-            if (obj is GameObject go && go != null)
+            // A destroyed object goes to the else branch, so that Unity's own call raises the error instead of reading
+            // its scene. A component keeps its whole GameObject.
+            var go = obj switch { GameObject g => g, Component c => c.gameObject, _ => null };
+            if (go != null)
             {
                 var oldScene = go.scene;
                 Object.DontDestroyOnLoad(obj);

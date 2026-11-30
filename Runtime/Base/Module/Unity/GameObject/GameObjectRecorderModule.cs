@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Hooks;
 using PLUME.Base.Module.Unity.Common;
@@ -26,10 +27,16 @@ namespace PLUME.Base.Module.Unity.GameObject
         private readonly RecordedObjectStates<Behaviour> _animators;
         private readonly RecordedObjectStates<bool> _active;
 
+        // Handle of the scene recorded for each object, which children change with their parent.
+        private readonly RecordedObjectStates<int> _sceneHandles;
+
+        private readonly List<UnityEngine.Transform> _hierarchy = new();
+
         public GameObjectRecorderModule()
         {
             _animators = CreateObjectStates<Behaviour>();
             _active = CreateObjectStates<bool>();
+            _sceneHandles = CreateObjectStates<int>();
         }
 
         protected override void OnCreate(RecorderContext ctx)
@@ -59,6 +66,7 @@ namespace PLUME.Base.Module.Unity.GameObject
             updateSample.Name = objSafeRef.GameObject.name;
             updateSample.Layer = objSafeRef.GameObject.layer;
             updateSample.Tag = objSafeRef.GameObject.tag;
+            updateSample.Scene = GetSceneIdentifierPayload(objSafeRef.GameObject.scene);
         }
 
         protected override void OnObjectMarkedDestroyed(GameObjectSafeRef objSafeRef, RecorderContext ctx)
@@ -73,15 +81,20 @@ namespace PLUME.Base.Module.Unity.GameObject
             if (!ctx.IsRecordingWith(this))
                 return;
 
-            // We need to modify the scene safe ref of the game object
-            var objSafeRef = ctx.SafeRefProvider.GetOrCreateGameObjectSafeRef(go);
-            objSafeRef.SceneSafeRef = ctx.SafeRefProvider.GetOrCreateSceneSafeRef(scene);
+            go.GetComponentsInChildren(true, _hierarchy);
+            foreach (var t in _hierarchy)
+            {
+                var objSafeRef = ctx.SafeRefProvider.GetOrCreateGameObjectSafeRef(t.gameObject);
+                if (!IsRecordingObject(objSafeRef) ||
+                    !TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index) ||
+                    _sceneHandles[index] == scene.handle)
+                    continue;
 
-            if (!IsRecordingObject(objSafeRef))
-                return;
+                _sceneHandles[index] = scene.handle;
+                _samples.Update(objSafeRef).Scene = GetSceneIdentifierPayload(scene);
+            }
 
-            var updateSample = _samples.Update(objSafeRef);
-            updateSample.Scene = GetSceneIdentifierPayload(objSafeRef.SceneSafeRef);
+            _hierarchy.Clear();
         }
 
         protected override void OnStartRecordingObject(GameObjectSafeRef objSafeRef, RecorderContext ctx)
@@ -94,6 +107,7 @@ namespace PLUME.Base.Module.Unity.GameObject
             var go = objSafeRef.GameObject;
             _animators[index] = AnimatedComponents.FindAnimator(go.transform);
             _active[index] = go.activeSelf;
+            _sceneHandles[index] = go.scene.handle;
         }
 
         private void OnActiveChanged(UnityEngine.GameObject go, RecorderContext ctx)

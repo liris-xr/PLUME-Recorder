@@ -48,10 +48,12 @@ namespace PLUME.Core.Object
                 go.GetComponentsInChildren(true, components);
 
                 // Only objects serialized in a scene have a registry entry: runtime objects have no GUID to move.
-                MoveEntry(go, oldSceneGuidRegistry, newSceneGuidRegistry);
-
                 foreach (var component in components)
+                {
                     MoveEntry(component, oldSceneGuidRegistry, newSceneGuidRegistry);
+                    if (component is Transform)
+                        MoveEntry(component.gameObject, oldSceneGuidRegistry, newSceneGuidRegistry);
+                }
             }
             catch (Exception e)
             {

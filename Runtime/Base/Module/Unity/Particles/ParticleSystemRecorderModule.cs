@@ -7,6 +7,7 @@ using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
 using UnityEngine;
 using UnityEngine.Scripting;
+using UnityRuntimeGuid;
 using static PLUME.Core.Utils.SampleUtils;
 using Object = UnityEngine.Object;
 
@@ -216,7 +217,11 @@ namespace PLUME.Base.Module.Unity.Particles
                 }
                 else
                 {
-                    sample.SourceComponent = GetComponentIdentifierPayload(sceneSource);
+                    // Named by the registry GUIDs when exported, which a duplicated scene does not make unique.
+                    var registry = SceneGuidRegistry.GetOrCreate(sceneSource.gameObject.scene);
+                    if (registry.TryGetEntry(sceneSource, out var entry))
+                        sample.SourceSceneSystem = new ParticleSystemUpdate.Types.ExportedSystem
+                            { SceneGuid = registry.SceneGuid, ComponentGuid = entry.guid };
                 }
             }
 

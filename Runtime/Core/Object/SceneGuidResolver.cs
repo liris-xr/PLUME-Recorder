@@ -69,7 +69,7 @@ namespace PLUME.Core.Object
         }
 
         // Name-based (MD5) GUID of "registryGuid|sceneKey", formatted like Guid.ToString("N").
-        private static string DeriveGuid(string registryGuid, string sceneKey)
+        internal static string DeriveGuid(string registryGuid, string sceneKey)
         {
             using var md5 = MD5.Create();
             var hash = md5.ComputeHash(Encoding.UTF8.GetBytes(registryGuid + "|" + sceneKey));

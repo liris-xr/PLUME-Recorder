@@ -66,6 +66,15 @@ namespace PLUME.Base.Hooks
             hooksRegistry.RegisterHook(typeof(RendererHooks).GetMethod(nameof(SetSharedMaterialsAndNotify)),
                 typeof(Renderer).GetMethod(nameof(Renderer.SetSharedMaterials), new[] {typeof(List<Material>)}));
 
+            hooksRegistry.RegisterHook(typeof(RendererHooks).GetMethod(nameof(GetMaterialPropertyAndNotify)),
+                typeof(Renderer).GetProperty(nameof(Renderer.material))!.GetGetMethod());
+
+            hooksRegistry.RegisterHook(typeof(RendererHooks).GetMethod(nameof(GetMaterialsPropertyAndNotify)),
+                typeof(Renderer).GetProperty(nameof(Renderer.materials))!.GetGetMethod());
+
+            hooksRegistry.RegisterHook(typeof(RendererHooks).GetMethod(nameof(GetMaterialsAndNotify)),
+                typeof(Renderer).GetMethod(nameof(Renderer.GetMaterials), new[] {typeof(List<Material>)}));
+
             hooksRegistry.RegisterHook(typeof(RendererHooks).GetMethod(nameof(SetLightProbeUsageAndNotify)),
                 typeof(Renderer).GetProperty(nameof(Renderer.lightProbeUsage))!.GetSetMethod());
 
@@ -188,6 +197,66 @@ namespace PLUME.Base.Hooks
                 HookErrors.Report($"{nameof(RendererHooks)}.{nameof(OnProbesOrSortingChanged)}",
                     "Failed to record a renderer probes or sorting change. The application is not affected.", e);
             }
+        }
+
+        // Getting a renderer's materials instantiates its shared ones the first time.
+        public static Material GetMaterialPropertyAndNotify(Renderer renderer)
+        {
+            if (renderer == null)
+                return renderer.material;
+
+            var previousMaterial = renderer.sharedMaterial;
+            var material = renderer.material;
+
+            if (previousMaterial != material)
+            {
+                MaterialHooks.NotifyCreated(material, previousMaterial);
+                NotifyMaterialsChanged(renderer, renderer.sharedMaterials);
+            }
+
+            return material;
+        }
+
+        public static Material[] GetMaterialsPropertyAndNotify(Renderer renderer)
+        {
+            if (renderer == null)
+                return renderer.materials;
+
+            var previousMaterials = renderer.sharedMaterials;
+            var materials = renderer.materials;
+            NotifyInstantiatedMaterials(renderer, previousMaterials, materials);
+            return materials;
+        }
+
+        public static void GetMaterialsAndNotify(Renderer renderer, List<Material> materials)
+        {
+            if (renderer == null)
+            {
+                renderer.GetMaterials(materials);
+                return;
+            }
+
+            var previousMaterials = renderer.sharedMaterials;
+            renderer.GetMaterials(materials);
+            NotifyInstantiatedMaterials(renderer, previousMaterials, materials);
+        }
+
+        private static void NotifyInstantiatedMaterials(Renderer renderer, Material[] previousMaterials,
+            IList<Material> materials)
+        {
+            var changed = false;
+
+            for (var i = 0; i < materials.Count && i < previousMaterials.Length; i++)
+            {
+                if (previousMaterials[i] == materials[i])
+                    continue;
+
+                MaterialHooks.NotifyCreated(materials[i], previousMaterials[i]);
+                changed = true;
+            }
+
+            if (changed)
+                NotifyMaterialsChanged(renderer, renderer.sharedMaterials);
         }
 
         public static void SetLightProbeUsageAndNotify(Renderer renderer, UnityEngine.Rendering.LightProbeUsage usage)

@@ -1,0 +1,499 @@
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using PLUME.Base.Hooks;
+using PLUME.Core.Recorder;
+using PLUME.Core.Recorder.Module.Frame;
+using PLUME.Sample.Unity;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Scripting;
+using static PLUME.Core.Utils.SampleUtils;
+using MaterialFrameData = PLUME.Base.Module.Unity.Common.ComponentFrameData<PLUME.Sample.Unity.MaterialCreate,
+    PLUME.Sample.Unity.MaterialDestroy, PLUME.Sample.Unity.MaterialUpdate,
+    PLUME.Sample.Unity.RendererPropertyBlockUpdate>;
+using Object = UnityEngine.Object;
+
+namespace PLUME.Base.Module.Unity.Materials
+{
+    /// <summary>
+    /// Records the materials created at runtime (not in the bundle: renderer material instances, new materials), the
+    /// material property changes and the renderer property blocks (e.g. XR Interaction Toolkit hover affordances).
+    /// <para>
+    /// Built for materials animated every frame: hooks only mark what changed, values are read once per recorded
+    /// frame, only for the changed properties, and a value equal to the last recorded one is not recorded again.
+    /// Engine materials (with hide flags, e.g. created by the render pipeline) are ignored.
+    /// </para>
+    /// </summary>
+    [Preserve]
+    public class MaterialRecorderModule : FrameDataRecorderModule<MaterialFrameData>
+    {
+        private class PendingChanges
+        {
+            public bool AllProperties;
+            public bool ShaderOrRenderQueue;
+            public readonly HashSet<int> Properties = new();
+            public readonly Dictionary<string, bool> Keywords = new();
+
+            public void Clear()
+            {
+                AllProperties = false;
+                ShaderOrRenderQueue = false;
+                Properties.Clear();
+                Keywords.Clear();
+            }
+        }
+
+        private class ShaderLayout
+        {
+            public int[] NameIds;
+            public string[] Names;
+            public ShaderPropertyType[] Types;
+            public readonly Dictionary<int, int> Indices = new();
+        }
+
+        private struct RecordedValue
+        {
+            public Vector4 Value;
+            public Texture Texture;
+        }
+
+        private readonly HashSet<Material> _runtimeMaterials = new();
+        private readonly List<(Material, Object)> _pendingCreations = new();
+        private readonly Dictionary<Material, PendingChanges> _pendingChanges = new();
+        private readonly Stack<PendingChanges> _freePendingChanges = new();
+        // Properties of each pending renderer block, null when unknown (block filled outside the hooks).
+        private readonly Dictionary<(UnityEngine.Renderer, int), HashSet<int>> _pendingPropertyBlocks = new();
+        private readonly Stack<HashSet<int>> _freePropertySets = new();
+        private readonly ConditionalWeakTable<MaterialPropertyBlock, HashSet<int>> _blockProperties = new();
+        private readonly List<Material> _materials = new();
+        private readonly Dictionary<Material, Dictionary<int, RecordedValue>> _recordedValues = new();
+        private readonly Dictionary<Shader, ShaderLayout> _shaderLayouts = new();
+        private readonly HashSet<int> _blockPropertyIds = new();
+        private readonly MaterialPropertyBlock _block = new();
+
+        private readonly List<MaterialCreate> _createSamples = new();
+        private readonly List<MaterialDestroy> _destroySamples = new();
+        private readonly List<MaterialUpdate> _updateSamples = new();
+        private readonly List<RendererPropertyBlockUpdate> _propertyBlockSamples = new();
+
+        protected override void OnCreate(RecorderContext ctx)
+        {
+            base.OnCreate(ctx);
+
+            MaterialHooks.OnCreated += (material, source) => OnMaterialCreated(material, source, ctx);
+            MaterialHooks.OnPropertyChanged += (material, nameId) => OnPropertyChanged(material, nameId, ctx);
+            MaterialHooks.OnKeywordChanged += (material, keyword, enabled) =>
+                OnKeywordChanged(material, keyword, enabled, ctx);
+            MaterialHooks.OnShaderOrRenderQueueChanged += material => OnShaderOrRenderQueueChanged(material, ctx);
+            ObjectHooks.OnInstantiated += (original, instance) => OnInstantiated(original, instance, ctx);
+            ObjectHooks.OnBeforeDestroyed += (obj, _) => OnBeforeDestroyed(obj, ctx);
+            RendererHooks.OnPropertyBlockChanged += (renderer, block) =>
+                OnPropertyBlockChanged(renderer, block, -1, ctx);
+            RendererHooks.OnPropertyBlockMaterialIndexChanged += (renderer, block, index) =>
+                OnPropertyBlockChanged(renderer, block, index, ctx);
+            MaterialPropertyBlockHooks.OnPropertySet += (block, nameId) =>
+                _blockProperties.GetValue(block, _ => new HashSet<int>()).Add(nameId);
+            MaterialPropertyBlockHooks.OnCleared += block =>
+            {
+                if (_blockProperties.TryGetValue(block, out var nameIds))
+                    nameIds.Clear();
+            };
+        }
+
+        protected override void OnStartRecording(RecorderContext ctx)
+        {
+            base.OnStartRecording(ctx);
+
+            // Materials created before the recording started. Objects created at runtime have negative instance ids.
+            foreach (var material in Resources.FindObjectsOfTypeAll<Material>())
+            {
+                if (material.GetInstanceID() < 0)
+                    _pendingCreations.Add((material, null));
+            }
+        }
+
+        protected override void OnStopRecording(RecorderContext ctx)
+        {
+            base.OnStopRecording(ctx);
+            _runtimeMaterials.Clear();
+            _pendingCreations.Clear();
+            _pendingChanges.Clear();
+            _pendingPropertyBlocks.Clear();
+            _recordedValues.Clear();
+            _shaderLayouts.Clear();
+            _createSamples.Clear();
+            _destroySamples.Clear();
+            _updateSamples.Clear();
+            _propertyBlockSamples.Clear();
+        }
+
+        // Hide flags are set after the creation (e.g. CoreUtils.CreateEngineMaterial): checked when the frame is
+        // recorded.
+        private void OnMaterialCreated(Material material, Object source, RecorderContext ctx)
+        {
+            if (ctx.IsRecordingWith(this))
+                _pendingCreations.Add((material, source));
+        }
+
+        private void OnInstantiated(Object original, Object instance, RecorderContext ctx)
+        {
+            if (instance is Material material && ctx.IsRecordingWith(this))
+                _pendingCreations.Add((material, original));
+        }
+
+        private void OnPropertyChanged(Material material, int nameId, RecorderContext ctx)
+        {
+            if (ctx.IsRecordingWith(this) && material.hideFlags == HideFlags.None)
+                GetPendingChanges(material).Properties.Add(nameId);
+        }
+
+        private void OnKeywordChanged(Material material, string keyword, bool enabled, RecorderContext ctx)
+        {
+            if (ctx.IsRecordingWith(this) && material.hideFlags == HideFlags.None)
+                GetPendingChanges(material).Keywords[keyword] = enabled;
+        }
+
+        private void OnShaderOrRenderQueueChanged(Material material, RecorderContext ctx)
+        {
+            if (ctx.IsRecordingWith(this) && material.hideFlags == HideFlags.None)
+                GetPendingChanges(material).ShaderOrRenderQueue = true;
+        }
+
+        private void OnPropertyBlockChanged(UnityEngine.Renderer renderer, MaterialPropertyBlock block, int index,
+            RecorderContext ctx)
+        {
+            if (!ctx.IsRecordingWith(this))
+                return;
+
+            // The block can be changed and set on other renderers afterwards: its properties are copied.
+            var key = (renderer, index);
+            _pendingPropertyBlocks.TryGetValue(key, out var nameIds);
+
+            if (block != null && _blockProperties.TryGetValue(block, out var blockNameIds))
+            {
+                nameIds ??= _freePropertySets.Count > 0 ? _freePropertySets.Pop() : new HashSet<int>();
+                nameIds.Clear();
+                nameIds.UnionWith(blockNameIds);
+            }
+            else if (nameIds != null)
+            {
+                ReleasePropertySet(nameIds);
+                nameIds = null;
+            }
+
+            _pendingPropertyBlocks[key] = nameIds;
+        }
+
+        private void ReleasePropertySet(HashSet<int> nameIds)
+        {
+            nameIds.Clear();
+            _freePropertySets.Push(nameIds);
+        }
+
+        private void OnBeforeDestroyed(Object obj, RecorderContext ctx)
+        {
+            if (obj is not Material material || !ctx.IsRecordingWith(this))
+                return;
+
+            _recordedValues.Remove(material);
+
+            if (_pendingChanges.Remove(material, out var pending))
+                ReleasePendingChanges(pending);
+
+            if (_runtimeMaterials.Remove(material))
+                _destroySamples.Add(new MaterialDestroy { Material = GetAssetIdentifierPayload(material) });
+        }
+
+        protected override MaterialFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
+        {
+            foreach (var (material, source) in _pendingCreations)
+                RecordCreation(material, source);
+
+            _pendingCreations.Clear();
+
+            foreach (var (material, pending) in _pendingChanges)
+            {
+                if (material != null)
+                    RecordChanges(material, pending);
+
+                ReleasePendingChanges(pending);
+            }
+
+            _pendingChanges.Clear();
+
+            foreach (var ((renderer, index), nameIds) in _pendingPropertyBlocks)
+            {
+                if (renderer != null)
+                    RecordPropertyBlock(renderer, index, nameIds);
+                if (nameIds != null)
+                    ReleasePropertySet(nameIds);
+            }
+
+            _pendingPropertyBlocks.Clear();
+
+            var frameData = MaterialFrameData.Pool.Get();
+            frameData.AddCreateSamples(_createSamples);
+            frameData.AddDestroySamples(_destroySamples);
+            frameData.AddUpdateSamples(_updateSamples);
+            frameData.AddEventSamples(_propertyBlockSamples);
+            return frameData;
+        }
+
+        protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
+        {
+            base.AfterCollectFrameData(frameInfo, ctx);
+            _createSamples.Clear();
+            _destroySamples.Clear();
+            _updateSamples.Clear();
+            _propertyBlockSamples.Clear();
+        }
+
+        private void RecordCreation(Material material, Object source)
+        {
+            if (material == null || material.hideFlags != HideFlags.None || !_runtimeMaterials.Add(material))
+                return;
+
+            var sample = new MaterialCreate { Material = GetAssetIdentifierPayload(material) };
+
+            if (source is Material sourceMaterial)
+                sample.SourceMaterial = GetAssetIdentifierPayload(sourceMaterial);
+            else
+                sample.Shader = GetAssetIdentifierPayload(source is Shader shader ? shader : material.shader);
+
+            _createSamples.Add(sample);
+
+            // Its values may already differ from its source's: recorded with the changes of the frame, played after.
+            GetPendingChanges(material).AllProperties = true;
+        }
+
+        private void RecordChanges(Material material, PendingChanges pending)
+        {
+            var shader = material.shader;
+            var layout = GetShaderLayout(shader);
+            var sample = default(MaterialUpdate);
+
+            if (!_recordedValues.TryGetValue(material, out var recordedValues))
+            {
+                recordedValues = new Dictionary<int, RecordedValue>();
+                _recordedValues[material] = recordedValues;
+            }
+
+            if (pending.ShaderOrRenderQueue || pending.AllProperties)
+            {
+                GetOrCreateUpdate(material, ref sample).Shader = GetAssetIdentifierPayload(shader);
+                sample.RenderQueue = material.renderQueue;
+            }
+
+            if (pending.AllProperties)
+            {
+                for (var i = 0; i < layout.NameIds.Length; i++)
+                    RecordMaterialProperty(material, layout, i, recordedValues, ref sample);
+
+                GetOrCreateUpdate(material, ref sample).EnabledKeywords.Add(material.shaderKeywords);
+            }
+            else
+            {
+                foreach (var nameId in pending.Properties)
+                {
+                    if (layout.Indices.TryGetValue(nameId, out var index))
+                        RecordMaterialProperty(material, layout, index, recordedValues, ref sample);
+                }
+
+                foreach (var (keyword, enabled) in pending.Keywords)
+                {
+                    var update = GetOrCreateUpdate(material, ref sample);
+                    (enabled ? update.EnabledKeywords : update.DisabledKeywords).Add(keyword);
+                }
+            }
+
+            if (sample != null)
+                _updateSamples.Add(sample);
+        }
+
+        private static MaterialUpdate GetOrCreateUpdate(Material material, ref MaterialUpdate sample) =>
+            sample ??= new MaterialUpdate { Material = GetAssetIdentifierPayload(material) };
+
+        private static void RecordMaterialProperty(Material material, ShaderLayout layout, int index,
+            Dictionary<int, RecordedValue> recordedValues, ref MaterialUpdate sample)
+        {
+            var nameId = layout.NameIds[index];
+            var value = new RecordedValue();
+
+            switch (layout.Types[index])
+            {
+                case ShaderPropertyType.Color:
+                    value.Value = material.GetColor(nameId);
+                    break;
+                case ShaderPropertyType.Vector:
+                    value.Value = material.GetVector(nameId);
+                    break;
+                case ShaderPropertyType.Float:
+                case ShaderPropertyType.Range:
+                    value.Value.x = material.GetFloat(nameId);
+                    break;
+                case ShaderPropertyType.Int:
+                    value.Value.x = material.GetInteger(nameId);
+                    break;
+                case ShaderPropertyType.Texture:
+                    var scale = material.GetTextureScale(nameId);
+                    var offset = material.GetTextureOffset(nameId);
+                    value.Value = new Vector4(scale.x, scale.y, offset.x, offset.y);
+                    value.Texture = material.GetTexture(nameId);
+                    break;
+                default:
+                    return;
+            }
+
+            if (recordedValues.TryGetValue(nameId, out var recorded) && recorded.Value == value.Value &&
+                ReferenceEquals(recorded.Texture, value.Texture))
+                return;
+
+            recordedValues[nameId] = value;
+            var properties = GetOrCreateUpdate(material, ref sample).Properties;
+            var name = layout.Names[index];
+
+            switch (layout.Types[index])
+            {
+                case ShaderPropertyType.Color:
+                    properties.Add(new MaterialProperty { Name = name, ColorValue = ((Color)value.Value).ToPayload() });
+                    break;
+                case ShaderPropertyType.Vector:
+                    properties.Add(new MaterialProperty { Name = name, VectorValue = value.Value.ToPayload() });
+                    break;
+                case ShaderPropertyType.Float:
+                case ShaderPropertyType.Range:
+                    properties.Add(new MaterialProperty { Name = name, FloatValue = value.Value.x });
+                    break;
+                case ShaderPropertyType.Int:
+                    properties.Add(new MaterialProperty { Name = name, IntValue = (int)value.Value.x });
+                    break;
+                case ShaderPropertyType.Texture:
+                    properties.Add(new MaterialProperty
+                        { Name = name, TextureValue = GetAssetIdentifierPayload(value.Texture) });
+                    properties.Add(new MaterialProperty
+                        { Name = name, TextureScaleOffsetValue = value.Value.ToPayload() });
+                    break;
+            }
+        }
+
+        // Read once per frame with the block the renderer ended up with. Its properties are the ones set through the
+        // block's hooks, or else probed from its materials' shader properties (a property block cannot be enumerated).
+        private void RecordPropertyBlock(UnityEngine.Renderer renderer, int index, HashSet<int> nameIds)
+        {
+            if (index < 0)
+                renderer.GetPropertyBlock(_block);
+            else
+                renderer.GetPropertyBlock(_block, index);
+
+            var sample = new RendererPropertyBlockUpdate
+            {
+                Component = GetComponentIdentifierPayload(renderer),
+                MaterialIndex = index
+            };
+
+            if (!_block.isEmpty)
+            {
+                renderer.GetSharedMaterials(_materials);
+                _blockPropertyIds.Clear();
+
+                for (var i = 0; i < _materials.Count; i++)
+                {
+                    if ((index < 0 || i == index) && _materials[i] != null)
+                        AddBlockProperties(sample.Properties, GetShaderLayout(_materials[i].shader), nameIds);
+                }
+            }
+
+            _propertyBlockSamples.Add(sample);
+        }
+
+        private void AddBlockProperties(ICollection<MaterialProperty> properties, ShaderLayout layout,
+            HashSet<int> nameIds)
+        {
+            if (nameIds == null)
+            {
+                for (var i = 0; i < layout.NameIds.Length; i++)
+                    AddBlockProperty(properties, layout, i);
+                return;
+            }
+
+            foreach (var nameId in nameIds)
+            {
+                if (layout.Indices.TryGetValue(nameId, out var index))
+                    AddBlockProperty(properties, layout, index);
+            }
+        }
+
+        private void AddBlockProperty(ICollection<MaterialProperty> properties, ShaderLayout layout, int i)
+        {
+            var nameId = layout.NameIds[i];
+
+            if (!_blockPropertyIds.Add(nameId))
+                return;
+
+            var name = layout.Names[i];
+
+            switch (layout.Types[i])
+            {
+                case ShaderPropertyType.Color when _block.HasColor(nameId):
+                    properties.Add(new MaterialProperty
+                        { Name = name, ColorValue = _block.GetColor(nameId).ToPayload() });
+                    break;
+                case ShaderPropertyType.Vector when _block.HasVector(nameId):
+                    properties.Add(new MaterialProperty
+                        { Name = name, VectorValue = _block.GetVector(nameId).ToPayload() });
+                    break;
+                case ShaderPropertyType.Float or ShaderPropertyType.Range when _block.HasFloat(nameId):
+                    properties.Add(new MaterialProperty { Name = name, FloatValue = _block.GetFloat(nameId) });
+                    break;
+                case ShaderPropertyType.Int when _block.HasInt(nameId):
+                    properties.Add(new MaterialProperty { Name = name, IntValue = _block.GetInt(nameId) });
+                    break;
+                case ShaderPropertyType.Texture when _block.HasTexture(nameId):
+                    properties.Add(new MaterialProperty
+                        { Name = name, TextureValue = GetAssetIdentifierPayload(_block.GetTexture(nameId)) });
+                    break;
+            }
+        }
+
+        private ShaderLayout GetShaderLayout(Shader shader)
+        {
+            if (_shaderLayouts.TryGetValue(shader, out var layout))
+                return layout;
+
+            var count = shader.GetPropertyCount();
+            layout = new ShaderLayout
+            {
+                NameIds = new int[count],
+                Names = new string[count],
+                Types = new ShaderPropertyType[count]
+            };
+
+            for (var i = 0; i < count; i++)
+            {
+                layout.NameIds[i] = shader.GetPropertyNameId(i);
+                layout.Names[i] = shader.GetPropertyName(i);
+                layout.Types[i] = shader.GetPropertyType(i);
+                layout.Indices[layout.NameIds[i]] = i;
+            }
+
+            _shaderLayouts[shader] = layout;
+            return layout;
+        }
+
+        private PendingChanges GetPendingChanges(Material material)
+        {
+            if (_pendingChanges.TryGetValue(material, out var pending))
+                return pending;
+
+            pending = _freePendingChanges.Count > 0 ? _freePendingChanges.Pop() : new PendingChanges();
+            _pendingChanges[material] = pending;
+            return pending;
+        }
+
+        private void ReleasePendingChanges(PendingChanges pending)
+        {
+            pending.Clear();
+            _freePendingChanges.Push(pending);
+        }
+    }
+}

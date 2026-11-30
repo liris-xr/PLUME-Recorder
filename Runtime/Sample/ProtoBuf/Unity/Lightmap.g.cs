@@ -26,27 +26,29 @@ namespace PLUME.Sample.Unity {
           string.Concat(
             "CiFwbHVtZS9zYW1wbGUvdW5pdHkvbGlnaHRtYXAucHJvdG8SEnBsdW1lLnNh",
             "bXBsZS51bml0eRokcGx1bWUvc2FtcGxlL3VuaXR5L2lkZW50aWZpZXJzLnBy",
-            "b3RvIqQBCg9MaWdodG1hcHNVcGRhdGUSSAoObGlnaHRtYXBzX21vZGUYASAB",
+            "b3RvIoICCg9MaWdodG1hcHNVcGRhdGUSSAoObGlnaHRtYXBzX21vZGUYASAB",
             "KA4yIS5wbHVtZS5zYW1wbGUudW5pdHkuTGlnaHRtYXBzTW9kZVINbGlnaHRt",
             "YXBzTW9kZRJHCg5saWdodG1hcHNfZGF0YRgCIAMoCzIgLnBsdW1lLnNhbXBs",
-            "ZS51bml0eS5MaWdodG1hcERhdGFSDWxpZ2h0bWFwc0RhdGEiigMKDExpZ2h0",
-            "bWFwRGF0YRJeChZsaWdodG1hcF9jb2xvcl90ZXh0dXJlGAEgASgLMiMucGx1",
-            "bWUuc2FtcGxlLnVuaXR5LkFzc2V0SWRlbnRpZmllckgAUhRsaWdodG1hcENv",
-            "bG9yVGV4dHVyZYgBARJaChRsaWdodG1hcF9kaXJfdGV4dHVyZRgCIAEoCzIj",
-            "LnBsdW1lLnNhbXBsZS51bml0eS5Bc3NldElkZW50aWZpZXJIAVISbGlnaHRt",
-            "YXBEaXJUZXh0dXJliAEBEmkKHGxpZ2h0bWFwX3NoYWRvd19tYXNrX3RleHR1",
-            "cmUYAyABKAsyIy5wbHVtZS5zYW1wbGUudW5pdHkuQXNzZXRJZGVudGlmaWVy",
-            "SAJSGWxpZ2h0bWFwU2hhZG93TWFza1RleHR1cmWIAQFCGQoXX2xpZ2h0bWFw",
-            "X2NvbG9yX3RleHR1cmVCFwoVX2xpZ2h0bWFwX2Rpcl90ZXh0dXJlQh8KHV9s",
-            "aWdodG1hcF9zaGFkb3dfbWFza190ZXh0dXJlKoUBCg1MaWdodG1hcHNNb2Rl",
-            "EiIKHkxJR0hUTUFQU19NT0RFX05PTl9ESVJFQ1RJT05BTBAAEicKGkxJR0hU",
-            "TUFQU19NT0RFX1VOU1BFQ0lGSUVEEP///////////wESJwojTElHSFRNQVBT",
-            "X01PREVfQ09NQklORURfRElSRUNUSU9OQUwQAUIVqgISUExVTUUuU2FtcGxl",
-            "LlVuaXR5YgZwcm90bzM="));
+            "ZS51bml0eS5MaWdodG1hcERhdGFSDWxpZ2h0bWFwc0RhdGESSwoMbGlnaHRf",
+            "cHJvYmVzGAMgASgLMiMucGx1bWUuc2FtcGxlLnVuaXR5LkFzc2V0SWRlbnRp",
+            "ZmllckgAUgtsaWdodFByb2Jlc4gBAUIPCg1fbGlnaHRfcHJvYmVzIooDCgxM",
+            "aWdodG1hcERhdGESXgoWbGlnaHRtYXBfY29sb3JfdGV4dHVyZRgBIAEoCzIj",
+            "LnBsdW1lLnNhbXBsZS51bml0eS5Bc3NldElkZW50aWZpZXJIAFIUbGlnaHRt",
+            "YXBDb2xvclRleHR1cmWIAQESWgoUbGlnaHRtYXBfZGlyX3RleHR1cmUYAiAB",
+            "KAsyIy5wbHVtZS5zYW1wbGUudW5pdHkuQXNzZXRJZGVudGlmaWVySAFSEmxp",
+            "Z2h0bWFwRGlyVGV4dHVyZYgBARJpChxsaWdodG1hcF9zaGFkb3dfbWFza190",
+            "ZXh0dXJlGAMgASgLMiMucGx1bWUuc2FtcGxlLnVuaXR5LkFzc2V0SWRlbnRp",
+            "ZmllckgCUhlsaWdodG1hcFNoYWRvd01hc2tUZXh0dXJliAEBQhkKF19saWdo",
+            "dG1hcF9jb2xvcl90ZXh0dXJlQhcKFV9saWdodG1hcF9kaXJfdGV4dHVyZUIf",
+            "Ch1fbGlnaHRtYXBfc2hhZG93X21hc2tfdGV4dHVyZSqFAQoNTGlnaHRtYXBz",
+            "TW9kZRIiCh5MSUdIVE1BUFNfTU9ERV9OT05fRElSRUNUSU9OQUwQABInChpM",
+            "SUdIVE1BUFNfTU9ERV9VTlNQRUNJRklFRBD///////////8BEicKI0xJR0hU",
+            "TUFQU19NT0RFX0NPTUJJTkVEX0RJUkVDVElPTkFMEAFCFaoCElBMVU1FLlNh",
+            "bXBsZS5Vbml0eWIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.LightmapsMode), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.LightmapsUpdate), global::PLUME.Sample.Unity.LightmapsUpdate.Parser, new[]{ "LightmapsMode", "LightmapsData" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.LightmapsUpdate), global::PLUME.Sample.Unity.LightmapsUpdate.Parser, new[]{ "LightmapsMode", "LightmapsData", "LightProbes" }, new[]{ "LightProbes" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.LightmapData), global::PLUME.Sample.Unity.LightmapData.Parser, new[]{ "LightmapColorTexture", "LightmapDirTexture", "LightmapShadowMaskTexture" }, new[]{ "LightmapColorTexture", "LightmapDirTexture", "LightmapShadowMaskTexture" }, null, null, null)
           }));
     }
@@ -100,6 +102,7 @@ namespace PLUME.Sample.Unity {
     public LightmapsUpdate(LightmapsUpdate other) : this() {
       lightmapsMode_ = other.lightmapsMode_;
       lightmapsData_ = other.lightmapsData_.Clone();
+      lightProbes_ = other.lightProbes_ != null ? other.lightProbes_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -132,6 +135,21 @@ namespace PLUME.Sample.Unity {
       get { return lightmapsData_; }
     }
 
+    /// <summary>Field number for the "light_probes" field.</summary>
+    public const int LightProbesFieldNumber = 3;
+    private global::PLUME.Sample.Unity.AssetIdentifier lightProbes_;
+    /// <summary>
+    /// Baked light probes of the loaded scenes
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.AssetIdentifier LightProbes {
+      get { return lightProbes_; }
+      set {
+        lightProbes_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -149,6 +167,7 @@ namespace PLUME.Sample.Unity {
       }
       if (LightmapsMode != other.LightmapsMode) return false;
       if(!lightmapsData_.Equals(other.lightmapsData_)) return false;
+      if (!object.Equals(LightProbes, other.LightProbes)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -158,6 +177,7 @@ namespace PLUME.Sample.Unity {
       int hash = 1;
       if (LightmapsMode != global::PLUME.Sample.Unity.LightmapsMode.NonDirectional) hash ^= LightmapsMode.GetHashCode();
       hash ^= lightmapsData_.GetHashCode();
+      if (lightProbes_ != null) hash ^= LightProbes.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -181,6 +201,10 @@ namespace PLUME.Sample.Unity {
         output.WriteEnum((int) LightmapsMode);
       }
       lightmapsData_.WriteTo(output, _repeated_lightmapsData_codec);
+      if (lightProbes_ != null) {
+        output.WriteRawTag(26);
+        output.WriteMessage(LightProbes);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -196,6 +220,10 @@ namespace PLUME.Sample.Unity {
         output.WriteEnum((int) LightmapsMode);
       }
       lightmapsData_.WriteTo(ref output, _repeated_lightmapsData_codec);
+      if (lightProbes_ != null) {
+        output.WriteRawTag(26);
+        output.WriteMessage(LightProbes);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -210,6 +238,9 @@ namespace PLUME.Sample.Unity {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) LightmapsMode);
       }
       size += lightmapsData_.CalculateSize(_repeated_lightmapsData_codec);
+      if (lightProbes_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(LightProbes);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -226,6 +257,12 @@ namespace PLUME.Sample.Unity {
         LightmapsMode = other.LightmapsMode;
       }
       lightmapsData_.Add(other.lightmapsData_);
+      if (other.lightProbes_ != null) {
+        if (lightProbes_ == null) {
+          LightProbes = new global::PLUME.Sample.Unity.AssetIdentifier();
+        }
+        LightProbes.MergeFrom(other.LightProbes);
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -253,6 +290,13 @@ namespace PLUME.Sample.Unity {
             lightmapsData_.AddEntriesFrom(input, _repeated_lightmapsData_codec);
             break;
           }
+          case 26: {
+            if (lightProbes_ == null) {
+              LightProbes = new global::PLUME.Sample.Unity.AssetIdentifier();
+            }
+            input.ReadMessage(LightProbes);
+            break;
+          }
         }
       }
     #endif
@@ -278,6 +322,13 @@ namespace PLUME.Sample.Unity {
           }
           case 18: {
             lightmapsData_.AddEntriesFrom(ref input, _repeated_lightmapsData_codec);
+            break;
+          }
+          case 26: {
+            if (lightProbes_ == null) {
+              LightProbes = new global::PLUME.Sample.Unity.AssetIdentifier();
+            }
+            input.ReadMessage(LightProbes);
             break;
           }
         }

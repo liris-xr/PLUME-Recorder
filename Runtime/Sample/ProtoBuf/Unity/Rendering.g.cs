@@ -34,25 +34,30 @@ namespace PLUME.Sample.Unity {
             "UkVGTEVDVElPTl9QUk9CRV9VU0FHRV9VTlNQRUNJRklFRBD///////////8B",
             "EicKI1JFRkxFQ1RJT05fUFJPQkVfVVNBR0VfQkxFTkRfUFJPQkVTEAESMgou",
             "UkVGTEVDVElPTl9QUk9CRV9VU0FHRV9CTEVORF9QUk9CRVNfQU5EX1NLWUJP",
-            "WBACEiEKHVJFRkxFQ1RJT05fUFJPQkVfVVNBR0VfU0lNUExFEAMq5gEKDVJl",
-            "bmRlcmluZ1BhdGgSJgoiUkVOREVSSU5HX1BBVEhfVVNFX1BMQVlFUl9TRVRU",
-            "SU5HUxAAEicKGlJFTkRFUklOR19QQVRIX1VOU1BFQ0lGSUVEEP//////////",
-            "/wESHQoZUkVOREVSSU5HX1BBVEhfVkVSVEVYX0xJVBABEhoKFlJFTkRFUklO",
-            "R19QQVRIX0ZPUldBUkQQAhIkCiBSRU5ERVJJTkdfUEFUSF9ERUZFUlJFRF9M",
-            "SUdIVElORxADEiMKH1JFTkRFUklOR19QQVRIX0RFRkVSUkVEX1NIQURJTkcQ",
-            "BCqkAQoOT3BhcXVlU29ydE1vZGUSHAoYT1BBUVVFX1NPUlRfTU9ERV9ERUZB",
-            "VUxUEAASKQocT1BBUVVFX1NPUlRfTU9ERV9VTlNQRUNJRklFRBD/////////",
-            "//8BEiIKHk9QQVFVRV9TT1JUX01PREVfRlJPTlRfVE9fQkFDSxABEiUKIU9Q",
-            "QVFVRV9TT1JUX01PREVfTk9fRElTVEFOQ0VfU09SVBACKuQBChRUcmFuc3Bh",
-            "cmVuY3lTb3J0TW9kZRIiCh5UUkFOU1BBUkVOQ1lfU09SVF9NT0RFX0RFRkFV",
-            "TFQQABIvCiJUUkFOU1BBUkVOQ1lfU09SVF9NT0RFX1VOU1BFQ0lGSUVEEP//",
-            "/////////wESJgoiVFJBTlNQQVJFTkNZX1NPUlRfTU9ERV9QRVJTUEVDVElW",
-            "RRABEicKI1RSQU5TUEFSRU5DWV9TT1JUX01PREVfT1JUSE9HUkFQSElDEAIS",
-            "JgoiVFJBTlNQQVJFTkNZX1NPUlRfTU9ERV9DVVNUT01fQVhJUxADQhWqAhJQ",
-            "TFVNRS5TYW1wbGUuVW5pdHliBnByb3RvMw=="));
+            "WBACEiEKHVJFRkxFQ1RJT05fUFJPQkVfVVNBR0VfU0lNUExFEAMqywEKD0xp",
+            "Z2h0UHJvYmVVc2FnZRIZChVMSUdIVF9QUk9CRV9VU0FHRV9PRkYQABIqCh1M",
+            "SUdIVF9QUk9CRV9VU0FHRV9VTlNQRUNJRklFRBD///////////8BEiIKHkxJ",
+            "R0hUX1BST0JFX1VTQUdFX0JMRU5EX1BST0JFUxABEiYKIkxJR0hUX1BST0JF",
+            "X1VTQUdFX1VTRV9QUk9YWV9WT0xVTUUQAhIlCiFMSUdIVF9QUk9CRV9VU0FH",
+            "RV9DVVNUT01fUFJPVklERUQQBCrmAQoNUmVuZGVyaW5nUGF0aBImCiJSRU5E",
+            "RVJJTkdfUEFUSF9VU0VfUExBWUVSX1NFVFRJTkdTEAASJwoaUkVOREVSSU5H",
+            "X1BBVEhfVU5TUEVDSUZJRUQQ////////////ARIdChlSRU5ERVJJTkdfUEFU",
+            "SF9WRVJURVhfTElUEAESGgoWUkVOREVSSU5HX1BBVEhfRk9SV0FSRBACEiQK",
+            "IFJFTkRFUklOR19QQVRIX0RFRkVSUkVEX0xJR0hUSU5HEAMSIwofUkVOREVS",
+            "SU5HX1BBVEhfREVGRVJSRURfU0hBRElORxAEKqQBCg5PcGFxdWVTb3J0TW9k",
+            "ZRIcChhPUEFRVUVfU09SVF9NT0RFX0RFRkFVTFQQABIpChxPUEFRVUVfU09S",
+            "VF9NT0RFX1VOU1BFQ0lGSUVEEP///////////wESIgoeT1BBUVVFX1NPUlRf",
+            "TU9ERV9GUk9OVF9UT19CQUNLEAESJQohT1BBUVVFX1NPUlRfTU9ERV9OT19E",
+            "SVNUQU5DRV9TT1JUEAIq5AEKFFRyYW5zcGFyZW5jeVNvcnRNb2RlEiIKHlRS",
+            "QU5TUEFSRU5DWV9TT1JUX01PREVfREVGQVVMVBAAEi8KIlRSQU5TUEFSRU5D",
+            "WV9TT1JUX01PREVfVU5TUEVDSUZJRUQQ////////////ARImCiJUUkFOU1BB",
+            "UkVOQ1lfU09SVF9NT0RFX1BFUlNQRUNUSVZFEAESJwojVFJBTlNQQVJFTkNZ",
+            "X1NPUlRfTU9ERV9PUlRIT0dSQVBISUMQAhImCiJUUkFOU1BBUkVOQ1lfU09S",
+            "VF9NT0RFX0NVU1RPTV9BWElTEANCFaoCElBMVU1FLlNhbXBsZS5Vbml0eWIG",
+            "cHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
-          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.ShadowCastingMode), typeof(global::PLUME.Sample.Unity.ReflectionProbeUsage), typeof(global::PLUME.Sample.Unity.RenderingPath), typeof(global::PLUME.Sample.Unity.OpaqueSortMode), typeof(global::PLUME.Sample.Unity.TransparencySortMode), }, null, null));
+          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.ShadowCastingMode), typeof(global::PLUME.Sample.Unity.ReflectionProbeUsage), typeof(global::PLUME.Sample.Unity.LightProbeUsage), typeof(global::PLUME.Sample.Unity.RenderingPath), typeof(global::PLUME.Sample.Unity.OpaqueSortMode), typeof(global::PLUME.Sample.Unity.TransparencySortMode), }, null, null));
     }
     #endregion
 
@@ -72,6 +77,14 @@ namespace PLUME.Sample.Unity {
     [pbr::OriginalName("REFLECTION_PROBE_USAGE_BLEND_PROBES")] BlendProbes = 1,
     [pbr::OriginalName("REFLECTION_PROBE_USAGE_BLEND_PROBES_AND_SKYBOX")] BlendProbesAndSkybox = 2,
     [pbr::OriginalName("REFLECTION_PROBE_USAGE_SIMPLE")] Simple = 3,
+  }
+
+  public enum LightProbeUsage {
+    [pbr::OriginalName("LIGHT_PROBE_USAGE_OFF")] Off = 0,
+    [pbr::OriginalName("LIGHT_PROBE_USAGE_UNSPECIFIED")] Unspecified = -1,
+    [pbr::OriginalName("LIGHT_PROBE_USAGE_BLEND_PROBES")] BlendProbes = 1,
+    [pbr::OriginalName("LIGHT_PROBE_USAGE_USE_PROXY_VOLUME")] UseProxyVolume = 2,
+    [pbr::OriginalName("LIGHT_PROBE_USAGE_CUSTOM_PROVIDED")] CustomProvided = 4,
   }
 
   public enum RenderingPath {

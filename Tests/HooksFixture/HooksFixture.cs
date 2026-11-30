@@ -57,6 +57,8 @@ namespace Tests.HooksFixture
 
         public static void AddAnimator(GameObject go) => go.AddComponent<Animator>();
 
+        public static void CombineStaticBatch(GameObject root) => StaticBatchingUtility.Combine(root);
+
         public static void SetShadowCastingMode(Renderer renderer, UnityEngine.Rendering.ShadowCastingMode mode) =>
             renderer.shadowCastingMode = mode;
 

@@ -9,7 +9,8 @@
         "PLUME.Recorder.Hooks",
         "Unity.Collections",
         "PLUME.Recorder.Tests.HooksFixture",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "fr.liris.unity-runtime-guid"
     ],
     "includePlatforms": [
         "Editor"

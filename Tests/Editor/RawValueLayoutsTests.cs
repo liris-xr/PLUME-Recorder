@@ -1,9 +1,11 @@
 #if INPUT_SYSTEM_ENABLED
-using System;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using PLUME.Core.Utils;
 using PLUME.Sample.Unity;
+using UnityEngine;
+using UnityEngine.TestTools;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.InputSystem.XR;
 
@@ -55,8 +57,11 @@ namespace Tests.Editor
             Assert.That(Describe(RawValueLayouts.Get(typeof(uint))), Is.EqualTo(new[] { "value@0:Uint32" }));
 
         [Test]
-        public void ReferenceType_IsRejected() =>
-            Assert.Throws<NotSupportedException>(() => RawValueLayouts.Get(typeof(string)));
+        public void ReferenceType_HasNoLayout()
+        {
+            LogAssert.Expect(LogType.Warning, new Regex("System.String"));
+            Assert.That(RawValueLayouts.Get(typeof(string)), Is.Null);
+        }
 
         private static string[] Describe(RawValueLayout layout) =>
             layout.Fields.Select(f => $"{f.Name}@{f.Offset}:{f.Type}").ToArray();

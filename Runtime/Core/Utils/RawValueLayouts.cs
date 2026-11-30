@@ -32,20 +32,29 @@ namespace PLUME.Core.Utils
             { typeof(char), ScalarType.Char16 }
         };
 
-        // Measured once per type, as reflection is slow.
+        // Measured once per type, as reflection is slow. Null for the types that cannot be described.
         private static readonly Dictionary<Type, RawValueLayout> Layouts = new();
 
-        /// <exception cref="NotSupportedException">The type holds references, whose bytes have no meaning outside
-        /// the recording process.</exception>
+        /// <returns>Null if the type holds references, whose bytes have no meaning outside the recording process.
+        /// </returns>
         public static RawValueLayout Get(Type type)
         {
             if (Layouts.TryGetValue(type, out var layout))
                 return layout;
 
-            layout = new RawValueLayout { Type = type.FullName ?? type.Name };
-            // Before measuring the size, which Unity only supports for value types.
-            AddFields(layout, type, null, 0);
-            layout.Size = (uint)UnsafeUtility.SizeOf(type);
+            try
+            {
+                layout = new RawValueLayout { Type = type.FullName ?? type.Name };
+                // Before measuring the size, which Unity only supports for value types.
+                AddFields(layout, type, null, 0);
+                layout.Size = (uint)UnsafeUtility.SizeOf(type);
+            }
+            catch (NotSupportedException e)
+            {
+                Logger.LogWarning($"Values of type {type} are recorded without their value: {e.Message}");
+                layout = null;
+            }
+
             Layouts[type] = layout;
             return layout;
         }

@@ -30,16 +30,28 @@ namespace PLUME.Base.Module.Unity.Input
 
         // Record time minus Input System time, in seconds. Measured before each input update rather than per callback,
         // so that the callbacks of one event (e.g. started and performed) get the same timestamp, and kept close to the
-        // clocks' drift.
-        private double _inputClockOffset;
+        // clocks' drift. Null until the first update of the recording, as the record clock starts after the modules.
+        private double? _inputClockOffset;
+
+        // One callback per phase: the phase is wiped from the action's state when it is reset (see IsReset).
+        private readonly Action<InputAction.CallbackContext> _onStarted;
+        private readonly Action<InputAction.CallbackContext> _onPerformed;
+        private readonly Action<InputAction.CallbackContext> _onCanceled;
+
+        public InputActionsRecorderModule()
+        {
+            _onStarted = context => OnActionTriggered(context, Sample.Unity.InputActionPhase.Started);
+            _onPerformed = context => OnActionTriggered(context, Sample.Unity.InputActionPhase.Performed);
+            _onCanceled = context => OnActionTriggered(context, Sample.Unity.InputActionPhase.Canceled);
+        }
 
         protected override void OnStartRecording(RecorderContext ctx)
         {
             base.OnStartRecording(ctx);
             _ctx = ctx;
 
-            MeasureInputClockOffset();
-            InputSystem.onBeforeUpdate += MeasureInputClockOffset;
+            _inputClockOffset = null;
+            InputSystem.onBeforeUpdate += OnBeforeInputUpdate;
 
             var enabledActions = InputSystem.ListEnabledActions();
 
@@ -78,14 +90,14 @@ namespace PLUME.Base.Module.Unity.Input
         protected override void OnStopRecording(RecorderContext ctx)
         {
             base.OnStopRecording(ctx);
-            InputSystem.onBeforeUpdate -= MeasureInputClockOffset;
+            InputSystem.onBeforeUpdate -= OnBeforeInputUpdate;
             InputSystem.onActionChange -= OnActionChange;
 
             foreach (var action in _subscribedActions)
             {
-                action.started -= OnActionTriggered;
-                action.performed -= OnActionTriggered;
-                action.canceled -= OnActionTriggered;
+                action.started -= _onStarted;
+                action.performed -= _onPerformed;
+                action.canceled -= _onCanceled;
             }
 
             _subscribedActions.Clear();
@@ -97,9 +109,9 @@ namespace PLUME.Base.Module.Unity.Input
             if (!_subscribedActions.Add(action))
                 return;
 
-            action.started += OnActionTriggered;
-            action.performed += OnActionTriggered;
-            action.canceled += OnActionTriggered;
+            action.started += _onStarted;
+            action.performed += _onPerformed;
+            action.canceled += _onCanceled;
         }
 
         private void OnActionChange(object obj, InputActionChange change)
@@ -127,7 +139,7 @@ namespace PLUME.Base.Module.Unity.Input
             return string.IsNullOrEmpty(mapName) ? action.name ?? "" : mapName + '/' + action.name;
         }
 
-        private void OnActionTriggered(InputAction.CallbackContext context)
+        private void OnActionTriggered(InputAction.CallbackContext context, Sample.Unity.InputActionPhase phase)
         {
             if (!_ctx.IsRecordingWith(this))
                 return;
@@ -135,13 +147,18 @@ namespace PLUME.Base.Module.Unity.Input
             // Called by the Input System: an exception escaping it would skip the application's own callbacks.
             try
             {
-                var sample = CreateSample(context);
+                var sample = CreateSample(context, phase);
 
                 if (sample.ValueCase == Sample.Unity.InputAction.ValueOneofCase.Raw &&
-                    _recordedLayouts.Add(context.valueType))
+                    !_recordedLayouts.Contains(context.valueType))
+                {
                     _ctx.CurrentRecord.RecordTimelessManagedSample(RawValueLayouts.Get(context.valueType));
+                    _recordedLayouts.Add(context.valueType);
+                }
 
-                var timestamp = ToRecordTime(context.time, _inputClockOffset);
+                var timestamp = IsReset(context)
+                    ? _ctx.CurrentRecord.Time
+                    : ToRecordTime(context.time, _inputClockOffset ?? MeasureInputClockOffset());
                 _ctx.CurrentRecord.RecordTimestampedManagedSample(sample, timestamp);
             }
             catch (Exception e)
@@ -151,16 +168,23 @@ namespace PLUME.Base.Module.Unity.Input
             }
         }
 
-        private void MeasureInputClockOffset() =>
-            _inputClockOffset = _ctx.CurrentRecord.Time / 1e9 - InputState.currentTime;
+        private void OnBeforeInputUpdate() => _inputClockOffset = MeasureInputClockOffset();
+
+        private double MeasureInputClockOffset() => _ctx.CurrentRecord.Time / 1e9 - InputState.currentTime;
 
         // When the input happened, on the record clock, rather than when it was processed, up to a frame later.
         internal static ulong ToRecordTime(double eventTime, double inputClockOffset) =>
             (ulong)(Math.Max(0, eventTime + inputClockOffset) * 1e9);
 
-        internal static Sample.Unity.InputAction CreateSample(InputAction.CallbackContext context)
+        // An earlier listener can reset the action from its own callback (e.g. disable its map), which wipes its state:
+        // its time, control and value are then unknown.
+        private static bool IsReset(InputAction.CallbackContext context) =>
+            context.phase is InputActionPhase.Waiting or InputActionPhase.Disabled;
+
+        internal static Sample.Unity.InputAction CreateSample(InputAction.CallbackContext context,
+            Sample.Unity.InputActionPhase phase)
         {
-            var sample = new Sample.Unity.InputAction { Name = GetActionName(context.action) };
+            var sample = new Sample.Unity.InputAction { Name = GetActionName(context.action), Phase = phase };
 
             // The path in effect, which a runtime rebinding overrides.
             foreach (var binding in context.action.bindings)
@@ -174,16 +198,15 @@ namespace PLUME.Base.Module.Unity.Input
                 _ => throw new ArgumentOutOfRangeException()
             };
 
-            sample.Phase = context.phase switch
-            {
-                InputActionPhase.Started => Sample.Unity.InputActionPhase.Started,
-                InputActionPhase.Performed => Sample.Unity.InputActionPhase.Performed,
-                InputActionPhase.Canceled => Sample.Unity.InputActionPhase.Canceled,
-                _ => Sample.Unity.InputActionPhase.Unspecified
-            };
+            if (IsReset(context))
+                return sample;
 
             if (context.action.type == InputActionType.Button)
-                sample.Button = ReadButtonState(context);
+            {
+                sample.PressPoint = context.control is ButtonControl button
+                    ? button.pressPointOrDefault
+                    : InputSystem.settings.defaultButtonPressPoint;
+            }
 
             // Read with the value's own type, which does not box it.
             var valueType = context.valueType;
@@ -202,20 +225,10 @@ namespace PLUME.Base.Module.Unity.Input
                 sample.Boolean = context.ReadValue<bool>();
             else if (valueType == typeof(double))
                 sample.Double = context.ReadValue<double>();
-            else if (valueType != null)
-                sample.Raw = ReadRawValue(context, RawValueLayouts.Get(valueType));
+            else if (valueType != null && RawValueLayouts.Get(valueType) is { } layout)
+                sample.Raw = ReadRawValue(context, layout);
 
             return sample;
-        }
-
-        // The press point that InputAction.IsPressed uses, which Unity updates before calling back.
-        private static ButtonState ReadButtonState(InputAction.CallbackContext context)
-        {
-            var pressPoint = context.control is ButtonControl button
-                ? button.pressPointOrDefault
-                : InputSystem.settings.defaultButtonPressPoint;
-
-            return new ButtonState { Pressed = context.action.IsPressed(), PressPoint = pressPoint };
         }
 
         private static unsafe RawValue ReadRawValue(InputAction.CallbackContext context, RawValueLayout layout)

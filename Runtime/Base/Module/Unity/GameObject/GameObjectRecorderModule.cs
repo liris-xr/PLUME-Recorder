@@ -35,7 +35,11 @@ namespace PLUME.Base.Module.Unity.GameObject
         {
             base.OnCreate(ctx);
             GameObjectHooks.OnCreated += go => OnCreated(go, ctx);
-            GameObjectHooks.OnComponentAdded += (_, component) => OnComponentAdded(component, ctx);
+            GameObjectHooks.OnComponentAdded += (_, component) =>
+            {
+                if (ctx.IsRecordingWith(this))
+                    AnimatedComponents.MarkAnimatedUnder(component, RecordedObjects, _animated);
+            };
             GameObjectHooks.OnActiveChanged += (go, _) => OnActiveChanged(go, ctx);
             GameObjectHooks.OnTagChanged += (go, tag) => OnTagChanged(go, tag, ctx);
             ObjectHooks.OnNameChanged += (obj, name) => OnNameChanged(obj, name, ctx);
@@ -92,24 +96,6 @@ namespace PLUME.Base.Module.Unity.GameObject
             var go = objSafeRef.GameObject;
             _animated[index] = AnimatedComponents.CanBeAnimated(go.transform);
             _active[index] = go.activeSelf;
-        }
-
-        // Game objects under an animator added afterwards can be animated from now on.
-        private void OnComponentAdded(Component component, RecorderContext ctx)
-        {
-            if (!AnimatedComponents.IsAnimator(component) || !ctx.IsRecordingWith(this))
-                return;
-
-            var recorded = RecordedObjects;
-            for (var i = 0; i < recorded.Count; i++)
-            {
-                var go = recorded[i].GameObject;
-                if (go == null || _animated[i] || !go.transform.IsChildOf(component.transform))
-                    continue;
-
-                _animated[i] = true;
-                _active[i] = go.activeSelf;
-            }
         }
 
         private void OnActiveChanged(UnityEngine.GameObject go, RecorderContext ctx)

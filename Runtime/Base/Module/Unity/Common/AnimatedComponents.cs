@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using PLUME.Core.Object.SafeRef;
+using PLUME.Core.Recorder.Module.Frame;
 using UnityEngine;
 
 namespace PLUME.Base.Module.Unity.Common
@@ -12,6 +15,26 @@ namespace PLUME.Base.Module.Unity.Common
             component.GetComponentInParent<Animator>(true) != null ||
             component.GetComponentInParent<Animation>(true) != null;
 
-        public static bool IsAnimator(Component component) => component is Animator or Animation;
+        /// <summary>
+        /// Marks the recorded objects under <paramref name="component"/> as animated if it is an animator, added after
+        /// they started being recorded.
+        /// </summary>
+        public static void MarkAnimatedUnder<T>(Component component, IReadOnlyList<T> recorded,
+            RecordedObjectStates<bool> animated) where T : IObjectSafeRef
+        {
+            if (component is not (Animator or Animation))
+                return;
+
+            for (var i = 0; i < recorded.Count; i++)
+            {
+                var obj = recorded[i].Object;
+                if (obj == null)
+                    continue;
+
+                var transform = obj is UnityEngine.GameObject go ? go.transform : ((Component)obj).transform;
+                if (transform.IsChildOf(component.transform))
+                    animated[i] = true;
+            }
+        }
     }
 }

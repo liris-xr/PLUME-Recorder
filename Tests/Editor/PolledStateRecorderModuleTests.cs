@@ -171,6 +171,17 @@ namespace Tests.Editor
 #endif
 
         [Test]
+        public void ChangeOfComponentUnderAnimatorAddedLater_IsRecorded()
+        {
+            var sprite = Record<SpriteRenderer>(new SpriteRendererPropertiesRecorderModule());
+            RunFrame();
+
+            Fixture.AddAnimator(_go);
+            sprite.color = Color.red;
+            Assert.That(RunFrame(), Is.GreaterThan(0));
+        }
+
+        [Test]
         public void ChangeOfAnimatedLight_IsRecorded()
         {
             var light = Record<Light>(new LightRecorderModule(), animated: true);
@@ -185,10 +196,12 @@ namespace Tests.Editor
         [Test]
         public void ActivationOfAnimatedGameObject_IsRecorded()
         {
-            StartRecording(new GameObjectRecorderModule(), animated: true);
+            StartRecording(new GameObjectRecorderModule(), animated: false);
             var safeRef = _ctx.SafeRefProvider.GetOrCreateGameObjectSafeRef(_go);
             ((IObjectRecorderModule)_module).StartRecordingObject(safeRef, true, _ctx);
             RunFrame();
+
+            Fixture.AddAnimator(_go);
             Assert.That(RunFrame(), Is.Zero);
 
             // Unnotified, as an animation writing m_IsActive.

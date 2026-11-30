@@ -55,6 +55,8 @@ namespace Tests.HooksFixture
 
         public static void SetAnimatorTrigger(Animator animator, string name) => animator.SetTrigger(name);
 
+        public static void AddAnimator(GameObject go) => go.AddComponent<Animator>();
+
 #if PHYSICS_ENABLED
         public static void SetSize(BoxCollider collider, Vector3 size) => collider.size = size;
 

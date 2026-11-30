@@ -128,7 +128,11 @@ namespace PLUME.Base.Module.Unity.Common
                 return;
 
             ChangeHooks.OnChanged += obj => OnChanged(obj, ctx);
-            GameObjectHooks.OnComponentAdded += (_, component) => OnComponentAdded(component, ctx);
+            GameObjectHooks.OnComponentAdded += (_, component) =>
+            {
+                if (ctx.IsRecordingWith(this))
+                    AnimatedComponents.MarkAnimatedUnder(component, RecordedComponents, _animated);
+            };
         }
 
         protected override void OnStartRecordingObject(IComponentSafeRef<TC> objSafeRef, RecorderContext ctx)
@@ -145,21 +149,6 @@ namespace PLUME.Base.Module.Unity.Common
                 TryGetRecordedObjectIndex(ctx.SafeRefProvider.GetOrCreateComponentSafeRef(component).Identifier,
                     out var index))
                 _changed[index] = true;
-        }
-
-        // Components under an animator added afterwards can be animated from now on.
-        private void OnComponentAdded(Component component, RecorderContext ctx)
-        {
-            if (!AnimatedComponents.IsAnimator(component) || !ctx.IsRecordingWith(this))
-                return;
-
-            var recorded = RecordedComponents;
-            for (var i = 0; i < recorded.Count; i++)
-            {
-                var recordedComponent = recorded[i].Component;
-                if (recordedComponent != null && recordedComponent.transform.IsChildOf(component.transform))
-                    _animated[i] = true;
-            }
         }
 
         protected override void OnObjectMarkedCreated(IComponentSafeRef<TC> objSafeRef, RecorderContext ctx)

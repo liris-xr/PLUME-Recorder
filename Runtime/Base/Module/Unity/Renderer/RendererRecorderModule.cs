@@ -36,7 +36,11 @@ namespace PLUME.Base.Module.Unity.Renderer
             RendererHooks.OnMaterialsChanged += (r, materials) => OnMaterialsChanged(r, materials, ctx);
             RendererHooks.OnSharedMaterialsChanged += (r, materials) => OnMaterialsChanged(r, materials, ctx);
             RendererHooks.OnProbesOrSortingChanged += r => OnProbesOrSortingChanged(r, ctx);
-            GameObjectHooks.OnComponentAdded += (_, component) => OnComponentAdded(component, ctx);
+            GameObjectHooks.OnComponentAdded += (_, component) =>
+            {
+                if (ctx.IsRecordingWith(this))
+                    AnimatedComponents.MarkAnimatedUnder(component, RecordedComponents, _animated);
+            };
         }
 
         protected override void OnStartRecordingObject(IComponentSafeRef<TR> objSafeRef, RecorderContext ctx)
@@ -45,21 +49,6 @@ namespace PLUME.Base.Module.Unity.Renderer
 
             if (TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
                 _animated[index] = AnimatedComponents.CanBeAnimated(objSafeRef.Component);
-        }
-
-        // Renderers under an animator added afterwards can be animated from now on.
-        private void OnComponentAdded(Component component, RecorderContext ctx)
-        {
-            if (!AnimatedComponents.IsAnimator(component) || !ctx.IsRecordingWith(this))
-                return;
-
-            var recorded = RecordedComponents;
-            for (var i = 0; i < recorded.Count; i++)
-            {
-                var renderer = recorded[i].Component;
-                if (renderer != null && renderer.transform.IsChildOf(component.transform))
-                    _animated[i] = true;
-            }
         }
 
         protected override void OnObjectMarkedCreated(IComponentSafeRef<TR> objSafeRef, RecorderContext ctx)

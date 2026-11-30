@@ -55,7 +55,10 @@ namespace PLUME.Core.Utils
             if (TryGetScalarType(type, out var scalarType))
             {
                 layout.Fields.Add(new RawValueField
-                    { Name = name ?? "value", Offset = (uint)offset, Type = scalarType, Count = 1 });
+                {
+                    Name = name ?? "value", Offset = (uint)offset, Type = scalarType, Count = 1,
+                    Enumeration = type.IsEnum ? DescribeEnum(type) : null
+                });
                 return;
             }
 
@@ -79,6 +82,22 @@ namespace PLUME.Core.Utils
 
                 AddFields(layout, field.FieldType, fieldName, fieldOffset);
             }
+        }
+
+        private static EnumDescription DescribeEnum(Type type)
+        {
+            var description = new EnumDescription { Flags = type.IsDefined(typeof(FlagsAttribute), false) };
+
+            foreach (var member in type.GetFields(BindingFlags.Public | BindingFlags.Static))
+            {
+                var value = member.GetRawConstantValue();
+                description.Members.Add(new EnumMember
+                {
+                    Name = member.Name, Value = value is ulong bits ? unchecked((long)bits) : Convert.ToInt64(value)
+                });
+            }
+
+            return description;
         }
 
         private static bool TryGetScalarType(Type type, out ScalarType scalarType) =>

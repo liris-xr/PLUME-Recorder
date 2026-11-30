@@ -32,6 +32,18 @@ namespace Tests.Editor
         }
 
         [Test]
+        public void EnumField_HasItsMembers()
+        {
+            var trackingState = RawValueLayouts.Get(typeof(PoseState)).Fields.Single(f => f.Name == "trackingState");
+
+            Assert.That(trackingState.Enumeration.Flags, Is.True);
+            Assert.That(trackingState.Enumeration.Members.Select(m => $"{m.Name}={m.Value}"),
+                Does.Contain("Position=1").And.Contain("Rotation=2"));
+            Assert.That(RawValueLayouts.Get(typeof(PoseState)).Fields.Single(f => f.Name == "isTracked").Enumeration,
+                Is.Null);
+        }
+
+        [Test]
         public void FixedBuffer_IsOneFieldOfItsLength()
         {
             var keys = RawValueLayouts.Get(typeof(KeyboardState)).Fields.Single();

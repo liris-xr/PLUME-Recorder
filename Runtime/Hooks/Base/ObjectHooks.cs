@@ -3,6 +3,7 @@ using System.Linq;
 using PLUME.Core.Hooks;
 using UnityEngine;
 using UnityEngine.Pool;
+using UnityEngine.SceneManagement;
 using UnityEngine.Scripting;
 using Object = UnityEngine.Object;
 
@@ -54,108 +55,12 @@ namespace PLUME.Base.Hooks
                 typeof(Object).GetMethod(nameof(Object.DontDestroyOnLoad), new[] { typeof(Object) })
             );
 
-            hooksRegistry.RegisterHook(
-                typeof(ObjectHooks).GetMethod(nameof(InstantiateAndNotify), new[] { typeof(Object) }),
-                typeof(Object).GetMethod(nameof(Object.Instantiate), new[] { typeof(Object) })
-            );
-
-            hooksRegistry.RegisterHook(
-                typeof(ObjectHooks).GetMethod(nameof(InstantiateAndNotify),
-                    new[] { typeof(Object), typeof(Transform) }),
-                typeof(Object).GetMethod(nameof(Object.Instantiate), new[] { typeof(Object), typeof(Transform) })
-            );
-
-            hooksRegistry.RegisterHook(
-                typeof(ObjectHooks).GetMethod(nameof(InstantiateAndNotify),
-                    new[] { typeof(Object), typeof(Transform), typeof(bool) }),
-                typeof(Object).GetMethod(nameof(Object.Instantiate),
-                    new[] { typeof(Object), typeof(Transform), typeof(bool) })
-            );
-
-            hooksRegistry.RegisterHook(
-                typeof(ObjectHooks).GetMethod(nameof(InstantiateAndNotify),
-                    new[] { typeof(Object), typeof(Vector3), typeof(Quaternion) }),
-                typeof(Object).GetMethod(nameof(Object.Instantiate),
-                    new[] { typeof(Object), typeof(Vector3), typeof(Quaternion) })
-            );
-
-            hooksRegistry.RegisterHook(
-                typeof(ObjectHooks).GetMethod(nameof(InstantiateAndNotify),
-                    new[] { typeof(Object), typeof(Vector3), typeof(Quaternion), typeof(Transform) }),
-                typeof(Object).GetMethod(nameof(Object.Instantiate),
-                    new[] { typeof(Object), typeof(Vector3), typeof(Quaternion), typeof(Transform) })
-            );
-
-            hooksRegistry.RegisterHook(
-                typeof(ObjectHooks).GetMethods().FirstOrDefault(m =>
-                    m.IsGenericMethod && m.Name == nameof(InstantiateAndNotify)
-                                      && m.GetParameters().Length == 1
-                                      && typeof(Object).IsAssignableFrom(m.GetParameters()[0].ParameterType)),
-                typeof(Object).GetMethods().FirstOrDefault(m =>
-                    m.IsGenericMethod && m.Name == nameof(Object.Instantiate)
-                                      && m.GetParameters().Length == 1
-                                      && typeof(Object).IsAssignableFrom(m.GetParameters()[0].ParameterType))
-            );
-
-            hooksRegistry.RegisterHook(
-                typeof(ObjectHooks).GetMethods().FirstOrDefault(m =>
-                    m.IsGenericMethod && m.Name == nameof(InstantiateAndNotify)
-                                      && m.GetParameters().Length == 2
-                                      && typeof(Object).IsAssignableFrom(m.GetParameters()[0].ParameterType)
-                                      && m.GetParameters()[1].ParameterType == typeof(Transform)),
-                typeof(Object).GetMethods().FirstOrDefault(m =>
-                    m.IsGenericMethod && m.Name == nameof(Object.Instantiate)
-                                      && m.GetParameters().Length == 2
-                                      && typeof(Object).IsAssignableFrom(m.GetParameters()[0].ParameterType)
-                                      && m.GetParameters()[1].ParameterType == typeof(Transform))
-            );
-
-            hooksRegistry.RegisterHook(
-                typeof(ObjectHooks).GetMethods().FirstOrDefault(m =>
-                    m.IsGenericMethod && m.Name == nameof(InstantiateAndNotify)
-                                      && m.GetParameters().Length == 3
-                                      && typeof(Object).IsAssignableFrom(m.GetParameters()[0].ParameterType)
-                                      && m.GetParameters()[1].ParameterType == typeof(Transform)
-                                      && m.GetParameters()[2].ParameterType == typeof(bool)),
-                typeof(Object).GetMethods().FirstOrDefault(m =>
-                    m.IsGenericMethod && m.Name == nameof(Object.Instantiate)
-                                      && m.GetParameters().Length == 3
-                                      && typeof(Object).IsAssignableFrom(m.GetParameters()[0].ParameterType)
-                                      && m.GetParameters()[1].ParameterType == typeof(Transform)
-                                      && m.GetParameters()[2].ParameterType == typeof(bool))
-            );
-
-            hooksRegistry.RegisterHook(
-                typeof(ObjectHooks).GetMethods().FirstOrDefault(m =>
-                    m.IsGenericMethod && m.Name == nameof(InstantiateAndNotify)
-                                      && m.GetParameters().Length == 3
-                                      && typeof(Object).IsAssignableFrom(m.GetParameters()[0].ParameterType)
-                                      && m.GetParameters()[1].ParameterType == typeof(Vector3)
-                                      && m.GetParameters()[2].ParameterType == typeof(Quaternion)),
-                typeof(Object).GetMethods().FirstOrDefault(m =>
-                    m.IsGenericMethod && m.Name == nameof(Object.Instantiate)
-                                      && m.GetParameters().Length == 3
-                                      && typeof(Object).IsAssignableFrom(m.GetParameters()[0].ParameterType)
-                                      && m.GetParameters()[1].ParameterType == typeof(Vector3)
-                                      && m.GetParameters()[2].ParameterType == typeof(Quaternion))
-            );
-
-            hooksRegistry.RegisterHook(
-                typeof(ObjectHooks).GetMethods().FirstOrDefault(m =>
-                    m.IsGenericMethod && m.Name == nameof(InstantiateAndNotify)
-                                      && m.GetParameters().Length == 4
-                                      && typeof(Object).IsAssignableFrom(m.GetParameters()[0].ParameterType)
-                                      && m.GetParameters()[1].ParameterType == typeof(Vector3)
-                                      && m.GetParameters()[2].ParameterType == typeof(Quaternion)
-                                      && m.GetParameters()[3].ParameterType == typeof(Transform)),
-                typeof(Object).GetMethods().FirstOrDefault(m =>
-                    m.IsGenericMethod && m.Name == nameof(Object.Instantiate)
-                                      && m.GetParameters().Length == 4
-                                      && typeof(Object).IsAssignableFrom(m.GetParameters()[0].ParameterType)
-                                      && m.GetParameters()[1].ParameterType == typeof(Vector3)
-                                      && m.GetParameters()[2].ParameterType == typeof(Quaternion)
-                                      && m.GetParameters()[3].ParameterType == typeof(Transform))
-            );
+            hooksRegistry.RegisterOverloadHooks(typeof(ObjectHooks), nameof(InstantiateAndNotify), typeof(Object),
+                nameof(Object.Instantiate));
+#if PLUME_INSTANTIATE_ASYNC
+            hooksRegistry.RegisterOverloadHooks(typeof(ObjectHooks), nameof(InstantiateAsyncAndNotify), typeof(Object),
+                nameof(Object.InstantiateAsync));
+#endif
         }
 
         internal static void NotifyNameChanged(Object obj, string name)
@@ -374,5 +279,111 @@ namespace PLUME.Base.Hooks
             NotifyInstantiated(instance);
             return instance;
         }
+
+#if PLUME_INSTANTIATE_ASYNC
+        // Overloads of Unity 2022.3.62 and Unity 6 (PLUME_INSTANTIATE_ASYNC): earlier 2022.3 versions only have some
+        // of them.
+
+        public static Object InstantiateAndNotify(Object original, Scene scene)
+        {
+            var instance = Object.Instantiate(original, scene);
+            NotifyInstantiated(instance);
+            return instance;
+        }
+
+        public static T InstantiateAndNotify<T>(T original, InstantiateParameters parameters) where T : Object
+        {
+            var instance = Object.Instantiate(original, parameters);
+            NotifyInstantiated(instance);
+            return instance;
+        }
+
+        public static T InstantiateAndNotify<T>(T original, Vector3 position, Quaternion rotation,
+            InstantiateParameters parameters) where T : Object
+        {
+            var instance = Object.Instantiate(original, position, rotation, parameters);
+            NotifyInstantiated(instance);
+            return instance;
+        }
+
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original) where T : Object =>
+            NotifyWhenInstantiated(Object.InstantiateAsync(original));
+
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, Transform parent)
+            where T : Object =>
+            NotifyWhenInstantiated(Object.InstantiateAsync(original, parent));
+
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, Vector3 position,
+            Quaternion rotation) where T : Object =>
+            NotifyWhenInstantiated(Object.InstantiateAsync(original, position, rotation));
+
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, Transform parent,
+            Vector3 position, Quaternion rotation) where T : Object =>
+            NotifyWhenInstantiated(Object.InstantiateAsync(original, parent, position, rotation));
+
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count)
+            where T : Object =>
+            NotifyWhenInstantiated(Object.InstantiateAsync(original, count));
+
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count,
+            Transform parent) where T : Object =>
+            NotifyWhenInstantiated(Object.InstantiateAsync(original, count, parent));
+
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count,
+            Vector3 position, Quaternion rotation) where T : Object =>
+            NotifyWhenInstantiated(Object.InstantiateAsync(original, count, position, rotation));
+
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count,
+            ReadOnlySpan<Vector3> positions, ReadOnlySpan<Quaternion> rotations) where T : Object =>
+            NotifyWhenInstantiated(Object.InstantiateAsync(original, count, positions, rotations));
+
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count,
+            Transform parent, Vector3 position, Quaternion rotation) where T : Object =>
+            NotifyWhenInstantiated(Object.InstantiateAsync(original, count, parent, position, rotation));
+
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count,
+            Transform parent, ReadOnlySpan<Vector3> positions, ReadOnlySpan<Quaternion> rotations) where T : Object =>
+            NotifyWhenInstantiated(Object.InstantiateAsync(original, count, parent, positions, rotations));
+
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original,
+            InstantiateParameters parameters) where T : Object =>
+            NotifyWhenInstantiated(Object.InstantiateAsync(original, parameters));
+
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count,
+            InstantiateParameters parameters) where T : Object =>
+            NotifyWhenInstantiated(Object.InstantiateAsync(original, count, parameters));
+
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, Vector3 position,
+            Quaternion rotation, InstantiateParameters parameters) where T : Object =>
+            NotifyWhenInstantiated(Object.InstantiateAsync(original, position, rotation, parameters));
+
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count,
+            Vector3 position, Quaternion rotation, InstantiateParameters parameters) where T : Object =>
+            NotifyWhenInstantiated(Object.InstantiateAsync(original, count, position, rotation, parameters));
+
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count,
+            ReadOnlySpan<Vector3> positions, ReadOnlySpan<Quaternion> rotations, InstantiateParameters parameters)
+            where T : Object =>
+            NotifyWhenInstantiated(Object.InstantiateAsync(original, count, positions, rotations, parameters));
+
+        // The instances exist once the operation completes, over the next frames. A handler added after completion
+        // is called right away.
+        private static AsyncInstantiateOperation<T> NotifyWhenInstantiated<T>(AsyncInstantiateOperation<T> operation)
+            where T : Object
+        {
+            operation.completed += _ =>
+            {
+                if (operation.Result == null)
+                    return;
+
+                foreach (var instance in operation.Result)
+                {
+                    if (instance != null)
+                        NotifyInstantiated(instance);
+                }
+            };
+            return operation;
+        }
+#endif
     }
 }

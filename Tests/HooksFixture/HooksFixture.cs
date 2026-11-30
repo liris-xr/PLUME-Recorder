@@ -5,6 +5,7 @@ using System.Linq.Expressions;
 using System.Reflection;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
 namespace Tests.HooksFixture
@@ -39,6 +40,23 @@ namespace Tests.HooksFixture
             created.Add(new Nested().Create());
             return created;
         }
+
+#if PLUME_INSTANTIATE_ASYNC
+        /// <summary>Instantiates <paramref name="original"/> once with each of the scene and parameters overloads.</summary>
+        public static List<GameObject> InstantiateWithParameters(GameObject original, Scene scene)
+        {
+            var parameters = new InstantiateParameters { scene = scene };
+            return new List<GameObject>
+            {
+                (GameObject)Object.Instantiate((Object)original, scene),
+                Object.Instantiate(original, parameters),
+                Object.Instantiate(original, Vector3.one, Quaternion.identity, parameters)
+            };
+        }
+
+        public static AsyncInstantiateOperation<GameObject> InstantiateAsync(GameObject original, int count) =>
+            Object.InstantiateAsync(original, count);
+#endif
 
         public static void AddComponents(GameObject go)
         {

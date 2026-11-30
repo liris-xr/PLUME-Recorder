@@ -80,6 +80,51 @@ namespace PLUME.Core.Hooks
             _hooks.Add(new Hook(hookMethod, targetMethod));
         }
 
+        /// <summary>
+        /// Registers each public static method named <paramref name="hookName"/> of <paramref name="hooksType"/> as
+        /// the hook of the public static method named <paramref name="targetName"/> of <paramref name="targetType"/>
+        /// with the same signature. A hook whose overload does not exist in this Unity version is skipped with an
+        /// error, as any hook with a missing target.
+        /// </summary>
+        public void RegisterOverloadHooks(Type hooksType, string hookName, Type targetType, string targetName)
+        {
+            const BindingFlags flags = BindingFlags.Public | BindingFlags.Static;
+            var targets = targetType.GetMethods(flags).Where(m => m.Name == targetName).ToArray();
+
+            foreach (var hook in hooksType.GetMethods(flags).Where(m => m.Name == hookName))
+                RegisterHook(hook, targets.FirstOrDefault(target => HaveSameSignature(hook, target)));
+        }
+
+        private static bool HaveSameSignature(MethodInfo hook, MethodInfo target)
+        {
+            var hookParams = hook.GetParameters();
+            var targetParams = target.GetParameters();
+
+            return hook.GetGenericArguments().Length == target.GetGenericArguments().Length &&
+                   hookParams.Length == targetParams.Length &&
+                   IsSameType(hook.ReturnType, target.ReturnType) &&
+                   hookParams.Zip(targetParams, (h, t) => IsSameType(h.ParameterType, t.ParameterType)).All(same => same);
+        }
+
+        /// <summary>
+        /// Whether two types are the same, a generic parameter of the hook matching the target's one at the same
+        /// position, including inside a constructed type (e.g. AsyncInstantiateOperation&lt;T&gt;).
+        /// </summary>
+        private static bool IsSameType(Type hookType, Type targetType)
+        {
+            if (hookType.IsGenericParameter || targetType.IsGenericParameter)
+                return hookType.IsGenericParameter && targetType.IsGenericParameter &&
+                       hookType.GenericParameterPosition == targetType.GenericParameterPosition;
+
+            if (hookType.ContainsGenericParameters || targetType.ContainsGenericParameters)
+                return hookType.IsGenericType && targetType.IsGenericType &&
+                       hookType.GetGenericTypeDefinition() == targetType.GetGenericTypeDefinition() &&
+                       hookType.GetGenericArguments().Zip(targetType.GetGenericArguments(), IsSameType)
+                           .All(same => same);
+
+            return hookType == targetType;
+        }
+
         internal static void CheckHookMethodValidity(MethodInfo hookMethod, MethodBase targetMethod)
         {
             if(hookMethod == null)
@@ -116,7 +161,8 @@ namespace PLUME.Core.Hooks
                     throw new InvalidHookMethodException(hookMethod, targetMethod,
                         $"Expected return type {targetReturnType}, got {hookMethod.ReturnType}.");
             }
-            else if (!hookMethod.ReturnType.IsAssignableFrom(targetReturnType))
+            else if (!IsSameType(hookMethod.ReturnType, targetReturnType) &&
+                     !hookMethod.ReturnType.IsAssignableFrom(targetReturnType))
             {
                 throw new InvalidHookMethodException(hookMethod, targetMethod,
                     $"Expected return type {targetReturnType}, got {hookMethod.ReturnType}.");
@@ -156,7 +202,8 @@ namespace PLUME.Core.Hooks
                         throw new InvalidHookMethodException(hookMethod, targetMethod,
                             $"Expected parameter {targetParamsTypes[i]}, got {hookParams[i].ParameterType}");
                 }
-                else if (!hookParams[i].ParameterType.IsAssignableFrom(targetParamsTypes[i]))
+                else if (!IsSameType(hookParams[i].ParameterType, targetParamsTypes[i]) &&
+                         !hookParams[i].ParameterType.IsAssignableFrom(targetParamsTypes[i]))
                 {
                     throw new InvalidHookMethodException(hookMethod, targetMethod,
                         $"Expected parameter {targetParamsTypes[i]}, got {hookParams[i].ParameterType}");

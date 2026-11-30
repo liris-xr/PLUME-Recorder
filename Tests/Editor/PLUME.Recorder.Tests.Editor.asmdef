@@ -10,7 +10,8 @@
         "Unity.Collections",
         "PLUME.Recorder.Tests.HooksFixture",
         "UnityEngine.UI",
-        "fr.liris.unity-runtime-guid"
+        "fr.liris.unity-runtime-guid",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [
         "Editor"
@@ -48,6 +49,11 @@
             "name": "com.unity.modules.particlesystem",
             "expression": "0",
             "define": "PARTICLE_SYSTEM_ENABLED"
+        },
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "0",
+            "define": "INPUT_SYSTEM_ENABLED"
         }
     ],
     "noEngineReferences": false

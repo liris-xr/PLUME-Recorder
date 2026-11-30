@@ -56,9 +56,7 @@ namespace PLUME.Base.Module.Unity.Input
                     Logger.Log(
                         $"Recording {actionMapNames.Count} input action map(s): {string.Join(", ", actionMapNames)}");
 
-                var actionNames = _enabledActions
-                    .Select(a => (a.actionMap == null ? "" : a.actionMap.name + '/') + a.name)
-                    .OrderBy(name => name);
+                var actionNames = _enabledActions.Select(GetActionName).OrderBy(name => name);
                 Logger.Log($"Recording {_enabledActions.Count} input action(s): {string.Join(", ", actionNames)}");
             }
         }
@@ -77,6 +75,17 @@ namespace PLUME.Base.Module.Unity.Input
             }
         }
         
+        /// <summary>
+        /// The name recorded for an action: "Map/Action", or "Action" for an action without map (e.g. those of a
+        /// tracked pose driver) or with an unnamed map, as <see cref="InputAction.ToString"/> names them.
+        /// </summary>
+        internal static string GetActionName(InputAction action)
+        {
+            var mapName = action.actionMap?.name;
+            // Actions created without name have a null one, which the sample rejects.
+            return string.IsNullOrEmpty(mapName) ? action.name ?? "" : mapName + '/' + action.name;
+        }
+
         private void OnActionPerformed(InputAction.CallbackContext context)
         {
             if (!_ctx.IsRecordingWith(this))
@@ -85,11 +94,11 @@ namespace PLUME.Base.Module.Unity.Input
             // Called by the Input System: an exception escaping it would skip the application's own callbacks.
             try
             {
-                var inputActionSample = new Sample.Unity.InputAction
-                {
-                    Name = context.action.actionMap.name + '/' + context.action.name
-                };
-                inputActionSample.BindingPaths.AddRange(context.action.bindings.Select(b => b.path));
+                var inputActionSample = new Sample.Unity.InputAction { Name = GetActionName(context.action) };
+
+                // The path in effect, which a runtime rebinding overrides.
+                foreach (var binding in context.action.bindings)
+                    inputActionSample.BindingPaths.Add(binding.effectivePath ?? "");
 
                 // TODO: add support for composite actions
                 switch (context.action.type)
@@ -122,6 +131,8 @@ namespace PLUME.Base.Module.Unity.Input
                         buttonValue.Threshold = btnControl.pressPointOrDefault;
                     else
                         buttonValue.Threshold = InputSystem.settings.defaultButtonPressPoint;
+
+                    inputActionSample.Button = buttonValue;
                 }
                 else
                 {

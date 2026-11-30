@@ -67,8 +67,8 @@ namespace PLUME.Base.Module.Unity.Camera
 
         protected override CameraUpdate CreateUpdateSample(ComponentIdentifier id) => new() { Component = id };
 
-        protected override bool ChangedWithoutNotification(UnityEngine.Camera camera, in State previous) =>
-            camera.pixelRect != previous.PixelRect;
+        protected override bool ChangedWithoutNotification(in State previous) =>
+            previous.Camera != null && previous.Camera.pixelRect != previous.PixelRect;
 
         protected override State ReadState(UnityEngine.Camera camera) => new()
         {

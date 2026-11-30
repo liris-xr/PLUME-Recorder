@@ -22,12 +22,12 @@ namespace PLUME.Base.Module.Unity.GameObject
         private readonly Dictionary<GameObjectSafeRef, GameObjectUpdate> _updateSamples = new();
 
         // Animation activates game objects without notification: those under an animator are polled.
-        private readonly RecordedObjectStates<bool> _animated;
+        private readonly RecordedObjectStates<Behaviour> _animators;
         private readonly RecordedObjectStates<bool> _active;
 
         public GameObjectRecorderModule()
         {
-            _animated = CreateObjectStates<bool>();
+            _animators = CreateObjectStates<Behaviour>();
             _active = CreateObjectStates<bool>();
         }
 
@@ -38,7 +38,7 @@ namespace PLUME.Base.Module.Unity.GameObject
             GameObjectHooks.OnComponentAdded += (_, component) =>
             {
                 if (ctx.IsRecordingWith(this))
-                    AnimatedComponents.MarkAnimatedUnder(component, RecordedObjects, _animated);
+                    AnimatedComponents.AssignAddedAnimator(component, RecordedObjects, _animators);
             };
             GameObjectHooks.OnActiveChanged += (go, _) => OnActiveChanged(go, ctx);
             GameObjectHooks.OnTagChanged += (go, tag) => OnTagChanged(go, tag, ctx);
@@ -94,7 +94,7 @@ namespace PLUME.Base.Module.Unity.GameObject
                 return;
 
             var go = objSafeRef.GameObject;
-            _animated[index] = AnimatedComponents.CanBeAnimated(go.transform);
+            _animators[index] = AnimatedComponents.FindAnimator(go.transform);
             _active[index] = go.activeSelf;
         }
 
@@ -184,9 +184,10 @@ namespace PLUME.Base.Module.Unity.GameObject
         protected override GameObjectFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             var recorded = RecordedObjects;
+            var animating = new AnimatedComponents.AnimatingQuery();
             for (var i = 0; i < recorded.Count; i++)
             {
-                if (!_animated[i])
+                if (!animating.IsAnimating(_animators[i]))
                     continue;
 
                 var go = recorded[i].GameObject;

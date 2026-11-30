@@ -378,9 +378,6 @@ namespace PLUME.Sample.Unity {
     /// <summary>Field number for the "button" field.</summary>
     public const int ButtonFieldNumber = 11;
     private global::PLUME.Sample.Unity.ButtonState button_;
-    /// <summary>
-    /// Set for a button action
-    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::PLUME.Sample.Unity.ButtonState Button {
@@ -1734,9 +1731,6 @@ namespace PLUME.Sample.Unity {
     /// <summary>Field number for the "enumeration" field.</summary>
     public const int EnumerationFieldNumber = 5;
     private global::PLUME.Sample.Unity.EnumDescription enumeration_;
-    /// <summary>
-    /// Set for an enum field
-    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::PLUME.Sample.Unity.EnumDescription Enumeration {

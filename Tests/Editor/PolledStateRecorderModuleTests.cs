@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using PLUME.Base.Module.Unity.Animators;
@@ -22,6 +23,7 @@ using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Core.Settings;
+using PLUME.Sample.Unity.UI;
 using Unity.Collections;
 using UnityEditor;
 using UnityEditor.Animations;
@@ -99,6 +101,49 @@ namespace Tests.Editor
 
             canvasRenderer.SetColor(Color.white);
             Assert.That(RunFrame(), Is.GreaterThan(0), "A change from NaN should be recorded.");
+        }
+
+        [Test]
+        public void ComponentCreatedAndDestroyedInTheSameFrame_IsNotRecorded()
+        {
+            var canvasRenderer = Record<CanvasRenderer>(new CanvasRendererRecorderModule());
+            StopRecording(canvasRenderer);
+
+            Assert.That(RunFrameSampleTypes(), Is.Empty);
+        }
+
+        [Test]
+        public void ComponentChangedThenDestroyed_OnlyRecordsItsDestruction()
+        {
+            var canvasRenderer = Record<CanvasRenderer>(new CanvasRendererRecorderModule());
+            RunFrame();
+
+            canvasRenderer.SetColor(Color.red);
+            StopRecording(canvasRenderer);
+
+            Assert.That(RunFrameSampleTypes(), Is.EqualTo(new[] { nameof(CanvasRendererDestroy) }));
+        }
+
+        [Test]
+        public void Frame_WritesDestructionsThenCreationsThenUpdates()
+        {
+            var destroyed = Record<CanvasRenderer>(new CanvasRendererRecorderModule());
+            RunFrame();
+
+            var created = new GameObject("created").AddComponent<CanvasRenderer>();
+            try
+            {
+                ((IObjectRecorderModule)_module).StartRecordingObject(
+                    _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(created), true, _ctx);
+                StopRecording(destroyed);
+
+                Assert.That(RunFrameSampleTypes(), Is.EqualTo(new[]
+                    { nameof(CanvasRendererDestroy), nameof(CanvasRendererCreate), nameof(CanvasRendererUpdate) }));
+            }
+            finally
+            {
+                Object.DestroyImmediate(created.gameObject);
+            }
         }
 
         [Test]
@@ -390,6 +435,19 @@ namespace Tests.Editor
                 _go.AddComponent<Animator>().runtimeAnimatorController = new AnimatorController();
         }
 
+        private void StopRecording(Component component) =>
+            ((IObjectRecorderModule)_module).StopRecordingObject(
+                _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(component), true, _ctx);
+
+        private string[] RunFrameSampleTypes()
+        {
+            var start = _out.Length;
+            RunFrame();
+            var data = _out.AsArray().GetSubArray(start, _out.Length - start).ToArray();
+            return PLUME.Sample.Unity.Frame.Parser.ParseFrom(data).Data
+                .Select(sample => sample.TypeUrl[(sample.TypeUrl.LastIndexOf('.') + 1)..]).ToArray();
+        }
+
         private int RunFrame()
         {
             var frameInfo = new FrameInfo((ulong)_frame, _frame++);
@@ -399,7 +457,7 @@ namespace Tests.Editor
             module.AfterEnqueueFrameData(frameInfo, _ctx);
 
             var before = _out.Length;
-            module.SerializeFrameData(frameInfo, new FrameDataWriter(_out));
+            module.SerializeFrameDataTo(frameInfo, _out);
             return _out.Length - before;
         }
     }

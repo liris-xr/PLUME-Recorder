@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Hooks;
 using PLUME.Base.Module.Unity.Common;
 using PLUME.Core.Object.SafeRef;
@@ -10,6 +10,8 @@ using UnityEngine.SceneManagement;
 using UnityEngine.Scripting;
 using static PLUME.Core.Utils.SampleUtils;
 using GameObjectIdentifier = PLUME.Sample.ProtoBurst.Unity.GameObjectIdentifier;
+using GameObjectFrameData = PLUME.Base.Module.Unity.Common.ComponentFrameData<PLUME.Sample.Unity.GameObjectCreate,
+    PLUME.Sample.Unity.GameObjectDestroy, PLUME.Sample.Unity.GameObjectUpdate, Google.Protobuf.WellKnownTypes.Empty>;
 
 namespace PLUME.Base.Module.Unity.GameObject
 {
@@ -17,9 +19,8 @@ namespace PLUME.Base.Module.Unity.GameObject
     public class GameObjectRecorderModule : ObjectRecorderModule<GameObjectIdentifier,
         GameObjectSafeRef, GameObjectFrameData>
     {
-        private readonly Dictionary<GameObjectSafeRef, GameObjectCreate> _createSamples = new();
-        private readonly Dictionary<GameObjectSafeRef, GameObjectDestroy> _destroySamples = new();
-        private readonly Dictionary<GameObjectSafeRef, GameObjectUpdate> _updateSamples = new();
+        private readonly FrameSamples<GameObjectSafeRef, GameObjectCreate, GameObjectDestroy, GameObjectUpdate, Empty>
+            _samples = new(objSafeRef => new GameObjectUpdate { Id = GetGameObjectIdentifierPayload(objSafeRef) });
 
         // Animation activates game objects without notification: those under an animator are polled.
         private readonly RecordedObjectStates<Behaviour> _animators;
@@ -51,12 +52,9 @@ namespace PLUME.Base.Module.Unity.GameObject
         {
             base.OnObjectMarkedCreated(objSafeRef, ctx);
 
-            _createSamples[objSafeRef] = new GameObjectCreate
-            {
-                Id = GetGameObjectIdentifierPayload(objSafeRef)
-            };
+            _samples.Create(objSafeRef, new GameObjectCreate { Id = GetGameObjectIdentifierPayload(objSafeRef) });
 
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
+            var updateSample = _samples.Update(objSafeRef);
             updateSample.Active = objSafeRef.GameObject.activeSelf;
             updateSample.Name = objSafeRef.GameObject.name;
             updateSample.Layer = objSafeRef.GameObject.layer;
@@ -66,7 +64,7 @@ namespace PLUME.Base.Module.Unity.GameObject
         protected override void OnObjectMarkedDestroyed(GameObjectSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedDestroyed(objSafeRef, ctx);
-            _destroySamples[objSafeRef] = new GameObjectDestroy { Id = GetGameObjectIdentifierPayload(objSafeRef) };
+            _samples.Destroy(objSafeRef, new GameObjectDestroy { Id = GetGameObjectIdentifierPayload(objSafeRef) });
         }
 
         private void OnMoveGameObjectToScene(UnityEngine.GameObject go, UnityEngine.SceneManagement.Scene scene,
@@ -82,7 +80,7 @@ namespace PLUME.Base.Module.Unity.GameObject
             if (!IsRecordingObject(objSafeRef))
                 return;
 
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
+            var updateSample = _samples.Update(objSafeRef);
             updateSample.Scene = GetSceneIdentifierPayload(objSafeRef.SceneSafeRef);
         }
 
@@ -108,7 +106,7 @@ namespace PLUME.Base.Module.Unity.GameObject
             if (!IsRecordingObject(objSafeRef))
                 return;
 
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
+            var updateSample = _samples.Update(objSafeRef);
             updateSample.Active = go.activeSelf;
         }
 
@@ -135,7 +133,7 @@ namespace PLUME.Base.Module.Unity.GameObject
             if (!IsRecordingObject(objSafeRef))
                 return;
 
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
+            var updateSample = _samples.Update(objSafeRef);
             updateSample.Tag = tag;
         }
 
@@ -152,7 +150,7 @@ namespace PLUME.Base.Module.Unity.GameObject
             if (!IsRecordingObject(objSafeRef))
                 return;
 
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
+            var updateSample = _samples.Update(objSafeRef);
             updateSample.Name = name;
         }
 
@@ -172,22 +170,13 @@ namespace PLUME.Base.Module.Unity.GameObject
             StopRecordingObject(objSafeRef, true, ctx);
         }
 
-        private GameObjectUpdate GetOrCreateUpdateSample(GameObjectSafeRef objSafeRef)
-        {
-            if (_updateSamples.TryGetValue(objSafeRef, out var sample))
-                return sample;
-            sample = new GameObjectUpdate { Id = GetGameObjectIdentifierPayload(objSafeRef) };
-            _updateSamples[objSafeRef] = sample;
-            return sample;
-        }
-
         protected override GameObjectFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             var recorded = RecordedObjects;
             var animating = new AnimatedComponents.AnimatingQuery();
             for (var i = 0; i < recorded.Count; i++)
             {
-                if (!animating.IsAnimating(_animators[i]))
+                if (!animating.IsAnimating(_animators[i]) || IsStoppingRecordingObject(recorded[i].Identifier))
                     continue;
 
                 var go = recorded[i].GameObject;
@@ -195,22 +184,24 @@ namespace PLUME.Base.Module.Unity.GameObject
                     continue;
 
                 _active[i] = go.activeSelf;
-                GetOrCreateUpdateSample(recorded[i]).Active = _active[i];
+                _samples.Update(recorded[i]).Active = _active[i];
             }
 
             var frameData = GameObjectFrameData.Pool.Get();
-            frameData.AddCreateSamples(_createSamples.Values);
-            frameData.AddDestroySamples(_destroySamples.Values);
-            frameData.AddUpdateSamples(_updateSamples.Values);
+            _samples.CopyTo(frameData);
             return frameData;
+        }
+
+        protected override void OnStopRecording(RecorderContext ctx)
+        {
+            base.OnStopRecording(ctx);
+            _samples.Clear();
         }
 
         protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             base.AfterCollectFrameData(frameInfo, ctx);
-            _createSamples.Clear();
-            _destroySamples.Clear();
-            _updateSamples.Clear();
+            _samples.Clear();
         }
     }
 }

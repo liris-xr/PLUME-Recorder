@@ -1,122 +1,50 @@
-using System.Collections.Generic;
-using Google.Protobuf;
-using ProtoBurst;
-using ProtoBurst.Message;
-using ProtoBurst.Packages.ProtoBurst.Runtime;
+using System;
 using Unity.Collections;
 
 namespace PLUME.Core.Recorder.Module.Frame
 {
-    public struct FrameDataWriter
+    /// <summary>
+    /// Writes a frame's samples in phases, whatever the order in which modules write them: destroys, creates, updates,
+    /// then events. A reader applying them in order destroys an object before creating one with the same identifier
+    /// (e.g. on a scene reload), and creates objects before updating them.
+    /// </summary>
+    public readonly struct FrameDataWriter : IDisposable
     {
-        private NativeList<byte> _frameDataRawBytes;
+        public readonly FrameDataSection Destroys;
+        public readonly FrameDataSection Creates;
+        public readonly FrameDataSection Updates;
+        public readonly FrameDataSection Events;
 
-        public FrameDataWriter(NativeList<byte> frameDataRawBytes)
+        public FrameDataWriter(Allocator allocator)
         {
-            _frameDataRawBytes = frameDataRawBytes;
+            Destroys = new FrameDataSection(new NativeList<byte>(allocator));
+            Creates = new FrameDataSection(new NativeList<byte>(allocator));
+            Updates = new FrameDataSection(new NativeList<byte>(allocator));
+            Events = new FrameDataSection(new NativeList<byte>(allocator));
         }
 
-        public void WriteManaged<T>(T sample) where T : IMessage
+        public void CopyTo(NativeList<byte> frameData)
         {
-            var frameDataRawBytes = new NativeList<byte>(Allocator.Persistent);
-            var bufferWriter = new BufferWriter(frameDataRawBytes);
-            
-            var sampleTypeUrl = SampleTypeUrl.Alloc(sample.Descriptor, Allocator.Persistent);
-            var sampleTypeUrlBytes = sampleTypeUrl.AsArray();
-
-            var sampleSize = sample.CalculateSize();
-            var packedSampleSize = Any.ComputeSize(sampleTypeUrlBytes.Length, sampleSize);
-            var serializedSampleSize = BufferWriterExtensions.ComputeTagSize(Sample.ProtoBurst.Unity.Frame.DataFieldTag) +
-                                       BufferWriterExtensions.ComputeLengthPrefixSize(packedSampleSize) +
-                                       packedSampleSize;
-
-            frameDataRawBytes.SetCapacity(serializedSampleSize);
-
-            bufferWriter.WriteTag(Sample.ProtoBurst.Unity.Frame.DataFieldTag);
-            bufferWriter.WriteLength(packedSampleSize);
-            Any.WriteManagedTo(ref sampleTypeUrlBytes, ref sample, ref bufferWriter);
-
-            WriteRaw(frameDataRawBytes);
-
-            frameDataRawBytes.Dispose();
-            sampleTypeUrl.Dispose();
+            Destroys.CopyTo(frameData);
+            Creates.CopyTo(frameData);
+            Updates.CopyTo(frameData);
+            Events.CopyTo(frameData);
         }
 
-        public void WriteManagedBatch<T>(IList<T> samples) where T : IMessage
+        public void Clear()
         {
-            if (samples.Count == 0)
-                return;
-
-            var frameDataRawBytes = new NativeList<byte>(Allocator.Persistent);
-            var bufferWriter = new BufferWriter(frameDataRawBytes);
-            
-            var sampleTypeUrl = SampleTypeUrl.Alloc(samples[0].Descriptor, Allocator.Persistent);
-            var sampleTypeUrlBytes = sampleTypeUrl.AsArray();
-
-            // ReSharper disable once ForCanBeConvertedToForeach
-            for (var sampleIdx = 0; sampleIdx < samples.Count; sampleIdx++)
-            {
-                var sample = samples[sampleIdx];
-                var sampleSize = sample.CalculateSize();
-                var packedSampleSize = Any.ComputeSize(sampleTypeUrlBytes.Length, sampleSize);
-                var serializedSampleSize = BufferWriterExtensions.ComputeTagSize(Sample.ProtoBurst.Unity.Frame.DataFieldTag) +
-                                           BufferWriterExtensions.ComputeLengthPrefixSize(packedSampleSize) +
-                                           packedSampleSize;
-
-                frameDataRawBytes.SetCapacity(frameDataRawBytes.Length + serializedSampleSize);
-
-                bufferWriter.WriteTag(Sample.ProtoBurst.Unity.Frame.DataFieldTag);
-                bufferWriter.WriteLength(packedSampleSize);
-                Any.WriteManagedTo(ref sampleTypeUrlBytes, ref sample, ref bufferWriter);
-            }
-            
-            WriteRaw(frameDataRawBytes);
-
-            frameDataRawBytes.Dispose();
-            sampleTypeUrl.Dispose();
+            Destroys.Clear();
+            Creates.Clear();
+            Updates.Clear();
+            Events.Clear();
         }
 
-        public void Write<TU>(TU sample) where TU : unmanaged, IProtoBurstMessage
+        public void Dispose()
         {
-            var frameDataRawBytes = new NativeList<byte>(Allocator.Persistent);
-            var bufferWriter = new BufferWriter(frameDataRawBytes);
-            
-            var sampleTypeUrl = sample.GetTypeUrl(Allocator.Persistent);
-            var sampleTypeUrlBytes = sampleTypeUrl.AsArray();
-
-            var sampleSize = sample.ComputeSize();
-            var packedSampleSize = Any.ComputeSize(sampleTypeUrlBytes.Length, sampleSize);
-            var serializedSampleSize = BufferWriterExtensions.ComputeTagSize(Sample.ProtoBurst.Unity.Frame.DataFieldTag) +
-                                       BufferWriterExtensions.ComputeLengthPrefixSize(packedSampleSize) +
-                                       packedSampleSize;
-
-            frameDataRawBytes.SetCapacity(serializedSampleSize);
-
-            bufferWriter.WriteTag(Sample.ProtoBurst.Unity.Frame.DataFieldTag);
-            bufferWriter.WriteLength(packedSampleSize);
-            Any.WriteTo(ref sampleTypeUrlBytes, ref sample, ref bufferWriter);
-
-            WriteRaw(frameDataRawBytes);
-
-            frameDataRawBytes.Dispose();
-            sampleTypeUrl.Dispose();
-        }
-
-        public void WriteBatch<TU, TV>(NativeArray<TU> samples, TV batchSerializer, int batchSize = 128)
-            where TU : unmanaged, IProtoBurstMessage
-            where TV : struct, IFrameDataBatchSerializer<TU>
-        {
-            if (samples.Length == 0)
-                return;
-
-            var frameDataRawBytes = batchSerializer.SerializeFrameDataBatch(samples, Allocator.Persistent, batchSize);
-            WriteRaw(frameDataRawBytes);
-            frameDataRawBytes.Dispose();
-        }
-
-        public void WriteRaw(NativeList<byte> frameDataRawBytes)
-        {
-            _frameDataRawBytes.AddRange(frameDataRawBytes.AsArray());
+            Destroys.Dispose();
+            Creates.Dispose();
+            Updates.Dispose();
+            Events.Dispose();
         }
     }
 }

@@ -1,3 +1,5 @@
+using PLUME.Base.Module.Unity.Common;
+using Google.Protobuf.WellKnownTypes;
 #if USE_XRITK_2 || USE_XRITK_3
 using System;
 using System.Collections.Generic;
@@ -9,6 +11,11 @@ using UnityEngine.Events;
 using UnityEngine.Scripting;
 using UnityEngine.XR.Interaction.Toolkit;
 using static PLUME.Core.Utils.SampleUtils;
+using XRBaseInteractableFrameData = PLUME.Base.Module.Unity.Common.ComponentFrameData<
+    PLUME.Sample.Unity.XRITK.XRBaseInteractableCreate,
+    PLUME.Sample.Unity.XRITK.XRBaseInteractableDestroy,
+    PLUME.Sample.Unity.XRITK.XRBaseInteractableUpdate,
+    PLUME.Sample.Unity.XRITK.XRITKInteraction>;
 
 #if USE_XRITK_2
 using XRBaseInteractableSafeRef =
@@ -28,10 +35,9 @@ namespace PLUME.Base.Module.Unity.XRITK
         UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable, XRBaseInteractableFrameData>
 #endif
     {
-        private readonly Dictionary<XRBaseInteractableSafeRef, XRBaseInteractableCreate> _createSamples = new();
-        private readonly Dictionary<XRBaseInteractableSafeRef, XRBaseInteractableDestroy> _destroySamples = new();
-        private readonly Dictionary<XRBaseInteractableSafeRef, XRBaseInteractableUpdate> _updateSamples = new();
-        private readonly List<XRITKInteraction> _interactionSamples = new();
+        private readonly FrameSamples<XRBaseInteractableSafeRef, XRBaseInteractableCreate, XRBaseInteractableDestroy,
+            XRBaseInteractableUpdate, XRITKInteraction> _samples =
+            new(objSafeRef => new XRBaseInteractableUpdate { Component = GetComponentIdentifierPayload(objSafeRef) });
 
         // Listeners must be removed with the delegate instances that were added: a new lambda never matches.
         private readonly Dictionary<XRBaseInteractableSafeRef, Action> _unsubscribers = new();
@@ -94,17 +100,17 @@ namespace PLUME.Base.Module.Unity.XRITK
             base.OnObjectMarkedCreated(objSafeRef, ctx);
 
             var interactable = objSafeRef.Component;
-            var interactableUpdate = GetOrCreateUpdateSample(objSafeRef);
+            var interactableUpdate = _samples.Update(objSafeRef);
             interactableUpdate.Enabled = interactable.enabled;
-            _createSamples[objSafeRef] = new XRBaseInteractableCreate
-                { Component = GetComponentIdentifierPayload(objSafeRef) };
+            _samples.Create(objSafeRef, new XRBaseInteractableCreate
+                { Component = GetComponentIdentifierPayload(objSafeRef) });
         }
 
         protected override void OnObjectMarkedDestroyed(XRBaseInteractableSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedDestroyed(objSafeRef, ctx);
-            _destroySamples[objSafeRef] = new XRBaseInteractableDestroy
-                { Component = GetComponentIdentifierPayload(objSafeRef) };
+            _samples.Destroy(objSafeRef, new XRBaseInteractableDestroy
+                { Component = GetComponentIdentifierPayload(objSafeRef) });
         }
 
         private void OnHoverEntered(XRBaseInteractableSafeRef objSafeRef, HoverEnterEventArgs args)
@@ -121,7 +127,7 @@ namespace PLUME.Base.Module.Unity.XRITK
                 Type = XRITKInteractionType.HoverEnter
             };
 
-            _interactionSamples.Add(interactableHoverEnter);
+            _samples.Event(interactableHoverEnter);
         }
 
         private void OnHoverExited(XRBaseInteractableSafeRef objSafeRef, HoverExitEventArgs args)
@@ -138,7 +144,7 @@ namespace PLUME.Base.Module.Unity.XRITK
                 Type = XRITKInteractionType.HoverExit
             };
 
-            _interactionSamples.Add(interactableHoverExit);
+            _samples.Event(interactableHoverExit);
         }
 
         private void OnSelectEntered(XRBaseInteractableSafeRef objSafeRef, SelectEnterEventArgs args)
@@ -155,7 +161,7 @@ namespace PLUME.Base.Module.Unity.XRITK
                 Type = XRITKInteractionType.SelectEnter
             };
 
-            _interactionSamples.Add(interactableSelectEnter);
+            _samples.Event(interactableSelectEnter);
         }
 
         private void OnSelectExited(XRBaseInteractableSafeRef objSafeRef, SelectExitEventArgs args)
@@ -172,7 +178,7 @@ namespace PLUME.Base.Module.Unity.XRITK
                 Type = XRITKInteractionType.SelectExit
             };
 
-            _interactionSamples.Add(interactableSelectExit);
+            _samples.Event(interactableSelectExit);
         }
 
         private void OnActivateEnter(XRBaseInteractableSafeRef objSafeRef, ActivateEventArgs args)
@@ -189,7 +195,7 @@ namespace PLUME.Base.Module.Unity.XRITK
                 Type = XRITKInteractionType.ActivateEnter
             };
             
-            _interactionSamples.Add(interactableActivateEnter);
+            _samples.Event(interactableActivateEnter);
         }
 
         private void OnActivateExit(XRBaseInteractableSafeRef objSafeRef, DeactivateEventArgs args)
@@ -206,35 +212,21 @@ namespace PLUME.Base.Module.Unity.XRITK
                 Type = XRITKInteractionType.ActivateExit
             };
             
-            _interactionSamples.Add(interactableActivateExit);
+            _samples.Event(interactableActivateExit);
         }
 
-        private XRBaseInteractableUpdate GetOrCreateUpdateSample(XRBaseInteractableSafeRef objSafeRef)
-        {
-            if (_updateSamples.TryGetValue(objSafeRef, out var sample))
-                return sample;
-            sample = new XRBaseInteractableUpdate { Component = GetComponentIdentifierPayload(objSafeRef) };
-            _updateSamples[objSafeRef] = sample;
-            return sample;
-        }
 
         protected override XRBaseInteractableFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             var frameData = XRBaseInteractableFrameData.Pool.Get();
-            frameData.AddCreateSamples(_createSamples.Values);
-            frameData.AddDestroySamples(_destroySamples.Values);
-            frameData.AddUpdateSamples(_updateSamples.Values);
-            frameData.AddInteractionSamples(_interactionSamples);
+            _samples.CopyTo(frameData);
             return frameData;
         }
 
         protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             base.AfterCollectFrameData(frameInfo, ctx);
-            _createSamples.Clear();
-            _destroySamples.Clear();
-            _updateSamples.Clear();
-            _interactionSamples.Clear();
+            _samples.Clear();
         }
     }
 }

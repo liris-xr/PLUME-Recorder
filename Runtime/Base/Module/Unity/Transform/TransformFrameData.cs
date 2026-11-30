@@ -22,12 +22,12 @@ namespace PLUME.Base.Module.Unity.Transform
 
         public void Serialize(FrameDataWriter frameDataWriter)
         {
-            SerializeCreateSamples(frameDataWriter);
-            SerializeDestroySamples(frameDataWriter);
-            SerializeUpdateSamples(frameDataWriter);
+            SerializeDestroySamples(frameDataWriter.Destroys);
+            SerializeCreateSamples(frameDataWriter.Creates);
+            SerializeUpdateSamples(frameDataWriter.Updates);
         }
 
-        private void SerializeUpdateSamples(FrameDataWriter frameDataWriter)
+        private void SerializeUpdateSamples(FrameDataSection frameDataWriter)
         {
             var prepareSerializeJob = new FrameDataBatchPrepareSerializeJob<TransformUpdate>();
             var serializeJob = new FrameDataBatchSerializeJob<TransformUpdate>();
@@ -36,7 +36,7 @@ namespace PLUME.Base.Module.Unity.Transform
             frameDataWriter.WriteBatch(_updateSamples.AsArray(), batchSerializer);
         }
         
-        private void SerializeCreateSamples(FrameDataWriter frameDataWriter)
+        private void SerializeCreateSamples(FrameDataSection frameDataWriter)
         {
             var prepareSerializeJob = new FrameDataBatchPrepareSerializeJob<TransformCreate>();
             var serializeJob = new FrameDataBatchSerializeJob<TransformCreate>();
@@ -45,7 +45,7 @@ namespace PLUME.Base.Module.Unity.Transform
             frameDataWriter.WriteBatch(_createSamples.AsArray(), batchSerializer);
         }
         
-        private void SerializeDestroySamples(FrameDataWriter frameDataWriter)
+        private void SerializeDestroySamples(FrameDataSection frameDataWriter)
         {
             var prepareSerializeJob = new FrameDataBatchPrepareSerializeJob<TransformDestroy>();
             var serializeJob = new FrameDataBatchSerializeJob<TransformDestroy>();

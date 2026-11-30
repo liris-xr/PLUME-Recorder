@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using PLUME.Base.Module.Unity.Common;
+using Google.Protobuf.WellKnownTypes;
+using System.Collections.Generic;
 using PLUME.Base.Hooks;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
@@ -7,15 +9,20 @@ using UnityEngine;
 using UnityEngine.Scripting;
 using LineRendererSafeRef = PLUME.Core.Object.SafeRef.IComponentSafeRef<UnityEngine.LineRenderer>;
 using static PLUME.Core.Utils.SampleUtils;
+using LineRendererFrameData = PLUME.Base.Module.Unity.Common.ComponentFrameData<
+    PLUME.Sample.Unity.LineRendererCreate,
+    PLUME.Sample.Unity.LineRendererDestroy,
+    PLUME.Sample.Unity.LineRendererUpdate,
+    Google.Protobuf.WellKnownTypes.Empty>;
 
 namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
 {
     [Preserve]
     public class LineRendererRecorderModule : ComponentRecorderModule<UnityEngine.LineRenderer, LineRendererFrameData>
     {
-        private readonly Dictionary<LineRendererSafeRef, LineRendererCreate> _createSamples = new();
-        private readonly Dictionary<LineRendererSafeRef, LineRendererDestroy> _destroySamples = new();
-        private readonly Dictionary<LineRendererSafeRef, LineRendererUpdate> _updateSamples = new();
+        private readonly FrameSamples<LineRendererSafeRef, LineRendererCreate, LineRendererDestroy,
+            LineRendererUpdate, Empty> _samples =
+            new(objSafeRef => new LineRendererUpdate { Component = GetComponentIdentifierPayload(objSafeRef) });
 
         private struct LineState
         {
@@ -92,16 +99,16 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
 
             // XR interactor lines switch between valid/invalid gradients every frame from package code.
             if (previous.StartColor != current.StartColor || previous.EndColor != current.EndColor)
-                GetOrCreateUpdateSample(objSafeRef).Color = lineRenderer.colorGradient.ToPayload();
+                _samples.Update(objSafeRef).Color = lineRenderer.colorGradient.ToPayload();
             if (!Mathf.Approximately(previous.StartWidth, current.StartWidth) ||
                 !Mathf.Approximately(previous.EndWidth, current.EndWidth))
-                GetOrCreateUpdateSample(objSafeRef).WidthCurve = lineRenderer.widthCurve.ToPayload();
+                _samples.Update(objSafeRef).WidthCurve = lineRenderer.widthCurve.ToPayload();
             if (!Mathf.Approximately(previous.WidthMultiplier, current.WidthMultiplier))
-                GetOrCreateUpdateSample(objSafeRef).WidthMultiplier = current.WidthMultiplier;
+                _samples.Update(objSafeRef).WidthMultiplier = current.WidthMultiplier;
             if (previous.Loop != current.Loop)
-                GetOrCreateUpdateSample(objSafeRef).Loop = current.Loop;
+                _samples.Update(objSafeRef).Loop = current.Loop;
             if (previous.UseWorldSpace != current.UseWorldSpace)
-                GetOrCreateUpdateSample(objSafeRef).UseWorldSpace = current.UseWorldSpace;
+                _samples.Update(objSafeRef).UseWorldSpace = current.UseWorldSpace;
 
             _states.Set(index, current);
         }
@@ -116,7 +123,7 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
             if (!IsRecordingObject(objSafeRef))
                 return;
             
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
+            var updateSample = _samples.Update(objSafeRef);
             updateSample.WidthCurve = widthCurve.ToPayload();
         }
         
@@ -130,7 +137,7 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
             if (!IsRecordingObject(objSafeRef))
                 return;
             
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
+            var updateSample = _samples.Update(objSafeRef);
             updateSample.WidthMultiplier = widthMultiplier;
         }
         
@@ -144,7 +151,7 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
             if (!IsRecordingObject(objSafeRef))
                 return;
             
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
+            var updateSample = _samples.Update(objSafeRef);
             updateSample.Color = color.ToPayload();
         }
 
@@ -154,7 +161,7 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
             base.OnObjectMarkedCreated(objSafeRef, ctx);
 
             var lineRenderer = objSafeRef.Component;
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
+            var updateSample = _samples.Update(objSafeRef);
             updateSample.Loop = lineRenderer.loop;
             updateSample.WidthCurve = lineRenderer.widthCurve.ToPayload();
             updateSample.Color = lineRenderer.colorGradient.ToPayload();
@@ -171,39 +178,35 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
             if (TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
                 _states.Set(index, ReadLineState(lineRenderer));
 
-            _createSamples[objSafeRef] = new LineRendererCreate { Component = GetComponentIdentifierPayload(objSafeRef) };
+            _samples.Create(objSafeRef,
+                new LineRendererCreate { Component = GetComponentIdentifierPayload(objSafeRef) });
         }
 
         protected override void OnObjectMarkedDestroyed(LineRendererSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedDestroyed(objSafeRef, ctx);
-            _destroySamples[objSafeRef] = new LineRendererDestroy { Component = GetComponentIdentifierPayload(objSafeRef) };
+            _samples.Destroy(objSafeRef,
+                new LineRendererDestroy { Component = GetComponentIdentifierPayload(objSafeRef) });
         }
 
         protected override LineRendererFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             var frameData = LineRendererFrameData.Pool.Get();
-            frameData.AddCreateSamples(_createSamples.Values);
-            frameData.AddDestroySamples(_destroySamples.Values);
-            frameData.AddUpdateSamples(_updateSamples.Values);
+            _samples.CopyTo(frameData);
             return frameData;
         }
         
-        private LineRendererUpdate GetOrCreateUpdateSample(LineRendererSafeRef objSafeRef)
-        {
-            if (_updateSamples.TryGetValue(objSafeRef, out var sample))
-                return sample;
-            sample = new LineRendererUpdate { Component = GetComponentIdentifierPayload(objSafeRef) };
-            _updateSamples[objSafeRef] = sample;
-            return sample;
-        }
         
+        protected override void OnStopRecording(RecorderContext ctx)
+        {
+            base.OnStopRecording(ctx);
+            _samples.Clear();
+        }
+
         protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             base.AfterCollectFrameData(frameInfo, ctx);
-            _createSamples.Clear();
-            _destroySamples.Clear();
-            _updateSamples.Clear();
+            _samples.Clear();
         }
     }
 }

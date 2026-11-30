@@ -17,7 +17,7 @@ namespace PLUME.Base.Module.Unity.Lightmaps
         public override void Serialize(FrameDataWriter frameDataWriter)
         {
             if (_lightmapsUpdateSample != null)
-                frameDataWriter.WriteManaged(_lightmapsUpdateSample);
+                frameDataWriter.Updates.WriteManaged(_lightmapsUpdateSample);
         }
 
         public override void Clear()

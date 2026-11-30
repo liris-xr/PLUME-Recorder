@@ -45,7 +45,10 @@ namespace PLUME.Base.Module.Unity.Transform
         {
             Alive = 0,
             AliveCreatedInFrame = 1,
-            DestroyedInFrame = 2
+            DestroyedInFrame = 2,
+
+            // Created and destroyed in the same frame: no recorded frame shows it.
+            Discarded = 3
         }
     }
 }

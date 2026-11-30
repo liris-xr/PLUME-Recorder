@@ -90,7 +90,7 @@ namespace Tests.Editor
             fdm.AfterEnqueueFrameData(fi, _ctx);
 
             var before = _out.Length;
-            fdm.SerializeFrameData(fi, new FrameDataWriter(_out));
+            fdm.SerializeFrameDataTo(fi, _out);
             return _out.Length - before;
         }
 

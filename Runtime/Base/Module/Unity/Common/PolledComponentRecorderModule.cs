@@ -35,17 +35,19 @@ namespace PLUME.Base.Module.Unity.Common
         private readonly RecordedObjectStates<bool> _changed;
         private readonly RecordedObjectStates<Behaviour> _animators;
 
-        private readonly List<TCreate> _createSamples = new();
-        private readonly List<TDestroy> _destroySamples = new();
-        private readonly List<TUpdate> _updateSamples = new();
-        private readonly List<TEvent> _eventSamples = new();
+        private readonly FrameSamples<IComponentSafeRef<TC>, TCreate, TDestroy, TUpdate, TEvent> _samples;
 
         private UpdateSampleBuilder _builder;
 
+        // Read once: checked for every component every frame.
+        private readonly bool _pollOnlyChanged;
+
         protected PolledComponentRecorderModule()
         {
+            _samples = new(objSafeRef => CreateUpdateSample(GetComponentIdentifierPayload(objSafeRef)));
             _recorded = CreateObjectStates<TState>();
             _changed = CreateObjectStates<bool>();
+            _pollOnlyChanged = PollOnlyChanged;
             _animators = CreateObjectStates<Behaviour>();
         }
 
@@ -87,29 +89,19 @@ namespace PLUME.Base.Module.Unity.Common
         /// <summary>Lazily creates the update sample of the component being polled.</summary>
         protected sealed class UpdateSampleBuilder
         {
-            private readonly PolledComponentRecorderModule<TC, TState, TCreate, TDestroy, TUpdate, TEvent> _module;
+            private readonly FrameSamples<IComponentSafeRef<TC>, TCreate, TDestroy, TUpdate, TEvent> _samples;
             internal IComponentSafeRef<TC> SafeRef;
-            internal TUpdate Sample;
-            internal bool HasSample;
 
             internal UpdateSampleBuilder(
-                PolledComponentRecorderModule<TC, TState, TCreate, TDestroy, TUpdate, TEvent> module)
+                FrameSamples<IComponentSafeRef<TC>, TCreate, TDestroy, TUpdate, TEvent> samples)
             {
-                _module = module;
+                _samples = samples;
             }
 
-            public TUpdate Get()
-            {
-                if (HasSample)
-                    return Sample;
-
-                Sample = _module.CreateUpdateSample(GetComponentIdentifierPayload(SafeRef));
-                HasSample = true;
-                return Sample;
-            }
+            public TUpdate Get() => _samples.Update(SafeRef);
         }
 
-        protected void AddEventSample(TEvent sample) => _eventSamples.Add(sample);
+        protected void AddEventSample(TEvent sample) => _samples.Event(sample);
 
         /// <summary>Records every property at the next poll, for changes that the polled state cannot detect.</summary>
         protected void InvalidateState(IComponentSafeRef<TC> objSafeRef)
@@ -157,7 +149,7 @@ namespace PLUME.Base.Module.Unity.Common
             base.OnObjectMarkedCreated(objSafeRef, ctx);
 
             if (RecordLifecycle)
-                _createSamples.Add(CreateCreateSample(GetComponentIdentifierPayload(objSafeRef)));
+                _samples.Create(objSafeRef, CreateCreateSample(GetComponentIdentifierPayload(objSafeRef)));
 
             // Record the full state now rather than at the next poll, so the update lands in the creation frame.
             if (!TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
@@ -172,16 +164,15 @@ namespace PLUME.Base.Module.Unity.Common
             base.OnObjectMarkedDestroyed(objSafeRef, ctx);
 
             if (RecordLifecycle)
-                _destroySamples.Add(CreateDestroySample(GetComponentIdentifierPayload(objSafeRef)));
+                _samples.Destroy(objSafeRef, CreateDestroySample(GetComponentIdentifierPayload(objSafeRef)));
+            else
+                _samples.Discard(objSafeRef);
         }
 
         protected override void OnStopRecording(RecorderContext ctx)
         {
             base.OnStopRecording(ctx);
-            _createSamples.Clear();
-            _destroySamples.Clear();
-            _updateSamples.Clear();
-            _eventSamples.Clear();
+            _samples.Clear();
         }
 
         protected override ComponentFrameData<TCreate, TDestroy, TUpdate, TEvent> CollectFrameData(
@@ -192,7 +183,10 @@ namespace PLUME.Base.Module.Unity.Common
 
             for (var i = 0; i < recorded.Count; i++)
             {
-                if (PollOnlyChanged && !_changed[i] && !animating.IsAnimating(_animators[i]) &&
+                if (IsStoppingRecordingObject(recorded[i].Identifier))
+                    continue;
+
+                if (_pollOnlyChanged && !_changed[i] && !animating.IsAnimating(_animators[i]) &&
                     !ChangedWithoutNotification(recorded[i].Component, in _recorded[i]))
                     continue;
 
@@ -201,20 +195,14 @@ namespace PLUME.Base.Module.Unity.Common
             }
 
             var frameData = ComponentFrameData<TCreate, TDestroy, TUpdate, TEvent>.Pool.Get();
-            frameData.AddCreateSamples(_createSamples);
-            frameData.AddDestroySamples(_destroySamples);
-            frameData.AddUpdateSamples(_updateSamples);
-            frameData.AddEventSamples(_eventSamples);
+            _samples.CopyTo(frameData);
             return frameData;
         }
 
         protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             base.AfterCollectFrameData(frameInfo, ctx);
-            _createSamples.Clear();
-            _destroySamples.Clear();
-            _updateSamples.Clear();
-            _eventSamples.Clear();
+            _samples.Clear();
         }
 
         private void PollComponent(IComponentSafeRef<TC> objSafeRef, int index)
@@ -229,18 +217,10 @@ namespace PLUME.Base.Module.Unity.Common
             var current = ReadState(component);
             var full = !_recorded.IsSet(index);
 
-            _builder ??= new UpdateSampleBuilder(this);
+            _builder ??= new UpdateSampleBuilder(_samples);
             _builder.SafeRef = objSafeRef;
-            _builder.HasSample = false;
-            _builder.Sample = default;
-
             WriteChanges(full, ref _recorded.SetRef(index), current, _builder);
-
-            if (_builder.HasSample)
-                _updateSamples.Add(_builder.Sample);
-
             _builder.SafeRef = null;
-            _builder.Sample = default;
         }
     }
 }

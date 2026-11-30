@@ -20,8 +20,8 @@ namespace PLUME.Base.Module.Unity.Common
         where TCreate : IMessage
         where TDestroy : IMessage
     {
-        private readonly List<TCreate> _createSamples = new();
-        private readonly List<TDestroy> _destroySamples = new();
+        private readonly FrameSamples<IComponentSafeRef<TC>, TCreate, TDestroy, Empty, Empty> _samples =
+            new(_ => new Empty());
 
         protected abstract TCreate CreateCreateSample(ComponentIdentifier id);
 
@@ -30,36 +30,33 @@ namespace PLUME.Base.Module.Unity.Common
         protected override void OnObjectMarkedCreated(IComponentSafeRef<TC> objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedCreated(objSafeRef, ctx);
-            _createSamples.Add(CreateCreateSample(GetComponentIdentifierPayload(objSafeRef)));
+            _samples.Create(objSafeRef, CreateCreateSample(GetComponentIdentifierPayload(objSafeRef)));
         }
 
         protected override void OnObjectMarkedDestroyed(IComponentSafeRef<TC> objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedDestroyed(objSafeRef, ctx);
-            _destroySamples.Add(CreateDestroySample(GetComponentIdentifierPayload(objSafeRef)));
+            _samples.Destroy(objSafeRef, CreateDestroySample(GetComponentIdentifierPayload(objSafeRef)));
         }
 
         protected override void OnStopRecording(RecorderContext ctx)
         {
             base.OnStopRecording(ctx);
-            _createSamples.Clear();
-            _destroySamples.Clear();
+            _samples.Clear();
         }
 
         protected override ComponentFrameData<TCreate, TDestroy, Empty, Empty> CollectFrameData(FrameInfo frameInfo,
             RecorderContext ctx)
         {
             var frameData = ComponentFrameData<TCreate, TDestroy, Empty, Empty>.Pool.Get();
-            frameData.AddCreateSamples(_createSamples);
-            frameData.AddDestroySamples(_destroySamples);
+            _samples.CopyTo(frameData);
             return frameData;
         }
 
         protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             base.AfterCollectFrameData(frameInfo, ctx);
-            _createSamples.Clear();
-            _destroySamples.Clear();
+            _samples.Clear();
         }
     }
 }

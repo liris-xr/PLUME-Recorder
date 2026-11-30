@@ -65,7 +65,7 @@ namespace PLUME.Base.Module.Unity.Renderer
                 update.WriteMessageTo(ref bufferWriter, positions);
             }
 
-            frameDataWriter.WriteRaw(rawBytes);
+            frameDataWriter.Updates.WriteRaw(rawBytes);
 
             rawBytes.Dispose();
             typeUrl.Dispose();

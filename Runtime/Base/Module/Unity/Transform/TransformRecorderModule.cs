@@ -166,10 +166,17 @@ namespace PLUME.Base.Module.Unity.Transform
             var idx = _identifierToIndex[tSafeRef.Identifier];
             
             var state = _alignedStates[idx];
-            state.Status = TransformState.LifeStatus.DestroyedInFrame;
+            if (state.Status == TransformState.LifeStatus.AliveCreatedInFrame)
+            {
+                state.Status = TransformState.LifeStatus.Discarded;
+            }
+            else
+            {
+                state.Status = TransformState.LifeStatus.DestroyedInFrame;
+                _nDestroyedInFrame++;
+            }
+
             _alignedStates[idx] = state;
-            
-            _nDestroyedInFrame++;
         }
 
         protected override void OnStartRecordingObject(TransformSafeRef tSafeRef, RecorderContext ctx)

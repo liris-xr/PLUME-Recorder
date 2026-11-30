@@ -63,7 +63,7 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
                 update.WriteMessageTo(ref bufferWriter, weights);
             }
 
-            frameDataWriter.WriteRaw(rawBytes);
+            frameDataWriter.Updates.WriteRaw(rawBytes);
 
             rawBytes.Dispose();
             typeUrl.Dispose();

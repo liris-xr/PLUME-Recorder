@@ -1,3 +1,5 @@
+using PLUME.Base.Module.Unity.Common;
+using Google.Protobuf.WellKnownTypes;
 #if USE_XRITK_2 || USE_XRITK_3
 using System.Collections.Generic;
 using PLUME.Core.Recorder;
@@ -6,6 +8,11 @@ using PLUME.Sample.Unity.XRITK;
 using UnityEngine.Scripting;
 using UnityEngine.XR.Interaction.Toolkit;
 using static PLUME.Core.Utils.SampleUtils;
+using XRBaseInteractorFrameData = PLUME.Base.Module.Unity.Common.ComponentFrameData<
+    PLUME.Sample.Unity.XRITK.XRBaseInteractorCreate,
+    PLUME.Sample.Unity.XRITK.XRBaseInteractorDestroy,
+    PLUME.Sample.Unity.XRITK.XRBaseInteractorUpdate,
+    Google.Protobuf.WellKnownTypes.Empty>;
 
 #if USE_XRITK_2
 using XRBaseInteractorSafeRef =
@@ -25,9 +32,9 @@ namespace PLUME.Base.Module.Unity.XRITK
         UnityEngine.XR.Interaction.Toolkit.Interactors.XRBaseInteractor, XRBaseInteractorFrameData>
 #endif
     {
-        private readonly Dictionary<XRBaseInteractorSafeRef, XRBaseInteractorCreate> _createSamples = new();
-        private readonly Dictionary<XRBaseInteractorSafeRef, XRBaseInteractorDestroy> _destroySamples = new();
-        private readonly Dictionary<XRBaseInteractorSafeRef, XRBaseInteractorUpdate> _updateSamples = new();
+        private readonly FrameSamples<XRBaseInteractorSafeRef, XRBaseInteractorCreate, XRBaseInteractorDestroy,
+            XRBaseInteractorUpdate, Empty> _samples =
+            new(objSafeRef => new XRBaseInteractorUpdate { Component = GetComponentIdentifierPayload(objSafeRef) });
 
         private RecorderContext _ctx;
 
@@ -41,42 +48,37 @@ namespace PLUME.Base.Module.Unity.XRITK
         {
             base.OnObjectMarkedCreated(objSafeRef, ctx);
             var interactor = objSafeRef.Component;
-            var interactorUpdate = GetOrCreateUpdateSample(objSafeRef);
+            var interactorUpdate = _samples.Update(objSafeRef);
             interactorUpdate.Enabled = interactor.enabled;
-            _createSamples[objSafeRef] = new XRBaseInteractorCreate { Component = GetComponentIdentifierPayload(objSafeRef) };
+            _samples.Create(objSafeRef,
+                new XRBaseInteractorCreate { Component = GetComponentIdentifierPayload(objSafeRef) });
         }
 
         protected override void OnObjectMarkedDestroyed(XRBaseInteractorSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedDestroyed(objSafeRef, ctx);
-            _destroySamples[objSafeRef] = new XRBaseInteractorDestroy
-                { Component = GetComponentIdentifierPayload(objSafeRef) };
+            _samples.Destroy(objSafeRef, new XRBaseInteractorDestroy
+                { Component = GetComponentIdentifierPayload(objSafeRef) });
         }
 
         protected override XRBaseInteractorFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             var frameData = XRBaseInteractorFrameData.Pool.Get();
-            frameData.AddCreateSamples(_createSamples.Values);
-            frameData.AddDestroySamples(_destroySamples.Values);
-            frameData.AddUpdateSamples(_updateSamples.Values);
+            _samples.CopyTo(frameData);
             return frameData;
         }
 
-        private XRBaseInteractorUpdate GetOrCreateUpdateSample(XRBaseInteractorSafeRef objSafeRef)
+
+        protected override void OnStopRecording(RecorderContext ctx)
         {
-            if (_updateSamples.TryGetValue(objSafeRef, out var sample))
-                return sample;
-            sample = new XRBaseInteractorUpdate { Component = GetComponentIdentifierPayload(objSafeRef) };
-            _updateSamples[objSafeRef] = sample;
-            return sample;
+            base.OnStopRecording(ctx);
+            _samples.Clear();
         }
 
         protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             base.AfterCollectFrameData(frameInfo, ctx);
-            _createSamples.Clear();
-            _destroySamples.Clear();
-            _updateSamples.Clear();
+            _samples.Clear();
         }
     }
 }

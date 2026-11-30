@@ -1,5 +1,6 @@
-using System.Collections.Generic;
+using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Hooks;
+using PLUME.Base.Module.Unity.Common;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.Unity;
@@ -7,15 +8,17 @@ using UnityEngine;
 using UnityEngine.Scripting;
 using static PLUME.Core.Utils.SampleUtils;
 using MeshFilterSafeRef = PLUME.Core.Object.SafeRef.IComponentSafeRef<UnityEngine.MeshFilter>;
+using MeshFilterFrameData = PLUME.Base.Module.Unity.Common.ComponentFrameData<PLUME.Sample.Unity.MeshFilterCreate,
+    PLUME.Sample.Unity.MeshFilterDestroy, PLUME.Sample.Unity.MeshFilterUpdate, Google.Protobuf.WellKnownTypes.Empty>;
 
 namespace PLUME.Base.Module.Unity.MeshFilter
 {
     [Preserve]
     public class MeshFilterRecorderModule : ComponentRecorderModule<UnityEngine.MeshFilter, MeshFilterFrameData>
     {
-        private readonly Dictionary<MeshFilterSafeRef, MeshFilterCreate> _createSamples = new();
-        private readonly Dictionary<MeshFilterSafeRef, MeshFilterDestroy> _destroySamples = new();
-        private readonly Dictionary<MeshFilterSafeRef, MeshFilterUpdate> _updateSamples = new();
+        private readonly FrameSamples<MeshFilterSafeRef, MeshFilterCreate, MeshFilterDestroy, MeshFilterUpdate, Empty>
+            _samples = new(objSafeRef =>
+                new MeshFilterUpdate { Component = GetComponentIdentifierPayload(objSafeRef) });
 
         protected override void OnCreate(RecorderContext ctx)
         {
@@ -38,15 +41,15 @@ namespace PLUME.Base.Module.Unity.MeshFilter
                 : meshFilter.sharedMesh;
             var meshAssetSafeRef = ctx.SafeRefProvider.GetOrCreateAssetSafeRef(mesh);
 
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
-            updateSample.Mesh = GetAssetIdentifierPayload(meshAssetSafeRef);
-            _createSamples[objSafeRef] = new MeshFilterCreate { Component = GetComponentIdentifierPayload(objSafeRef) };
+            _samples.Create(objSafeRef, new MeshFilterCreate { Component = GetComponentIdentifierPayload(objSafeRef) });
+            _samples.Update(objSafeRef).Mesh = GetAssetIdentifierPayload(meshAssetSafeRef);
         }
 
         protected override void OnObjectMarkedDestroyed(MeshFilterSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedDestroyed(objSafeRef, ctx);
-            _destroySamples[objSafeRef] = new MeshFilterDestroy { Component = GetComponentIdentifierPayload(objSafeRef) };
+            _samples.Destroy(objSafeRef,
+                new MeshFilterDestroy { Component = GetComponentIdentifierPayload(objSafeRef) });
         }
 
         /// <summary>
@@ -65,34 +68,26 @@ namespace PLUME.Base.Module.Unity.MeshFilter
                 return;
             
             var meshAssetSafeRef = ctx.SafeRefProvider.GetOrCreateAssetSafeRef(mesh);
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
-            updateSample.Mesh = GetAssetIdentifierPayload(meshAssetSafeRef);
-        }
-
-        private MeshFilterUpdate GetOrCreateUpdateSample(MeshFilterSafeRef objSafeRef)
-        {
-            if (_updateSamples.TryGetValue(objSafeRef, out var sample))
-                return sample;
-            sample = new MeshFilterUpdate { Component = GetComponentIdentifierPayload(objSafeRef) };
-            _updateSamples[objSafeRef] = sample;
-            return sample;
+            _samples.Update(objSafeRef).Mesh = GetAssetIdentifierPayload(meshAssetSafeRef);
         }
 
         protected override MeshFilterFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             var frameData = MeshFilterFrameData.Pool.Get();
-            frameData.AddCreateSamples(_createSamples.Values);
-            frameData.AddDestroySamples(_destroySamples.Values);
-            frameData.AddUpdateSamples(_updateSamples.Values);
+            _samples.CopyTo(frameData);
             return frameData;
+        }
+
+        protected override void OnStopRecording(RecorderContext ctx)
+        {
+            base.OnStopRecording(ctx);
+            _samples.Clear();
         }
 
         protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             base.AfterCollectFrameData(frameInfo, ctx);
-            _createSamples.Clear();
-            _destroySamples.Clear();
-            _updateSamples.Clear();
+            _samples.Clear();
         }
     }
 }

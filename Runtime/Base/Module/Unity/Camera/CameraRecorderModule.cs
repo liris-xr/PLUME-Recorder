@@ -15,8 +15,7 @@ namespace PLUME.Base.Module.Unity.Camera
         private readonly Dictionary<CameraSafeRef, CameraDestroy> _destroySamples = new();
         private readonly Dictionary<CameraSafeRef, CameraUpdate> _updateSamples = new();
 
-        // Last recorded output size of each camera: it changes with the window (or the XR display), and the viewer
-        // reproduces it.
+        // Polled: the output size changes with the window (or the XR display).
         private readonly RecordedObjectStates<UnityEngine.Rect> _pixelRects;
 
         public CameraRecorderModule()
@@ -105,7 +104,6 @@ namespace PLUME.Base.Module.Unity.Camera
                 var objSafeRef = RecordedComponents[i];
                 var camera = objSafeRef.Component;
 
-                // Destroyed in this frame, not removed yet.
                 if (camera == null)
                     continue;
 

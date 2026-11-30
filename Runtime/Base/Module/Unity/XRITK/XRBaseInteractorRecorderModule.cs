@@ -47,9 +47,6 @@ namespace PLUME.Base.Module.Unity.XRITK
         protected override void OnObjectMarkedCreated(XRBaseInteractorSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedCreated(objSafeRef, ctx);
-            var interactor = objSafeRef.Component;
-            var interactorUpdate = _samples.Update(objSafeRef);
-            interactorUpdate.Enabled = interactor.enabled;
             _samples.Create(objSafeRef,
                 new XRBaseInteractorCreate { Component = GetComponentIdentifierPayload(objSafeRef) });
         }

@@ -99,9 +99,6 @@ namespace PLUME.Base.Module.Unity.XRITK
         {
             base.OnObjectMarkedCreated(objSafeRef, ctx);
 
-            var interactable = objSafeRef.Component;
-            var interactableUpdate = _samples.Update(objSafeRef);
-            interactableUpdate.Enabled = interactable.enabled;
             _samples.Create(objSafeRef, new XRBaseInteractableCreate
                 { Component = GetComponentIdentifierPayload(objSafeRef) });
         }

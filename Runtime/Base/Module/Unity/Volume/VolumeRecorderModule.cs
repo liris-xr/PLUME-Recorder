@@ -22,6 +22,7 @@ namespace PLUME.Base.Module.Unity.Volume
             public float Weight;
             public float Priority;
             public VolumeProfile SharedProfile;
+            public int CollidersHash;
         }
 
         protected override bool PollOnlyChanged => true;
@@ -40,12 +41,22 @@ namespace PLUME.Base.Module.Unity.Volume
             BlendDistance = volume.blendDistance,
             Weight = volume.weight,
             Priority = volume.priority,
-            SharedProfile = volume.sharedProfile
+            SharedProfile = volume.sharedProfile,
+            CollidersHash = GetCollidersHash(volume)
         };
+
+        // The colliders are gathered when the volume is enabled.
+        private static int GetCollidersHash(UnityEngine.Rendering.Volume volume)
+        {
+            var hash = volume.colliders.Count;
+            foreach (var collider in volume.colliders)
+                hash = hash * 31 + (collider is null ? 0 : collider.GetInstanceID());
+            return hash;
+        }
 
         protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (full)
+            if (StateDiff.Take(full, ref r.CollidersHash, c.CollidersHash))
             {
                 sample.Get().Colliders = new VolumeUpdate.Types.Colliders();
                 sample.Get().Colliders.Ids.AddRange(c.Volume.colliders.Select(GetComponentIdentifierPayload));

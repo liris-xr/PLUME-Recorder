@@ -1,4 +1,4 @@
-using PLUME.Base.Module.Unity.UI.Common;
+using PLUME.Base.Module.Unity.Common;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.UI;
 using UnityEngine;
@@ -13,7 +13,7 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
     /// adds the normalized scroll position and configuration for analysis.
     /// </summary>
     [Preserve]
-    public class ScrollRectRecorderModule : PolledUIComponentRecorderModule<UnityEngine.UI.ScrollRect,
+    public class ScrollRectRecorderModule : PolledComponentRecorderModule<UnityEngine.UI.ScrollRect,
         ScrollRectRecorderModule.State, ScrollRectCreate, ScrollRectDestroy, ScrollRectUpdate, Empty>
     {
         public struct State
@@ -44,17 +44,17 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
 
         protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
         {
-            if (UIDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (UIDiff.Changed(has, p.NormalizedPosition, c.NormalizedPosition))
+            if (StateDiff.Changed(has, p.NormalizedPosition, c.NormalizedPosition))
                 sample.Get().NormalizedPosition = c.NormalizedPosition.ToPayload();
-            if (UIDiff.Changed(has, p.Horizontal, c.Horizontal))
+            if (StateDiff.Changed(has, p.Horizontal, c.Horizontal))
                 sample.Get().Horizontal = c.Horizontal;
-            if (UIDiff.Changed(has, p.Vertical, c.Vertical))
+            if (StateDiff.Changed(has, p.Vertical, c.Vertical))
                 sample.Get().Vertical = c.Vertical;
-            if (UIDiff.Changed(has, p.Content, c.Content))
+            if (StateDiff.Changed(has, p.Content, c.Content))
                 sample.Get().Content = GetComponentIdentifierPayload(c.Content);
-            if (UIDiff.Changed(has, p.Viewport, c.Viewport))
+            if (StateDiff.Changed(has, p.Viewport, c.Viewport))
                 sample.Get().Viewport = GetComponentIdentifierPayload(c.Viewport);
         }
     }

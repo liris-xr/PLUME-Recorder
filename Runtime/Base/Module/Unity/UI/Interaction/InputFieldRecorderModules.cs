@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using PLUME.Base.Module.Unity.UI.Common;
+using PLUME.Base.Module.Unity.Common;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
@@ -15,7 +15,7 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
     /// Shared recording of an input field's text, focus, caret and selection, plus an <see cref="InputFieldEndEdit"/>
     /// event each time editing ends (submit or focus loss).
     /// </summary>
-    public abstract class InputFieldRecorderModuleBase<TC> : PolledUIComponentRecorderModule<TC,
+    public abstract class InputFieldRecorderModuleBase<TC> : PolledComponentRecorderModule<TC,
         InputFieldRecorderModuleBase<TC>.State, InputFieldCreate, InputFieldDestroy, InputFieldUpdate,
         InputFieldEndEdit>
         where TC : Component
@@ -62,23 +62,23 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
 
         protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
         {
-            if (UIDiff.Changed(has, p.Text, c.Text))
+            if (StateDiff.Changed(has, p.Text, c.Text))
                 sample.Get().Text = c.Text ?? "";
-            if (UIDiff.Changed(has, p.IsFocused, c.IsFocused))
+            if (StateDiff.Changed(has, p.IsFocused, c.IsFocused))
                 sample.Get().IsFocused = c.IsFocused;
-            if (UIDiff.Changed(has, p.CaretPosition, c.CaretPosition))
+            if (StateDiff.Changed(has, p.CaretPosition, c.CaretPosition))
                 sample.Get().CaretPosition = c.CaretPosition;
-            if (UIDiff.Changed(has, p.SelectionAnchorPosition, c.SelectionAnchorPosition))
+            if (StateDiff.Changed(has, p.SelectionAnchorPosition, c.SelectionAnchorPosition))
                 sample.Get().SelectionAnchorPosition = c.SelectionAnchorPosition;
-            if (UIDiff.Changed(has, p.CaretColor, c.CaretColor))
+            if (StateDiff.Changed(has, p.CaretColor, c.CaretColor))
                 sample.Get().CaretColor = c.CaretColor.ToPayload();
-            if (UIDiff.Changed(has, p.SelectionColor, c.SelectionColor))
+            if (StateDiff.Changed(has, p.SelectionColor, c.SelectionColor))
                 sample.Get().SelectionColor = c.SelectionColor.ToPayload();
-            if (UIDiff.Changed(has, p.CaretWidth, c.CaretWidth))
+            if (StateDiff.Changed(has, p.CaretWidth, c.CaretWidth))
                 sample.Get().CaretWidth = c.CaretWidth;
-            if (UIDiff.Changed(has, p.CaretBlinkRate, c.CaretBlinkRate))
+            if (StateDiff.Changed(has, p.CaretBlinkRate, c.CaretBlinkRate))
                 sample.Get().CaretBlinkRate = c.CaretBlinkRate;
-            if (UIDiff.Changed(has, p.TextComponent, c.TextComponent))
+            if (StateDiff.Changed(has, p.TextComponent, c.TextComponent))
                 sample.Get().TextComponent = GetComponentIdentifierPayload(c.TextComponent);
         }
 

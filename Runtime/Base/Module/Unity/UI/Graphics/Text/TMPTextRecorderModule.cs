@@ -1,6 +1,6 @@
 #if TMP_ENABLED
 using System.Collections.Generic;
-using PLUME.Base.Module.Unity.UI.Common;
+using PLUME.Base.Module.Unity.Common;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.Unity.UI;
@@ -114,41 +114,41 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.Text
 
             var has = _states.TryGet(index, out var p);
 
-            if (UIDiff.Changed(has, p.Text, current.Text))
+            if (StateDiff.Changed(has, p.Text, current.Text))
                 GetOrCreateUpdateSample(objSafeRef).Text = current.Text ?? "";
-            if (UIDiff.Changed(has, p.Color, current.Color))
+            if (StateDiff.Changed(has, p.Color, current.Color))
                 GetOrCreateUpdateSample(objSafeRef).Color = current.Color.ToPayload();
-            if (UIDiff.Changed(has, p.Font, current.Font))
+            if (StateDiff.Changed(has, p.Font, current.Font))
                 GetOrCreateUpdateSample(objSafeRef).Font = GetAssetIdentifierPayload(current.Font);
-            if (UIDiff.Changed(has, (int)p.FontStyle, (int)current.FontStyle))
+            if (StateDiff.Changed(has, (int)p.FontStyle, (int)current.FontStyle))
                 GetOrCreateUpdateSample(objSafeRef).FontStyle = (int)current.FontStyle;
-            if (UIDiff.Changed(has, p.FontSize, current.FontSize))
+            if (StateDiff.Changed(has, p.FontSize, current.FontSize))
                 GetOrCreateUpdateSample(objSafeRef).FontSize = current.FontSize;
-            if (UIDiff.Changed(has, p.AutoSize, current.AutoSize))
+            if (StateDiff.Changed(has, p.AutoSize, current.AutoSize))
                 GetOrCreateUpdateSample(objSafeRef).AutoSize = current.AutoSize;
-            if (UIDiff.Changed(has, p.FontSizeMin, current.FontSizeMin))
+            if (StateDiff.Changed(has, p.FontSizeMin, current.FontSizeMin))
                 GetOrCreateUpdateSample(objSafeRef).FontSizeMin = current.FontSizeMin;
-            if (UIDiff.Changed(has, p.FontSizeMax, current.FontSizeMax))
+            if (StateDiff.Changed(has, p.FontSizeMax, current.FontSizeMax))
                 GetOrCreateUpdateSample(objSafeRef).FontSizeMax = current.FontSizeMax;
-            if (UIDiff.Changed(has, p.CharacterSpacing, current.CharacterSpacing))
+            if (StateDiff.Changed(has, p.CharacterSpacing, current.CharacterSpacing))
                 GetOrCreateUpdateSample(objSafeRef).CharacterSpacing = current.CharacterSpacing;
-            if (UIDiff.Changed(has, p.WordSpacing, current.WordSpacing))
+            if (StateDiff.Changed(has, p.WordSpacing, current.WordSpacing))
                 GetOrCreateUpdateSample(objSafeRef).WordSpacing = current.WordSpacing;
-            if (UIDiff.Changed(has, p.LineSpacing, current.LineSpacing))
+            if (StateDiff.Changed(has, p.LineSpacing, current.LineSpacing))
                 GetOrCreateUpdateSample(objSafeRef).LineSpacing = current.LineSpacing;
-            if (UIDiff.Changed(has, p.ParagraphSpacing, current.ParagraphSpacing))
+            if (StateDiff.Changed(has, p.ParagraphSpacing, current.ParagraphSpacing))
                 GetOrCreateUpdateSample(objSafeRef).ParagraphSpacing = current.ParagraphSpacing;
-            if (UIDiff.Changed(has, (int)p.Alignment, (int)current.Alignment))
+            if (StateDiff.Changed(has, (int)p.Alignment, (int)current.Alignment))
                 GetOrCreateUpdateSample(objSafeRef).Alignment = (int)current.Alignment;
-            if (UIDiff.Changed(has, p.WrappingEnabled, current.WrappingEnabled))
+            if (StateDiff.Changed(has, p.WrappingEnabled, current.WrappingEnabled))
                 GetOrCreateUpdateSample(objSafeRef).WrappingEnabled = current.WrappingEnabled;
-            if (UIDiff.Changed(has, (int)p.Overflow, (int)current.Overflow))
+            if (StateDiff.Changed(has, (int)p.Overflow, (int)current.Overflow))
                 GetOrCreateUpdateSample(objSafeRef).Overflow = (int)current.Overflow;
-            if (UIDiff.Changed(has, (int)p.HorizontalMapping, (int)current.HorizontalMapping))
+            if (StateDiff.Changed(has, (int)p.HorizontalMapping, (int)current.HorizontalMapping))
                 GetOrCreateUpdateSample(objSafeRef).HorizontalMapping = (int)current.HorizontalMapping;
-            if (UIDiff.Changed(has, (int)p.VerticalMapping, (int)current.VerticalMapping))
+            if (StateDiff.Changed(has, (int)p.VerticalMapping, (int)current.VerticalMapping))
                 GetOrCreateUpdateSample(objSafeRef).VerticalMapping = (int)current.VerticalMapping;
-            if (UIDiff.Changed(has, p.Margin, current.Margin))
+            if (StateDiff.Changed(has, p.Margin, current.Margin))
                 GetOrCreateUpdateSample(objSafeRef).Margin = current.Margin.ToPayload();
 
             _states.Set(index, current);

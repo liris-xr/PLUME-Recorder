@@ -1,4 +1,4 @@
-using PLUME.Base.Module.Unity.UI.Common;
+using PLUME.Base.Module.Unity.Common;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.UI;
 using UnityEngine.Scripting;
@@ -8,7 +8,7 @@ using static PLUME.Core.Utils.SampleUtils;
 namespace PLUME.Base.Module.Unity.UI.Interaction
 {
     [Preserve]
-    public class ToggleRecorderModule : PolledUIComponentRecorderModule<UnityEngine.UI.Toggle,
+    public class ToggleRecorderModule : PolledComponentRecorderModule<UnityEngine.UI.Toggle,
         ToggleRecorderModule.State, ToggleCreate, ToggleDestroy, ToggleUpdate, Empty>
     {
         public struct State
@@ -31,9 +31,9 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
 
         protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
         {
-            if (UIDiff.Changed(has, p.IsOn, c.IsOn))
+            if (StateDiff.Changed(has, p.IsOn, c.IsOn))
                 sample.Get().IsOn = c.IsOn;
-            if (UIDiff.Changed(has, p.Group, c.Group))
+            if (StateDiff.Changed(has, p.Group, c.Group))
                 sample.Get().Group = GetComponentIdentifierPayload(c.Group);
         }
     }

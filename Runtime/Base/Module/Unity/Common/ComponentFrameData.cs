@@ -2,20 +2,20 @@ using System.Collections.Generic;
 using Google.Protobuf;
 using PLUME.Core.Recorder.Module.Frame;
 
-namespace PLUME.Base.Module.Unity.UI.Common
+namespace PLUME.Base.Module.Unity.Common
 {
     /// <summary>
-    /// Frame data holding the create, destroy and update samples of one UI component type, plus an optional batch of
+    /// Frame data holding the create, destroy and update samples of one component type, plus an optional batch of
     /// event samples (e.g. clicks). Each list is homogeneous, as required by <see cref="FrameDataWriter.WriteManagedBatch{T}"/>.
     /// </summary>
-    public class UIComponentFrameData<TCreate, TDestroy, TUpdate, TEvent> :
-        PooledFrameData<UIComponentFrameData<TCreate, TDestroy, TUpdate, TEvent>>
+    public class ComponentFrameData<TCreate, TDestroy, TUpdate, TEvent> :
+        PooledFrameData<ComponentFrameData<TCreate, TDestroy, TUpdate, TEvent>>
         where TCreate : IMessage
         where TDestroy : IMessage
         where TUpdate : IMessage
         where TEvent : IMessage
     {
-        public static readonly FrameDataPool<UIComponentFrameData<TCreate, TDestroy, TUpdate, TEvent>> Pool = new();
+        public static readonly FrameDataPool<ComponentFrameData<TCreate, TDestroy, TUpdate, TEvent>> Pool = new();
 
         private readonly List<TCreate> _createSamples = new();
         private readonly List<TDestroy> _destroySamples = new();

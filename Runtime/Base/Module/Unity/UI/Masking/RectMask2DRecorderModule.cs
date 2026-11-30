@@ -1,5 +1,5 @@
 using Google.Protobuf.WellKnownTypes;
-using PLUME.Base.Module.Unity.UI.Common;
+using PLUME.Base.Module.Unity.Common;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.UI;
 using UnityEngine;
@@ -9,7 +9,7 @@ using static PLUME.Core.Utils.SampleUtils;
 namespace PLUME.Base.Module.Unity.UI.Masking
 {
     [Preserve]
-    public class RectMask2DRecorderModule : PolledUIComponentRecorderModule<UnityEngine.UI.RectMask2D,
+    public class RectMask2DRecorderModule : PolledComponentRecorderModule<UnityEngine.UI.RectMask2D,
         RectMask2DRecorderModule.State, RectMask2DCreate, RectMask2DDestroy, RectMask2DUpdate, Empty>
     {
         public struct State
@@ -34,11 +34,11 @@ namespace PLUME.Base.Module.Unity.UI.Masking
 
         protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
         {
-            if (UIDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (UIDiff.Changed(has, p.Padding, c.Padding))
+            if (StateDiff.Changed(has, p.Padding, c.Padding))
                 sample.Get().Padding = c.Padding.ToPayload();
-            if (UIDiff.Changed(has, p.Softness, c.Softness))
+            if (StateDiff.Changed(has, p.Softness, c.Softness))
                 sample.Get().Softness = c.Softness.ToPayload();
         }
     }

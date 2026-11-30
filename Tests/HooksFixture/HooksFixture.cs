@@ -41,6 +41,45 @@ namespace Tests.HooksFixture
             return created;
         }
 
+        /// <summary>Instantiates the renderer's material, then sets two of its properties.</summary>
+        public static Material ChangeMaterial(Renderer renderer)
+        {
+            renderer.material.color = Color.red;
+            renderer.material.SetFloat("_Glossiness", 0.5f);
+            return renderer.sharedMaterial;
+        }
+
+        public static void SetSpriteColor(SpriteRenderer sprite, Color color) => sprite.color = color;
+
+        public static void SetLODs(LODGroup group, LOD[] lods) => group.SetLODs(lods);
+
+#if PHYSICS_ENABLED
+        public static void SetSize(BoxCollider collider, Vector3 size) => collider.size = size;
+
+        public static void SetTrigger(Collider collider, bool isTrigger) => collider.isTrigger = isTrigger;
+#endif
+
+        /// <summary>Animates the renderers' material instances, as an application changing colors every frame.</summary>
+        public static void AnimateMaterials(Renderer[] renderers, float time)
+        {
+            for (var i = 0; i < renderers.Length; i++)
+            {
+                var material = renderers[i].material;
+                material.color = Color.HSVToRGB((time + i * 0.01f) % 1f, 1f, 1f);
+                material.SetFloat("_Glossiness", time % 1f);
+            }
+        }
+
+        /// <summary>Animates the renderers' colors through property blocks, as XR Interaction Toolkit affordances.</summary>
+        public static void AnimatePropertyBlocks(Renderer[] renderers, MaterialPropertyBlock block, float time)
+        {
+            for (var i = 0; i < renderers.Length; i++)
+            {
+                block.SetColor("_Color", Color.HSVToRGB((time + i * 0.01f) % 1f, 1f, 1f));
+                renderers[i].SetPropertyBlock(block);
+            }
+        }
+
 #if PLUME_INSTANTIATE_ASYNC
         /// <summary>Instantiates <paramref name="original"/> once with each of the scene and parameters overloads.</summary>
         public static List<GameObject> InstantiateWithParameters(GameObject original, Scene scene)

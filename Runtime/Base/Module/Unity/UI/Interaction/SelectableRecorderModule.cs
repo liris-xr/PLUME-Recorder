@@ -1,6 +1,6 @@
 using System;
 using System.Reflection;
-using PLUME.Base.Module.Unity.UI.Common;
+using PLUME.Base.Module.Unity.Common;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.UI;
 using UnityEngine.EventSystems;
@@ -16,7 +16,7 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
     /// element was hovered (highlighted), pressed, selected or disabled, whatever the input device.
     /// </summary>
     [Preserve]
-    public class SelectableRecorderModule : PolledUIComponentRecorderModule<UnityEngine.UI.Selectable,
+    public class SelectableRecorderModule : PolledComponentRecorderModule<UnityEngine.UI.Selectable,
         SelectableRecorderModule.State, SelectableCreate, SelectableDestroy, SelectableUpdate, Empty>
     {
         public struct State
@@ -49,15 +49,15 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
 
         protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
         {
-            if (UIDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (UIDiff.Changed(has, p.Interactable, c.Interactable))
+            if (StateDiff.Changed(has, p.Interactable, c.Interactable))
                 sample.Get().Interactable = c.Interactable;
-            if (UIDiff.Changed(has, p.SelectionState, c.SelectionState))
+            if (StateDiff.Changed(has, p.SelectionState, c.SelectionState))
                 sample.Get().SelectionState = (SelectionState)c.SelectionState;
-            if (UIDiff.Changed(has, p.Transition, c.Transition))
+            if (StateDiff.Changed(has, p.Transition, c.Transition))
                 sample.Get().Transition = (SelectableTransition)c.Transition;
-            if (UIDiff.Changed(has, p.TargetGraphic, c.TargetGraphic))
+            if (StateDiff.Changed(has, p.TargetGraphic, c.TargetGraphic))
                 sample.Get().TargetGraphic = GetComponentIdentifierPayload(c.TargetGraphic);
         }
 

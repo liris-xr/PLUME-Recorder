@@ -521,6 +521,29 @@ namespace PLUME.Core.Utils
             };
         }
 
+        public static Sample.Unity.LODFadeMode ToPayload(this UnityEngine.LODFadeMode fadeMode)
+        {
+            return fadeMode switch
+            {
+                UnityEngine.LODFadeMode.None => Sample.Unity.LODFadeMode.None,
+                UnityEngine.LODFadeMode.CrossFade => Sample.Unity.LODFadeMode.CrossFade,
+                UnityEngine.LODFadeMode.SpeedTree => Sample.Unity.LODFadeMode.SpeedTree,
+                _ => UnknownEnumValue<UnityEngine.LODFadeMode, Sample.Unity.LODFadeMode>(fadeMode)
+            };
+        }
+
+        public static LightProbeUsage ToPayload(this UnityEngine.Rendering.LightProbeUsage lightProbeUsage)
+        {
+            return lightProbeUsage switch
+            {
+                UnityEngine.Rendering.LightProbeUsage.Off => LightProbeUsage.Off,
+                UnityEngine.Rendering.LightProbeUsage.BlendProbes => LightProbeUsage.BlendProbes,
+                UnityEngine.Rendering.LightProbeUsage.UseProxyVolume => LightProbeUsage.UseProxyVolume,
+                UnityEngine.Rendering.LightProbeUsage.CustomProvided => LightProbeUsage.CustomProvided,
+                _ => UnknownEnumValue<UnityEngine.Rendering.LightProbeUsage, LightProbeUsage>(lightProbeUsage)
+            };
+        }
+
         public static Matrix4x4 ToPayload(this UnityEngine.Matrix4x4 mtx)
         {
             return new Matrix4x4
@@ -840,6 +863,37 @@ namespace PLUME.Core.Utils
                 LineTextureMode.RepeatPerSegment => TextureMode.RepeatPerSegment,
                 LineTextureMode.Static => TextureMode.Static,
                 _ => UnknownEnumValue<LineTextureMode, TextureMode>(lineTextureMode)
+            };
+        }
+
+        public static Sample.Unity.SpriteDrawMode ToPayload(this UnityEngine.SpriteDrawMode drawMode)
+        {
+            return drawMode switch
+            {
+                UnityEngine.SpriteDrawMode.Simple => Sample.Unity.SpriteDrawMode.Simple,
+                UnityEngine.SpriteDrawMode.Sliced => Sample.Unity.SpriteDrawMode.Sliced,
+                UnityEngine.SpriteDrawMode.Tiled => Sample.Unity.SpriteDrawMode.Tiled,
+                _ => UnknownEnumValue<UnityEngine.SpriteDrawMode, Sample.Unity.SpriteDrawMode>(drawMode)
+            };
+        }
+
+        public static Sample.Unity.SpriteTileMode ToPayload(this UnityEngine.SpriteTileMode tileMode)
+        {
+            return tileMode switch
+            {
+                UnityEngine.SpriteTileMode.Continuous => Sample.Unity.SpriteTileMode.Continuous,
+                UnityEngine.SpriteTileMode.Adaptive => Sample.Unity.SpriteTileMode.Adaptive,
+                _ => UnknownEnumValue<UnityEngine.SpriteTileMode, Sample.Unity.SpriteTileMode>(tileMode)
+            };
+        }
+
+        public static Sample.Unity.SpriteSortPoint ToPayload(this UnityEngine.SpriteSortPoint sortPoint)
+        {
+            return sortPoint switch
+            {
+                UnityEngine.SpriteSortPoint.Center => Sample.Unity.SpriteSortPoint.Center,
+                UnityEngine.SpriteSortPoint.Pivot => Sample.Unity.SpriteSortPoint.Pivot,
+                _ => UnknownEnumValue<UnityEngine.SpriteSortPoint, Sample.Unity.SpriteSortPoint>(sortPoint)
             };
         }
 

@@ -26,30 +26,41 @@ namespace PLUME.Sample.Unity {
           string.Concat(
             "CiFwbHVtZS9zYW1wbGUvdW5pdHkvcmVuZGVyZXIucHJvdG8SEnBsdW1lLnNh",
             "bXBsZS51bml0eRokcGx1bWUvc2FtcGxlL3VuaXR5L2lkZW50aWZpZXJzLnBy",
-            "b3RvGiBwbHVtZS9zYW1wbGUvY29tbW9uL2JvdW5kcy5wcm90bxohcGx1bWUv",
-            "c2FtcGxlL2NvbW1vbi92ZWN0b3I0LnByb3RvIo8GCg5SZW5kZXJlclVwZGF0",
-            "ZRJFCgljb21wb25lbnQYASABKAsyJy5wbHVtZS5zYW1wbGUudW5pdHkuQ29t",
-            "cG9uZW50SWRlbnRpZmllclIJY29tcG9uZW50Eh0KB2VuYWJsZWQYAiABKAhI",
-            "AFIHZW5hYmxlZIgBARJPCgltYXRlcmlhbHMYAyABKAsyLC5wbHVtZS5zYW1w",
-            "bGUudW5pdHkuUmVuZGVyZXJVcGRhdGUuTWF0ZXJpYWxzSAFSCW1hdGVyaWFs",
-            "c4gBARJDCgxsb2NhbF9ib3VuZHMYBCABKAsyGy5wbHVtZS5zYW1wbGUuY29t",
-            "bW9uLkJvdW5kc0gCUgtsb2NhbEJvdW5kc4gBARIqCg5saWdodG1hcF9pbmRl",
-            "eBgFIAEoBUgDUg1saWdodG1hcEluZGV4iAEBElUKFWxpZ2h0bWFwX3NjYWxl",
-            "X29mZnNldBgGIAEoCzIcLnBsdW1lLnNhbXBsZS5jb21tb24uVmVjdG9yNEgE",
-            "UhNsaWdodG1hcFNjYWxlT2Zmc2V0iAEBEjsKF3JlYWx0aW1lX2xpZ2h0bWFw",
-            "X2luZGV4GAcgASgFSAVSFXJlYWx0aW1lTGlnaHRtYXBJbmRleIgBARJmCh5y",
-            "ZWFsdGltZV9saWdodG1hcF9zY2FsZV9vZmZzZXQYCCABKAsyHC5wbHVtZS5z",
-            "YW1wbGUuY29tbW9uLlZlY3RvcjRIBlIbcmVhbHRpbWVMaWdodG1hcFNjYWxl",
-            "T2Zmc2V0iAEBGkIKCU1hdGVyaWFscxI1CgNpZHMYASADKAsyIy5wbHVtZS5z",
-            "YW1wbGUudW5pdHkuQXNzZXRJZGVudGlmaWVyUgNpZHNCCgoIX2VuYWJsZWRC",
-            "DAoKX21hdGVyaWFsc0IPCg1fbG9jYWxfYm91bmRzQhEKD19saWdodG1hcF9p",
-            "bmRleEIYChZfbGlnaHRtYXBfc2NhbGVfb2Zmc2V0QhoKGF9yZWFsdGltZV9s",
-            "aWdodG1hcF9pbmRleEIhCh9fcmVhbHRpbWVfbGlnaHRtYXBfc2NhbGVfb2Zm",
-            "c2V0QhWqAhJQTFVNRS5TYW1wbGUuVW5pdHliBnByb3RvMw=="));
+            "b3RvGiJwbHVtZS9zYW1wbGUvdW5pdHkvcmVuZGVyaW5nLnByb3RvGiBwbHVt",
+            "ZS9zYW1wbGUvY29tbW9uL2JvdW5kcy5wcm90bxohcGx1bWUvc2FtcGxlL2Nv",
+            "bW1vbi92ZWN0b3I0LnByb3RvIt0JCg5SZW5kZXJlclVwZGF0ZRJFCgljb21w",
+            "b25lbnQYASABKAsyJy5wbHVtZS5zYW1wbGUudW5pdHkuQ29tcG9uZW50SWRl",
+            "bnRpZmllclIJY29tcG9uZW50Eh0KB2VuYWJsZWQYAiABKAhIAFIHZW5hYmxl",
+            "ZIgBARJPCgltYXRlcmlhbHMYAyABKAsyLC5wbHVtZS5zYW1wbGUudW5pdHku",
+            "UmVuZGVyZXJVcGRhdGUuTWF0ZXJpYWxzSAFSCW1hdGVyaWFsc4gBARJDCgxs",
+            "b2NhbF9ib3VuZHMYBCABKAsyGy5wbHVtZS5zYW1wbGUuY29tbW9uLkJvdW5k",
+            "c0gCUgtsb2NhbEJvdW5kc4gBARIqCg5saWdodG1hcF9pbmRleBgFIAEoBUgD",
+            "Ug1saWdodG1hcEluZGV4iAEBElUKFWxpZ2h0bWFwX3NjYWxlX29mZnNldBgG",
+            "IAEoCzIcLnBsdW1lLnNhbXBsZS5jb21tb24uVmVjdG9yNEgEUhNsaWdodG1h",
+            "cFNjYWxlT2Zmc2V0iAEBEjsKF3JlYWx0aW1lX2xpZ2h0bWFwX2luZGV4GAcg",
+            "ASgFSAVSFXJlYWx0aW1lTGlnaHRtYXBJbmRleIgBARJmCh5yZWFsdGltZV9s",
+            "aWdodG1hcF9zY2FsZV9vZmZzZXQYCCABKAsyHC5wbHVtZS5zYW1wbGUuY29t",
+            "bW9uLlZlY3RvcjRIBlIbcmVhbHRpbWVMaWdodG1hcFNjYWxlT2Zmc2V0iAEB",
+            "ElQKEWxpZ2h0X3Byb2JlX3VzYWdlGAkgASgOMiMucGx1bWUuc2FtcGxlLnVu",
+            "aXR5LkxpZ2h0UHJvYmVVc2FnZUgHUg9saWdodFByb2JlVXNhZ2WIAQESYwoW",
+            "cmVmbGVjdGlvbl9wcm9iZV91c2FnZRgKIAEoDjIoLnBsdW1lLnNhbXBsZS51",
+            "bml0eS5SZWZsZWN0aW9uUHJvYmVVc2FnZUgIUhRyZWZsZWN0aW9uUHJvYmVV",
+            "c2FnZYgBARJPCgxwcm9iZV9hbmNob3IYCyABKAsyJy5wbHVtZS5zYW1wbGUu",
+            "dW5pdHkuQ29tcG9uZW50SWRlbnRpZmllckgJUgtwcm9iZUFuY2hvcogBARIt",
+            "ChBzb3J0aW5nX2xheWVyX2lkGAwgASgFSApSDnNvcnRpbmdMYXllcklkiAEB",
+            "EigKDXNvcnRpbmdfb3JkZXIYDSABKAVIC1IMc29ydGluZ09yZGVyiAEBGkIK",
+            "CU1hdGVyaWFscxI1CgNpZHMYASADKAsyIy5wbHVtZS5zYW1wbGUudW5pdHku",
+            "QXNzZXRJZGVudGlmaWVyUgNpZHNCCgoIX2VuYWJsZWRCDAoKX21hdGVyaWFs",
+            "c0IPCg1fbG9jYWxfYm91bmRzQhEKD19saWdodG1hcF9pbmRleEIYChZfbGln",
+            "aHRtYXBfc2NhbGVfb2Zmc2V0QhoKGF9yZWFsdGltZV9saWdodG1hcF9pbmRl",
+            "eEIhCh9fcmVhbHRpbWVfbGlnaHRtYXBfc2NhbGVfb2Zmc2V0QhQKEl9saWdo",
+            "dF9wcm9iZV91c2FnZUIZChdfcmVmbGVjdGlvbl9wcm9iZV91c2FnZUIPCg1f",
+            "cHJvYmVfYW5jaG9yQhMKEV9zb3J0aW5nX2xheWVyX2lkQhAKDl9zb3J0aW5n",
+            "X29yZGVyQhWqAhJQTFVNRS5TYW1wbGUuVW5pdHliBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-          new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, global::PLUME.Sample.Common.BoundsReflection.Descriptor, global::PLUME.Sample.Common.Vector4Reflection.Descriptor, },
+          new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, global::PLUME.Sample.Unity.RenderingReflection.Descriptor, global::PLUME.Sample.Common.BoundsReflection.Descriptor, global::PLUME.Sample.Common.Vector4Reflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.RendererUpdate), global::PLUME.Sample.Unity.RendererUpdate.Parser, new[]{ "Component", "Enabled", "Materials", "LocalBounds", "LightmapIndex", "LightmapScaleOffset", "RealtimeLightmapIndex", "RealtimeLightmapScaleOffset" }, new[]{ "Enabled", "Materials", "LocalBounds", "LightmapIndex", "LightmapScaleOffset", "RealtimeLightmapIndex", "RealtimeLightmapScaleOffset" }, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.RendererUpdate.Types.Materials), global::PLUME.Sample.Unity.RendererUpdate.Types.Materials.Parser, new[]{ "Ids" }, null, null, null, null)})
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.RendererUpdate), global::PLUME.Sample.Unity.RendererUpdate.Parser, new[]{ "Component", "Enabled", "Materials", "LocalBounds", "LightmapIndex", "LightmapScaleOffset", "RealtimeLightmapIndex", "RealtimeLightmapScaleOffset", "LightProbeUsage", "ReflectionProbeUsage", "ProbeAnchor", "SortingLayerId", "SortingOrder" }, new[]{ "Enabled", "Materials", "LocalBounds", "LightmapIndex", "LightmapScaleOffset", "RealtimeLightmapIndex", "RealtimeLightmapScaleOffset", "LightProbeUsage", "ReflectionProbeUsage", "ProbeAnchor", "SortingLayerId", "SortingOrder" }, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.RendererUpdate.Types.Materials), global::PLUME.Sample.Unity.RendererUpdate.Types.Materials.Parser, new[]{ "Ids" }, null, null, null, null)})
           }));
     }
     #endregion
@@ -101,6 +112,11 @@ namespace PLUME.Sample.Unity {
       lightmapScaleOffset_ = other.lightmapScaleOffset_ != null ? other.lightmapScaleOffset_.Clone() : null;
       realtimeLightmapIndex_ = other.realtimeLightmapIndex_;
       realtimeLightmapScaleOffset_ = other.realtimeLightmapScaleOffset_ != null ? other.realtimeLightmapScaleOffset_.Clone() : null;
+      lightProbeUsage_ = other.lightProbeUsage_;
+      reflectionProbeUsage_ = other.reflectionProbeUsage_;
+      probeAnchor_ = other.probeAnchor_ != null ? other.probeAnchor_.Clone() : null;
+      sortingLayerId_ = other.sortingLayerId_;
+      sortingOrder_ = other.sortingOrder_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -251,6 +267,129 @@ namespace PLUME.Sample.Unity {
       }
     }
 
+    /// <summary>Field number for the "light_probe_usage" field.</summary>
+    public const int LightProbeUsageFieldNumber = 9;
+    private readonly static global::PLUME.Sample.Unity.LightProbeUsage LightProbeUsageDefaultValue = global::PLUME.Sample.Unity.LightProbeUsage.Off;
+
+    private global::PLUME.Sample.Unity.LightProbeUsage lightProbeUsage_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.LightProbeUsage LightProbeUsage {
+      get { if ((_hasBits0 & 8) != 0) { return lightProbeUsage_; } else { return LightProbeUsageDefaultValue; } }
+      set {
+        _hasBits0 |= 8;
+        lightProbeUsage_ = value;
+      }
+    }
+    /// <summary>Gets whether the "light_probe_usage" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasLightProbeUsage {
+      get { return (_hasBits0 & 8) != 0; }
+    }
+    /// <summary>Clears the value of the "light_probe_usage" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearLightProbeUsage() {
+      _hasBits0 &= ~8;
+    }
+
+    /// <summary>Field number for the "reflection_probe_usage" field.</summary>
+    public const int ReflectionProbeUsageFieldNumber = 10;
+    private readonly static global::PLUME.Sample.Unity.ReflectionProbeUsage ReflectionProbeUsageDefaultValue = global::PLUME.Sample.Unity.ReflectionProbeUsage.Off;
+
+    private global::PLUME.Sample.Unity.ReflectionProbeUsage reflectionProbeUsage_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.ReflectionProbeUsage ReflectionProbeUsage {
+      get { if ((_hasBits0 & 16) != 0) { return reflectionProbeUsage_; } else { return ReflectionProbeUsageDefaultValue; } }
+      set {
+        _hasBits0 |= 16;
+        reflectionProbeUsage_ = value;
+      }
+    }
+    /// <summary>Gets whether the "reflection_probe_usage" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasReflectionProbeUsage {
+      get { return (_hasBits0 & 16) != 0; }
+    }
+    /// <summary>Clears the value of the "reflection_probe_usage" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearReflectionProbeUsage() {
+      _hasBits0 &= ~16;
+    }
+
+    /// <summary>Field number for the "probe_anchor" field.</summary>
+    public const int ProbeAnchorFieldNumber = 11;
+    private global::PLUME.Sample.Unity.ComponentIdentifier probeAnchor_;
+    /// <summary>
+    /// Transform used to sample light and reflection probes, instead of the renderer's bounds center
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.ComponentIdentifier ProbeAnchor {
+      get { return probeAnchor_; }
+      set {
+        probeAnchor_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "sorting_layer_id" field.</summary>
+    public const int SortingLayerIdFieldNumber = 12;
+    private readonly static int SortingLayerIdDefaultValue = 0;
+
+    private int sortingLayerId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int SortingLayerId {
+      get { if ((_hasBits0 & 32) != 0) { return sortingLayerId_; } else { return SortingLayerIdDefaultValue; } }
+      set {
+        _hasBits0 |= 32;
+        sortingLayerId_ = value;
+      }
+    }
+    /// <summary>Gets whether the "sorting_layer_id" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasSortingLayerId {
+      get { return (_hasBits0 & 32) != 0; }
+    }
+    /// <summary>Clears the value of the "sorting_layer_id" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearSortingLayerId() {
+      _hasBits0 &= ~32;
+    }
+
+    /// <summary>Field number for the "sorting_order" field.</summary>
+    public const int SortingOrderFieldNumber = 13;
+    private readonly static int SortingOrderDefaultValue = 0;
+
+    private int sortingOrder_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int SortingOrder {
+      get { if ((_hasBits0 & 64) != 0) { return sortingOrder_; } else { return SortingOrderDefaultValue; } }
+      set {
+        _hasBits0 |= 64;
+        sortingOrder_ = value;
+      }
+    }
+    /// <summary>Gets whether the "sorting_order" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasSortingOrder {
+      get { return (_hasBits0 & 64) != 0; }
+    }
+    /// <summary>Clears the value of the "sorting_order" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearSortingOrder() {
+      _hasBits0 &= ~64;
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -274,6 +413,11 @@ namespace PLUME.Sample.Unity {
       if (!object.Equals(LightmapScaleOffset, other.LightmapScaleOffset)) return false;
       if (RealtimeLightmapIndex != other.RealtimeLightmapIndex) return false;
       if (!object.Equals(RealtimeLightmapScaleOffset, other.RealtimeLightmapScaleOffset)) return false;
+      if (LightProbeUsage != other.LightProbeUsage) return false;
+      if (ReflectionProbeUsage != other.ReflectionProbeUsage) return false;
+      if (!object.Equals(ProbeAnchor, other.ProbeAnchor)) return false;
+      if (SortingLayerId != other.SortingLayerId) return false;
+      if (SortingOrder != other.SortingOrder) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -289,6 +433,11 @@ namespace PLUME.Sample.Unity {
       if (lightmapScaleOffset_ != null) hash ^= LightmapScaleOffset.GetHashCode();
       if (HasRealtimeLightmapIndex) hash ^= RealtimeLightmapIndex.GetHashCode();
       if (realtimeLightmapScaleOffset_ != null) hash ^= RealtimeLightmapScaleOffset.GetHashCode();
+      if (HasLightProbeUsage) hash ^= LightProbeUsage.GetHashCode();
+      if (HasReflectionProbeUsage) hash ^= ReflectionProbeUsage.GetHashCode();
+      if (probeAnchor_ != null) hash ^= ProbeAnchor.GetHashCode();
+      if (HasSortingLayerId) hash ^= SortingLayerId.GetHashCode();
+      if (HasSortingOrder) hash ^= SortingOrder.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -339,6 +488,26 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(66);
         output.WriteMessage(RealtimeLightmapScaleOffset);
       }
+      if (HasLightProbeUsage) {
+        output.WriteRawTag(72);
+        output.WriteEnum((int) LightProbeUsage);
+      }
+      if (HasReflectionProbeUsage) {
+        output.WriteRawTag(80);
+        output.WriteEnum((int) ReflectionProbeUsage);
+      }
+      if (probeAnchor_ != null) {
+        output.WriteRawTag(90);
+        output.WriteMessage(ProbeAnchor);
+      }
+      if (HasSortingLayerId) {
+        output.WriteRawTag(96);
+        output.WriteInt32(SortingLayerId);
+      }
+      if (HasSortingOrder) {
+        output.WriteRawTag(104);
+        output.WriteInt32(SortingOrder);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -381,6 +550,26 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(66);
         output.WriteMessage(RealtimeLightmapScaleOffset);
       }
+      if (HasLightProbeUsage) {
+        output.WriteRawTag(72);
+        output.WriteEnum((int) LightProbeUsage);
+      }
+      if (HasReflectionProbeUsage) {
+        output.WriteRawTag(80);
+        output.WriteEnum((int) ReflectionProbeUsage);
+      }
+      if (probeAnchor_ != null) {
+        output.WriteRawTag(90);
+        output.WriteMessage(ProbeAnchor);
+      }
+      if (HasSortingLayerId) {
+        output.WriteRawTag(96);
+        output.WriteInt32(SortingLayerId);
+      }
+      if (HasSortingOrder) {
+        output.WriteRawTag(104);
+        output.WriteInt32(SortingOrder);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -414,6 +603,21 @@ namespace PLUME.Sample.Unity {
       }
       if (realtimeLightmapScaleOffset_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(RealtimeLightmapScaleOffset);
+      }
+      if (HasLightProbeUsage) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) LightProbeUsage);
+      }
+      if (HasReflectionProbeUsage) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) ReflectionProbeUsage);
+      }
+      if (probeAnchor_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(ProbeAnchor);
+      }
+      if (HasSortingLayerId) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(SortingLayerId);
+      }
+      if (HasSortingOrder) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(SortingOrder);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -465,6 +669,24 @@ namespace PLUME.Sample.Unity {
           RealtimeLightmapScaleOffset = new global::PLUME.Sample.Common.Vector4();
         }
         RealtimeLightmapScaleOffset.MergeFrom(other.RealtimeLightmapScaleOffset);
+      }
+      if (other.HasLightProbeUsage) {
+        LightProbeUsage = other.LightProbeUsage;
+      }
+      if (other.HasReflectionProbeUsage) {
+        ReflectionProbeUsage = other.ReflectionProbeUsage;
+      }
+      if (other.probeAnchor_ != null) {
+        if (probeAnchor_ == null) {
+          ProbeAnchor = new global::PLUME.Sample.Unity.ComponentIdentifier();
+        }
+        ProbeAnchor.MergeFrom(other.ProbeAnchor);
+      }
+      if (other.HasSortingLayerId) {
+        SortingLayerId = other.SortingLayerId;
+      }
+      if (other.HasSortingOrder) {
+        SortingOrder = other.SortingOrder;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -532,6 +754,29 @@ namespace PLUME.Sample.Unity {
             input.ReadMessage(RealtimeLightmapScaleOffset);
             break;
           }
+          case 72: {
+            LightProbeUsage = (global::PLUME.Sample.Unity.LightProbeUsage) input.ReadEnum();
+            break;
+          }
+          case 80: {
+            ReflectionProbeUsage = (global::PLUME.Sample.Unity.ReflectionProbeUsage) input.ReadEnum();
+            break;
+          }
+          case 90: {
+            if (probeAnchor_ == null) {
+              ProbeAnchor = new global::PLUME.Sample.Unity.ComponentIdentifier();
+            }
+            input.ReadMessage(ProbeAnchor);
+            break;
+          }
+          case 96: {
+            SortingLayerId = input.ReadInt32();
+            break;
+          }
+          case 104: {
+            SortingOrder = input.ReadInt32();
+            break;
+          }
         }
       }
     #endif
@@ -596,6 +841,29 @@ namespace PLUME.Sample.Unity {
               RealtimeLightmapScaleOffset = new global::PLUME.Sample.Common.Vector4();
             }
             input.ReadMessage(RealtimeLightmapScaleOffset);
+            break;
+          }
+          case 72: {
+            LightProbeUsage = (global::PLUME.Sample.Unity.LightProbeUsage) input.ReadEnum();
+            break;
+          }
+          case 80: {
+            ReflectionProbeUsage = (global::PLUME.Sample.Unity.ReflectionProbeUsage) input.ReadEnum();
+            break;
+          }
+          case 90: {
+            if (probeAnchor_ == null) {
+              ProbeAnchor = new global::PLUME.Sample.Unity.ComponentIdentifier();
+            }
+            input.ReadMessage(ProbeAnchor);
+            break;
+          }
+          case 96: {
+            SortingLayerId = input.ReadInt32();
+            break;
+          }
+          case 104: {
+            SortingOrder = input.ReadInt32();
             break;
           }
         }

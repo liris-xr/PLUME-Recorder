@@ -18,9 +18,12 @@ namespace PLUME.Base.Hooks
 
         public delegate void OnDontDestroyOnLoadDelegate(Object obj);
 
+        public delegate void OnInstantiatedDelegate(Object original, Object instance);
+
         public static event OnNameChangedDelegate OnNameChanged = delegate { };
         public static event OnBeforeDestroyDelegate OnBeforeDestroyed = delegate { };
         public static event OnDontDestroyOnLoadDelegate OnDontDestroyOnLoad = delegate { };
+        public static event OnInstantiatedDelegate OnInstantiated = delegate { };
 
         public void RegisterHooks(HooksRegistry hooksRegistry)
         {
@@ -207,31 +210,47 @@ namespace PLUME.Base.Hooks
             }
         }
 
+        // The original is notified first, so that it is known when the instance's creation is recorded.
+        private static void NotifyInstantiated(Object original, Object instance)
+        {
+            try
+            {
+                OnInstantiated(original, instance);
+            }
+            catch (Exception e)
+            {
+                HookErrors.Report($"{nameof(ObjectHooks)}.{nameof(OnInstantiated)}",
+                    "Failed to record the original of an instantiated object. The application is not affected.", e);
+            }
+
+            NotifyInstantiated(instance);
+        }
+
         public static Object InstantiateAndNotify(Object original)
         {
             var instance = Object.Instantiate(original);
-            NotifyInstantiated(instance);
+            NotifyInstantiated(original, instance);
             return instance;
         }
 
         public static Object InstantiateAndNotify(Object original, Transform parent)
         {
             var instance = Object.Instantiate(original, parent);
-            NotifyInstantiated(instance);
+            NotifyInstantiated(original, instance);
             return instance;
         }
 
         public static Object InstantiateAndNotify(Object original, Transform parent, bool instantiateInWorldSpace)
         {
             var instance = Object.Instantiate(original, parent, instantiateInWorldSpace);
-            NotifyInstantiated(instance);
+            NotifyInstantiated(original, instance);
             return instance;
         }
 
         public static Object InstantiateAndNotify(Object original, Vector3 position, Quaternion rotation)
         {
             var instance = Object.Instantiate(original, position, rotation);
-            NotifyInstantiated(instance);
+            NotifyInstantiated(original, instance);
             return instance;
         }
 
@@ -239,21 +258,21 @@ namespace PLUME.Base.Hooks
             Transform parent)
         {
             var instance = Object.Instantiate(original, position, rotation, parent);
-            NotifyInstantiated(instance);
+            NotifyInstantiated(original, instance);
             return instance;
         }
 
         public static T InstantiateAndNotify<T>(T original) where T : Object
         {
             var instance = Object.Instantiate(original);
-            NotifyInstantiated(instance);
+            NotifyInstantiated(original, instance);
             return instance;
         }
 
         public static T InstantiateAndNotify<T>(T original, Transform parent) where T : Object
         {
             var instance = Object.Instantiate(original, parent);
-            NotifyInstantiated(instance);
+            NotifyInstantiated(original, instance);
             return instance;
         }
 
@@ -261,14 +280,14 @@ namespace PLUME.Base.Hooks
             where T : Object
         {
             var instance = Object.Instantiate(original, parent, instantiateInWorldSpace);
-            NotifyInstantiated(instance);
+            NotifyInstantiated(original, instance);
             return instance;
         }
 
         public static T InstantiateAndNotify<T>(T original, Vector3 position, Quaternion rotation) where T : Object
         {
             var instance = Object.Instantiate(original, position, rotation);
-            NotifyInstantiated(instance);
+            NotifyInstantiated(original, instance);
             return instance;
         }
 
@@ -276,7 +295,7 @@ namespace PLUME.Base.Hooks
             where T : Object
         {
             var instance = Object.Instantiate(original, position, rotation, parent);
-            NotifyInstantiated(instance);
+            NotifyInstantiated(original, instance);
             return instance;
         }
 
@@ -287,14 +306,14 @@ namespace PLUME.Base.Hooks
         public static Object InstantiateAndNotify(Object original, Scene scene)
         {
             var instance = Object.Instantiate(original, scene);
-            NotifyInstantiated(instance);
+            NotifyInstantiated(original, instance);
             return instance;
         }
 
         public static T InstantiateAndNotify<T>(T original, InstantiateParameters parameters) where T : Object
         {
             var instance = Object.Instantiate(original, parameters);
-            NotifyInstantiated(instance);
+            NotifyInstantiated(original, instance);
             return instance;
         }
 
@@ -302,74 +321,75 @@ namespace PLUME.Base.Hooks
             InstantiateParameters parameters) where T : Object
         {
             var instance = Object.Instantiate(original, position, rotation, parameters);
-            NotifyInstantiated(instance);
+            NotifyInstantiated(original, instance);
             return instance;
         }
 
         public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original) where T : Object =>
-            NotifyWhenInstantiated(Object.InstantiateAsync(original));
+            NotifyWhenInstantiated(original, Object.InstantiateAsync(original));
 
         public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, Transform parent)
             where T : Object =>
-            NotifyWhenInstantiated(Object.InstantiateAsync(original, parent));
+            NotifyWhenInstantiated(original, Object.InstantiateAsync(original, parent));
 
         public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, Vector3 position,
             Quaternion rotation) where T : Object =>
-            NotifyWhenInstantiated(Object.InstantiateAsync(original, position, rotation));
+            NotifyWhenInstantiated(original, Object.InstantiateAsync(original, position, rotation));
 
         public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, Transform parent,
             Vector3 position, Quaternion rotation) where T : Object =>
-            NotifyWhenInstantiated(Object.InstantiateAsync(original, parent, position, rotation));
+            NotifyWhenInstantiated(original, Object.InstantiateAsync(original, parent, position, rotation));
 
         public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count)
             where T : Object =>
-            NotifyWhenInstantiated(Object.InstantiateAsync(original, count));
+            NotifyWhenInstantiated(original, Object.InstantiateAsync(original, count));
 
         public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count,
             Transform parent) where T : Object =>
-            NotifyWhenInstantiated(Object.InstantiateAsync(original, count, parent));
+            NotifyWhenInstantiated(original, Object.InstantiateAsync(original, count, parent));
 
         public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count,
             Vector3 position, Quaternion rotation) where T : Object =>
-            NotifyWhenInstantiated(Object.InstantiateAsync(original, count, position, rotation));
+            NotifyWhenInstantiated(original, Object.InstantiateAsync(original, count, position, rotation));
 
         public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count,
             ReadOnlySpan<Vector3> positions, ReadOnlySpan<Quaternion> rotations) where T : Object =>
-            NotifyWhenInstantiated(Object.InstantiateAsync(original, count, positions, rotations));
+            NotifyWhenInstantiated(original, Object.InstantiateAsync(original, count, positions, rotations));
 
         public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count,
             Transform parent, Vector3 position, Quaternion rotation) where T : Object =>
-            NotifyWhenInstantiated(Object.InstantiateAsync(original, count, parent, position, rotation));
+            NotifyWhenInstantiated(original, Object.InstantiateAsync(original, count, parent, position, rotation));
 
         public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count,
             Transform parent, ReadOnlySpan<Vector3> positions, ReadOnlySpan<Quaternion> rotations) where T : Object =>
-            NotifyWhenInstantiated(Object.InstantiateAsync(original, count, parent, positions, rotations));
+            NotifyWhenInstantiated(original, Object.InstantiateAsync(original, count, parent, positions, rotations));
 
         public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original,
             InstantiateParameters parameters) where T : Object =>
-            NotifyWhenInstantiated(Object.InstantiateAsync(original, parameters));
+            NotifyWhenInstantiated(original, Object.InstantiateAsync(original, parameters));
 
         public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count,
             InstantiateParameters parameters) where T : Object =>
-            NotifyWhenInstantiated(Object.InstantiateAsync(original, count, parameters));
+            NotifyWhenInstantiated(original, Object.InstantiateAsync(original, count, parameters));
 
         public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, Vector3 position,
             Quaternion rotation, InstantiateParameters parameters) where T : Object =>
-            NotifyWhenInstantiated(Object.InstantiateAsync(original, position, rotation, parameters));
+            NotifyWhenInstantiated(original, Object.InstantiateAsync(original, position, rotation, parameters));
 
         public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count,
             Vector3 position, Quaternion rotation, InstantiateParameters parameters) where T : Object =>
-            NotifyWhenInstantiated(Object.InstantiateAsync(original, count, position, rotation, parameters));
+            NotifyWhenInstantiated(original, Object.InstantiateAsync(original, count, position, rotation, parameters));
 
         public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count,
             ReadOnlySpan<Vector3> positions, ReadOnlySpan<Quaternion> rotations, InstantiateParameters parameters)
             where T : Object =>
-            NotifyWhenInstantiated(Object.InstantiateAsync(original, count, positions, rotations, parameters));
+            NotifyWhenInstantiated(original,
+                Object.InstantiateAsync(original, count, positions, rotations, parameters));
 
         // The instances exist once the operation completes, over the next frames. A handler added after completion
         // is called right away.
-        private static AsyncInstantiateOperation<T> NotifyWhenInstantiated<T>(AsyncInstantiateOperation<T> operation)
-            where T : Object
+        private static AsyncInstantiateOperation<T> NotifyWhenInstantiated<T>(T original,
+            AsyncInstantiateOperation<T> operation) where T : Object
         {
             operation.completed += _ =>
             {
@@ -379,7 +399,7 @@ namespace PLUME.Base.Hooks
                 foreach (var instance in operation.Result)
                 {
                     if (instance != null)
-                        NotifyInstantiated(instance);
+                        NotifyInstantiated(original, instance);
                 }
             };
             return operation;

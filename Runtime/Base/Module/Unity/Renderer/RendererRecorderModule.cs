@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using PLUME.Base.Hooks;
+using PLUME.Base.Module.Unity.Common;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
@@ -16,13 +17,15 @@ namespace PLUME.Base.Module.Unity.Renderer
         // Update samples for the current frame and for each component, entries are only added when a property changes
         private readonly Dictionary<IComponentSafeRef<TR>, RendererUpdate> _updateSamples = new();
 
-        // Last recorded enabled state per renderer, polled every frame: renderers toggled from package code (e.g. XR
-        // Interaction Toolkit interactor lines shown and hidden every frame) never run the injected setter hook.
+        // Last recorded enabled state per renderer. Scripts toggle it through the hooked setter, animators without
+        // notification: the enabled state of renderers that can be animated is polled every frame.
         private readonly RecordedObjectStates<bool> _enabledStates;
+        private readonly RecordedObjectStates<bool> _animated;
 
         protected RendererRecorderModule()
         {
             _enabledStates = CreateObjectStates<bool>();
+            _animated = CreateObjectStates<bool>();
         }
 
         protected override void OnCreate(RecorderContext ctx)
@@ -32,6 +35,31 @@ namespace PLUME.Base.Module.Unity.Renderer
             RendererHooks.OnEnabledChanged += (r, _) => OnEnabledUpdate(r, ctx);
             RendererHooks.OnMaterialsChanged += (r, materials) => OnMaterialsChanged(r, materials, ctx);
             RendererHooks.OnSharedMaterialsChanged += (r, materials) => OnMaterialsChanged(r, materials, ctx);
+            RendererHooks.OnProbesOrSortingChanged += r => OnProbesOrSortingChanged(r, ctx);
+            GameObjectHooks.OnComponentAdded += (_, component) => OnComponentAdded(component, ctx);
+        }
+
+        protected override void OnStartRecordingObject(IComponentSafeRef<TR> objSafeRef, RecorderContext ctx)
+        {
+            base.OnStartRecordingObject(objSafeRef, ctx);
+
+            if (TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
+                _animated[index] = AnimatedComponents.CanBeAnimated(objSafeRef.Component);
+        }
+
+        // Renderers under an animator added afterwards can be animated from now on.
+        private void OnComponentAdded(Component component, RecorderContext ctx)
+        {
+            if (!AnimatedComponents.IsAnimator(component) || !ctx.IsRecordingWith(this))
+                return;
+
+            var recorded = RecordedComponents;
+            for (var i = 0; i < recorded.Count; i++)
+            {
+                var renderer = recorded[i].Component;
+                if (renderer != null && renderer.transform.IsChildOf(component.transform))
+                    _animated[i] = true;
+            }
         }
 
         protected override void OnObjectMarkedCreated(IComponentSafeRef<TR> objSafeRef, RecorderContext ctx)
@@ -48,6 +76,7 @@ namespace PLUME.Base.Module.Unity.Renderer
             updateSample.LightmapScaleOffset = objSafeRef.Component.lightmapScaleOffset.ToPayload();
             updateSample.RealtimeLightmapIndex = objSafeRef.Component.realtimeLightmapIndex;
             updateSample.RealtimeLightmapScaleOffset = objSafeRef.Component.realtimeLightmapScaleOffset.ToPayload();
+            WriteProbesAndSorting(objSafeRef.Component, updateSample);
 
             updateSample.Materials.Ids.AddRange(objSafeRef.Component.sharedMaterials.Select(m =>
                 GetAssetIdentifierPayload(ctx.SafeRefProvider.GetOrCreateAssetSafeRef(m))));
@@ -61,6 +90,9 @@ namespace PLUME.Base.Module.Unity.Renderer
 
             for (var i = 0; i < recorded.Count; i++)
             {
+                if (!_animated[i])
+                    continue;
+
                 var objSafeRef = recorded[i];
                 var renderer = objSafeRef.Component;
 
@@ -94,6 +126,26 @@ namespace PLUME.Base.Module.Unity.Renderer
                 return sample;
             _updateSamples[objSafeRef] = new RendererUpdate { Component = GetComponentIdentifierPayload(objSafeRef) };
             return _updateSamples[objSafeRef];
+        }
+
+        private static void WriteProbesAndSorting(TR renderer, RendererUpdate updateSample)
+        {
+            updateSample.LightProbeUsage = renderer.lightProbeUsage.ToPayload();
+            updateSample.ReflectionProbeUsage = renderer.reflectionProbeUsage.ToPayload();
+            updateSample.ProbeAnchor = GetComponentIdentifierPayload(renderer.probeAnchor);
+            updateSample.SortingLayerId = renderer.sortingLayerID;
+            updateSample.SortingOrder = renderer.sortingOrder;
+        }
+
+        private void OnProbesOrSortingChanged(UnityEngine.Renderer renderer, RecorderContext ctx)
+        {
+            if (renderer is not TR typedRenderer || !ctx.IsRecordingWith(this))
+                return;
+
+            var objSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(typedRenderer);
+
+            if (IsRecordingObject(objSafeRef))
+                WriteProbesAndSorting(typedRenderer, GetOrCreateUpdateSample(objSafeRef));
         }
 
         private void OnEnabledUpdate(UnityEngine.Renderer renderer, RecorderContext ctx)

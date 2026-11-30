@@ -1,0 +1,54 @@
+#if HDRP_ENABLED
+using Google.Protobuf.WellKnownTypes;
+using PLUME.Base.Module.Unity.Common;
+using PLUME.Sample.Unity;
+using PLUME.Sample.Unity.HDRP;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.HighDefinition;
+using UnityEngine.Scripting;
+using static PLUME.Core.Utils.SampleUtils;
+
+namespace PLUME.Base.Module.Unity.HDRP
+{
+    [Preserve]
+    public class StaticLightingSkyRecorderModule : PolledComponentRecorderModule<StaticLightingSky,
+        StaticLightingSkyRecorderModule.State, StaticLightingSkyCreate, StaticLightingSkyDestroy,
+        StaticLightingSkyUpdate, Empty>
+    {
+        public struct State
+        {
+            public VolumeProfile Profile;
+            public int SkyUniqueId;
+            public int CloudsUniqueId;
+        }
+
+        protected override bool PollOnlyChanged => true;
+
+        protected override StaticLightingSkyCreate CreateCreateSample(ComponentIdentifier id) =>
+            new() { Component = id };
+
+        protected override StaticLightingSkyDestroy CreateDestroySample(ComponentIdentifier id) =>
+            new() { Component = id };
+
+        protected override StaticLightingSkyUpdate CreateUpdateSample(ComponentIdentifier id) =>
+            new() { Component = id };
+
+        protected override State ReadState(StaticLightingSky sky) => new()
+        {
+            Profile = sky.profile,
+            SkyUniqueId = sky.staticLightingSkyUniqueID,
+            CloudsUniqueId = sky.staticLightingCloudsUniqueID
+        };
+
+        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        {
+            if (StateDiff.Changed(has, p.Profile, c.Profile))
+                sample.Get().Profile = GetAssetIdentifierPayload(c.Profile);
+            if (StateDiff.Changed(has, p.SkyUniqueId, c.SkyUniqueId))
+                sample.Get().StaticLightingSkyUniqueId = c.SkyUniqueId;
+            if (StateDiff.Changed(has, p.CloudsUniqueId, c.CloudsUniqueId))
+                sample.Get().StaticLightingCloudsUniqueId = c.CloudsUniqueId;
+        }
+    }
+}
+#endif

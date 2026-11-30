@@ -69,6 +69,33 @@ namespace Tests.Editor
         }
 
         [Test]
+        public void InspectorListener_NotifiesItsTargetMayHaveChanged()
+        {
+            var button = Create<Button>();
+            var light = _target.AddComponent<Light>();
+            var setEnabled = (UnityAction<bool>)System.Delegate.CreateDelegate(typeof(UnityAction<bool>), light,
+                typeof(Behaviour).GetProperty(nameof(Behaviour.enabled))!.GetSetMethod());
+            UnityEventTools.AddBoolPersistentListener(button.onClick, setEnabled, false);
+            EnableInEditMode(button.onClick);
+            StartRecording(button);
+            var changed = new List<Object>();
+            void OnChanged(Object obj) => changed.Add(obj);
+
+            ChangeHooks.OnChanged += OnChanged;
+            try
+            {
+                button.onClick.Invoke();
+            }
+            finally
+            {
+                ChangeHooks.OnChanged -= OnChanged;
+            }
+
+            Assert.IsFalse(light.enabled);
+            Assert.That(changed, Is.EqualTo(new Object[] { light }));
+        }
+
+        [Test]
         public void InspectorListener_OnEventInAList_NotifiesTheChange()
         {
             var trigger = Create<UnityEngine.EventSystems.EventTrigger>();

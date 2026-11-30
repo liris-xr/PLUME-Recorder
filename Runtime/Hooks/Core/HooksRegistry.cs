@@ -9,6 +9,8 @@ namespace PLUME.Core.Hooks
     {
         public IReadOnlyList<Hook> Hooks => _hooks;
 
+        public IReadOnlyList<ChangeNotification> ChangeNotifications => _changeNotifications;
+
         /// <summary>
         /// Why hooks were skipped: a target missing or changed in this Unity or package version, a callback that
         /// failed. The other hooks are still registered.
@@ -16,6 +18,7 @@ namespace PLUME.Core.Hooks
         public IReadOnlyList<string> Errors => _errors;
 
         private readonly List<Hook> _hooks = new();
+        private readonly List<ChangeNotification> _changeNotifications = new();
         private readonly List<string> _errors = new();
 
         internal void RegisterHooksInternal()
@@ -78,6 +81,23 @@ namespace PLUME.Core.Hooks
             }
 
             _hooks.Add(new Hook(hookMethod, targetMethod));
+        }
+
+        /// <summary>
+        /// Notifies the changes of the instances of a type (see <see cref="ChangeNotification"/>) to
+        /// <paramref name="notifyMethod"/>, so that state no hook targets is recorded without polling it.
+        /// </summary>
+        public void RegisterChangeNotifications(string typeFullName, MethodInfo notifyMethod,
+            params string[] mutableGetters)
+        {
+            if (notifyMethod == null || !notifyMethod.IsStatic || notifyMethod.GetParameters().Length != 1 ||
+                notifyMethod.GetParameters()[0].ParameterType != typeof(UnityEngine.Object))
+            {
+                _errors.Add($"Skipped the change notifications of {typeFullName}: invalid notify method.");
+                return;
+            }
+
+            _changeNotifications.Add(new ChangeNotification(typeFullName, notifyMethod, mutableGetters));
         }
 
         /// <summary>

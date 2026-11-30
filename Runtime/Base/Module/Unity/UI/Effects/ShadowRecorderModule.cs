@@ -1,5 +1,5 @@
 using Google.Protobuf.WellKnownTypes;
-using PLUME.Base.Module.Unity.UI.Common;
+using PLUME.Base.Module.Unity.Common;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
@@ -12,7 +12,7 @@ namespace PLUME.Base.Module.Unity.UI.Effects
 {
     /// <summary>Records Shadow and Outline mesh effects (Outline derives from Shadow).</summary>
     [Preserve]
-    public class ShadowRecorderModule : PolledUIComponentRecorderModule<UnityEngine.UI.Shadow,
+    public class ShadowRecorderModule : PolledComponentRecorderModule<UnityEngine.UI.Shadow,
         ShadowRecorderModule.State, ShadowCreate, ShadowDestroy, ShadowUpdate, Empty>
     {
         public struct State
@@ -51,13 +51,13 @@ namespace PLUME.Base.Module.Unity.UI.Effects
 
         protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
         {
-            if (UIDiff.Changed(has, p.Enabled, c.Enabled))
+            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
-            if (UIDiff.Changed(has, p.EffectColor, c.EffectColor))
+            if (StateDiff.Changed(has, p.EffectColor, c.EffectColor))
                 sample.Get().EffectColor = c.EffectColor.ToPayload();
-            if (UIDiff.Changed(has, p.EffectDistance, c.EffectDistance))
+            if (StateDiff.Changed(has, p.EffectDistance, c.EffectDistance))
                 sample.Get().EffectDistance = c.EffectDistance.ToPayload();
-            if (UIDiff.Changed(has, p.UseGraphicAlpha, c.UseGraphicAlpha))
+            if (StateDiff.Changed(has, p.UseGraphicAlpha, c.UseGraphicAlpha))
                 sample.Get().UseGraphicAlpha = c.UseGraphicAlpha;
         }
     }

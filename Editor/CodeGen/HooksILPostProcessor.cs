@@ -80,7 +80,8 @@ namespace PLUME.Editor.CodeGen
                 if (IsEditorOnly(assembly, compiledAssembly.Name))
                     return new ILPostProcessResult(null, diagnostics);
 
-                var injectedCount = HookInjection.InjectHooks(Hooks.Value.Hooks, assembly);
+                var injectedCount = HookInjection.InjectHooks(Hooks.Value.Hooks, assembly) +
+                                    HookInjection.InjectChangeNotifications(Hooks.Value.ChangeNotifications, assembly);
 
                 if (injectedCount == 0)
                     return new ILPostProcessResult(null, diagnostics);

@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using PLUME.Base.Module.Unity.UI.Common;
+using PLUME.Base.Module.Unity.Common;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.Unity.UI;
@@ -90,25 +90,25 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.Image
 
             var has = _states.TryGet(index, out var previous);
 
-            if (UIDiff.Changed(has, previous.Sprite, current.Sprite))
+            if (StateDiff.Changed(has, previous.Sprite, current.Sprite))
                 GetOrCreateUpdateSample(objSafeRef).Sprite = GetAssetIdentifierPayload(current.Sprite);
-            if (UIDiff.Changed(has, (int)previous.Type, (int)current.Type))
+            if (StateDiff.Changed(has, (int)previous.Type, (int)current.Type))
                 GetOrCreateUpdateSample(objSafeRef).Type = current.Type.ToPayload();
-            if (UIDiff.Changed(has, previous.PreserveAspect, current.PreserveAspect))
+            if (StateDiff.Changed(has, previous.PreserveAspect, current.PreserveAspect))
                 GetOrCreateUpdateSample(objSafeRef).PreserveAspect = current.PreserveAspect;
-            if (UIDiff.Changed(has, previous.FillCenter, current.FillCenter))
+            if (StateDiff.Changed(has, previous.FillCenter, current.FillCenter))
                 GetOrCreateUpdateSample(objSafeRef).FillCenter = current.FillCenter;
-            if (UIDiff.Changed(has, (int)previous.FillMethod, (int)current.FillMethod))
+            if (StateDiff.Changed(has, (int)previous.FillMethod, (int)current.FillMethod))
                 GetOrCreateUpdateSample(objSafeRef).FillMethod = (ImageFillMethod)(int)current.FillMethod;
-            if (UIDiff.Changed(has, previous.FillAmount, current.FillAmount))
+            if (StateDiff.Changed(has, previous.FillAmount, current.FillAmount))
                 GetOrCreateUpdateSample(objSafeRef).FillAmount = current.FillAmount;
-            if (UIDiff.Changed(has, previous.FillClockwise, current.FillClockwise))
+            if (StateDiff.Changed(has, previous.FillClockwise, current.FillClockwise))
                 GetOrCreateUpdateSample(objSafeRef).FillClockwise = current.FillClockwise;
-            if (UIDiff.Changed(has, previous.FillOrigin, current.FillOrigin))
+            if (StateDiff.Changed(has, previous.FillOrigin, current.FillOrigin))
                 GetOrCreateUpdateSample(objSafeRef).FillOrigin = current.FillOrigin;
-            if (UIDiff.Changed(has, previous.UseSpriteMesh, current.UseSpriteMesh))
+            if (StateDiff.Changed(has, previous.UseSpriteMesh, current.UseSpriteMesh))
                 GetOrCreateUpdateSample(objSafeRef).UseSpriteMesh = current.UseSpriteMesh;
-            if (UIDiff.Changed(has, previous.PixelsPerUnitMultiplier, current.PixelsPerUnitMultiplier))
+            if (StateDiff.Changed(has, previous.PixelsPerUnitMultiplier, current.PixelsPerUnitMultiplier))
                 GetOrCreateUpdateSample(objSafeRef).PixelsPerUnitMultiplier = current.PixelsPerUnitMultiplier;
 
             _states.Set(index, current);

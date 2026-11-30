@@ -21,6 +21,16 @@
             "name": "Unity",
             "expression": "6000.0",
             "define": "PLUME_INSTANTIATE_ASYNC"
+        },
+        {
+            "name": "com.unity.modules.particlesystem",
+            "expression": "0",
+            "define": "PARTICLE_SYSTEM_ENABLED"
+        },
+        {
+            "name": "com.unity.visualeffectgraph",
+            "expression": "0",
+            "define": "VFX_ENABLED"
         }
     ],
     "noEngineReferences": false

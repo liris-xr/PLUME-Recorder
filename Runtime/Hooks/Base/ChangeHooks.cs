@@ -28,7 +28,7 @@ namespace PLUME.Base.Hooks
                          "UnityEngine.CharacterController", "UnityEngine.Rigidbody", "UnityEngine.Renderer",
                          "UnityEngine.SpriteRenderer", "UnityEngine.TrailRenderer", "UnityEngine.LineRenderer",
                          "UnityEngine.Terrain",
-                         "UnityEngine.ReflectionProbe", "UnityEngine.AudioSource", "UnityEngine.Rendering.Volume",
+                         "UnityEngine.ReflectionProbe", "UnityEngine.AudioSource",
                          "UnityEngine.Rendering.LensFlareComponentSRP",
                          "UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData",
                          "UnityEngine.Rendering.HighDefinition.DecalProjector",
@@ -40,6 +40,8 @@ namespace PLUME.Base.Hooks
             hooksRegistry.RegisterChangeNotifications("UnityEngine.Camera", notify, "CopyFrom", "ResetAspect",
                 "ResetTransparencySortSettings");
             hooksRegistry.RegisterChangeNotifications("UnityEngine.Light", notify, "Reset");
+            // Instantiates the volume's own profile.
+            hooksRegistry.RegisterChangeNotifications("UnityEngine.Rendering.Volume", notify, "get_profile");
             hooksRegistry.RegisterChangeNotifications("UnityEngine.LODGroup", notify, "RecalculateBounds");
             hooksRegistry.RegisterChangeNotifications("UnityEngine.Rendering.HighDefinition.HDAdditionalLightData",
                 notify, "SetLightDimmer", "SetShadowDimmer");

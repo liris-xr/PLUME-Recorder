@@ -22,6 +22,7 @@ namespace PLUME.Base.Module.Unity.Volume
             public float Weight;
             public float Priority;
             public VolumeProfile SharedProfile;
+            public VolumeProfile Profile;
             public int CollidersHash;
         }
 
@@ -42,6 +43,8 @@ namespace PLUME.Base.Module.Unity.Volume
             Weight = volume.weight,
             Priority = volume.priority,
             SharedProfile = volume.sharedProfile,
+            // Not the profile getter alone: it instantiates the profile.
+            Profile = volume.HasInstantiatedProfile() ? volume.profile : null,
             CollidersHash = GetCollidersHash(volume)
         };
 
@@ -72,6 +75,8 @@ namespace PLUME.Base.Module.Unity.Volume
                 sample.Get().Priority = c.Priority;
             if (StateDiff.Take(full, ref r.SharedProfile, c.SharedProfile))
                 sample.Get().SharedProfile = GetAssetIdentifierPayload(c.SharedProfile);
+            if (StateDiff.Take(full, ref r.Profile, c.Profile))
+                sample.Get().Profile = GetAssetIdentifierPayload(c.Profile);
 
             if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;

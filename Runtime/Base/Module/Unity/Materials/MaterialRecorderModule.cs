@@ -41,14 +41,6 @@ namespace PLUME.Base.Module.Unity.Materials
             }
         }
 
-        private class ShaderLayout
-        {
-            public int[] NameIds;
-            public string[] Names;
-            public ShaderPropertyType[] Types;
-            public readonly Dictionary<int, int> Indices = new();
-        }
-
         private struct RecordedValue
         {
             public Vector4 Value;
@@ -64,11 +56,8 @@ namespace PLUME.Base.Module.Unity.Materials
         private readonly Dictionary<(UnityEngine.Renderer, int), HashSet<int>> _pendingPropertyBlocks = new();
         private readonly Stack<HashSet<int>> _freePropertySets = new();
         private readonly ConditionalWeakTable<MaterialPropertyBlock, HashSet<int>> _blockProperties = new();
-        private readonly List<Material> _materials = new();
         private readonly Dictionary<Material, Dictionary<int, RecordedValue>> _recordedValues = new();
-        private readonly Dictionary<Shader, ShaderLayout> _shaderLayouts = new();
-        private readonly HashSet<int> _blockPropertyIds = new();
-        private readonly MaterialPropertyBlock _block = new();
+        private readonly PropertyBlockReader _propertyBlocks = new();
 
         private readonly List<MaterialCreate> _createSamples = new();
         private readonly List<MaterialDestroy> _destroySamples = new();
@@ -120,7 +109,7 @@ namespace PLUME.Base.Module.Unity.Materials
             _pendingChanges.Clear();
             _pendingPropertyBlocks.Clear();
             _recordedValues.Clear();
-            _shaderLayouts.Clear();
+            _propertyBlocks.Clear();
             _createSamples.Clear();
             _destroySamples.Clear();
             _updateSamples.Clear();
@@ -270,7 +259,7 @@ namespace PLUME.Base.Module.Unity.Materials
         private void RecordChanges(Material material, PendingChanges pending)
         {
             var shader = material.shader;
-            var layout = GetShaderLayout(shader);
+            var layout = _propertyBlocks.GetShaderLayout(shader);
             var sample = default(MaterialUpdate);
 
             if (!_recordedValues.TryGetValue(material, out var recordedValues))
@@ -380,109 +369,9 @@ namespace PLUME.Base.Module.Unity.Materials
             }
         }
 
-        // Read once per frame with the block the renderer ended up with. Its properties are the ones set through the
-        // block's hooks, or else probed from its materials' shader properties (a property block cannot be enumerated).
-        private void RecordPropertyBlock(UnityEngine.Renderer renderer, int index, HashSet<int> nameIds)
-        {
-            if (index < 0)
-                renderer.GetPropertyBlock(_block);
-            else
-                renderer.GetPropertyBlock(_block, index);
-
-            var sample = new RendererPropertyBlockUpdate
-            {
-                Component = GetComponentIdentifierPayload(renderer),
-                MaterialIndex = index
-            };
-
-            if (!_block.isEmpty)
-            {
-                renderer.GetSharedMaterials(_materials);
-                _blockPropertyIds.Clear();
-
-                for (var i = 0; i < _materials.Count; i++)
-                {
-                    if ((index < 0 || i == index) && _materials[i] != null)
-                        AddBlockProperties(sample.Properties, GetShaderLayout(_materials[i].shader), nameIds);
-                }
-            }
-
-            _propertyBlockSamples.Add(sample);
-        }
-
-        private void AddBlockProperties(ICollection<MaterialProperty> properties, ShaderLayout layout,
-            HashSet<int> nameIds)
-        {
-            if (nameIds == null)
-            {
-                for (var i = 0; i < layout.NameIds.Length; i++)
-                    AddBlockProperty(properties, layout, i);
-                return;
-            }
-
-            foreach (var nameId in nameIds)
-            {
-                if (layout.Indices.TryGetValue(nameId, out var index))
-                    AddBlockProperty(properties, layout, index);
-            }
-        }
-
-        private void AddBlockProperty(ICollection<MaterialProperty> properties, ShaderLayout layout, int i)
-        {
-            var nameId = layout.NameIds[i];
-
-            if (!_blockPropertyIds.Add(nameId))
-                return;
-
-            var name = layout.Names[i];
-
-            switch (layout.Types[i])
-            {
-                case ShaderPropertyType.Color when _block.HasColor(nameId):
-                    properties.Add(new MaterialProperty
-                        { Name = name, ColorValue = _block.GetColor(nameId).ToPayload() });
-                    break;
-                case ShaderPropertyType.Vector when _block.HasVector(nameId):
-                    properties.Add(new MaterialProperty
-                        { Name = name, VectorValue = _block.GetVector(nameId).ToPayload() });
-                    break;
-                case ShaderPropertyType.Float or ShaderPropertyType.Range when _block.HasFloat(nameId):
-                    properties.Add(new MaterialProperty { Name = name, FloatValue = _block.GetFloat(nameId) });
-                    break;
-                case ShaderPropertyType.Int when _block.HasInt(nameId):
-                    properties.Add(new MaterialProperty { Name = name, IntValue = _block.GetInt(nameId) });
-                    break;
-                case ShaderPropertyType.Texture when _block.HasTexture(nameId):
-                    properties.Add(new MaterialProperty
-                        { Name = name, TextureValue = GetAssetIdentifierPayload(_block.GetTexture(nameId)) });
-                    break;
-            }
-        }
-
-        private ShaderLayout GetShaderLayout(Shader shader)
-        {
-            if (_shaderLayouts.TryGetValue(shader, out var layout))
-                return layout;
-
-            var count = shader.GetPropertyCount();
-            layout = new ShaderLayout
-            {
-                NameIds = new int[count],
-                Names = new string[count],
-                Types = new ShaderPropertyType[count]
-            };
-
-            for (var i = 0; i < count; i++)
-            {
-                layout.NameIds[i] = shader.GetPropertyNameId(i);
-                layout.Names[i] = shader.GetPropertyName(i);
-                layout.Types[i] = shader.GetPropertyType(i);
-                layout.Indices[layout.NameIds[i]] = i;
-            }
-
-            _shaderLayouts[shader] = layout;
-            return layout;
-        }
+        // Read once per frame with the block the renderer ended up with.
+        private void RecordPropertyBlock(UnityEngine.Renderer renderer, int index, HashSet<int> nameIds) =>
+            _propertyBlockSamples.Add(_propertyBlocks.Read(renderer, index, nameIds));
 
         private PendingChanges GetPendingChanges(Material material)
         {

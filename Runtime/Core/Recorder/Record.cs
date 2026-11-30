@@ -28,6 +28,9 @@ namespace PLUME.Core.Recorder
         private readonly object _timelessDataBufferLock = new();
         private readonly object _timestampedDataBufferLock = new();
 
+        // Samples recorded after disposal, e.g. by another thread when the recording stops, are dropped.
+        private bool _disposed;
+
         internal Record(Clock clock, RecordMetadata metadata, Allocator allocator)
         {
             InternalClock = clock;
@@ -157,7 +160,8 @@ namespace PLUME.Core.Recorder
 
             lock (_timelessDataBufferLock)
             {
-                _timelessDataBuffer.Add(bytes.AsArray().AsReadOnlySpan());
+                if (!_disposed)
+                    _timelessDataBuffer.Add(bytes.AsArray().AsReadOnlySpan());
             }
 
             packedSample.Dispose();
@@ -185,7 +189,8 @@ namespace PLUME.Core.Recorder
 
             lock (_timestampedDataBufferLock)
             {
-                _dataChunksTimestampedDataBuffer.Add(bytes.AsArray().AsReadOnlySpan(), timestamp);
+                if (!_disposed)
+                    _dataChunksTimestampedDataBuffer.Add(bytes.AsArray().AsReadOnlySpan(), timestamp);
             }
 
             packedSample.Dispose();
@@ -216,8 +221,16 @@ namespace PLUME.Core.Recorder
 
         public void Dispose()
         {
-            _timelessDataBuffer.Dispose();
-            _dataChunksTimestampedDataBuffer.Dispose();
+            lock (_timestampedDataBufferLock)
+            lock (_timelessDataBufferLock)
+            {
+                if (_disposed)
+                    return;
+
+                _disposed = true;
+                _timelessDataBuffer.Dispose();
+                _dataChunksTimestampedDataBuffer.Dispose();
+            }
         }
     }
 }

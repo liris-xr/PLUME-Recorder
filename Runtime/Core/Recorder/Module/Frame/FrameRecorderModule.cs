@@ -25,9 +25,15 @@ namespace PLUME.Core.Recorder.Module.Frame
         private Thread _serializationThread;
         private volatile bool _shouldSerialize; // Read by the serialization thread.
 
+        // Frames waiting for serialization: beyond, recording waits for the serialization thread rather than growing
+        // until out of memory.
+        private const int MaxQueuedFrames = 1024;
+
         private BlockingCollection<FrameInfo> _frameQueue;
 
-        private ulong _updateInterval; // in nanoseconds
+        private ulong _updateInterval; // in nanoseconds, 0 to record every frame
+        private ulong _nextUpdateTime; // in nanoseconds
+        private int _lastPushedFrame;
 
         private ulong _lastUpdateTime; // in nanoseconds
         private ulong _lastFixedUpdateTime; // in nanoseconds
@@ -36,11 +42,11 @@ namespace PLUME.Core.Recorder.Module.Frame
 
         void IRecorderModule.Create(RecorderContext ctx)
         {
-            _frameQueue = new BlockingCollection<FrameInfo>(new ConcurrentQueue<FrameInfo>());
+            _frameQueue = new BlockingCollection<FrameInfo>(new ConcurrentQueue<FrameInfo>(), MaxQueuedFrames);
             _frameDataRecorderModules = ctx.Modules.OfType<IFrameDataRecorderModule>().ToArray();
 
             var settings = ctx.SettingsProvider.GetOrCreate<FrameRecorderModuleSettings>();
-            _updateInterval = (ulong)(1_000_000_000 / settings.UpdateRate);
+            _updateInterval = settings.UpdateRate > 0 ? (ulong)(1_000_000_000 / settings.UpdateRate) : 0;
 
             PlayerLoopUtils.InjectEarlyUpdate<RecorderEarlyUpdate>(() => EarlyUpdate(ctx));
             PlayerLoopUtils.InjectPreUpdate<RecorderPreUpdate>(() => PreUpdate(ctx));
@@ -64,6 +70,8 @@ namespace PLUME.Core.Recorder.Module.Frame
             // the elapsed time underflow and schedule billions of fixed updates.
             _lastUpdateTime = 0;
             _lastFixedUpdateTime = 0;
+            _nextUpdateTime = 0;
+            _lastPushedFrame = -1;
             _shouldRunUpdate = true;
             _shouldSerialize = true;
 
@@ -220,35 +228,27 @@ namespace PLUME.Core.Recorder.Module.Frame
             _lastFixedUpdateTime = fixedTime;
         }
 
+        // Records a frame per update interval, keeping the remainder so that the recorded rate converges to the update
+        // rate: a frame within half a frame of its due time is recorded now rather than a frame late.
         private void UpdateShouldRunUpdateFlag(RecorderContext ctx)
         {
-            if (_updateInterval == 0 || !ctx.IsRecording)
+            if (!ctx.IsRecording)
             {
                 _shouldRunUpdate = false;
                 return;
             }
 
             var time = ctx.CurrentRecord.Time;
-            var updateDt = time - _lastUpdateTime;
-            var nextUpdateDt = (ulong) (time + Time.unscaledTimeAsDouble * 1_000_000_000 - _lastUpdateTime);
+            var halfFrame = (ulong)(Time.unscaledDeltaTime * 500_000_000);
+            _shouldRunUpdate = time + halfFrame >= _nextUpdateTime;
 
-            // If the next frame is closer to the update interval than the current frame, wait for next frame
-            if (Math.Abs((long) nextUpdateDt - (long) _updateInterval) < Math.Abs((long) updateDt - (long) _updateInterval))
-            {
-                _shouldRunUpdate = false;
+            if (!_shouldRunUpdate)
                 return;
-            }
 
-            // If the next frame is closer to the update interval than the current frame, wait for next frame
-            if (updateDt > _updateInterval)
-            {
-                _deltaTime = updateDt;
-                _lastUpdateTime = time;
-                _shouldRunUpdate = true;
-                return;
-            }
-
-            _shouldRunUpdate = false;
+            _deltaTime = time - _lastUpdateTime;
+            _lastUpdateTime = time;
+            // After a hitch, the next frame is due at once rather than several frames catching up.
+            _nextUpdateTime = Math.Max(_nextUpdateTime + _updateInterval, time);
         }
 
         private void PreUpdate(RecorderContext ctx)
@@ -287,8 +287,17 @@ namespace PLUME.Core.Recorder.Module.Frame
             PushFrame(timestamp, frame, ctx);
         }
 
+        /// <summary>Records the changes made since the last recorded frame, when the recording stops.</summary>
+        internal void PushFinalFrame(RecorderContext ctx)
+        {
+            // Frames are keyed by Unity frame: a frame recorded in this one already holds its changes.
+            if (Time.frameCount != _lastPushedFrame)
+                PushFrame(ctx.CurrentRecord.Time, Time.frameCount, ctx);
+        }
+
         private void PushFrame(ulong timestamp, int frameNumber, RecorderContext ctx)
         {
+            _lastPushedFrame = frameNumber;
             var frame = new FrameInfo(timestamp, frameNumber);
 
             RunPhase(Phase.BeforeEnqueueFrameData, 0, frame, ctx);
@@ -313,18 +322,19 @@ namespace PLUME.Core.Recorder.Module.Frame
             {
                 while (_shouldSerialize || _frameQueue.Count > 0)
                 {
-                    while (_frameQueue.TryTake(out var frame))
+                    // Waits for a frame rather than spinning, checking periodically whether serialization ends.
+                    if (!_frameQueue.TryTake(out var frame, 10))
+                        continue;
+
+                    // A frame that fails to serialize is dropped: the thread must survive to serialize the next ones.
+                    try
                     {
-                        // A frame that fails to serialize is dropped: the thread must survive to serialize the next ones.
-                        try
-                        {
-                            SerializeFrame(frame, ctx, record, ref frameDataRawBytes, frameDataWriter, frameSampleTypeUrl);
-                        }
-                        catch (Exception e)
-                        {
-                            ErrorReporter.Report($"{nameof(FrameRecorderModule)}.{nameof(SerializeFrame)}",
-                                "Failed to serialize a frame. The frame is dropped from the record.", e);
-                        }
+                        SerializeFrame(frame, ctx, record, ref frameDataRawBytes, frameDataWriter, frameSampleTypeUrl);
+                    }
+                    catch (Exception e)
+                    {
+                        ErrorReporter.Report($"{nameof(FrameRecorderModule)}.{nameof(SerializeFrame)}",
+                            "Failed to serialize a frame. The frame is dropped from the record.", e);
                     }
                 }
             }

@@ -10,7 +10,7 @@ namespace PLUME.Core.Settings
         public float UpdateRate => updateRate;
 
         [SerializeField]
-        [Tooltip("Determines the maximum number of frames per second that the Unity frame recorder will capture.")]
+        [Tooltip("Maximum number of frames per second that the Unity frame recorder captures, 0 to capture every frame.")]
         internal float updateRate = 140;
 
         public override void OnValidate()

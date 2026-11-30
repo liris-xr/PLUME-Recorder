@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Linq;
 using Google.Protobuf;
 using K4os.Compression.LZ4;
 using K4os.Compression.LZ4.Internal;
@@ -21,12 +20,12 @@ namespace PLUME.Core.Recorder.Writer
         
         private readonly Sample.RecordMetadata _metadata;
         private readonly RecordMetrics _metrics;
+        private readonly System.Diagnostics.Stopwatch _metaUpdateStopwatch = System.Diagnostics.Stopwatch.StartNew();
         
         public FileDataWriter(Record record)
         {
-            var outputDir = Application.persistentDataPath;
-
-            GenerateFilePath(outputDir, record.Metadata, out var filePath, out var metaFilePath);
+            var filePath = record.Metadata.GetFilePath(Application.persistentDataPath, ".plm");
+            var metaFilePath = filePath + ".meta";
             
             Logger.Log($"Record will be saved to '{filePath}'.");
 
@@ -57,37 +56,12 @@ namespace PLUME.Core.Recorder.Writer
             UpdateMetaFile();
         }
 
-        private static void GenerateFilePath(string outputDir, RecordMetadata recordMetadata,
-            out string filePath, out string metadataPath)
-        {
-            var invalidChars = Path.GetInvalidFileNameChars().ToList();
-            invalidChars.Add(' ');
-            
-            var name = recordMetadata.Name;
-            var safeName = new string(name.Select(c => invalidChars.Contains(c) ? '_' : c).ToArray());
-
-            var formattedDateTime = DateTime.UtcNow.ToString("yyyy-MM-ddTHH-mm-sszz");
-            var filenameBase = $"{safeName}_{formattedDateTime}";
-            const string fileExtension = ".plm";
-
-            var i = 0;
-
-            do
-            {
-                var suffix = i == 0 ? "" : "_" + i;
-                filePath = Path.Join(outputDir, filenameBase + suffix + fileExtension);
-                ++i;
-            } while (File.Exists(filePath));
-
-            metadataPath = filePath + ".meta";
-        }
-
         public void WriteTimelessData(DataChunks dataChunks)
         {
             if (dataChunks.IsEmpty()) return;
             _stream.Write(dataChunks.GetDataSpan());
             _metrics.NSamples += (ulong)dataChunks.ChunksCount;
-            UpdateMetaFile();
+            UpdateMetaFileEverySecond();
         }
 
         public void WriteTimestampedData(DataChunksTimestamped dataChunks)
@@ -98,18 +72,29 @@ namespace PLUME.Core.Recorder.Writer
             _metrics.IsSequential &= dataChunks.Timestamps[0] >= _metrics.Duration;
             _metrics.Duration = Math.Max(_metrics.Duration, dataChunks.Timestamps[^1]);
             _metrics.NSamples += (ulong)dataChunks.ChunksCount;
+            UpdateMetaFileEverySecond();
+        }
+
+        private void UpdateMetaFileEverySecond()
+        {
+            if (_metaUpdateStopwatch.ElapsedMilliseconds < 1000)
+                return;
+
+            _metaUpdateStopwatch.Restart();
             UpdateMetaFile();
         }
 
+        // Overwritten in place, then truncated: a crash while writing never leaves an empty file. The content never
+        // shrinks, as metrics only grow.
         private void UpdateMetaFile()
         {
-            _metaStream.SetLength(0);
             _metaStream.Position = 0;
             _metaCodedOutputStream.WriteLength(_metadata.CalculateSize());
             _metadata.WriteTo(_metaCodedOutputStream);
             _metaCodedOutputStream.WriteLength(_metrics.CalculateSize());
             _metrics.WriteTo(_metaCodedOutputStream);
             _metaCodedOutputStream.Flush();
+            _metaStream.SetLength(_metaStream.Position);
             _metaStream.Flush();
         }
 
@@ -122,6 +107,7 @@ namespace PLUME.Core.Recorder.Writer
 
         public void Close()
         {
+            UpdateMetaFile();
             _stream.Close();
             _metaStream.Close();
         }

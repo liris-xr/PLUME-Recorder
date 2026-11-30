@@ -31,6 +31,9 @@ namespace PLUME.Core.Recorder
             return _clock.IsRunning;
         }
 
-        public ulong ElapsedNanoseconds => (ulong)(_clock.ElapsedTicks * (1_000_000_000 / Stopwatch.Frequency));
+        // In floating point: a tick frequency that does not divide 1e9 would truncate the factor and slow the clock.
+        private static readonly double NanosecondsPerTick = 1e9 / Stopwatch.Frequency;
+
+        public ulong ElapsedNanoseconds => (ulong)(_clock.ElapsedTicks * NanosecondsPerTick);
     }
 }

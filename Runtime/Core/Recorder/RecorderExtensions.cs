@@ -106,18 +106,25 @@ namespace PLUME.Core.Recorder
                 new RecorderContext(Array.AsReadOnly(recorderModules), objSafeRefProvider, settingsProvider);
 
             HookErrors.Reporter = ErrorReporter.Report;
-            Instance = new PlumeRecorder(dataDispatcher, recorderContext);
-            Instance.CallModules(nameof(IRecorderModule.Create), (module, ctx) => module.Create(ctx),
+            var instance = new PlumeRecorder(dataDispatcher, recorderContext);
+            Instance = instance;
+            instance.CallModules(nameof(IRecorderModule.Create), (module, ctx) => module.Create(ctx),
                 includeUninitialized: true);
 
-            ApplicationPauseDetector.Paused += () => Instance.OnApplicationPaused();
+            ApplicationPauseDetector.Paused += instance.OnApplicationPaused;
+            Application.wantsToQuit += instance.OnApplicationWantsToQuit;
+            Application.quitting += OnQuitting;
 
-            Application.wantsToQuit += Instance.OnApplicationWantsToQuit;
-            Application.quitting += () =>
+            // Without domain reload (Enter Play Mode Options), this runs again at each play: each instance unsubscribes
+            // and disposes only itself.
+            void OnQuitting()
             {
-                Instance.OnApplicationQuitting();
-                Instance.Dispose();
-            };
+                Application.quitting -= OnQuitting;
+                Application.wantsToQuit -= instance.OnApplicationWantsToQuit;
+                ApplicationPauseDetector.Paused -= instance.OnApplicationPaused;
+                instance.OnApplicationQuitting();
+                instance.Dispose();
+            }
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

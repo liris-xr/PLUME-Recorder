@@ -876,7 +876,9 @@ namespace PLUME.Sample.Unity {
   }
 
   /// <summary>
-  /// How a button action interprets its value.
+  /// The button state of the action, as Unity's InputAction.IsPressed: pressed once its actuation (the magnitude of the
+  /// control, or of the composite) reaches press_point, until it falls back to the release threshold. Interactions (e.g.
+  /// Press, Hold) decide when the action performs with their own thresholds, which do not change this state.
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class ButtonState : pb::IMessage<ButtonState>

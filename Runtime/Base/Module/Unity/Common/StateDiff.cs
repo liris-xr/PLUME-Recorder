@@ -49,6 +49,10 @@ namespace PLUME.Base.Module.Unity.Common
         public static bool Changed(bool hasPrevious, Object previous, Object current) =>
             !hasPrevious || !ReferenceEquals(previous, current);
 
+        /// <summary>Reference comparison: curves edited in place are not detected.</summary>
+        public static bool Changed(bool hasPrevious, AnimationCurve previous, AnimationCurve current) =>
+            !hasPrevious || !ReferenceEquals(previous, current);
+
         public static Vector4 ToVector4(RectOffset offset) =>
             offset == null ? Vector4.zero : new Vector4(offset.left, offset.bottom, offset.right, offset.top);
     }

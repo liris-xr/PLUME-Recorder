@@ -1,5 +1,6 @@
 using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Module.Unity.UI.Common;
+using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.UI;
@@ -9,9 +10,7 @@ using static PLUME.Core.Utils.SampleUtils;
 
 namespace PLUME.Base.Module.Unity.UI.Effects
 {
-    /// <summary>
-    /// Records Shadow and Outline mesh effects (Outline derives from Shadow).
-    /// </summary>
+    /// <summary>Records Shadow and Outline mesh effects (Outline derives from Shadow).</summary>
     [Preserve]
     public class ShadowRecorderModule : PolledUIComponentRecorderModule<UnityEngine.UI.Shadow,
         ShadowRecorderModule.State, ShadowCreate, ShadowDestroy, ShadowUpdate, Empty>
@@ -27,7 +26,7 @@ namespace PLUME.Base.Module.Unity.UI.Effects
         // The component whose creation sample is being built: the sample tells a Shadow from an Outline.
         private UnityEngine.UI.Shadow _created;
 
-        protected override void OnObjectMarkedCreated(Core.Object.SafeRef.IComponentSafeRef<UnityEngine.UI.Shadow> objSafeRef,
+        protected override void OnObjectMarkedCreated(IComponentSafeRef<UnityEngine.UI.Shadow> objSafeRef,
             RecorderContext ctx)
         {
             _created = objSafeRef.Component;

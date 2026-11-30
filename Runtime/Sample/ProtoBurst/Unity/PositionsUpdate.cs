@@ -7,17 +7,15 @@ using UnityEngine;
 namespace PLUME.Sample.ProtoBurst.Unity
 {
     /// <summary>
-    /// Blittable descriptor of a line renderer positions update. The positions live in a shared per-frame
-    /// <see cref="NativeList{T}"/> owned by the frame data; this struct only references them by
+    /// Blittable descriptor of a positions update (<see cref="Sample.Unity.LineRendererPositionsUpdate"/>,
+    /// <see cref="Sample.Unity.TrailRendererPositionsUpdate"/>), which share their field numbers. The positions live in
+    /// a shared per-frame <see cref="NativeList{T}"/> owned by the frame data; this struct only references them by
     /// <see cref="PositionsOffset"/> / <see cref="PositionsCount"/>, so any number of positions is serialized with no
     /// managed allocation and no per-position object.
     /// </summary>
     [BurstCompile]
-    public struct LineRendererPositionsUpdate
+    public struct PositionsUpdate
     {
-        public static readonly FixedString128Bytes TypeUrl =
-            "fr.liris.plume/plume.sample.unity.LineRendererPositionsUpdate";
-
         public static readonly uint ComponentFieldTag =
             WireFormat.MakeTag(Sample.Unity.LineRendererPositionsUpdate.ComponentFieldNumber,
                 WireFormat.WireType.LengthDelimited);

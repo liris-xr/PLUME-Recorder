@@ -7,20 +7,22 @@ using Unity.Collections;
 using UnityEngine;
 using Frame = PLUME.Sample.ProtoBurst.Unity.Frame;
 
-namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
+namespace PLUME.Base.Module.Unity.Renderer
 {
     /// <summary>
-    /// Native, allocation-free frame data for the line renderer positions stream. Holds the per-frame update
-    /// descriptors and a single shared positions buffer they index into.
+    /// Native, allocation-free frame data for a positions stream. Holds the per-frame update descriptors and a single
+    /// shared positions buffer they index into.
     /// </summary>
-    public struct LineRendererPositionsFrameData : IFrameData
+    public struct PositionsFrameData : IFrameData
     {
-        private NativeList<LineRendererPositionsUpdate> _updateSamples;
+        private readonly FixedString128Bytes _typeUrl;
+        private NativeList<PositionsUpdate> _updateSamples;
         private NativeList<Vector3> _positions;
 
-        public LineRendererPositionsFrameData(NativeList<LineRendererPositionsUpdate> updateSamples,
+        public PositionsFrameData(FixedString128Bytes typeUrl, NativeList<PositionsUpdate> updateSamples,
             NativeList<Vector3> positions)
         {
+            _typeUrl = typeUrl;
             _updateSamples = updateSamples;
             _positions = positions;
         }
@@ -30,7 +32,7 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
             if (!_updateSamples.IsCreated || _updateSamples.Length == 0)
                 return;
 
-            var typeUrl = SampleTypeUrl.Alloc(LineRendererPositionsUpdate.TypeUrl, Allocator.Persistent);
+            var typeUrl = SampleTypeUrl.Alloc(_typeUrl, Allocator.Persistent);
             var typeUrlBytes = typeUrl.AsArray();
             var positions = _positions.AsArray();
 
@@ -47,7 +49,7 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
             var rawBytes = new NativeList<byte>(totalSize, Allocator.Persistent);
             var bufferWriter = new BufferWriter(rawBytes);
 
-            // Second pass: write each sample as a Frame "data" entry wrapping an Any(LineRendererPositionsUpdate).
+            // Second pass: write each sample as a Frame "data" entry wrapping an Any of the positions update.
             for (var i = 0; i < _updateSamples.Length; i++)
             {
                 var update = _updateSamples[i];

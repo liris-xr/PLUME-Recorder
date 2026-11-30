@@ -13,6 +13,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.Scripting;
 using InputAction = UnityEngine.InputSystem.InputAction;
+using InputActionPhase = UnityEngine.InputSystem.InputActionPhase;
 using InputActionType = UnityEngine.InputSystem.InputActionType;
 using Logger = PLUME.Core.Logger;
 
@@ -71,15 +72,24 @@ namespace PLUME.Base.Module.Unity.Input
             InputSystem.onActionChange -= OnActionChange;
 
             foreach (var action in _subscribedActions)
-                action.performed -= OnActionPerformed;
+            {
+                action.started -= OnActionTriggered;
+                action.performed -= OnActionTriggered;
+                action.canceled -= OnActionTriggered;
+            }
+
             _subscribedActions.Clear();
             _recordedLayouts.Clear();
         }
 
         private void Subscribe(InputAction action)
         {
-            if (_subscribedActions.Add(action))
-                action.performed += OnActionPerformed;
+            if (!_subscribedActions.Add(action))
+                return;
+
+            action.started += OnActionTriggered;
+            action.performed += OnActionTriggered;
+            action.canceled += OnActionTriggered;
         }
 
         private void OnActionChange(object obj, InputActionChange change)
@@ -107,7 +117,7 @@ namespace PLUME.Base.Module.Unity.Input
             return string.IsNullOrEmpty(mapName) ? action.name ?? "" : mapName + '/' + action.name;
         }
 
-        private void OnActionPerformed(InputAction.CallbackContext context)
+        private void OnActionTriggered(InputAction.CallbackContext context)
         {
             if (!_ctx.IsRecordingWith(this))
                 return;
@@ -125,7 +135,7 @@ namespace PLUME.Base.Module.Unity.Input
             }
             catch (Exception e)
             {
-                ErrorReporter.Report($"{nameof(InputActionsRecorderModule)}.{nameof(OnActionPerformed)}",
+                ErrorReporter.Report($"{nameof(InputActionsRecorderModule)}.{nameof(OnActionTriggered)}",
                     "Failed to record an input action. That action is missing from the record.", e);
             }
         }
@@ -144,6 +154,14 @@ namespace PLUME.Base.Module.Unity.Input
                 InputActionType.Button => Sample.Unity.InputActionType.Button,
                 InputActionType.PassThrough => Sample.Unity.InputActionType.Passthrough,
                 _ => throw new ArgumentOutOfRangeException()
+            };
+
+            sample.Phase = context.phase switch
+            {
+                InputActionPhase.Started => Sample.Unity.InputActionPhase.Started,
+                InputActionPhase.Performed => Sample.Unity.InputActionPhase.Performed,
+                InputActionPhase.Canceled => Sample.Unity.InputActionPhase.Canceled,
+                _ => Sample.Unity.InputActionPhase.Unspecified
             };
 
             if (context.action.type == InputActionType.Button)

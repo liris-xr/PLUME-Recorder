@@ -74,7 +74,7 @@ namespace PLUME.Core.Recorder
         internal void StopRecordingGameObjectInternal(GameObject go, bool markDestroyed = true)
         {
             using var _ = ListPool<Component>.Get(out var tmpComponents);
-            go.GetComponentsInChildren(tmpComponents);
+            go.GetComponentsInChildren(true, tmpComponents);
 
             foreach (var component in tmpComponents)
             {

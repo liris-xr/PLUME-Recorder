@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using PLUME.Base.Hooks;
 using PLUME.Core;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
@@ -14,7 +15,6 @@ using LoadSceneMode = UnityEngine.SceneManagement.LoadSceneMode;
 
 namespace PLUME.Base.Module.Unity.Scene
 {
-    // TODO: handle procedural scene creation by creating a hook on SceneManager.CreateScene()
     [Preserve]
     public class SceneRecorderModule : FrameDataRecorderModule<SceneFrameData>
     {
@@ -38,6 +38,7 @@ namespace PLUME.Base.Module.Unity.Scene
             SceneManager.sceneLoaded += OnSceneLoaded;
             SceneManager.sceneUnloaded += OnSceneUnloaded;
             SceneManager.activeSceneChanged += OnActiveSceneChanged;
+            SceneManagerHooks.OnSceneCreated += OnSceneCreated;
 
             _dontDestroyOnLoadHandle = new UnityEngine.GameObject("DontDestroyOnLoadHandle");
             Object.DontDestroyOnLoad(_dontDestroyOnLoadHandle);
@@ -62,6 +63,7 @@ namespace PLUME.Base.Module.Unity.Scene
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneUnloaded -= OnSceneUnloaded;
             SceneManager.activeSceneChanged -= OnActiveSceneChanged;
+            SceneManagerHooks.OnSceneCreated -= OnSceneCreated;
 
             _loadedScenes.Clear();
             _lastActiveScene = null;
@@ -105,6 +107,14 @@ namespace PLUME.Base.Module.Unity.Scene
                 ErrorReporter.Report($"{nameof(SceneRecorderModule)}.{nameof(OnSceneLoaded)}",
                     "Failed to record a scene load. The scene may be missing from the record.", e);
             }
+        }
+
+        private void OnSceneCreated(UnityEngine.SceneManagement.Scene scene)
+        {
+            if (!_ctx.IsRecordingWith(this))
+                return;
+
+            OnLoadScene(scene, LoadSceneMode.Additive, _ctx);
         }
 
         private void OnSceneUnloaded(UnityEngine.SceneManagement.Scene scene)

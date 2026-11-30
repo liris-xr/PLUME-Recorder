@@ -14,6 +14,10 @@ namespace PLUME.Base.Hooks
         public delegate void OnGameObjectMovedToSceneDelegate(GameObject go, Scene oldScene, Scene scene);
         public static event OnGameObjectMovedToSceneDelegate OnGameObjectMovedToScene = delegate { };
 
+        // SceneManager.sceneLoaded is not raised for scenes created at runtime.
+        public delegate void OnSceneCreatedDelegate(Scene scene);
+        public static event OnSceneCreatedDelegate OnSceneCreated = delegate { };
+
         public void RegisterHooks(HooksRegistry hooksRegistry)
         {
             hooksRegistry.RegisterHook(
@@ -26,6 +30,35 @@ namespace PLUME.Base.Hooks
                     new[] { typeof(NativeArray<int>), typeof(Scene) }),
                 typeof(SceneManager).GetMethod(nameof(SceneManager.MoveGameObjectsToScene),
                     new[] { typeof(NativeArray<int>), typeof(Scene) }));
+            hooksRegistry.RegisterHook(
+                typeof(SceneManagerHooks).GetMethod(nameof(CreateSceneAndNotify), new[] { typeof(string) }),
+                typeof(SceneManager).GetMethod(nameof(SceneManager.CreateScene), new[] { typeof(string) }));
+            hooksRegistry.RegisterHook(
+                typeof(SceneManagerHooks).GetMethod(nameof(CreateSceneAndNotify),
+                    new[] { typeof(string), typeof(CreateSceneParameters) }),
+                typeof(SceneManager).GetMethod(nameof(SceneManager.CreateScene),
+                    new[] { typeof(string), typeof(CreateSceneParameters) }));
+        }
+
+        public static Scene CreateSceneAndNotify(string sceneName) =>
+            NotifySceneCreated(SceneManager.CreateScene(sceneName));
+
+        public static Scene CreateSceneAndNotify(string sceneName, CreateSceneParameters parameters) =>
+            NotifySceneCreated(SceneManager.CreateScene(sceneName, parameters));
+
+        private static Scene NotifySceneCreated(Scene scene)
+        {
+            try
+            {
+                OnSceneCreated(scene);
+            }
+            catch (Exception e)
+            {
+                HookErrors.Report($"{nameof(SceneManagerHooks)}.{nameof(OnSceneCreated)}",
+                    "Failed to record a scene created at runtime. The application is not affected.", e);
+            }
+
+            return scene;
         }
 
         internal static void NotifyGameObjectMovedToScene(GameObject go, Scene oldScene, Scene scene)

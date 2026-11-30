@@ -146,47 +146,21 @@ namespace PLUME.Base.Hooks
             );
         }
 
-        public static GameObject CreateAndNotify()
+        public static GameObject CreateAndNotify() => NotifyCreatedWithComponents(new GameObject());
+
+        public static GameObject CreateAndNotify(string name) => NotifyCreatedWithComponents(new GameObject(name));
+
+        public static GameObject CreateAndNotify(string name, Type[] components) =>
+            NotifyCreatedWithComponents(new GameObject(name, components));
+
+        public static GameObject CreatePrimitiveAndNotify(PrimitiveType type) =>
+            NotifyCreatedWithComponents(GameObject.CreatePrimitive(type));
+
+        // A new GameObject comes with its Transform and the components it is created with.
+        private static GameObject NotifyCreatedWithComponents(GameObject go)
         {
-            var go = new GameObject();
             NotifyCreated(go);
-            return go;
-        }
-
-        public static GameObject CreateAndNotify(string name)
-        {
-            var go = new GameObject(name);
-            NotifyCreated(go);
-            return go;
-        }
-
-        public static GameObject CreateAndNotify(string name, Type[] components)
-        {
-            var go = new GameObject(name, components);
-            NotifyCreated(go);
-
-            go.GetComponents(TempComponents);
-
-            foreach (var component in TempComponents)
-            {
-                NotifyComponentAdded(go, component);
-            }
-
-            return go;
-        }
-        
-        public static GameObject CreatePrimitiveAndNotify(PrimitiveType type)
-        {
-            var go = GameObject.CreatePrimitive(type);
-            NotifyCreated(go);
-
-            go.GetComponents(TempComponents);
-
-            foreach (var component in TempComponents)
-            {
-                NotifyComponentAdded(go, component);
-            }
-
+            NotifyComponentsAdded(go);
             return go;
         }
 
@@ -227,18 +201,13 @@ namespace PLUME.Base.Hooks
             if (go == null || componentType == null)
                 return go.AddComponent(componentType);
 
-            var missingRequiredTypes = GetMissingRequiredComponents(go, componentType);
-
             if (go.transform is not RectTransform && RequiresRectTransform(componentType))
                 NotifyBeforeTransformReplaced(go);
 
             var component = go.AddComponent(componentType);
 
             if (component != null)
-            {
-                NotifyComponentAdded(go, component);
-                AddMissingRequiredComponents(go, missingRequiredTypes);
-            }
+                NotifyComponentsAdded(go);
 
             return component;
         }
@@ -248,33 +217,25 @@ namespace PLUME.Base.Hooks
             if (go == null)
                 return go.AddComponent<T>();
 
-            var missingRequiredTypes = GetMissingRequiredComponents(go, typeof(T));
-
             if (go.transform is not RectTransform && RequiresRectTransform(typeof(T)))
                 NotifyBeforeTransformReplaced(go);
 
             var component = go.AddComponent<T>();
 
             if (component != null)
-            {
-                NotifyComponentAdded(go, component);
-                AddMissingRequiredComponents(go, missingRequiredTypes);
-            }
+                NotifyComponentsAdded(go);
 
             return component;
         }
 
-        private static void AddMissingRequiredComponents(GameObject go, List<Type> missingRequiredTypes)
+        // A component comes with the components it requires, transitively: every component is notified, the ones
+        // already recorded being ignored.
+        private static void NotifyComponentsAdded(GameObject go)
         {
-            foreach (var missingRequiredType in missingRequiredTypes)
-            {
-                var implicitlyCreatedComponent = go.GetComponent(missingRequiredType);
+            go.GetComponents(TempComponents);
 
-                if (implicitlyCreatedComponent != null)
-                {
-                    NotifyComponentAdded(go, implicitlyCreatedComponent);
-                }
-            }
+            foreach (var component in TempComponents)
+                NotifyComponentAdded(go, component);
         }
 
         /// <summary>
@@ -309,30 +270,5 @@ namespace PLUME.Base.Hooks
             return false;
         }
 
-        private static List<Type> GetMissingRequiredComponents(GameObject go, Type componentType)
-        {
-            var requireComponentsAttr = componentType.GetCustomAttributes<RequireComponent>();
-            var missingRequiredTypes = new List<Type>();
-
-            foreach (var attr in requireComponentsAttr)
-            {
-                if (attr.m_Type0 != null && go.GetComponent(attr.m_Type0) == null)
-                {
-                    missingRequiredTypes.Add(attr.m_Type0);
-                }
-
-                if (attr.m_Type1 != null && go.GetComponent(attr.m_Type1) == null)
-                {
-                    missingRequiredTypes.Add(attr.m_Type1);
-                }
-
-                if (attr.m_Type2 != null && go.GetComponent(attr.m_Type2) == null)
-                {
-                    missingRequiredTypes.Add(attr.m_Type2);
-                }
-            }
-
-            return missingRequiredTypes;
-        }
     }
 }

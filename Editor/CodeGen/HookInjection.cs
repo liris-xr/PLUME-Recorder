@@ -14,7 +14,9 @@ namespace PLUME.Editor.CodeGen
     internal static class HookInjection
     {
         /// <summary>
-        /// Replaces every call, callvirt and newobj targeting a hooked method by a call to its hook.
+        /// Replaces every call, callvirt and newobj targeting a hooked method by a call to its hook, and every delegate
+        /// created from a hooked method (a method group, e.g. <c>AddListener(go.SetActive)</c>) by a delegate to its
+        /// hook.
         /// </summary>
         /// <returns>The number of replaced instructions.</returns>
         public static int InjectHooks(IReadOnlyList<Hook> hooks, AssemblyDefinition assembly)
@@ -64,10 +66,12 @@ namespace PLUME.Editor.CodeGen
             for (var i = 0; i < instructions.Count; i++)
             {
                 var instruction = instructions[i];
+                var isFunctionPointer = instruction.OpCode == OpCodes.Ldftn || instruction.OpCode == OpCodes.Ldvirtftn;
 
                 if (instruction.OpCode != OpCodes.Call &&
                     instruction.OpCode != OpCodes.Callvirt &&
-                    instruction.OpCode != OpCodes.Newobj)
+                    instruction.OpCode != OpCodes.Newobj &&
+                    !isFunctionPointer)
                     continue;
 
                 if (instruction.Operand is not MethodReference instrMethodRef)
@@ -94,6 +98,11 @@ namespace PLUME.Editor.CodeGen
                     if (instruction.Previous?.OpCode == OpCodes.Constrained)
                         break;
 
+                    // A delegate binds a static hook to the target's instance as an extension method delegate does,
+                    // which a value type instance cannot be.
+                    if (isFunctionPointer && targetMethodDef.HasThis && targetMethodDef.DeclaringType.IsValueType)
+                        break;
+
                     if (instrMethodRef is GenericInstanceMethod genericInstanceMethod)
                     {
                         var genericHookMethodRef = new GenericInstanceMethod(resolvedHook.HookMethodReference);
@@ -112,7 +121,18 @@ namespace PLUME.Editor.CodeGen
                     }
 
                     // Rewritten in place: branches and sequence points pointing at the instruction stay valid.
-                    instruction.OpCode = OpCodes.Call;
+                    if (!isFunctionPointer)
+                    {
+                        instruction.OpCode = OpCodes.Call;
+                    }
+                    else if (instruction.OpCode == OpCodes.Ldvirtftn)
+                    {
+                        // ldvirtftn reads the function from the instance pushed again before it (dup): a static hook
+                        // does not need that copy.
+                        methodDefinition.Body.GetILProcessor().InsertBefore(instruction, Instruction.Create(OpCodes.Pop));
+                        instruction.OpCode = OpCodes.Ldftn;
+                        i++;
+                    }
 
                     injectedCount++;
                     break;

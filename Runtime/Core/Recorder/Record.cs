@@ -192,28 +192,25 @@ namespace PLUME.Core.Recorder
             bytes.Dispose();
         }
 
-        internal bool TryRemoveAllTimelessDataChunks(DataChunks dst)
+        /// <summary>
+        /// Moves the samples to write into the given buffers: the timestamped samples up to
+        /// <paramref name="maxTimestamp"/> (all of them if null), then the timeless samples. In this order, a timeless
+        /// sample recorded before a timestamped one is moved with it or earlier, so writing the timeless samples first
+        /// writes, for instance, a type definition before the samples that use it, whatever their timestamps.
+        /// </summary>
+        internal void RemoveSamplesToWrite(DataChunks timeless, DataChunksTimestamped timestamped, ulong? maxTimestamp)
         {
+            lock (_timestampedDataBufferLock)
+            {
+                if (maxTimestamp is { } max)
+                    _dataChunksTimestampedDataBuffer.TryRemoveAllBeforeTimestamp(max, timestamped, true);
+                else
+                    _dataChunksTimestampedDataBuffer.TryRemoveAll(timestamped);
+            }
+
             lock (_timelessDataBufferLock)
             {
-                return _timelessDataBuffer.TryRemoveAll(dst);
-            }
-        }
-
-        internal bool TryRemoveAllTimestampedDataChunks(DataChunksTimestamped dst)
-        {
-            lock (_timestampedDataBufferLock)
-            {
-                return _dataChunksTimestampedDataBuffer.TryRemoveAll(dst);
-            }
-        }
-
-        internal bool TryRemoveAllTimestampedDataChunksBeforeTimestamp(ulong timestamp, DataChunksTimestamped dst,
-            bool inclusive)
-        {
-            lock (_timestampedDataBufferLock)
-            {
-                return _dataChunksTimestampedDataBuffer.TryRemoveAllBeforeTimestamp(timestamp, dst, inclusive);
+                _timelessDataBuffer.TryRemoveAll(timeless);
             }
         }
 

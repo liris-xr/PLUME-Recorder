@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using PLUME.Base.Hooks;
 using PLUME.Base.Module.Unity.UI.RectTransform;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
@@ -71,6 +72,76 @@ namespace Tests.Editor
             Assert.That(RunFrame(), Is.GreaterThan(0), "Anchor change should be recorded.");
 
             Assert.That(RunFrame(), Is.Zero);
+        }
+
+        // This editor assembly is not hooked: its calls are made as Unity's UI package makes them.
+        [Test]
+        public void ActivationOutsideHooks_IsNotified()
+        {
+            RunFrame();
+            var notified = new List<bool>();
+            void OnActiveChanged(GameObject go, bool active)
+            {
+                if (go == _go)
+                    notified.Add(active);
+            }
+
+            GameObjectHooks.OnActiveChanged += OnActiveChanged;
+            try
+            {
+                _go.SetActive(false);
+                RunFrame();
+                RunFrame();
+            }
+            finally
+            {
+                GameObjectHooks.OnActiveChanged -= OnActiveChanged;
+            }
+
+            CollectionAssert.AreEqual(new[] { false }, notified);
+        }
+
+        [Test]
+        public void ChildCreatedOutsideHooks_IsNotifiedAsCreated()
+        {
+            RunFrame();
+            var child = new GameObject("child", typeof(RectTransform));
+            child.transform.SetParent(_go.transform, false);
+            var created = new List<GameObject>();
+            void OnCreated(GameObject go) => created.Add(go);
+
+            GameObjectHooks.OnCreated += OnCreated;
+            try
+            {
+                RunFrame();
+            }
+            finally
+            {
+                GameObjectHooks.OnCreated -= OnCreated;
+            }
+
+            CollectionAssert.Contains(created, child);
+        }
+
+        [Test]
+        public void ComponentAddedOutsideHooks_IsNotified()
+        {
+            RunFrame();
+            var group = _go.AddComponent<CanvasGroup>();
+            var added = new List<Component>();
+            void OnComponentAdded(GameObject go, Component component) => added.Add(component);
+
+            GameObjectHooks.OnComponentAdded += OnComponentAdded;
+            try
+            {
+                RunFrame();
+            }
+            finally
+            {
+                GameObjectHooks.OnComponentAdded -= OnComponentAdded;
+            }
+
+            CollectionAssert.Contains(added, group);
         }
 
         private int RunFrame()

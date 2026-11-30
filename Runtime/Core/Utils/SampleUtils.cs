@@ -521,6 +521,17 @@ namespace PLUME.Core.Utils
             };
         }
 
+        public static Sample.Unity.LODFadeMode ToPayload(this UnityEngine.LODFadeMode fadeMode)
+        {
+            return fadeMode switch
+            {
+                UnityEngine.LODFadeMode.None => Sample.Unity.LODFadeMode.None,
+                UnityEngine.LODFadeMode.CrossFade => Sample.Unity.LODFadeMode.CrossFade,
+                UnityEngine.LODFadeMode.SpeedTree => Sample.Unity.LODFadeMode.SpeedTree,
+                _ => UnknownEnumValue<UnityEngine.LODFadeMode, Sample.Unity.LODFadeMode>(fadeMode)
+            };
+        }
+
         public static LightProbeUsage ToPayload(this UnityEngine.Rendering.LightProbeUsage lightProbeUsage)
         {
             return lightProbeUsage switch

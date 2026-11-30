@@ -89,6 +89,13 @@ namespace PLUME.Base.Module.Unity.Common
 
         protected void AddEventSample(TEvent sample) => _eventSamples.Add(sample);
 
+        /// <summary>Records every property at the next poll, for changes that the polled state cannot detect.</summary>
+        protected void InvalidateState(IComponentSafeRef<TC> objSafeRef)
+        {
+            if (TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
+                _lastStates.Reset(index);
+        }
+
         protected override void OnObjectMarkedCreated(IComponentSafeRef<TC> objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedCreated(objSafeRef, ctx);

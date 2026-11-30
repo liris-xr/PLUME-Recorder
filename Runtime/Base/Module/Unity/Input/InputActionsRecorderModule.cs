@@ -24,7 +24,6 @@ namespace PLUME.Base.Module.Unity.Input
         private RecorderContext _ctx;
         private readonly HashSet<InputAction> _subscribedActions = new();
 
-        // Types whose layout is in the record, recorded before their first raw value.
         private readonly HashSet<Type> _recordedLayouts = new();
 
         protected override void OnStartRecording(RecorderContext ctx)
@@ -183,8 +182,6 @@ namespace PLUME.Base.Module.Unity.Input
             return new ButtonState { Pressed = control.IsActuated(pressPoint), PressPoint = pressPoint };
         }
 
-        // A value of a type that the sample does not represent (e.g. an XR pose), stored as its memory bytes, which
-        // the layout of its type decodes.
         private static unsafe RawValue ReadRawValue(InputAction.CallbackContext context, RawValueLayout layout)
         {
             var data = new byte[layout.Size];

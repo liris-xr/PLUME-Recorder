@@ -9,9 +9,6 @@ using UnityEngine.InputSystem.XR;
 
 namespace Tests.Editor
 {
-    /// <summary>
-    /// Layouts are measured from the running types, so that readers decode raw values without knowing their types.
-    /// </summary>
     [TestFixture]
     public class RawValueLayoutsTests
     {

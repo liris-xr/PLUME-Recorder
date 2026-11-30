@@ -1,6 +1,10 @@
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
+using PLUME.Base.Module.Unity.Animators;
 using PLUME.Base.Module.Unity.Camera;
+using PLUME.Base.Module.Unity.GameObject;
+using PLUME.Base.Module.Unity.Light;
 using PLUME.Base.Module.Unity.LODGroups;
 using PLUME.Base.Module.Unity.Renderer.SpriteRenderer;
 #if PHYSICS_ENABLED
@@ -16,7 +20,10 @@ using PLUME.Core.Recorder.Module;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Core.Settings;
 using Unity.Collections;
+using UnityEditor;
+using UnityEditor.Animations;
 using UnityEngine;
+using UnityEngine.TestTools;
 using Fixture = Tests.HooksFixture.HooksFixture;
 
 namespace Tests.Editor
@@ -163,7 +170,99 @@ namespace Tests.Editor
         }
 #endif
 
+        [Test]
+        public void ChangeOfAnimatedLight_IsRecorded()
+        {
+            var light = Record<Light>(new LightRecorderModule(), animated: true);
+            RunFrame();
+            Assert.That(RunFrame(), Is.Zero);
+
+            light.intensity = 3;
+            Assert.That(RunFrame(), Is.GreaterThan(0));
+            Assert.That(RunFrame(), Is.Zero);
+        }
+
+        [Test]
+        public void ActivationOfAnimatedGameObject_IsRecorded()
+        {
+            StartRecording(new GameObjectRecorderModule(), animated: true);
+            var safeRef = _ctx.SafeRefProvider.GetOrCreateGameObjectSafeRef(_go);
+            ((IObjectRecorderModule)_module).StartRecordingObject(safeRef, true, _ctx);
+            RunFrame();
+            Assert.That(RunFrame(), Is.Zero);
+
+            // Unnotified, as an animation writing m_IsActive.
+            _go.SetActive(false);
+            Assert.That(RunFrame(), Is.GreaterThan(0));
+            Assert.That(RunFrame(), Is.Zero);
+        }
+
+        [Test]
+        public void AnimatorParametersTriggersAndEvents_AreRecorded()
+        {
+            var animator = Record<Animator>(new AnimatorRecorderModule());
+            animator.runtimeAnimatorController = CreateController();
+            animator.Rebind();
+
+            Assert.That(RunFrame(), Is.GreaterThan(0), "Initial state should be recorded.");
+            Assert.That(RunFrame(), Is.Zero);
+
+            animator.SetFloat("speed", 2);
+            Assert.That(RunFrame(), Is.GreaterThan(0), "Parameter change should be recorded.");
+
+            // The clip lasts 1s, loops, and has an event at 0.5s.
+            animator.Update(0.25f);
+            Assert.That(RunFrame(), Is.Zero);
+            animator.Update(0.5f);
+            var eventSize = RunFrame();
+            Assert.That(eventSize, Is.GreaterThan(0), "Reached event should be recorded.");
+            animator.Update(0.5f);
+            Assert.That(RunFrame(), Is.Zero);
+            animator.Update(2);
+            Assert.That(RunFrame(), Is.EqualTo(2 * eventSize), "Each loop should reach the event.");
+
+            // The animator fired the same events: they have no receiver here.
+            for (var i = 0; i < 3; i++)
+                LogAssert.Expect(LogType.Error, new Regex("AnimationEvent 'Step' .* has no receiver"));
+
+            // Consumed by the update before the poll: only recorded by its hook.
+            Fixture.SetAnimatorTrigger(animator, "jump");
+            animator.Update(0.01f);
+            Assert.That(RunFrame(), Is.GreaterThan(0), "Trigger should be recorded.");
+        }
+
+        private static AnimatorController CreateController()
+        {
+            var clip = new AnimationClip();
+            clip.SetCurve("", typeof(Transform), "localPosition.x", AnimationCurve.Linear(0, 0, 1, 1));
+            var settings = AnimationUtility.GetAnimationClipSettings(clip);
+            settings.loopTime = true;
+            AnimationUtility.SetAnimationClipSettings(clip, settings);
+            AnimationUtility.SetAnimationEvents(clip,
+                new[] { new AnimationEvent { time = 0.5f, functionName = "Step" } });
+
+            var controller = new AnimatorController();
+            controller.AddLayer("Base");
+            controller.AddParameter("speed", AnimatorControllerParameterType.Float);
+            controller.AddParameter("jump", AnimatorControllerParameterType.Trigger);
+            var stateMachine = controller.layers[0].stateMachine;
+            var idle = stateMachine.AddState("Idle");
+            idle.motion = clip;
+            var jump = stateMachine.AddState("Jump");
+            idle.AddTransition(jump).AddCondition(AnimatorConditionMode.If, 0, "jump");
+            return controller;
+        }
+
         private T Record<T>(IRecorderModule module, bool animated = false) where T : Component
+        {
+            StartRecording(module, animated);
+            var component = _go.AddComponent<T>();
+            var safeRef = _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(component);
+            ((IObjectRecorderModule)module).StartRecordingObject(safeRef, true, _ctx);
+            return component;
+        }
+
+        private void StartRecording(IRecorderModule module, bool animated)
         {
             _module = module;
             _ctx = new RecorderContext(new List<IRecorderModule> { module }.AsReadOnly(), new SafeRefProvider(),
@@ -177,10 +276,6 @@ namespace Tests.Editor
             _go = new GameObject("recorded", typeof(RectTransform));
             if (animated)
                 _go.AddComponent<Animator>();
-            var component = _go.AddComponent<T>();
-            var safeRef = _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(component);
-            ((IObjectRecorderModule)module).StartRecordingObject(safeRef, true, _ctx);
-            return component;
         }
 
         private int RunFrame()

@@ -149,6 +149,33 @@ namespace Tests.Editor
             Assert.That(notified, Does.Contain(go.GetComponent<SphereCollider>()));
         }
 
+        // Unity's UI package is compiled in the project: its calls to Unity are hooked, e.g. masks creating their
+        // stencil materials.
+        [Test]
+        public void CreatingAStencilMaterial_InUnityUI_NotifiesTheCreation()
+        {
+            var baseMaterial = new Material(Shader.Find("UI/Default"));
+            var created = new List<Material>();
+            void OnCreated(Material material, Object source) => created.Add(material);
+
+            MaterialHooks.OnCreated += OnCreated;
+            Material stencilMaterial = null;
+            try
+            {
+                stencilMaterial = UnityEngine.UI.StencilMaterial.Add(baseMaterial, 1,
+                    UnityEngine.Rendering.StencilOp.Replace, UnityEngine.Rendering.CompareFunction.Always,
+                    UnityEngine.Rendering.ColorWriteMask.All);
+            }
+            finally
+            {
+                MaterialHooks.OnCreated -= OnCreated;
+                UnityEngine.UI.StencilMaterial.Remove(stencilMaterial);
+                Object.DestroyImmediate(baseMaterial);
+            }
+
+            Assert.That(created, Does.Contain(stencilMaterial));
+        }
+
         [Test]
         public void NewGameObject_NotifiesItsTransform()
         {

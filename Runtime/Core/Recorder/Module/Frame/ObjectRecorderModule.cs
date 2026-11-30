@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using PLUME.Core.Object;
 using PLUME.Core.Object.SafeRef;
+using PLUME.Core.Utils;
 
 namespace PLUME.Core.Recorder.Module.Frame
 {
@@ -77,6 +78,8 @@ namespace PLUME.Core.Recorder.Module.Frame
             // If we fail to add the object, this means that it is already being recorded.
             if (!_recordedObjectIndices.TryAdd(objSafeRef.Identifier, _recordedObjects.Count))
                 return false;
+
+            using var _ = SampleUtils.ConvertingObject(objSafeRef.Object);
 
             _recordedObjects.Add(objSafeRef);
             foreach (var states in _objectStates)

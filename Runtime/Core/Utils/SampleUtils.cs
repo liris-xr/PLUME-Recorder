@@ -286,10 +286,54 @@ namespace PLUME.Core.Utils
             };
         }
 
+        // The object whose state is being converted, named in conversion warnings. Conversions run on the main thread.
+        private static UnityEngine.Object _convertedObject;
+
+        /// <summary>Names <paramref name="obj"/> in the conversion warnings logged until the scope is disposed.</summary>
+        internal static ConvertedObjectScope ConvertingObject(UnityEngine.Object obj) => new(obj);
+
+        internal readonly struct ConvertedObjectScope : IDisposable
+        {
+            private readonly UnityEngine.Object _previous;
+
+            public ConvertedObjectScope(UnityEngine.Object obj)
+            {
+                _previous = _convertedObject;
+                _convertedObject = obj;
+            }
+
+            public void Dispose() => _convertedObject = _previous;
+        }
+
+        // E.g. " on 'Cameras/Screenshot Camera 6' (HDAdditionalCameraData)", or "" when no object is being converted.
+        private static string DescribeConvertedObject()
+        {
+            var obj = _convertedObject;
+            if (obj == null)
+                return "";
+
+            var transform = obj switch
+            {
+                Component component => component.transform,
+                GameObject go => go.transform,
+                _ => null
+            };
+
+            if (transform == null)
+                return $" on '{obj.name}' ({obj.GetType().Name})";
+
+            var path = transform.name;
+            for (var parent = transform.parent; parent != null; parent = parent.parent)
+                path = $"{parent.name}/{path}";
+
+            return $" on '{path}' ({obj.GetType().Name})";
+        }
+
         /// <summary>
         /// Fallback for an enum value that has no counterpart in the record format, e.g. a value added by a newer
         /// Unity version or a corrupted field. Recording must not abort on data it cannot represent, so the value is
-        /// recorded as the payload enum's UNSPECIFIED member and a warning is logged once per value and recording.
+        /// recorded as the payload enum's UNSPECIFIED member and a warning is logged once per value and recording,
+        /// naming the first object found with it.
         /// </summary>
         internal static TPayload UnknownEnumValue<TValue, TPayload>(TValue value)
             where TValue : struct, Enum
@@ -302,7 +346,7 @@ namespace PLUME.Core.Utils
                 : (TPayload)Enum.ToObject(typeof(TPayload), -1);
 
             ErrorReporter.Warn($"{typeof(TValue).FullName}.{value}",
-                $"Unknown {typeof(TValue).Name} value '{value}', recorded as unspecified.");
+                $"Unknown {typeof(TValue).Name} value '{value}'{DescribeConvertedObject()}, recorded as unspecified.");
             return unspecified;
         }
 

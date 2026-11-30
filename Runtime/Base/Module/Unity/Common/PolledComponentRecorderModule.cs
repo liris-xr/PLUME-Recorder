@@ -225,6 +225,7 @@ namespace PLUME.Base.Module.Unity.Common
             if (component == null)
                 return;
 
+            using var _ = ConvertingObject(component);
             var current = ReadState(component);
             var hasPrevious = _lastStates.TryGet(index, out var previous);
 

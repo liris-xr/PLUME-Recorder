@@ -25,12 +25,10 @@ namespace PLUME.Base.Hooks
                      {
                          "UnityEngine.Behaviour", "UnityEngine.Collider", "UnityEngine.BoxCollider",
                          "UnityEngine.SphereCollider", "UnityEngine.CapsuleCollider", "UnityEngine.MeshCollider",
-                         "UnityEngine.CharacterController", "UnityEngine.LODGroup", "UnityEngine.Renderer",
-                         "UnityEngine.SpriteRenderer", "UnityEngine.TrailRenderer", "UnityEngine.Camera",
-                         "UnityEngine.Light", "UnityEngine.Terrain",
+                         "UnityEngine.CharacterController", "UnityEngine.Renderer",
+                         "UnityEngine.SpriteRenderer", "UnityEngine.TrailRenderer", "UnityEngine.Terrain",
                          "UnityEngine.ReflectionProbe", "UnityEngine.Rendering.Volume",
                          "UnityEngine.Rendering.LensFlareComponentSRP",
-                         "UnityEngine.Rendering.HighDefinition.HDAdditionalLightData",
                          "UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData",
                          "UnityEngine.Rendering.HighDefinition.DecalProjector",
                          "UnityEngine.Rendering.HighDefinition.LocalVolumetricFog",
@@ -38,6 +36,12 @@ namespace PLUME.Base.Hooks
                      })
                 hooksRegistry.RegisterChangeNotifications(type, notify);
 
+            hooksRegistry.RegisterChangeNotifications("UnityEngine.Camera", notify, "CopyFrom", "ResetAspect",
+                "ResetTransparencySortSettings");
+            hooksRegistry.RegisterChangeNotifications("UnityEngine.Light", notify, "Reset");
+            hooksRegistry.RegisterChangeNotifications("UnityEngine.LODGroup", notify, "RecalculateBounds");
+            hooksRegistry.RegisterChangeNotifications("UnityEngine.Rendering.HighDefinition.HDAdditionalLightData",
+                notify, "SetLightDimmer", "SetShadowDimmer");
             hooksRegistry.RegisterChangeNotifications("UnityEngine.Rendering.HighDefinition.HDProbe", notify,
                 "get_influenceVolume");
             hooksRegistry.RegisterChangeNotifications(

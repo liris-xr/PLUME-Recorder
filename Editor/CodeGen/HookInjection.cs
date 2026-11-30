@@ -168,14 +168,26 @@ namespace PLUME.Editor.CodeGen
             var body = methodDefinition.Body;
             var module = methodDefinition.Module;
             var il = body.GetILProcessor();
-            var temporaries = new Dictionary<string, VariableDefinition>();
+            var temporaries = new Dictionary<(int, string), VariableDefinition>();
             var injectedCount = 0;
+
+            VariableDefinition GetTemporary(int argumentIndex, TypeReference type)
+            {
+                if (!temporaries.TryGetValue((argumentIndex, type.FullName), out var temporary))
+                {
+                    temporary = new VariableDefinition(type);
+                    body.Variables.Add(temporary);
+                    temporaries[(argumentIndex, type.FullName)] = temporary;
+                }
+
+                return temporary;
+            }
 
             for (var i = 0; i < body.Instructions.Count; i++)
             {
                 var instruction = body.Instructions[i];
 
-                if (!TryGetChange(instruction, notificationsByType, module, out var notification, out var valueType))
+                if (!TryGetChange(instruction, notificationsByType, module, out var notification, out var arguments))
                     continue;
 
                 // Long branches only: the inserted instructions could push short branch targets out of range.
@@ -186,35 +198,36 @@ namespace PLUME.Editor.CodeGen
                 var original = CopyInstruction(il, instruction);
 
                 // The instruction itself becomes the first of the sequence, so that branches to it still run it all.
-                if (valueType == null)
+                var sequence = new List<Instruction>();
+                if (arguments == null)
                 {
                     // [instance] -> notify before the instruction (address taken, or mutable object returned).
-                    instruction.OpCode = OpCodes.Dup;
-                    instruction.Operand = null;
-                    il.InsertAfter(instruction, notify);
-                    il.InsertAfter(notify, original);
-                    i += 2;
+                    sequence.Add(il.Create(OpCodes.Dup));
+                    sequence.Add(notify);
+                    sequence.Add(original);
                 }
                 else
                 {
-                    // [instance, value] -> notify after the write, the instance being kept under the value.
-                    if (!temporaries.TryGetValue(valueType.FullName, out var temporary))
-                    {
-                        temporary = new VariableDefinition(valueType);
-                        body.Variables.Add(temporary);
-                        temporaries[valueType.FullName] = temporary;
-                    }
-
-                    instruction.OpCode = OpCodes.Stloc;
-                    instruction.Operand = temporary;
-                    var dup = il.Create(OpCodes.Dup);
-                    var load = il.Create(OpCodes.Ldloc, temporary);
-                    il.InsertAfter(instruction, dup);
-                    il.InsertAfter(dup, load);
-                    il.InsertAfter(load, original);
-                    il.InsertAfter(original, notify);
-                    i += 4;
+                    // [instance, arguments...] -> notify after the change, the instance being kept under the arguments.
+                    for (var a = arguments.Count - 1; a >= 0; a--)
+                        sequence.Add(il.Create(OpCodes.Stloc, GetTemporary(a, arguments[a])));
+                    sequence.Add(il.Create(OpCodes.Dup));
+                    for (var a = 0; a < arguments.Count; a++)
+                        sequence.Add(il.Create(OpCodes.Ldloc, GetTemporary(a, arguments[a])));
+                    sequence.Add(original);
+                    sequence.Add(notify);
                 }
+
+                instruction.OpCode = sequence[0].OpCode;
+                instruction.Operand = sequence[0].Operand;
+                var previous = instruction;
+                foreach (var next in sequence.Skip(1))
+                {
+                    il.InsertAfter(previous, next);
+                    previous = next;
+                }
+
+                i += sequence.Count - 1;
             }
 
             if (injectedCount > 0)
@@ -225,15 +238,15 @@ namespace PLUME.Editor.CodeGen
 
         /// <summary>
         /// Whether the instruction changes an instance of a watched type of another assembly: a public property setter
-        /// call or public field write (<paramref name="valueType"/> is the written value's type), or a public field
-        /// address-taking or mutable getter call (<paramref name="valueType"/> is null).
+        /// call, field write or changing method call (<paramref name="arguments"/> are the types of the values it
+        /// takes), or a public field address-taking or mutable getter call (<paramref name="arguments"/> is null).
         /// </summary>
         private static bool TryGetChange(Instruction instruction,
             Dictionary<string, ChangeNotification> notificationsByType, ModuleDefinition module,
-            out ChangeNotification notification, out TypeReference valueType)
+            out ChangeNotification notification, out IReadOnlyList<TypeReference> arguments)
         {
             notification = default;
-            valueType = null;
+            arguments = null;
 
             if (instruction.Operand is MethodReference method &&
                 (instruction.OpCode == OpCodes.Call || instruction.OpCode == OpCodes.Callvirt) && method.HasThis &&
@@ -247,11 +260,19 @@ namespace PLUME.Editor.CodeGen
 
                 if (methodDefinition.IsSetter && method.Parameters.Count == 1)
                 {
-                    valueType = method.Parameters[0].ParameterType;
+                    arguments = new[] { method.Parameters[0].ParameterType };
                     return true;
                 }
 
-                return methodDefinition.IsGetter && notification.MutableGetters.Contains(methodDefinition.Name);
+                if (!notification.ChangingMethods.Contains(methodDefinition.Name) || method.HasGenericParameters)
+                    return false;
+
+                // The object returned is changed after the call: only notifiable before, with the instance on top.
+                if (method.ReturnType.MetadataType != MetadataType.Void)
+                    return method.Parameters.Count == 0;
+
+                arguments = method.Parameters.Select(parameter => parameter.ParameterType).ToList();
+                return true;
             }
 
             if (instruction.Operand is FieldReference field &&
@@ -264,7 +285,7 @@ namespace PLUME.Editor.CodeGen
                     return false;
 
                 if (instruction.OpCode == OpCodes.Stfld)
-                    valueType = field.FieldType;
+                    arguments = new[] { field.FieldType };
                 return true;
             }
 

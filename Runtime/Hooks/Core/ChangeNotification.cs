@@ -4,9 +4,10 @@ using System.Reflection;
 namespace PLUME.Core.Hooks
 {
     /// <summary>
-    /// A type whose instances' changes made by other assemblies are notified: after each public property setter call
-    /// and public field write, and before each public field address-taking (in-place struct mutation) or call to one of
-    /// the <see cref="MutableGetters"/>, which return mutable settings objects.
+    /// A type whose instances' changes made by other assemblies are notified: after each public property setter call,
+    /// public field write and call to one of the <see cref="ChangingMethods"/> returning nothing (e.g.
+    /// <c>Camera.CopyFrom</c>), and before each public field address-taking (in-place struct mutation) or call to one
+    /// of the parameterless <see cref="ChangingMethods"/> returning a mutable settings object.
     /// </summary>
     public readonly struct ChangeNotification
     {
@@ -16,13 +17,14 @@ namespace PLUME.Core.Hooks
         // A public static method taking the changed instance as a UnityEngine.Object.
         public readonly MethodInfo NotifyMethod;
 
-        public readonly IReadOnlyCollection<string> MutableGetters;
+        public readonly IReadOnlyCollection<string> ChangingMethods;
 
-        public ChangeNotification(string typeFullName, MethodInfo notifyMethod, IReadOnlyCollection<string> mutableGetters)
+        public ChangeNotification(string typeFullName, MethodInfo notifyMethod,
+            IReadOnlyCollection<string> changingMethods)
         {
             TypeFullName = typeFullName;
             NotifyMethod = notifyMethod;
-            MutableGetters = mutableGetters;
+            ChangingMethods = changingMethods;
         }
     }
 }

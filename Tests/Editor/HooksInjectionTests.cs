@@ -177,6 +177,30 @@ namespace Tests.Editor
         }
 
         [Test]
+        public void CallingStateChangingMethods_NotifiesTheChanges()
+        {
+            var go = new GameObject("changed", typeof(Camera), typeof(LODGroup));
+            var other = new GameObject("other", typeof(Camera));
+            _created.Add(go);
+            _created.Add(other);
+            var changed = new List<Object>();
+            void OnChanged(Object obj) => changed.Add(obj);
+
+            ChangeHooks.OnChanged += OnChanged;
+            try
+            {
+                Fixture.CopyCamera(go.GetComponent<Camera>(), other.GetComponent<Camera>());
+                Fixture.RecalculateBounds(go.GetComponent<LODGroup>());
+            }
+            finally
+            {
+                ChangeHooks.OnChanged -= OnChanged;
+            }
+
+            Assert.That(changed, Is.EqualTo(new Object[] { go.GetComponent<Camera>(), go.GetComponent<LODGroup>() }));
+        }
+
+        [Test]
         public void NewGameObject_NotifiesItsTransform()
         {
             var notified = new List<Component>();

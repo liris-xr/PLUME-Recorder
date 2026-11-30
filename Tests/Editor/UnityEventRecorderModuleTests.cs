@@ -11,6 +11,7 @@ using UnityEditor.Events;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
+using Fixture = Tests.HooksFixture.HooksFixture;
 
 namespace Tests.Editor
 {
@@ -65,6 +66,20 @@ namespace Tests.Editor
             button.onClick.Invoke();
 
             Assert.IsFalse(_target.activeSelf);
+            Assert.AreEqual(1, _notified);
+        }
+
+        [Test]
+        public void InspectorListener_AfterAllListenersRemoved_StillNotifiesTheChange()
+        {
+            var button = Create<Button>();
+            UnityEventTools.AddBoolPersistentListener(button.onClick, _target.SetActive, false);
+            EnableInEditMode(button.onClick);
+            StartRecording(button);
+
+            Fixture.RemoveAllListeners(button.onClick);
+            button.onClick.Invoke();
+
             Assert.AreEqual(1, _notified);
         }
 

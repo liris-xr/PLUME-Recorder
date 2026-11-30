@@ -123,6 +123,13 @@ namespace Tests.HooksFixture
 
         public static GameObject CreateEmpty() => new GameObject();
 
+        public static void RemoveAllListeners(UnityEngine.Events.UnityEventBase unityEvent) =>
+            unityEvent.RemoveAllListeners();
+
+        public static void CopyCamera(Camera camera, Camera other) => camera.CopyFrom(other);
+
+        public static void RecalculateBounds(LODGroup group) => group.RecalculateBounds();
+
         public static T InstantiateComponent<T>(T original) where T : Component => Object.Instantiate(original);
 
         public static void SetActiveThroughMethodGroup(GameObject go, bool value)

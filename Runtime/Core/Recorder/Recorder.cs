@@ -102,21 +102,12 @@ namespace PLUME.Core.Recorder
 
         private static void RecordApplicationCurrentSettings(Record record)
         {
-            var qualityLevel = QualitySettings.GetQualityLevel();
-
-            var qualitySettingsUpdateSample = new QualitySettingsUpdate
-            {
-                Name = QualitySettings.names[qualityLevel],
-                RenderPipelineAsset = GetAssetIdentifierPayload(QualitySettings.renderPipeline)
-            };
-
             var audioSettingsUpdateSample = new AudioSettingsUpdate
             {
                 SpeakerMode = AudioSettings.speakerMode.ToPayload(),
                 SpatializerPluginName = AudioSettings.GetSpatializerPluginName()
             };
 
-            record.RecordTimestampedManagedSample(qualitySettingsUpdateSample);
             record.RecordTimestampedManagedSample(audioSettingsUpdateSample);
         }
 

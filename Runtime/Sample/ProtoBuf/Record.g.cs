@@ -32,16 +32,20 @@ namespace PLUME.Sample {
             "HS5wbHVtZS5zYW1wbGUuUmVjb3JkZXJWZXJzaW9uUg9yZWNvcmRlclZlcnNp",
             "b24SOQoKc3RhcnRfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1l",
             "c3RhbXBSCXN0YXJ0VGltZRISCgRuYW1lGAMgASgJUgRuYW1lEiUKDmV4dHJh",
-            "X21ldGFkYXRhGAQgASgJUg1leHRyYU1ldGFkYXRhIm0KDVJlY29yZE1ldHJp",
-            "Y3MSIwoNaXNfc2VxdWVudGlhbBgBIAEoCFIMaXNTZXF1ZW50aWFsEhoKCGR1",
-            "cmF0aW9uGAIgASgEUghkdXJhdGlvbhIbCgluX3NhbXBsZXMYAyABKARSCG5T",
-            "YW1wbGVzQg+qAgxQTFVNRS5TYW1wbGViBnByb3RvMw=="));
+            "X21ldGFkYXRhGAQgASgJUg1leHRyYU1ldGFkYXRhIowBCg1SZWNvcmRNZXRy",
+            "aWNzEiMKDWlzX3NlcXVlbnRpYWwYASABKAhSDGlzU2VxdWVudGlhbBIaCghk",
+            "dXJhdGlvbhgCIAEoBFIIZHVyYXRpb24SNAoJa2V5ZnJhbWVzGAQgAygLMhYu",
+            "cGx1bWUuc2FtcGxlLktleWZyYW1lUglrZXlmcmFtZXNKBAgDEAQiYwoIS2V5",
+            "ZnJhbWUSHAoJdGltZXN0YW1wGAEgASgEUgl0aW1lc3RhbXASIQoMZnJhbWVf",
+            "bnVtYmVyGAIgASgFUgtmcmFtZU51bWJlchIWCgZvZmZzZXQYAyABKARSBm9m",
+            "ZnNldEIPqgIMUExVTUUuU2FtcGxlYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.RecorderVersion), global::PLUME.Sample.RecorderVersion.Parser, new[]{ "Name", "Major", "Minor", "Patch" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.RecordMetadata), global::PLUME.Sample.RecordMetadata.Parser, new[]{ "RecorderVersion", "StartTime", "Name", "ExtraMetadata" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.RecordMetrics), global::PLUME.Sample.RecordMetrics.Parser, new[]{ "IsSequential", "Duration", "NSamples" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.RecordMetrics), global::PLUME.Sample.RecordMetrics.Parser, new[]{ "IsSequential", "Duration", "Keyframes" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Keyframe), global::PLUME.Sample.Keyframe.Parser, new[]{ "Timestamp", "FrameNumber", "Offset" }, null, null, null, null)
           }));
     }
     #endregion
@@ -724,7 +728,7 @@ namespace PLUME.Sample {
     public RecordMetrics(RecordMetrics other) : this() {
       isSequential_ = other.isSequential_;
       duration_ = other.duration_;
-      nSamples_ = other.nSamples_;
+      keyframes_ = other.keyframes_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -758,16 +762,18 @@ namespace PLUME.Sample {
       }
     }
 
-    /// <summary>Field number for the "n_samples" field.</summary>
-    public const int NSamplesFieldNumber = 3;
-    private ulong nSamples_;
+    /// <summary>Field number for the "keyframes" field.</summary>
+    public const int KeyframesFieldNumber = 4;
+    private static readonly pb::FieldCodec<global::PLUME.Sample.Keyframe> _repeated_keyframes_codec
+        = pb::FieldCodec.ForMessage(34, global::PLUME.Sample.Keyframe.Parser);
+    private readonly pbc::RepeatedField<global::PLUME.Sample.Keyframe> keyframes_ = new pbc::RepeatedField<global::PLUME.Sample.Keyframe>();
+    /// <summary>
+    /// In file order. Each one starts an LZ4 frame of the record file, which can be decoded from its offset.
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public ulong NSamples {
-      get { return nSamples_; }
-      set {
-        nSamples_ = value;
-      }
+    public pbc::RepeatedField<global::PLUME.Sample.Keyframe> Keyframes {
+      get { return keyframes_; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -787,7 +793,7 @@ namespace PLUME.Sample {
       }
       if (IsSequential != other.IsSequential) return false;
       if (Duration != other.Duration) return false;
-      if (NSamples != other.NSamples) return false;
+      if(!keyframes_.Equals(other.keyframes_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -797,7 +803,7 @@ namespace PLUME.Sample {
       int hash = 1;
       if (IsSequential != false) hash ^= IsSequential.GetHashCode();
       if (Duration != 0UL) hash ^= Duration.GetHashCode();
-      if (NSamples != 0UL) hash ^= NSamples.GetHashCode();
+      hash ^= keyframes_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -824,10 +830,7 @@ namespace PLUME.Sample {
         output.WriteRawTag(16);
         output.WriteUInt64(Duration);
       }
-      if (NSamples != 0UL) {
-        output.WriteRawTag(24);
-        output.WriteUInt64(NSamples);
-      }
+      keyframes_.WriteTo(output, _repeated_keyframes_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -846,10 +849,7 @@ namespace PLUME.Sample {
         output.WriteRawTag(16);
         output.WriteUInt64(Duration);
       }
-      if (NSamples != 0UL) {
-        output.WriteRawTag(24);
-        output.WriteUInt64(NSamples);
-      }
+      keyframes_.WriteTo(ref output, _repeated_keyframes_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -866,9 +866,7 @@ namespace PLUME.Sample {
       if (Duration != 0UL) {
         size += 1 + pb::CodedOutputStream.ComputeUInt64Size(Duration);
       }
-      if (NSamples != 0UL) {
-        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(NSamples);
-      }
+      size += keyframes_.CalculateSize(_repeated_keyframes_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -887,9 +885,7 @@ namespace PLUME.Sample {
       if (other.Duration != 0UL) {
         Duration = other.Duration;
       }
-      if (other.NSamples != 0UL) {
-        NSamples = other.NSamples;
-      }
+      keyframes_.Add(other.keyframes_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -917,8 +913,8 @@ namespace PLUME.Sample {
             Duration = input.ReadUInt64();
             break;
           }
-          case 24: {
-            NSamples = input.ReadUInt64();
+          case 34: {
+            keyframes_.AddEntriesFrom(input, _repeated_keyframes_codec);
             break;
           }
         }
@@ -948,8 +944,283 @@ namespace PLUME.Sample {
             Duration = input.ReadUInt64();
             break;
           }
+          case 34: {
+            keyframes_.AddEntriesFrom(ref input, _repeated_keyframes_codec);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class Keyframe : pb::IMessage<Keyframe>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<Keyframe> _parser = new pb::MessageParser<Keyframe>(() => new Keyframe());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<Keyframe> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::PLUME.Sample.RecordReflection.Descriptor.MessageTypes[3]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public Keyframe() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public Keyframe(Keyframe other) : this() {
+      timestamp_ = other.timestamp_;
+      frameNumber_ = other.frameNumber_;
+      offset_ = other.offset_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public Keyframe Clone() {
+      return new Keyframe(this);
+    }
+
+    /// <summary>Field number for the "timestamp" field.</summary>
+    public const int TimestampFieldNumber = 1;
+    private ulong timestamp_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong Timestamp {
+      get { return timestamp_; }
+      set {
+        timestamp_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "frame_number" field.</summary>
+    public const int FrameNumberFieldNumber = 2;
+    private int frameNumber_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int FrameNumber {
+      get { return frameNumber_; }
+      set {
+        frameNumber_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "offset" field.</summary>
+    public const int OffsetFieldNumber = 3;
+    private ulong offset_;
+    /// <summary>
+    /// Offset in the record file of the LZ4 frame starting with the keyframe
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong Offset {
+      get { return offset_; }
+      set {
+        offset_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as Keyframe);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(Keyframe other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Timestamp != other.Timestamp) return false;
+      if (FrameNumber != other.FrameNumber) return false;
+      if (Offset != other.Offset) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Timestamp != 0UL) hash ^= Timestamp.GetHashCode();
+      if (FrameNumber != 0) hash ^= FrameNumber.GetHashCode();
+      if (Offset != 0UL) hash ^= Offset.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Timestamp != 0UL) {
+        output.WriteRawTag(8);
+        output.WriteUInt64(Timestamp);
+      }
+      if (FrameNumber != 0) {
+        output.WriteRawTag(16);
+        output.WriteInt32(FrameNumber);
+      }
+      if (Offset != 0UL) {
+        output.WriteRawTag(24);
+        output.WriteUInt64(Offset);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Timestamp != 0UL) {
+        output.WriteRawTag(8);
+        output.WriteUInt64(Timestamp);
+      }
+      if (FrameNumber != 0) {
+        output.WriteRawTag(16);
+        output.WriteInt32(FrameNumber);
+      }
+      if (Offset != 0UL) {
+        output.WriteRawTag(24);
+        output.WriteUInt64(Offset);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Timestamp != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(Timestamp);
+      }
+      if (FrameNumber != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(FrameNumber);
+      }
+      if (Offset != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(Offset);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(Keyframe other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Timestamp != 0UL) {
+        Timestamp = other.Timestamp;
+      }
+      if (other.FrameNumber != 0) {
+        FrameNumber = other.FrameNumber;
+      }
+      if (other.Offset != 0UL) {
+        Offset = other.Offset;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            Timestamp = input.ReadUInt64();
+            break;
+          }
+          case 16: {
+            FrameNumber = input.ReadInt32();
+            break;
+          }
           case 24: {
-            NSamples = input.ReadUInt64();
+            Offset = input.ReadUInt64();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            Timestamp = input.ReadUInt64();
+            break;
+          }
+          case 16: {
+            FrameNumber = input.ReadInt32();
+            break;
+          }
+          case 24: {
+            Offset = input.ReadUInt64();
             break;
           }
         }

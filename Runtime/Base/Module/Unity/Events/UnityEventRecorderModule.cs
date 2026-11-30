@@ -197,6 +197,10 @@ namespace PLUME.Base.Module.Unity.Events
                     }
 
                     return;
+                case AudioSource source when methodName is nameof(AudioSource.Play) or nameof(AudioSource.Stop)
+                    or nameof(AudioSource.Pause) or nameof(AudioSource.UnPause):
+                    AudioSourceHooks.NotifyCommand(source, Enum.Parse<AudioSourceHooks.Command>(methodName));
+                    return;
                 case UnityEngine.SkinnedMeshRenderer skinnedMeshRenderer when methodName == "set_rootBone":
                     SkinnedMeshRendererHooks.NotifyRootBoneChanged(skinnedMeshRenderer, skinnedMeshRenderer.rootBone);
                     return;

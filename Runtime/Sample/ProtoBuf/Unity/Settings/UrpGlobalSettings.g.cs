@@ -26,15 +26,16 @@ namespace PLUME.Sample.Unity.Settings {
           string.Concat(
             "CjVwbHVtZS9zYW1wbGUvdW5pdHkvc2V0dGluZ3MvdXJwX2dsb2JhbF9zZXR0",
             "aW5ncy5wcm90bxIbcGx1bWUuc2FtcGxlLnVuaXR5LnNldHRpbmdzGiRwbHVt",
-            "ZS9zYW1wbGUvdW5pdHkvaWRlbnRpZmllcnMucHJvdG8ikQEKF1VSUEdsb2Jh",
-            "bFNldHRpbmdzVXBkYXRlEhIKBG5hbWUYASABKAlSBG5hbWUSTwoOc2V0dGlu",
-            "Z3NfYXNzZXQYAiABKAsyIy5wbHVtZS5zYW1wbGUudW5pdHkuQXNzZXRJZGVu",
-            "dGlmaWVySABSDXNldHRpbmdzQXNzZXSIAQFCEQoPX3NldHRpbmdzX2Fzc2V0",
-            "Qh6qAhtQTFVNRS5TYW1wbGUuVW5pdHkuU2V0dGluZ3NiBnByb3RvMw=="));
+            "ZS9zYW1wbGUvdW5pdHkvaWRlbnRpZmllcnMucHJvdG8inwEKF1VSUEdsb2Jh",
+            "bFNldHRpbmdzVXBkYXRlEhcKBG5hbWUYASABKAlIAFIEbmFtZYgBARJPCg5z",
+            "ZXR0aW5nc19hc3NldBgCIAEoCzIjLnBsdW1lLnNhbXBsZS51bml0eS5Bc3Nl",
+            "dElkZW50aWZpZXJIAVINc2V0dGluZ3NBc3NldIgBAUIHCgVfbmFtZUIRCg9f",
+            "c2V0dGluZ3NfYXNzZXRCHqoCG1BMVU1FLlNhbXBsZS5Vbml0eS5TZXR0aW5n",
+            "c2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.Settings.URPGlobalSettingsUpdate), global::PLUME.Sample.Unity.Settings.URPGlobalSettingsUpdate.Parser, new[]{ "Name", "SettingsAsset" }, new[]{ "SettingsAsset" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.Settings.URPGlobalSettingsUpdate), global::PLUME.Sample.Unity.Settings.URPGlobalSettingsUpdate.Parser, new[]{ "Name", "SettingsAsset" }, new[]{ "Name", "SettingsAsset" }, null, null, null)
           }));
     }
     #endregion
@@ -92,14 +93,28 @@ namespace PLUME.Sample.Unity.Settings {
 
     /// <summary>Field number for the "name" field.</summary>
     public const int NameFieldNumber = 1;
-    private string name_ = "";
+    private readonly static string NameDefaultValue = "";
+
+    private string name_;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Name {
-      get { return name_; }
+      get { return name_ ?? NameDefaultValue; }
       set {
         name_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
       }
+    }
+    /// <summary>Gets whether the "name" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasName {
+      get { return name_ != null; }
+    }
+    /// <summary>Clears the value of the "name" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearName() {
+      name_ = null;
     }
 
     /// <summary>Field number for the "settings_asset" field.</summary>
@@ -138,7 +153,7 @@ namespace PLUME.Sample.Unity.Settings {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override int GetHashCode() {
       int hash = 1;
-      if (Name.Length != 0) hash ^= Name.GetHashCode();
+      if (HasName) hash ^= Name.GetHashCode();
       if (settingsAsset_ != null) hash ^= SettingsAsset.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -158,7 +173,7 @@ namespace PLUME.Sample.Unity.Settings {
     #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       output.WriteRawMessage(this);
     #else
-      if (Name.Length != 0) {
+      if (HasName) {
         output.WriteRawTag(10);
         output.WriteString(Name);
       }
@@ -176,7 +191,7 @@ namespace PLUME.Sample.Unity.Settings {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-      if (Name.Length != 0) {
+      if (HasName) {
         output.WriteRawTag(10);
         output.WriteString(Name);
       }
@@ -194,7 +209,7 @@ namespace PLUME.Sample.Unity.Settings {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
       int size = 0;
-      if (Name.Length != 0) {
+      if (HasName) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Name);
       }
       if (settingsAsset_ != null) {
@@ -212,7 +227,7 @@ namespace PLUME.Sample.Unity.Settings {
       if (other == null) {
         return;
       }
-      if (other.Name.Length != 0) {
+      if (other.HasName) {
         Name = other.Name;
       }
       if (other.settingsAsset_ != null) {

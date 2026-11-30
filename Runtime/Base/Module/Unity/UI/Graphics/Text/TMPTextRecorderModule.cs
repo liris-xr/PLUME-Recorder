@@ -11,12 +11,13 @@ using static PLUME.Core.Utils.SampleUtils;
 namespace PLUME.Base.Module.Unity.UI.Graphics.Text
 {
     /// <summary>
-    /// Polled every frame: text set by scripts after creation (questionnaire labels, scores, timers...) is the common
-    /// case, and TMP exposes no hookable setter for it from user code.
+    /// Records the text of the UI and 3D TextMeshPro components, created by their own modules. Polled every frame:
+    /// text set by scripts after creation (questionnaire labels, scores, timers...) is the common case, and TMP exposes
+    /// no hookable setter for it from user code.
     /// </summary>
     [Preserve]
-    public class TMPTextRecorderModule : PolledComponentRecorderModule<TextMeshProUGUI, TMPTextRecorderModule.State,
-        TMPTextCreate, TMPTextDestroy, TMPTextUpdate, Empty>
+    public class TMPTextRecorderModule : PolledComponentRecorderModule<TMP_Text, TMPTextRecorderModule.State,
+        Empty, Empty, TMPTextUpdate, Empty>
     {
         public struct State
         {
@@ -40,13 +41,15 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.Text
             public Vector4 Margin;
         }
 
-        protected override TMPTextCreate CreateCreateSample(ComponentIdentifier id) => new() { Component = id };
+        protected override bool RecordLifecycle => false;
 
-        protected override TMPTextDestroy CreateDestroySample(ComponentIdentifier id) => new() { Component = id };
+        protected override Empty CreateCreateSample(ComponentIdentifier id) => new();
+
+        protected override Empty CreateDestroySample(ComponentIdentifier id) => new();
 
         protected override TMPTextUpdate CreateUpdateSample(ComponentIdentifier id) => new() { Component = id };
 
-        protected override State ReadState(TextMeshProUGUI text) => new()
+        protected override State ReadState(TMP_Text text) => new()
         {
             Text = text.text,
             Color = text.color,
@@ -109,6 +112,26 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.Text
             if (StateDiff.Take(full, ref r.Margin, c.Margin))
                 sample.Get().Margin = c.Margin.ToPayload();
         }
+    }
+
+    [Preserve]
+    public class TMPTextLifecycleRecorderModule :
+        ComponentLifecycleRecorderModule<TextMeshProUGUI, TMPTextCreate, TMPTextDestroy>
+    {
+        protected override TMPTextCreate CreateCreateSample(ComponentIdentifier id, TextMeshProUGUI component) =>
+            new() { Component = id };
+
+        protected override TMPTextDestroy CreateDestroySample(ComponentIdentifier id) => new() { Component = id };
+    }
+
+    [Preserve]
+    public class TextMeshProRecorderModule :
+        ComponentLifecycleRecorderModule<TextMeshPro, TextMeshProCreate, TextMeshProDestroy>
+    {
+        protected override TextMeshProCreate CreateCreateSample(ComponentIdentifier id, TextMeshPro component) =>
+            new() { Component = id };
+
+        protected override TextMeshProDestroy CreateDestroySample(ComponentIdentifier id) => new() { Component = id };
     }
 
     [Preserve]

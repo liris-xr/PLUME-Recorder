@@ -65,6 +65,9 @@ namespace PLUME.Sample.Unity {
   #endregion
 
   #region Messages
+  /// <summary>
+  /// A full snapshot of the lightmap settings, replacing the previous one.
+  /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class LightmapsUpdate : pb::IMessage<LightmapsUpdate>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE

@@ -30,7 +30,12 @@ namespace PLUME.Base.Module.Unity.UI.CanvasScaler
 
         // Last recorded runtime-mutable state per canvas, compared every frame. Enabling and disabling a canvas is a
         // common way to show and hide a whole UI.
-        private readonly Dictionary<CanvasSafeRef, CanvasState> _states = new();
+        private readonly RecordedObjectStates<CanvasState> _states;
+
+        public CanvasRecorderModule()
+        {
+            _states = CreateObjectStates<CanvasState>();
+        }
 
         protected override void OnObjectMarkedCreated(CanvasSafeRef objSafeRef, RecorderContext ctx)
         {
@@ -56,19 +61,8 @@ namespace PLUME.Base.Module.Unity.UI.CanvasScaler
             updateSample.NormalizedSortingGridSize = canvas.normalizedSortingGridSize;
             updateSample.Enabled = canvas.enabled;
             _createSamples[objSafeRef] = new CanvasCreate { Component = GetComponentIdentifierPayload(objSafeRef) };
-            _states[objSafeRef] = ReadCanvasState(canvas);
-        }
-
-        protected override void OnStopRecordingObject(CanvasSafeRef objSafeRef, RecorderContext ctx)
-        {
-            base.OnStopRecordingObject(objSafeRef, ctx);
-            _states.Remove(objSafeRef);
-        }
-
-        protected override void OnStopRecording(RecorderContext ctx)
-        {
-            base.OnStopRecording(ctx);
-            _states.Clear();
+            if (TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
+                _states.Set(index, ReadCanvasState(canvas));
         }
 
         protected override void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
@@ -79,7 +73,7 @@ namespace PLUME.Base.Module.Unity.UI.CanvasScaler
 
             // ReSharper disable once ForCanBeConvertedToForeach
             for (var i = 0; i < recorded.Count; i++)
-                PollCanvas(recorded[i]);
+                PollCanvas(recorded[i], i);
         }
 
         private static CanvasState ReadCanvasState(UnityEngine.Canvas canvas)
@@ -95,7 +89,7 @@ namespace PLUME.Base.Module.Unity.UI.CanvasScaler
             };
         }
 
-        private void PollCanvas(CanvasSafeRef objSafeRef)
+        private void PollCanvas(CanvasSafeRef objSafeRef, int index)
         {
             var canvas = objSafeRef.Component;
 
@@ -103,7 +97,7 @@ namespace PLUME.Base.Module.Unity.UI.CanvasScaler
                 return;
 
             var current = ReadCanvasState(canvas);
-            var has = _states.TryGetValue(objSafeRef, out var previous);
+            var has = _states.TryGet(index, out var previous);
 
             if (UIDiff.Changed(has, previous.Enabled, current.Enabled))
                 GetOrCreateUpdateSample(objSafeRef).Enabled = current.Enabled;
@@ -118,7 +112,7 @@ namespace PLUME.Base.Module.Unity.UI.CanvasScaler
             if (UIDiff.Changed(has, previous.WorldCamera, current.WorldCamera))
                 GetOrCreateUpdateSample(objSafeRef).WorldCamera = GetComponentIdentifierPayload(current.WorldCamera);
 
-            _states[objSafeRef] = current;
+            _states.Set(index, current);
         }
 
         protected override void OnObjectMarkedDestroyed(CanvasSafeRef objSafeRef, RecorderContext ctx)

@@ -28,7 +28,12 @@ namespace PLUME.Base.Module.Unity.UI.Graphics
 
         // Last recorded state per graphic, compared every frame so that changes made after creation (script-driven
         // colors, enabled toggles, animated properties...) are recorded too.
-        private readonly Dictionary<IComponentSafeRef<TG>, GraphicState> _graphicStates = new();
+        private readonly RecordedObjectStates<GraphicState> _graphicStates;
+
+        protected GraphicRecorderModule()
+        {
+            _graphicStates = CreateObjectStates<GraphicState>();
+        }
 
         /// <summary>Material identifying the graphic's look. Overridden where the <c>material</c> getter would
         /// instantiate a material (e.g. TextMeshPro).</summary>
@@ -37,20 +42,16 @@ namespace PLUME.Base.Module.Unity.UI.Graphics
         protected override void OnObjectMarkedCreated(IComponentSafeRef<TG> objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedCreated(objSafeRef, ctx);
-            _graphicStates.Remove(objSafeRef);
-            PollGraphic(objSafeRef);
-        }
+            if (!TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
+                return;
 
-        protected override void OnStopRecordingObject(IComponentSafeRef<TG> objSafeRef, RecorderContext ctx)
-        {
-            base.OnStopRecordingObject(objSafeRef, ctx);
-            _graphicStates.Remove(objSafeRef);
+            _graphicStates.Reset(index);
+            PollGraphic(objSafeRef, index);
         }
 
         protected override void OnStopRecording(RecorderContext ctx)
         {
             base.OnStopRecording(ctx);
-            _graphicStates.Clear();
             _updateSamples.Clear();
         }
 
@@ -62,7 +63,7 @@ namespace PLUME.Base.Module.Unity.UI.Graphics
 
             // ReSharper disable once ForCanBeConvertedToForeach
             for (var i = 0; i < recorded.Count; i++)
-                PollGraphic(recorded[i]);
+                PollGraphic(recorded[i], i);
         }
 
         protected IEnumerable<GraphicUpdate> GetGraphicUpdateSamples()
@@ -76,7 +77,7 @@ namespace PLUME.Base.Module.Unity.UI.Graphics
             _updateSamples.Clear();
         }
 
-        private void PollGraphic(IComponentSafeRef<TG> objSafeRef)
+        private void PollGraphic(IComponentSafeRef<TG> objSafeRef, int index)
         {
             var graphic = objSafeRef.Component;
 
@@ -93,7 +94,7 @@ namespace PLUME.Base.Module.Unity.UI.Graphics
                 RaycastPadding = graphic.raycastPadding
             };
 
-            var has = _graphicStates.TryGetValue(objSafeRef, out var previous);
+            var has = _graphicStates.TryGet(index, out var previous);
 
             if (UIDiff.Changed(has, previous.Enabled, current.Enabled))
                 GetOrCreateUpdateSample(objSafeRef).Enabled = current.Enabled;
@@ -106,7 +107,7 @@ namespace PLUME.Base.Module.Unity.UI.Graphics
             if (UIDiff.Changed(has, previous.RaycastPadding, current.RaycastPadding))
                 GetOrCreateUpdateSample(objSafeRef).RaycastPadding = current.RaycastPadding.ToPayload();
 
-            _graphicStates[objSafeRef] = current;
+            _graphicStates.Set(index, current);
         }
 
         private GraphicUpdate GetOrCreateUpdateSample(IComponentSafeRef<TG> objSafeRef)

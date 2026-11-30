@@ -35,10 +35,15 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
 
         // Last recorded positions per line. Allocated when the line is first polled and only reallocated when its
         // position count changes, so a line moving every frame with a fixed count allocates nothing.
-        private readonly Dictionary<LineRendererSafeRef, Vector3[]> _previousPositions = new();
+        private readonly RecordedObjectStates<Vector3[]> _previousPositions;
 
         // Scratch buffer receiving LineRenderer.GetPositions, grown to the largest position count seen.
         private NativeArray<Vector3> _scratch;
+
+        public LineRendererPositionsRecorderModule()
+        {
+            _previousPositions = CreateObjectStates<Vector3[]>();
+        }
 
         protected override void OnDestroy(RecorderContext ctx)
         {
@@ -53,19 +58,8 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
             base.OnObjectMarkedCreated(objSafeRef, ctx);
 
             // Force a full record in the creation frame, even if an instance id was reused.
-            _previousPositions.Remove(objSafeRef);
-        }
-
-        protected override void OnStopRecordingObject(LineRendererSafeRef objSafeRef, RecorderContext ctx)
-        {
-            base.OnStopRecordingObject(objSafeRef, ctx);
-            _previousPositions.Remove(objSafeRef);
-        }
-
-        protected override void OnStopRecording(RecorderContext ctx)
-        {
-            base.OnStopRecording(ctx);
-            _previousPositions.Clear();
+            if (TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
+                _previousPositions.Reset(index);
         }
 
         protected override LineRendererPositionsFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
@@ -91,7 +85,7 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
                 if (count > 0)
                     lineRenderer.GetPositions(_scratch);
 
-                var hasPrevious = _previousPositions.TryGetValue(objSafeRef, out var previous);
+                var hasPrevious = _previousPositions.TryGet(r, out var previous);
                 var changed = !hasPrevious || previous.Length != count;
 
                 // Compare against the last recorded positions without touching the baseline, so a slow drift still
@@ -119,7 +113,7 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
                 if (!hasPrevious || previous.Length != count)
                 {
                     previous = new Vector3[count];
-                    _previousPositions[objSafeRef] = previous;
+                    _previousPositions.Set(r, previous);
                 }
 
                 if (!positions.IsCreated)

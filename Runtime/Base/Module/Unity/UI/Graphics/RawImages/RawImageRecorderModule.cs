@@ -24,32 +24,28 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.RawImages
         private readonly List<RawImageCreate> _createSamples = new();
         private readonly List<RawImageDestroy> _destroySamples = new();
         private readonly Dictionary<RawImageSafeRef, RawImageUpdate> _updateSamples = new();
-        private readonly Dictionary<RawImageSafeRef, RawImageState> _states = new();
+        private readonly RecordedObjectStates<RawImageState> _states;
+
+        public RawImageRecorderModule()
+        {
+            _states = CreateObjectStates<RawImageState>();
+        }
 
         protected override void OnObjectMarkedCreated(RawImageSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedCreated(objSafeRef, ctx);
             _createSamples.Add(new RawImageCreate { Component = GetComponentIdentifierPayload(objSafeRef) });
-            _states.Remove(objSafeRef);
-            PollRawImage(objSafeRef);
+            if (!TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
+                return;
+
+            _states.Reset(index);
+            PollRawImage(objSafeRef, index);
         }
 
         protected override void OnObjectMarkedDestroyed(RawImageSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedDestroyed(objSafeRef, ctx);
             _destroySamples.Add(new RawImageDestroy { Component = GetComponentIdentifierPayload(objSafeRef) });
-        }
-
-        protected override void OnStopRecordingObject(RawImageSafeRef objSafeRef, RecorderContext ctx)
-        {
-            base.OnStopRecordingObject(objSafeRef, ctx);
-            _states.Remove(objSafeRef);
-        }
-
-        protected override void OnStopRecording(RecorderContext ctx)
-        {
-            base.OnStopRecording(ctx);
-            _states.Clear();
         }
 
         protected override void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
@@ -60,10 +56,10 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.RawImages
 
             // ReSharper disable once ForCanBeConvertedToForeach
             for (var i = 0; i < recorded.Count; i++)
-                PollRawImage(recorded[i]);
+                PollRawImage(recorded[i], i);
         }
 
-        private void PollRawImage(RawImageSafeRef objSafeRef)
+        private void PollRawImage(RawImageSafeRef objSafeRef, int index)
         {
             var rawImage = objSafeRef.Component;
 
@@ -71,7 +67,7 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.RawImages
                 return;
 
             var current = new RawImageState { Texture = rawImage.texture, UVRect = rawImage.uvRect };
-            var has = _states.TryGetValue(objSafeRef, out var previous);
+            var has = _states.TryGet(index, out var previous);
 
             // Render textures and runtime textures are not in the asset bundle; their identifier still tells which
             // texture was shown.
@@ -80,7 +76,7 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.RawImages
             if (UIDiff.Changed(has, previous.UVRect, current.UVRect))
                 GetOrCreateUpdateSample(objSafeRef).UvRect = current.UVRect.ToPayload();
 
-            _states[objSafeRef] = current;
+            _states.Set(index, current);
         }
 
         private RawImageUpdate GetOrCreateUpdateSample(RawImageSafeRef objSafeRef)

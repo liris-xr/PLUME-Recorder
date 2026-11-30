@@ -24,27 +24,23 @@ namespace PLUME.Base.Module.Unity.UI.CanvasRenderer
         }
 
         // Last recorded state per canvas renderer, compared every frame.
-        private readonly Dictionary<CanvasRendererSafeRef, CanvasRendererState> _states = new();
+        private readonly RecordedObjectStates<CanvasRendererState> _states;
+
+        public CanvasRendererRecorderModule()
+        {
+            _states = CreateObjectStates<CanvasRendererState>();
+        }
 
         protected override void OnObjectMarkedCreated(CanvasRendererSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedCreated(objSafeRef, ctx);
 
             _createSamples[objSafeRef] = new CanvasRendererCreate { Component = GetComponentIdentifierPayload(objSafeRef) };
-            _states.Remove(objSafeRef);
-            PollCanvasRenderer(objSafeRef);
-        }
+            if (!TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
+                return;
 
-        protected override void OnStopRecordingObject(CanvasRendererSafeRef objSafeRef, RecorderContext ctx)
-        {
-            base.OnStopRecordingObject(objSafeRef, ctx);
-            _states.Remove(objSafeRef);
-        }
-
-        protected override void OnStopRecording(RecorderContext ctx)
-        {
-            base.OnStopRecording(ctx);
-            _states.Clear();
+            _states.Reset(index);
+            PollCanvasRenderer(objSafeRef, index);
         }
 
         protected override void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
@@ -55,10 +51,10 @@ namespace PLUME.Base.Module.Unity.UI.CanvasRenderer
 
             // ReSharper disable once ForCanBeConvertedToForeach
             for (var i = 0; i < recorded.Count; i++)
-                PollCanvasRenderer(recorded[i]);
+                PollCanvasRenderer(recorded[i], i);
         }
 
-        private void PollCanvasRenderer(CanvasRendererSafeRef objSafeRef)
+        private void PollCanvasRenderer(CanvasRendererSafeRef objSafeRef, int index)
         {
             var canvasRenderer = objSafeRef.Component;
 
@@ -71,7 +67,7 @@ namespace PLUME.Base.Module.Unity.UI.CanvasRenderer
                 Color = canvasRenderer.GetColor()
             };
 
-            var has = _states.TryGetValue(objSafeRef, out var previous);
+            var has = _states.TryGet(index, out var previous);
 
             if (UIDiff.Changed(has, previous.CullTransparentMesh, current.CullTransparentMesh))
                 GetOrCreateUpdateSample(objSafeRef).CullTransparentMesh = current.CullTransparentMesh;
@@ -79,7 +75,7 @@ namespace PLUME.Base.Module.Unity.UI.CanvasRenderer
             if (UIDiff.Changed(has, previous.Color, current.Color))
                 GetOrCreateUpdateSample(objSafeRef).Color = current.Color.ToPayload();
 
-            _states[objSafeRef] = current;
+            _states.Set(index, current);
         }
 
         protected override void OnObjectMarkedDestroyed(CanvasRendererSafeRef objSafeRef, RecorderContext ctx)

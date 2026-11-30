@@ -18,7 +18,12 @@ namespace PLUME.Base.Module.Unity.Renderer
 
         // Last recorded enabled state per renderer, polled every frame: renderers toggled from package code (e.g. XR
         // Interaction Toolkit interactor lines shown and hidden every frame) never run the injected setter hook.
-        private readonly Dictionary<IComponentSafeRef<TR>, bool> _enabledStates = new();
+        private readonly RecordedObjectStates<bool> _enabledStates;
+
+        protected RendererRecorderModule()
+        {
+            _enabledStates = CreateObjectStates<bool>();
+        }
 
         protected override void OnCreate(RecorderContext ctx)
         {
@@ -35,7 +40,8 @@ namespace PLUME.Base.Module.Unity.Renderer
 
             var updateSample = GetOrCreateUpdateSample(objSafeRef);
             updateSample.Enabled = objSafeRef.Component.enabled;
-            _enabledStates[objSafeRef] = updateSample.Enabled;
+            if (TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
+                _enabledStates.Set(index, updateSample.Enabled);
             updateSample.Materials = new RendererUpdate.Types.Materials();
             updateSample.LocalBounds = objSafeRef.Component.localBounds.ToPayload();
             updateSample.LightmapIndex = objSafeRef.Component.lightmapIndex;
@@ -45,18 +51,6 @@ namespace PLUME.Base.Module.Unity.Renderer
 
             updateSample.Materials.Ids.AddRange(objSafeRef.Component.sharedMaterials.Select(m =>
                 GetAssetIdentifierPayload(ctx.SafeRefProvider.GetOrCreateAssetSafeRef(m))));
-        }
-
-        protected override void OnStopRecordingObject(IComponentSafeRef<TR> objSafeRef, RecorderContext ctx)
-        {
-            base.OnStopRecordingObject(objSafeRef, ctx);
-            _enabledStates.Remove(objSafeRef);
-        }
-
-        protected override void OnStopRecording(RecorderContext ctx)
-        {
-            base.OnStopRecording(ctx);
-            _enabledStates.Clear();
         }
 
         protected override void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
@@ -75,11 +69,11 @@ namespace PLUME.Base.Module.Unity.Renderer
 
                 var enabled = renderer.enabled;
 
-                if (_enabledStates.TryGetValue(objSafeRef, out var previous) && previous == enabled)
+                if (_enabledStates.TryGet(i, out var previous) && previous == enabled)
                     continue;
 
                 GetOrCreateUpdateSample(objSafeRef).Enabled = enabled;
-                _enabledStates[objSafeRef] = enabled;
+                _enabledStates.Set(i, enabled);
             }
         }
 
@@ -112,13 +106,13 @@ namespace PLUME.Base.Module.Unity.Renderer
 
             var objSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(typedRenderer);
 
-            if (!IsRecordingObject(objSafeRef))
+            if (!TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
                 return;
 
             var enabled = objSafeRef.Component.enabled;
             var updateSample = GetOrCreateUpdateSample(objSafeRef);
             updateSample.Enabled = enabled;
-            _enabledStates[objSafeRef] = enabled;
+            _enabledStates.Set(index, enabled);
         }
 
         /// <summary>

@@ -32,32 +32,28 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.Image
         private readonly Dictionary<ImageSafeRef, ImageUpdate> _updateSamples = new();
 
         // Last recorded state per image, compared every frame (sprite swaps, fill animations, runtime styling...).
-        private readonly Dictionary<ImageSafeRef, ImageState> _states = new();
+        private readonly RecordedObjectStates<ImageState> _states;
+
+        public ImageRecorderModule()
+        {
+            _states = CreateObjectStates<ImageState>();
+        }
 
         protected override void OnObjectMarkedCreated(ImageSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedCreated(objSafeRef, ctx);
             _createSamples[objSafeRef] = new ImageCreate { Component = GetComponentIdentifierPayload(objSafeRef) };
-            _states.Remove(objSafeRef);
-            PollImage(objSafeRef);
+            if (!TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
+                return;
+
+            _states.Reset(index);
+            PollImage(objSafeRef, index);
         }
 
         protected override void OnObjectMarkedDestroyed(ImageSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedDestroyed(objSafeRef, ctx);
             _destroySamples[objSafeRef] = new ImageDestroy { Component = GetComponentIdentifierPayload(objSafeRef) };
-        }
-
-        protected override void OnStopRecordingObject(ImageSafeRef objSafeRef, RecorderContext ctx)
-        {
-            base.OnStopRecordingObject(objSafeRef, ctx);
-            _states.Remove(objSafeRef);
-        }
-
-        protected override void OnStopRecording(RecorderContext ctx)
-        {
-            base.OnStopRecording(ctx);
-            _states.Clear();
         }
 
         protected override void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
@@ -68,10 +64,10 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.Image
 
             // ReSharper disable once ForCanBeConvertedToForeach
             for (var i = 0; i < recorded.Count; i++)
-                PollImage(recorded[i]);
+                PollImage(recorded[i], i);
         }
 
-        private void PollImage(ImageSafeRef objSafeRef)
+        private void PollImage(ImageSafeRef objSafeRef, int index)
         {
             var image = objSafeRef.Component;
 
@@ -92,7 +88,7 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.Image
                 PixelsPerUnitMultiplier = image.pixelsPerUnitMultiplier
             };
 
-            var has = _states.TryGetValue(objSafeRef, out var previous);
+            var has = _states.TryGet(index, out var previous);
 
             if (UIDiff.Changed(has, previous.Sprite, current.Sprite))
                 GetOrCreateUpdateSample(objSafeRef).Sprite = GetAssetIdentifierPayload(current.Sprite);
@@ -115,7 +111,7 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.Image
             if (UIDiff.Changed(has, previous.PixelsPerUnitMultiplier, current.PixelsPerUnitMultiplier))
                 GetOrCreateUpdateSample(objSafeRef).PixelsPerUnitMultiplier = current.PixelsPerUnitMultiplier;
 
-            _states[objSafeRef] = current;
+            _states.Set(index, current);
         }
 
         private ImageUpdate GetOrCreateUpdateSample(ImageSafeRef objSafeRef)

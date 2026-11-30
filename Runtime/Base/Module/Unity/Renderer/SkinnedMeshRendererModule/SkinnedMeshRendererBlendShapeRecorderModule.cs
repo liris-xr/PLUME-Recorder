@@ -32,7 +32,12 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
         // Last recorded weights per recorded renderer. Each buffer is allocated once when the renderer starts
         // being recorded (or reallocated when its blend shape count changes) and reused every frame, so no managed
         // allocation happens in steady state.
-        private readonly Dictionary<SkinnedMeshRendererSafeRef, float[]> _previousWeights = new();
+        private readonly RecordedObjectStates<float[]> _previousWeights;
+
+        public SkinnedMeshRendererBlendShapeRecorderModule()
+        {
+            _previousWeights = CreateObjectStates<float[]>();
+        }
 
         private float _weightThreshold;
 
@@ -41,18 +46,6 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
             base.OnCreate(ctx);
             var settings = ctx.SettingsProvider.GetOrCreate<SkinnedMeshRendererBlendShapeRecorderModuleSettings>();
             _weightThreshold = settings.WeightThreshold;
-        }
-
-        protected override void OnStopRecordingObject(SkinnedMeshRendererSafeRef objSafeRef, RecorderContext ctx)
-        {
-            base.OnStopRecordingObject(objSafeRef, ctx);
-            _previousWeights.Remove(objSafeRef);
-        }
-
-        protected override void OnStopRecording(RecorderContext ctx)
-        {
-            base.OnStopRecording(ctx);
-            _previousWeights.Clear();
         }
 
         protected override SkinnedMeshRendererBlendShapeFrameData CollectFrameData(FrameInfo frameInfo,
@@ -87,13 +80,13 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
 
                 // Fetch/allocate this renderer's previous-weights buffer. A missing buffer means the renderer is
                 // newly recorded; a size mismatch means its mesh was swapped. Either way, force an update.
-                var hasPrevious = _previousWeights.TryGetValue(objSafeRef, out var previous);
+                var hasPrevious = _previousWeights.TryGet(r, out var previous);
                 var changed = !hasPrevious || previous.Length != count;
 
                 if (changed)
                 {
                     previous = new float[count];
-                    _previousWeights[objSafeRef] = previous;
+                    _previousWeights.Set(r, previous);
                 }
 
                 // Compare against the last recorded weights without touching the baseline, so a weight drifting

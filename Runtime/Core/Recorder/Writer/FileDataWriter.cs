@@ -23,6 +23,9 @@ namespace PLUME.Core.Recorder.Writer
         // LZ4 frame of the current segment.
         private Stream _stream;
         private readonly Stream _metaStream;
+
+        // Written again at the start of each segment: metadata and definitions needed to read from any keyframe.
+        private readonly MemoryStream _timelessData = new();
         private readonly CodedOutputStream _metaCodedOutputStream;
         
         private readonly Sample.RecordMetadata _metadata;
@@ -69,6 +72,7 @@ namespace PLUME.Core.Recorder.Writer
         {
             if (dataChunks.IsEmpty()) return;
             _stream.Write(dataChunks.GetDataSpan());
+            _timelessData.Write(dataChunks.GetDataSpan());
             UpdateMetaFileEverySecond();
         }
 
@@ -117,6 +121,7 @@ namespace PLUME.Core.Recorder.Writer
                 _stream.Dispose();
                 offset = (ulong)_file.Position;
                 _stream = LZ4Stream.Encode(_file, CompressionLevel, leaveOpen: true);
+                _stream.Write(_timelessData.GetBuffer(), 0, (int)_timelessData.Length);
             }
 
             _metrics.Keyframes.Add(new Sample.Keyframe

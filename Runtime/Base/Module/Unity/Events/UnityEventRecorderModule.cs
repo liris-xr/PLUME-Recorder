@@ -25,7 +25,7 @@ namespace PLUME.Base.Module.Unity.Events
     /// to each event raises, once the event has fired, the hook notification of every hooked method it called.
     /// </summary>
     [Preserve]
-    public class UnityEventRecorderModule : ComponentRecorderModule<MonoBehaviour, UnityEventRecorderModule.NoFrameData>
+    public class UnityEventRecorderModule : ComponentRecorderModule<MonoBehaviour, NoFrameData>
     {
         private const BindingFlags EventFieldFlags =
             BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
@@ -36,10 +36,10 @@ namespace PLUME.Base.Module.Unity.Events
         private static readonly Dictionary<Type, EventField[]> EventFieldsByType = new();
         private static readonly Dictionary<Type, Subscriber> SubscribersByEventType = new();
 
-        private readonly Dictionary<IComponentSafeRef<MonoBehaviour>, List<Action>> _unsubscribers = new();
+        private readonly Dictionary<IComponentSafeRef<MonoBehaviour>, List<UnityEventBase>> _subscribedEvents = new();
 
-        // The component of each subscribed event, to subscribe again after the application removed every listener.
-        private readonly Dictionary<UnityEventBase, IComponentSafeRef<MonoBehaviour>> _owners = new();
+        // Replaced when subscribed again, after the application removed every listener.
+        private readonly Dictionary<UnityEventBase, Action> _unsubscribers = new();
 
         protected override void OnCreate(RecorderContext ctx)
         {
@@ -53,7 +53,7 @@ namespace PLUME.Base.Module.Unity.Events
             base.OnStartRecordingObject(objSafeRef, ctx);
 
             var component = objSafeRef.Component;
-            List<Action> unsubscribers = null;
+            List<UnityEventBase> subscribedEvents = null;
 
             foreach (var eventField in GetEventFields(component.GetType()))
             {
@@ -72,8 +72,9 @@ namespace PLUME.Base.Module.Unity.Events
                         if (subscriber == null)
                             continue;
 
-                        unsubscribers ??= new List<Action>();
-                        unsubscribers.Add(Subscribe(subscriber, unityEvent, objSafeRef, ctx));
+                        subscribedEvents ??= new List<UnityEventBase>();
+                        subscribedEvents.Add(unityEvent);
+                        Subscribe(subscriber, unityEvent, ctx);
                     }
                 }
                 catch (Exception e)
@@ -84,28 +85,17 @@ namespace PLUME.Base.Module.Unity.Events
                 }
             }
 
-            if (unsubscribers != null)
-                _unsubscribers[objSafeRef] = unsubscribers;
+            if (subscribedEvents != null)
+                _subscribedEvents[objSafeRef] = subscribedEvents;
         }
 
-        private Action Subscribe(Subscriber subscriber, UnityEventBase unityEvent,
-            IComponentSafeRef<MonoBehaviour> owner, RecorderContext ctx)
-        {
-            var unsubscribe = subscriber(unityEvent, () => OnEventInvoked(unityEvent, ctx));
-            _owners[unityEvent] = owner;
-            return () =>
-            {
-                unsubscribe();
-                _owners.Remove(unityEvent);
-            };
-        }
+        private void Subscribe(Subscriber subscriber, UnityEventBase unityEvent, RecorderContext ctx) =>
+            _unsubscribers[unityEvent] = subscriber(unityEvent, () => OnEventInvoked(unityEvent, ctx));
 
         private void OnAllListenersRemoved(UnityEventBase unityEvent, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this) || !_owners.TryGetValue(unityEvent, out var owner))
-                return;
-
-            _unsubscribers[owner].Add(Subscribe(GetSubscriber(unityEvent.GetType()), unityEvent, owner, ctx));
+            if (ctx.IsRecordingWith(this) && _unsubscribers.ContainsKey(unityEvent))
+                Subscribe(GetSubscriber(unityEvent.GetType()), unityEvent, ctx);
         }
 
         protected override void OnStopRecordingObject(IComponentSafeRef<MonoBehaviour> objSafeRef,
@@ -113,22 +103,25 @@ namespace PLUME.Base.Module.Unity.Events
         {
             base.OnStopRecordingObject(objSafeRef, ctx);
 
-            if (!_unsubscribers.Remove(objSafeRef, out var unsubscribers))
+            if (!_subscribedEvents.Remove(objSafeRef, out var subscribedEvents))
                 return;
 
-            foreach (var unsubscribe in unsubscribers)
-                unsubscribe();
+            foreach (var unityEvent in subscribedEvents)
+            {
+                if (_unsubscribers.Remove(unityEvent, out var unsubscribe))
+                    unsubscribe();
+            }
         }
 
         protected override void OnStopRecording(RecorderContext ctx)
         {
             base.OnStopRecording(ctx);
 
-            foreach (var unsubscribers in _unsubscribers.Values)
-                foreach (var unsubscribe in unsubscribers)
-                    unsubscribe();
+            foreach (var unsubscribe in _unsubscribers.Values)
+                unsubscribe();
 
             _unsubscribers.Clear();
+            _subscribedEvents.Clear();
         }
 
         protected override NoFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
@@ -421,20 +414,6 @@ namespace PLUME.Base.Module.Unity.Events
             UnityAction<T0, T1, T2, T3> listener = (_, _, _, _) => onInvoked();
             e.AddListener(listener);
             return () => e.RemoveListener(listener);
-        }
-
-        /// <summary>
-        /// This module records through the hooks' notifications: it has no frame data of its own.
-        /// </summary>
-        public sealed class NoFrameData : IFrameData
-        {
-            public void Serialize(FrameDataWriter frameDataWriter)
-            {
-            }
-
-            public void Dispose()
-            {
-            }
         }
     }
 }

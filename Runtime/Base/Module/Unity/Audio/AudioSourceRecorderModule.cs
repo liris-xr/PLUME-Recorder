@@ -1,3 +1,4 @@
+using System;
 using PLUME.Base.Hooks;
 using PLUME.Base.Module.Unity.Common;
 using PLUME.Core.Recorder;
@@ -33,7 +34,12 @@ namespace PLUME.Base.Module.Unity.Audio
             public float MinDistance;
             public float MaxDistance;
 
-            // Compared by value: their getters return copies.
+            public AudioSource Source;
+            public float SpatialBlendValue;
+            public float ReverbZoneMixValue;
+            public float SpreadValue;
+
+            // Last recorded, compared by value: their getters allocate copies.
             public AnimationCurve SpatialBlend;
             public AnimationCurve ReverbZoneMix;
             public AnimationCurve Spread;
@@ -117,10 +123,10 @@ namespace PLUME.Base.Module.Unity.Audio
             RolloffMode = source.rolloffMode,
             MinDistance = source.minDistance,
             MaxDistance = source.maxDistance,
-            SpatialBlend = source.GetCustomCurve(AudioSourceCurveType.SpatialBlend),
-            ReverbZoneMix = source.GetCustomCurve(AudioSourceCurveType.ReverbZoneMix),
-            Spread = source.GetCustomCurve(AudioSourceCurveType.Spread),
-            VolumeRolloff = source.GetCustomCurve(AudioSourceCurveType.CustomRolloff)
+            Source = source,
+            SpatialBlendValue = source.spatialBlend,
+            ReverbZoneMixValue = source.reverbZoneMix,
+            SpreadValue = source.spread
         };
 
         protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
@@ -158,14 +164,32 @@ namespace PLUME.Base.Module.Unity.Audio
             if (StateDiff.Take(full, ref r.MaxDistance, c.MaxDistance))
                 sample.Get().MaxDistance = c.MaxDistance;
 
-            if (full || !c.SpatialBlend.Equals(r.SpatialBlend))
-                sample.Get().SpatialBlend = (r.SpatialBlend = c.SpatialBlend).ToPayload();
-            if (full || !c.ReverbZoneMix.Equals(r.ReverbZoneMix))
-                sample.Get().ReverbZoneMix = (r.ReverbZoneMix = c.ReverbZoneMix).ToPayload();
-            if (full || !c.Spread.Equals(r.Spread))
-                sample.Get().Spread = (r.Spread = c.Spread).ToPayload();
-            if (full || !c.VolumeRolloff.Equals(r.VolumeRolloff))
-                sample.Get().VolumeRolloff = (r.VolumeRolloff = c.VolumeRolloff).ToPayload();
+            // The curves are read when set (notified) or when their value changed (e.g. animated): their getters
+            // allocate.
+            var curvesChanged = StateDiff.Take(full, ref r.SpatialBlendValue, c.SpatialBlendValue) |
+                                StateDiff.Take(full, ref r.ReverbZoneMixValue, c.ReverbZoneMixValue) |
+                                StateDiff.Take(full, ref r.SpreadValue, c.SpreadValue);
+            if (!full && !curvesChanged && !IsNotified)
+                return;
+
+            WriteCurve(full, ref r.SpatialBlend, c.Source.GetCustomCurve(AudioSourceCurveType.SpatialBlend),
+                curve => sample.Get().SpatialBlend = curve);
+            WriteCurve(full, ref r.ReverbZoneMix, c.Source.GetCustomCurve(AudioSourceCurveType.ReverbZoneMix),
+                curve => sample.Get().ReverbZoneMix = curve);
+            WriteCurve(full, ref r.Spread, c.Source.GetCustomCurve(AudioSourceCurveType.Spread),
+                curve => sample.Get().Spread = curve);
+            WriteCurve(full, ref r.VolumeRolloff, c.Source.GetCustomCurve(AudioSourceCurveType.CustomRolloff),
+                curve => sample.Get().VolumeRolloff = curve);
+        }
+
+        private static void WriteCurve(bool full, ref AnimationCurve recorded, AnimationCurve current,
+            Action<Sample.Common.AnimationCurve> write)
+        {
+            if (!full && current.Equals(recorded))
+                return;
+
+            recorded = current;
+            write(current.ToPayload());
         }
     }
 }

@@ -1,6 +1,6 @@
 using PLUME.Base.Hooks;
 using PLUME.Core.Recorder;
-using PLUME.Core.Recorder.Module;
+using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.Unity.Settings;
 using UnityEngine;
 using UnityEngine.Scripting;
@@ -8,9 +8,9 @@ using static PLUME.Core.Utils.SampleUtils;
 
 namespace PLUME.Base.Module.Unity
 {
-    /// <summary>Records the quality level, at the start and when the application changes it.</summary>
+    /// <summary>Records the quality level, at the start, at keyframes and when the application changes it.</summary>
     [Preserve]
-    public class QualitySettingsRecorderModule : RecorderModule
+    public class QualitySettingsRecorderModule : FrameDataRecorderModule<NoFrameData>
     {
         private int _recordedLevel;
 
@@ -30,6 +30,15 @@ namespace PLUME.Base.Module.Unity
             _recordedLevel = -1;
             RecordLevel(ctx);
         }
+
+        protected override void OnKeyframe(RecorderContext ctx)
+        {
+            base.OnKeyframe(ctx);
+            _recordedLevel = -1;
+            RecordLevel(ctx);
+        }
+
+        protected override NoFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx) => null;
 
         // Every quality setting notifies its changes: only the level is recorded.
         private void RecordLevel(RecorderContext ctx)

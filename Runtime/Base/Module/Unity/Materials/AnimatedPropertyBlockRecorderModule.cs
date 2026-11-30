@@ -8,8 +8,8 @@ namespace PLUME.Base.Module.Unity.Materials
 {
     /// <summary>
     /// Records the property block of the renderers an animator animates: animated material properties are written to
-    /// the block without any hook. The block is read while the animator animates, and recorded when it differs from
-    /// the last recorded one. Blocks set by scripts are recorded by <see cref="MaterialRecorderModule"/>.
+    /// the block without any hook. The block is hashed while the animator animates, and recorded when its hash
+    /// differs from the last recorded one. Blocks set by scripts are recorded by <see cref="MaterialRecorderModule"/>.
     /// </summary>
     [Preserve]
     public class AnimatedPropertyBlockRecorderModule : PolledComponentRecorderModule<UnityEngine.Renderer,
@@ -17,8 +17,8 @@ namespace PLUME.Base.Module.Unity.Materials
     {
         public struct State
         {
-            // Null when not read.
-            public RendererPropertyBlockUpdate Block;
+            public UnityEngine.Renderer Renderer;
+            public int Hash;
         }
 
         private readonly PropertyBlockReader _propertyBlocks = new();
@@ -41,17 +41,14 @@ namespace PLUME.Base.Module.Unity.Materials
             _propertyBlocks.Clear();
         }
 
-        // Only animated renderers are read: a block set by a script is recorded when set.
         protected override State ReadState(UnityEngine.Renderer renderer) =>
-            new() { Block = IsAnimated ? _propertyBlocks.Read(renderer, -1, null) : null };
+            new() { Renderer = renderer, Hash = _propertyBlocks.ReadHash(renderer) };
 
+        // Fully, e.g. at a keyframe, an empty block is not recorded.
         protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (c.Block == null || c.Block.Equals(r.Block) || r.Block == null && c.Block.Properties.Count == 0)
-                return;
-
-            r.Block = c.Block;
-            sample.Get().MergeFrom(c.Block);
+            if (StateDiff.Take(full, ref r.Hash, c.Hash) && !(full && c.Hash == 0))
+                sample.Get().MergeFrom(_propertyBlocks.Read(c.Renderer, -1, null));
         }
     }
 }

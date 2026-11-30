@@ -97,6 +97,10 @@ namespace PLUME.Base.Module.Unity.Audio
 
         private void AttachRecorderScript(AudioListener listener, RecorderContext ctx)
         {
+            // A listener added again to its game object keeps the script.
+            if (listener.TryGetComponent<AudioListenerRecorderScript>(out _))
+                return;
+
             var recorderScript = listener.gameObject.AddComponent<AudioListenerRecorderScript>();
             recorderScript.Context = ctx;
             recorderScript.OnNewAudioSamples += OnNewAudioSamples;

@@ -55,6 +55,47 @@ namespace PLUME.Base.Module.Unity.Materials
             return sample;
         }
 
+        /// <summary>
+        /// A hash of the block applying to every material, 0 when empty, allocation-free: tells whether the block
+        /// changed without reading it.
+        /// </summary>
+        public int ReadHash(UnityEngine.Renderer renderer)
+        {
+            renderer.GetPropertyBlock(_block);
+            if (_block.isEmpty)
+                return 0;
+
+            renderer.GetSharedMaterials(_materials);
+            var hash = 17;
+            foreach (var material in _materials)
+            {
+                if (material == null)
+                    continue;
+
+                var layout = GetShaderLayout(material.shader);
+                for (var i = 0; i < layout.NameIds.Length; i++)
+                    hash = hash * 31 + HashBlockProperty(layout, i);
+            }
+
+            return hash;
+        }
+
+        private int HashBlockProperty(ShaderLayout layout, int i)
+        {
+            var nameId = layout.NameIds[i];
+            return layout.Types[i] switch
+            {
+                ShaderPropertyType.Color when _block.HasColor(nameId) => _block.GetColor(nameId).GetHashCode(),
+                ShaderPropertyType.Vector when _block.HasVector(nameId) => _block.GetVector(nameId).GetHashCode(),
+                ShaderPropertyType.Float or ShaderPropertyType.Range when _block.HasFloat(nameId) =>
+                    _block.GetFloat(nameId).GetHashCode(),
+                ShaderPropertyType.Int when _block.HasInt(nameId) => _block.GetInt(nameId),
+                ShaderPropertyType.Texture when _block.HasTexture(nameId) =>
+                    _block.GetTexture(nameId) is { } texture ? texture.GetInstanceID() : 1,
+                _ => 0
+            };
+        }
+
         // Shaders can be unloaded between recordings.
         public void Clear() => _shaderLayouts.Clear();
 

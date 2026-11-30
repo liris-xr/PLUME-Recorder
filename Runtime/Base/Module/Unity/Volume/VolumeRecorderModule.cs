@@ -1,97 +1,70 @@
 #if CORE_RP_ENABLED
-using System.Collections.Generic;
 using System.Linq;
-using PLUME.Core.Recorder;
-using PLUME.Core.Recorder.Module.Frame;
+using PLUME.Base.Module.Unity.Common;
+using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.URP;
+using UnityEngine.Rendering;
 using UnityEngine.Scripting;
 using static PLUME.Core.Utils.SampleUtils;
-using VolumeSafeRef = PLUME.Core.Object.SafeRef.IComponentSafeRef<UnityEngine.Rendering.Volume>;
 
 namespace PLUME.Base.Module.Unity.Volume
 {
     [Preserve]
-    public class VolumeRecorderModule : ComponentRecorderModule<UnityEngine.Rendering.Volume, VolumeFrameData>
+    public class VolumeRecorderModule : PolledComponentRecorderModule<UnityEngine.Rendering.Volume,
+        VolumeRecorderModule.State, VolumeCreate, VolumeDestroy, VolumeUpdate, VolumeUpdateEnabled>
     {
-        private readonly Dictionary<VolumeSafeRef, VolumeCreate> _createSamples = new();
-        private readonly Dictionary<VolumeSafeRef, VolumeDestroy> _destroySamples = new();
-        private readonly Dictionary<VolumeSafeRef, VolumeUpdate> _updateSamples = new();
-        private readonly Dictionary<VolumeSafeRef, VolumeUpdateEnabled> _updateEnabledSamples = new();
-
-        protected override void OnCreate(RecorderContext ctx)
+        public struct State
         {
-            base.OnCreate(ctx);
-            // TODO: add hooks
+            public UnityEngine.Rendering.Volume Volume;
+            public bool Enabled;
+            public bool IsGlobal;
+            public float BlendDistance;
+            public float Weight;
+            public float Priority;
+            public VolumeProfile SharedProfile;
         }
 
-        protected override void OnObjectMarkedCreated(VolumeSafeRef objSafeRef, RecorderContext ctx)
+        protected override bool PollOnlyChanged => true;
+
+        protected override VolumeCreate CreateCreateSample(ComponentIdentifier id) => new() { Component = id };
+
+        protected override VolumeDestroy CreateDestroySample(ComponentIdentifier id) => new() { Component = id };
+
+        protected override VolumeUpdate CreateUpdateSample(ComponentIdentifier id) => new() { Component = id };
+
+        protected override State ReadState(UnityEngine.Rendering.Volume volume) => new()
         {
-            base.OnObjectMarkedCreated(objSafeRef, ctx);
+            Volume = volume,
+            Enabled = volume.enabled,
+            IsGlobal = volume.isGlobal,
+            BlendDistance = volume.blendDistance,
+            Weight = volume.weight,
+            Priority = volume.priority,
+            SharedProfile = volume.sharedProfile
+        };
 
-            var volume = objSafeRef.Component;
-            var sharedProfile = ctx.SafeRefProvider.GetOrCreateAssetSafeRef(volume.sharedProfile);
-
-            var colliders = new VolumeUpdate.Types.Colliders();
-            colliders.Ids.AddRange(volume.colliders.Select(GetComponentIdentifierPayload));
-
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
-            updateSample.IsGlobal = volume.isGlobal;
-            updateSample.Colliders = colliders;
-            updateSample.BlendDistance = volume.blendDistance;
-            updateSample.Weight = volume.weight;
-            updateSample.Priority = volume.priority;
-            updateSample.SharedProfile = GetAssetIdentifierPayload(sharedProfile);
-
-            var updateEnabledSample = GetOrCreateUpdateEnabledSample(objSafeRef);
-            updateEnabledSample.Enabled = volume.enabled;
-
-            _createSamples[objSafeRef] = new VolumeCreate
+        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        {
+            if (!has)
             {
-                Component = GetComponentIdentifierPayload(objSafeRef)
-            };
-        }
+                sample.Get().Colliders = new VolumeUpdate.Types.Colliders();
+                sample.Get().Colliders.Ids.AddRange(c.Volume.colliders.Select(GetComponentIdentifierPayload));
+            }
 
-        protected override void OnObjectMarkedDestroyed(VolumeSafeRef objSafeRef, RecorderContext ctx)
-        {
-            base.OnObjectMarkedDestroyed(objSafeRef, ctx);
-            _destroySamples[objSafeRef] = new VolumeDestroy { Component = GetComponentIdentifierPayload(objSafeRef) };
-        }
+            if (StateDiff.Changed(has, p.IsGlobal, c.IsGlobal))
+                sample.Get().IsGlobal = c.IsGlobal;
+            if (StateDiff.Changed(has, p.BlendDistance, c.BlendDistance))
+                sample.Get().BlendDistance = c.BlendDistance;
+            if (StateDiff.Changed(has, p.Weight, c.Weight))
+                sample.Get().Weight = c.Weight;
+            if (StateDiff.Changed(has, p.Priority, c.Priority))
+                sample.Get().Priority = c.Priority;
+            if (StateDiff.Changed(has, p.SharedProfile, c.SharedProfile))
+                sample.Get().SharedProfile = GetAssetIdentifierPayload(c.SharedProfile);
 
-        private VolumeUpdate GetOrCreateUpdateSample(VolumeSafeRef objSafeRef)
-        {
-            if (_updateSamples.TryGetValue(objSafeRef, out var sample))
-                return sample;
-            sample = new VolumeUpdate { Component = GetComponentIdentifierPayload(objSafeRef) };
-            _updateSamples[objSafeRef] = sample;
-            return sample;
-        }
-
-        private VolumeUpdateEnabled GetOrCreateUpdateEnabledSample(VolumeSafeRef objSafeRef)
-        {
-            if (_updateEnabledSamples.TryGetValue(objSafeRef, out var sample))
-                return sample;
-            sample = new VolumeUpdateEnabled { Component = GetComponentIdentifierPayload(objSafeRef) };
-            _updateEnabledSamples[objSafeRef] = sample;
-            return sample;
-        }
-
-        protected override VolumeFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
-        {
-            var frameData = VolumeFrameData.Pool.Get();
-            frameData.AddCreateSamples(_createSamples.Values);
-            frameData.AddDestroySamples(_destroySamples.Values);
-            frameData.AddUpdateSamples(_updateSamples.Values);
-            frameData.AddUpdateEnabledSamples(_updateEnabledSamples.Values);
-            return frameData;
-        }
-
-        protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
-        {
-            base.AfterCollectFrameData(frameInfo, ctx);
-            _createSamples.Clear();
-            _destroySamples.Clear();
-            _updateSamples.Clear();
-            _updateEnabledSamples.Clear();
+            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
+                AddEventSample(new VolumeUpdateEnabled
+                    { Component = GetComponentIdentifierPayload(c.Volume), Enabled = c.Enabled });
         }
     }
 }

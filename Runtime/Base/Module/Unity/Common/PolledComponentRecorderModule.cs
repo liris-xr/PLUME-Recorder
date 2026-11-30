@@ -70,6 +70,12 @@ namespace PLUME.Base.Module.Unity.Common
         protected abstract TState ReadState(TC component);
 
         /// <summary>
+        /// Whether a component polled only when notified changed without notification, e.g. a camera's output size
+        /// with the window. Called every frame: must be cheap.
+        /// </summary>
+        protected virtual bool ChangedWithoutNotification(TC component, in TState previous) => false;
+
+        /// <summary>
         /// Writes into <c>sample.Get()</c> every property of <paramref name="current"/> that differs from
         /// <paramref name="previous"/>, or every property when <paramref name="hasPrevious"/> is false. The update
         /// sample is only allocated on the first <c>Get()</c>, so an unchanged component allocates nothing.
@@ -195,7 +201,7 @@ namespace PLUME.Base.Module.Unity.Common
 
             for (var i = 0; i < recorded.Count; i++)
             {
-                if (PollOnlyChanged && !_animated[i] && !_changed[i])
+                if (PollOnlyChanged && !_animated[i] && !_changed[i] && !HasUnnotifiedChange(recorded[i], i))
                     continue;
 
                 _changed[i] = false;
@@ -218,6 +224,10 @@ namespace PLUME.Base.Module.Unity.Common
             _updateSamples.Clear();
             _eventSamples.Clear();
         }
+
+        private bool HasUnnotifiedChange(IComponentSafeRef<TC> objSafeRef, int index) =>
+            objSafeRef.Component != null && _lastStates.TryGet(index, out var previous) &&
+            ChangedWithoutNotification(objSafeRef.Component, previous);
 
         private void PollComponent(IComponentSafeRef<TC> objSafeRef, int index)
         {

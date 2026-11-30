@@ -20,10 +20,14 @@ namespace PLUME.Core.Recorder.Writer
         private IDataWriter[] _outputs;
         // Held around every write batch, flush and close: outputs are not thread-safe and flush runs on the main thread.
         private readonly object _outputsLock = new();
+        // Held around each removal and write of a batch, so that batches are written in the order they are removed.
+        private readonly object _dispatchLock = new();
         private NetworkStream _networkStream;
+        private Record _record;
 
         internal void Start(Record record)
         {
+            _record = record;
             var fileDataWriter = new FileDataWriter(record);
             _outputs = new IDataWriter[] { fileDataWriter };
             
@@ -84,13 +88,16 @@ namespace PLUME.Core.Recorder.Writer
         private void DispatchData(Record record, DataChunks timeless, DataChunksTimestamped timestamped,
             ulong? maxTimestamp)
         {
-            record.RemoveSamplesToWrite(timeless, timestamped, maxTimestamp);
+            lock (_dispatchLock)
+            {
+                record.RemoveSamplesToWrite(timeless, timestamped, maxTimestamp);
 
-            if (!timeless.IsEmpty())
-                DispatchTimelessDataChunks(timeless);
+                if (!timeless.IsEmpty())
+                    DispatchTimelessDataChunks(timeless);
 
-            if (!timestamped.IsEmpty())
-                DispatchTimestampedDataChunks(timestamped);
+                if (!timestamped.IsEmpty())
+                    DispatchTimestampedDataChunks(timestamped);
+            }
         }
 
         private void DispatchTimelessDataChunks(DataChunks dataChunks)
@@ -173,7 +180,12 @@ namespace PLUME.Core.Recorder.Writer
 
             Logger.Log("Application paused detected. Flushing data.");
 
-            // Synchronous on purpose: the application may be suspended as soon as this callback returns.
+            // Synchronous on purpose: the application may be suspended as soon as this callback returns. Everything
+            // recorded is written first: the application may be killed while paused.
+            using (var timeless = new DataChunks(Allocator.Temp))
+            using (var timestamped = new DataChunksTimestamped(Allocator.Temp))
+                DispatchData(_record, timeless, timestamped, null);
+
             lock (_outputsLock)
             {
                 if (_outputs == null)

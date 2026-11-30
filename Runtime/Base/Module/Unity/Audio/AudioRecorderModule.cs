@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Concurrent;
 using System.IO;
-using System.Linq;
 using System.Threading;
 using NAudio.Wave;
 using PLUME.Base.Settings;
@@ -76,7 +75,7 @@ namespace PLUME.Base.Module.Unity.Audio
 
         private void StartRecordingAudio(RecorderContext ctx)
         {
-            var audioFilePath = GenerateAudioFilePath(Application.persistentDataPath, ctx);
+            var audioFilePath = ctx.CurrentRecord.Metadata.GetFilePath(Application.persistentDataPath, ".wav");
 
             var directoryPath = Path.GetDirectoryName(audioFilePath);
 
@@ -201,32 +200,6 @@ namespace PLUME.Base.Module.Unity.Audio
         private void OnNewAudioSamples(AudioSamples audioSamples)
         {
             _audioSamplesQueue.Add(audioSamples);
-        }
-
-        private static string GenerateAudioFilePath(string outputDir, RecorderContext ctx)
-        {
-            var invalidChars = Path.GetInvalidFileNameChars().ToList();
-            invalidChars.Add(' ');
-
-            var name = ctx.CurrentRecord.Metadata.Name;
-            var safeName = new string(name.Select(c => invalidChars.Contains(c) ? '_' : c).ToArray());
-
-            var formattedDateTime = ctx.CurrentRecord.Metadata.StartTime.ToString("yyyy-MM-ddTHH-mm-sszz");
-            var filenameBase = $"{safeName}_{formattedDateTime}";
-            const string fileExtension = ".wav";
-
-            var i = 0;
-            string filePath;
-
-            // Add suffix to filename if file already exists
-            do
-            {
-                var suffix = i == 0 ? "" : "_" + i;
-                filePath = Path.Join(outputDir, filenameBase + suffix + fileExtension);
-                ++i;
-            } while (File.Exists(filePath));
-
-            return filePath;
         }
 
         private static int GetChannelCount(AudioSpeakerMode speakerMode)

@@ -136,16 +136,22 @@ namespace PLUME.Core.Recorder
 
             Logger.Log("Stopping recorder...");
 
-            _context.CurrentRecord.InternalClock.Stop();
+            var record = _context.CurrentRecord;
+            _context.TryGetRecorderModule(out FrameRecorderModule frameRecorderModule);
+            frameRecorderModule?.PushFinalFrame(_context);
+
+            record.InternalClock.Stop();
             _context.Status = RecorderStatus.Stopping;
 
             var dispatcherStopped = false;
             try
             {
-                if (_context.TryGetRecorderModule(out FrameRecorderModule frameRecorderModule))
-                {
+                if (frameRecorderModule != null)
                     await frameRecorderModule.CompleteSerializationAsync();
-                }
+
+                // A force stop ended this record meanwhile, and another recording may have started since.
+                if (_context.CurrentRecord != record)
+                    return;
 
                 CallModules(nameof(IRecorderModule.StopRecording), (module, ctx) => module.StopRecording(ctx));
 
@@ -154,22 +160,25 @@ namespace PLUME.Core.Recorder
             }
             finally
             {
-                // The record is released below: the dispatcher thread must not be writing it anymore.
-                if (!dispatcherStopped)
+                if (_context.CurrentRecord == record)
                 {
-                    try
+                    // The record is released below: the dispatcher thread must not be writing it anymore.
+                    if (!dispatcherStopped)
                     {
-                        _dataDispatcher.Stop();
+                        try
+                        {
+                            _dataDispatcher.Stop();
+                        }
+                        catch (Exception e)
+                        {
+                            ErrorReporter.Report($"{nameof(PlumeRecorder)}.{nameof(StopRecordingInternal)}",
+                                "Failed to stop writing the record: its end may be missing.", e);
+                        }
                     }
-                    catch (Exception e)
-                    {
-                        ErrorReporter.Report($"{nameof(PlumeRecorder)}.{nameof(StopRecordingInternal)}",
-                            "Failed to stop writing the record: its end may be missing.", e);
-                    }
-                }
 
-                ApplicationPauseDetector.Destroy();
-                EndRecording();
+                    ApplicationPauseDetector.Destroy();
+                    EndRecording();
+                }
             }
 
             Logger.Log("Recorder stopped.");
@@ -246,36 +255,20 @@ namespace PLUME.Core.Recorder
             }
         }
         
-        private void RecordTimestampedManagedSampleInternal(IMessage sample)
-        {
-            EnsureIsRecording();
-            _context.CurrentRecord.RecordTimestampedManagedSample(sample);
-        }
+        private void RecordTimestampedManagedSampleInternal(IMessage sample) =>
+            GetRecordOrThrow().RecordTimestampedManagedSample(sample);
 
-        private void RecordTimestampedSampleInternal<T>(T msg) where T : unmanaged, IProtoBurstMessage
-        {
-            EnsureIsRecording();
-            _context.CurrentRecord.RecordTimestampedSample(msg);
-        }
-        
-        private void RecordTimelessManagedSampleInternal(IMessage msg)
-        {
-            EnsureIsRecording();
-            _context.CurrentRecord.RecordTimelessManagedSample(msg);
-        }
+        private void RecordTimestampedSampleInternal<T>(T msg) where T : unmanaged, IProtoBurstMessage =>
+            GetRecordOrThrow().RecordTimestampedSample(msg);
 
-        private void RecordTimelessSampleInternal<T>(T msg) where T : unmanaged, IProtoBurstMessage
-        {
-            EnsureIsRecording();
-            _context.CurrentRecord.RecordTimelessSample(msg);
-        }
+        private void RecordTimelessManagedSampleInternal(IMessage msg) =>
+            GetRecordOrThrow().RecordTimelessManagedSample(msg);
 
-        private void RecordMarkerInternal(string label)
-        {
-            EnsureIsRecording();
-            var marker = new Marker { Label = label };
-            _context.CurrentRecord.RecordTimestampedManagedSample(marker);
-        }
+        private void RecordTimelessSampleInternal<T>(T msg) where T : unmanaged, IProtoBurstMessage =>
+            GetRecordOrThrow().RecordTimelessSample(msg);
+
+        private void RecordMarkerInternal(string label) =>
+            GetRecordOrThrow().RecordTimestampedManagedSample(new Marker { Label = label });
 
         private void OnApplicationPaused()
         {
@@ -351,10 +344,13 @@ namespace PLUME.Core.Recorder
         /// Only called by internal methods.
         /// </summary>
         /// <exception cref="InvalidOperationException">Thrown if the recorder is not recording.</exception>
-        private void EnsureIsRecording()
+        // Read once: another thread can stop the recording between a check and the use of the record.
+        private Record GetRecordOrThrow()
         {
-            if (_context.Status is not RecorderStatus.Recording)
+            var record = _context.CurrentRecord;
+            if (_context.Status is not RecorderStatus.Recording || record == null)
                 throw new InvalidOperationException("Recorder is not recording.");
+            return record;
         }
 
         public void Dispose()

@@ -63,6 +63,7 @@ namespace PLUME.Base.Module.Unity.VisualEffects
         private struct RecordedValue
         {
             public Vector4 Value;
+            public long Int;
             public Object Object;
         }
 
@@ -159,10 +160,14 @@ namespace PLUME.Base.Module.Unity.VisualEffects
             if (StateDiff.Take(full, ref r.Pause, c.Pause))
                 sample.Get().Pause = c.Pause;
 
-            WriteProperties(!assetChanged, c, sample);
+            // An animator writes the exposed properties without notification.
+            WriteProperties(!assetChanged && !IsAnimated, c, sample);
         }
 
-        // Every exposed property when the effect starts being recorded or changes asset, else the ones set since.
+        protected override bool TracksAnimators => true;
+
+        // Every exposed property when the effect starts being recorded, changes asset or is animated, else the ones
+        // set since.
         private void WriteProperties(bool onlySetProperties, in State c, UpdateSampleBuilder sample)
         {
             var effect = c.Effect;
@@ -203,10 +208,10 @@ namespace PLUME.Base.Module.Unity.VisualEffects
                     value.Value.x = effect.GetBool(id) ? 1 : 0;
                     break;
                 case PropertyKind.Int:
-                    value.Value.x = effect.GetInt(id);
+                    value.Int = effect.GetInt(id);
                     break;
                 case PropertyKind.UInt:
-                    value.Value.x = effect.GetUInt(id);
+                    value.Int = effect.GetUInt(id);
                     break;
                 case PropertyKind.Float:
                     value.Value.x = effect.GetFloat(id);
@@ -232,7 +237,7 @@ namespace PLUME.Base.Module.Unity.VisualEffects
                 PropertyKind.Gradient);
 
             if (compared && recordedValues.TryGetValue(id, out var recorded) && recorded.Value == value.Value &&
-                ReferenceEquals(recorded.Object, value.Object))
+                recorded.Int == value.Int && ReferenceEquals(recorded.Object, value.Object))
                 return null;
 
             recordedValues[id] = value;
@@ -244,10 +249,10 @@ namespace PLUME.Base.Module.Unity.VisualEffects
                     payload.BoolValue = value.Value.x != 0;
                     break;
                 case PropertyKind.Int:
-                    payload.IntValue = (int)value.Value.x;
+                    payload.IntValue = (int)value.Int;
                     break;
                 case PropertyKind.UInt:
-                    payload.UintValue = (uint)value.Value.x;
+                    payload.UintValue = (uint)value.Int;
                     break;
                 case PropertyKind.Float:
                     payload.FloatValue = value.Value.x;

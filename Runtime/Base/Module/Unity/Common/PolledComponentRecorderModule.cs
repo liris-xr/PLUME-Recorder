@@ -31,7 +31,8 @@ namespace PLUME.Base.Module.Unity.Common
     {
         private readonly RecordedObjectStates<TState> _recorded;
 
-        // With PollOnlyChanged: components notified as changed since the last poll, and the animator above each one.
+        // With PollOnlyChanged: components notified as changed since the last poll. With TracksAnimators: the animator
+        // above each one.
         private readonly RecordedObjectStates<bool> _changed;
         private readonly RecordedObjectStates<Behaviour> _animators;
 
@@ -43,6 +44,7 @@ namespace PLUME.Base.Module.Unity.Common
 
         // Read once: checked for every component every frame.
         private readonly bool _pollOnlyChanged;
+        private readonly bool _tracksAnimators;
 
         protected PolledComponentRecorderModule()
         {
@@ -50,6 +52,7 @@ namespace PLUME.Base.Module.Unity.Common
             _recorded = CreateObjectStates<TState>();
             _changed = CreateObjectStates<bool>();
             _pollOnlyChanged = PollOnlyChanged;
+            _tracksAnimators = TracksAnimators;
             _animators = CreateObjectStates<Behaviour>();
         }
 
@@ -60,6 +63,15 @@ namespace PLUME.Base.Module.Unity.Common
         /// else (physics, layout, the engine) changes. Otherwise every component is polled every frame.
         /// </summary>
         protected virtual bool PollOnlyChanged => false;
+
+        /// <summary>
+        /// Whether <see cref="IsAnimated"/> is tracked, for state an animator writes without notification. Always
+        /// tracked by modules polling only changed components.
+        /// </summary>
+        protected virtual bool TracksAnimators => PollOnlyChanged;
+
+        /// <summary>Whether an animator above the component being polled is animating it.</summary>
+        protected bool IsAnimated { get; private set; }
 
         /// <summary>Whether creation and destruction samples are emitted. Disabled for modules recording a facet
         /// of a component whose lifecycle is already recorded by another module.</summary>
@@ -119,10 +131,12 @@ namespace PLUME.Base.Module.Unity.Common
         {
             base.OnCreate(ctx);
 
-            if (!PollOnlyChanged)
+            if (PollOnlyChanged)
+                ChangeHooks.OnChanged += obj => OnChanged(obj, ctx);
+
+            if (!TracksAnimators)
                 return;
 
-            ChangeHooks.OnChanged += obj => OnChanged(obj, ctx);
             GameObjectHooks.OnComponentAdded += (_, component) =>
             {
                 if (ctx.IsRecordingWith(this))
@@ -152,7 +166,7 @@ namespace PLUME.Base.Module.Unity.Common
         {
             base.OnStartRecordingObject(objSafeRef, ctx);
 
-            if (PollOnlyChanged && TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
+            if (TracksAnimators && TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
                 _animators[index] = AnimatedComponents.FindAnimator(objSafeRef.Component);
         }
 
@@ -206,13 +220,17 @@ namespace PLUME.Base.Module.Unity.Common
                 if (IsStoppingRecordingObject(recorded[i].Identifier))
                     continue;
 
-                if (_pollOnlyChanged && !_changed[i] && !animating.IsAnimating(_animators[i]) &&
+                var animated = _tracksAnimators && animating.IsAnimating(_animators[i]);
+                if (_pollOnlyChanged && !_changed[i] && !animated &&
                     !ChangedWithoutNotification(recorded[i].Component, in _recorded[i]))
                     continue;
 
                 _changed[i] = false;
+                IsAnimated = animated;
                 PollComponent(recorded[i], i);
             }
+
+            IsAnimated = false;
 
             var frameData = ComponentFrameData<TCreate, TDestroy, TUpdate, TEvent>.Pool.Get();
             _samples.CopyTo(frameData);

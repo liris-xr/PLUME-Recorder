@@ -90,8 +90,9 @@ namespace PLUME.Core.Hooks
         public void RegisterChangeNotifications(string typeFullName, MethodInfo notifyMethod,
             params string[] changingMethods)
         {
-            if (notifyMethod == null || !notifyMethod.IsStatic || notifyMethod.GetParameters().Length != 1 ||
-                notifyMethod.GetParameters()[0].ParameterType != typeof(UnityEngine.Object))
+            var parameters = notifyMethod?.GetParameters();
+            if (notifyMethod == null || !notifyMethod.IsStatic || parameters.Length > 1 ||
+                parameters.Length == 1 && parameters[0].ParameterType != typeof(UnityEngine.Object))
             {
                 _errors.Add($"Skipped the change notifications of {typeFullName}: invalid notify method.");
                 return;

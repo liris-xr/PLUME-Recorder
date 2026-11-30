@@ -30,14 +30,12 @@ namespace PLUME.Base.Module.Unity.Materials
         private class PendingChanges
         {
             public bool AllProperties;
-            public bool ShaderOrRenderQueue;
             public readonly HashSet<int> Properties = new();
             public readonly Dictionary<string, bool> Keywords = new();
 
             public void Clear()
             {
                 AllProperties = false;
-                ShaderOrRenderQueue = false;
                 Properties.Clear();
                 Keywords.Clear();
             }
@@ -54,6 +52,7 @@ namespace PLUME.Base.Module.Unity.Materials
         private struct RecordedValue
         {
             public Vector4 Value;
+            public int Int;
             public Texture Texture;
         }
 
@@ -84,7 +83,8 @@ namespace PLUME.Base.Module.Unity.Materials
             MaterialHooks.OnPropertyChanged += (material, nameId) => OnPropertyChanged(material, nameId, ctx);
             MaterialHooks.OnKeywordChanged += (material, keyword, enabled) =>
                 OnKeywordChanged(material, keyword, enabled, ctx);
-            MaterialHooks.OnShaderOrRenderQueueChanged += material => OnShaderOrRenderQueueChanged(material, ctx);
+            MaterialHooks.OnShaderOrRenderQueueChanged += material => OnAllPropertiesChanged(material, ctx);
+            MaterialHooks.OnAllPropertiesChanged += material => OnAllPropertiesChanged(material, ctx);
             ObjectHooks.OnInstantiated += (original, instance) => OnInstantiated(original, instance, ctx);
             ObjectHooks.OnBeforeDestroyed += (obj, _) => OnBeforeDestroyed(obj, ctx);
             RendererHooks.OnPropertyBlockChanged += (renderer, block) =>
@@ -153,10 +153,11 @@ namespace PLUME.Base.Module.Unity.Materials
                 GetPendingChanges(material).Keywords[keyword] = enabled;
         }
 
-        private void OnShaderOrRenderQueueChanged(Material material, RecorderContext ctx)
+        // A new shader also changes the properties and keywords the material has.
+        private void OnAllPropertiesChanged(Material material, RecorderContext ctx)
         {
             if (ctx.IsRecordingWith(this) && material.hideFlags == HideFlags.None)
-                GetPendingChanges(material).ShaderOrRenderQueue = true;
+                GetPendingChanges(material).AllProperties = true;
         }
 
         private void OnPropertyBlockChanged(UnityEngine.Renderer renderer, MaterialPropertyBlock block, int index,
@@ -278,18 +279,21 @@ namespace PLUME.Base.Module.Unity.Materials
                 _recordedValues[material] = recordedValues;
             }
 
-            if (pending.ShaderOrRenderQueue || pending.AllProperties)
+            if (pending.AllProperties)
             {
                 GetOrCreateUpdate(material, ref sample).Shader = GetAssetIdentifierPayload(shader);
                 sample.RenderQueue = material.renderQueue;
-            }
 
-            if (pending.AllProperties)
-            {
                 for (var i = 0; i < layout.NameIds.Length; i++)
                     RecordMaterialProperty(material, layout, i, recordedValues, ref sample);
 
-                GetOrCreateUpdate(material, ref sample).EnabledKeywords.Add(material.shaderKeywords);
+                // The keywords the source material or the previous shader enabled are disabled explicitly.
+                sample.EnabledKeywords.Add(material.shaderKeywords);
+                foreach (var keyword in shader.keywordSpace.keywords)
+                {
+                    if (!material.IsKeywordEnabled(keyword))
+                        sample.DisabledKeywords.Add(keyword.name);
+                }
             }
             else
             {
@@ -332,7 +336,7 @@ namespace PLUME.Base.Module.Unity.Materials
                     value.Value.x = material.GetFloat(nameId);
                     break;
                 case ShaderPropertyType.Int:
-                    value.Value.x = material.GetInteger(nameId);
+                    value.Int = material.GetInteger(nameId);
                     break;
                 case ShaderPropertyType.Texture:
                     var scale = material.GetTextureScale(nameId);
@@ -345,7 +349,7 @@ namespace PLUME.Base.Module.Unity.Materials
             }
 
             if (recordedValues.TryGetValue(nameId, out var recorded) && recorded.Value == value.Value &&
-                ReferenceEquals(recorded.Texture, value.Texture))
+                recorded.Int == value.Int && ReferenceEquals(recorded.Texture, value.Texture))
                 return;
 
             recordedValues[nameId] = value;
@@ -365,7 +369,7 @@ namespace PLUME.Base.Module.Unity.Materials
                     properties.Add(new MaterialProperty { Name = name, FloatValue = value.Value.x });
                     break;
                 case ShaderPropertyType.Int:
-                    properties.Add(new MaterialProperty { Name = name, IntValue = (int)value.Value.x });
+                    properties.Add(new MaterialProperty { Name = name, IntValue = value.Int });
                     break;
                 case ShaderPropertyType.Texture:
                     properties.Add(new MaterialProperty

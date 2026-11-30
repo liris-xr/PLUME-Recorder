@@ -22,7 +22,6 @@ namespace PLUME.Base.Module.Unity.Renderer
     {
         public struct State
         {
-            public UnityEngine.Renderer Renderer;
             public bool Enabled;
             public UnityEngine.Rendering.ShadowCastingMode ShadowCastingMode;
             public bool ReceiveShadows;
@@ -37,6 +36,7 @@ namespace PLUME.Base.Module.Unity.Renderer
             public int RealtimeLightmapIndex;
             public Vector4 RealtimeLightmapScaleOffset;
             public int MaterialsHash;
+            public UnityEngine.Bounds LocalBounds;
         }
 
         // The shared materials of the renderer being polled: filled by ReadState, written by WriteChanges.
@@ -60,6 +60,17 @@ namespace PLUME.Base.Module.Unity.Renderer
             RendererHooks.OnEnabledChanged += (renderer, _) => ChangeHooks.NotifyChanged(renderer);
             RendererHooks.OnMaterialsChanged += (renderer, _) => ChangeHooks.NotifyChanged(renderer);
             RendererHooks.OnSharedMaterialsChanged += (renderer, _) => ChangeHooks.NotifyChanged(renderer);
+
+            // A new mesh changes the bounds.
+            MeshFilterHooks.OnMeshChanged += (meshFilter, _) => NotifyRendererChanged(meshFilter);
+            MeshFilterHooks.OnSharedMeshChanged += (meshFilter, _) => NotifyRendererChanged(meshFilter);
+            SkinnedMeshRendererHooks.OnSharedMeshChanged += (renderer, _) => ChangeHooks.NotifyChanged(renderer);
+        }
+
+        private static void NotifyRendererChanged(Component component)
+        {
+            if (component.TryGetComponent<UnityEngine.Renderer>(out var renderer))
+                ChangeHooks.NotifyChanged(renderer);
         }
 
         protected override State ReadState(UnityEngine.Renderer renderer)
@@ -71,7 +82,6 @@ namespace PLUME.Base.Module.Unity.Renderer
 
             return new State
             {
-                Renderer = renderer,
                 Enabled = renderer.enabled,
                 ShadowCastingMode = renderer.shadowCastingMode,
                 ReceiveShadows = renderer.receiveShadows,
@@ -85,15 +95,15 @@ namespace PLUME.Base.Module.Unity.Renderer
                 LightmapScaleOffset = renderer.lightmapScaleOffset,
                 RealtimeLightmapIndex = renderer.realtimeLightmapIndex,
                 RealtimeLightmapScaleOffset = renderer.realtimeLightmapScaleOffset,
-                MaterialsHash = materialsHash
+                MaterialsHash = materialsHash,
+                LocalBounds = GetLocalBounds(renderer)
             };
         }
 
         protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (full)
-                sample.Get().LocalBounds = GetLocalBounds(c.Renderer).ToPayload();
-
+            if (StateDiff.Take(full, ref r.LocalBounds, c.LocalBounds))
+                sample.Get().LocalBounds = c.LocalBounds.ToPayload();
             if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
             if (StateDiff.Take(full, ref r.ShadowCastingMode, c.ShadowCastingMode))

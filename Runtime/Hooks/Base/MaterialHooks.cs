@@ -22,11 +22,16 @@ namespace PLUME.Base.Hooks
 
         public delegate void OnShaderOrRenderQueueChangedDelegate(Material material);
 
+        public delegate void OnAllPropertiesChangedDelegate(Material material);
+
         // The source is the material or shader the material was created from.
         public static event OnCreatedDelegate OnCreated = delegate { };
         public static event OnPropertyChangedDelegate OnPropertyChanged = delegate { };
         public static event OnKeywordChangedDelegate OnKeywordChanged = delegate { };
         public static event OnShaderOrRenderQueueChangedDelegate OnShaderOrRenderQueueChanged = delegate { };
+
+        // Changes of any property or keyword, e.g. Lerp or CopyPropertiesFromMaterial.
+        public static event OnAllPropertiesChangedDelegate OnAllPropertiesChanged = delegate { };
 
         public void RegisterHooks(HooksRegistry hooksRegistry)
         {
@@ -58,6 +63,25 @@ namespace PLUME.Base.Hooks
             hooksRegistry.RegisterHook(
                 typeof(MaterialHooks).GetMethod(nameof(CreateAndNotify), new[] { typeof(Material) }),
                 typeof(Material).GetConstructor(new[] { typeof(Material) }));
+
+            // The methods and setters not hooked above (e.g. shaderKeywords) change unknown properties.
+            hooksRegistry.RegisterChangeNotifications("UnityEngine.Material",
+                typeof(MaterialHooks).GetMethod(nameof(NotifyAllPropertiesChanged)), nameof(Material.Lerp),
+                nameof(Material.CopyPropertiesFromMaterial), nameof(Material.CopyMatchingPropertiesFromMaterial),
+                nameof(Material.SetKeyword), nameof(Material.EnableKeyword), nameof(Material.DisableKeyword));
+        }
+
+        public static void NotifyAllPropertiesChanged(Object obj)
+        {
+            try
+            {
+                OnAllPropertiesChanged((Material)obj);
+            }
+            catch (Exception e)
+            {
+                HookErrors.Report($"{nameof(MaterialHooks)}.{nameof(OnAllPropertiesChanged)}",
+                    "Failed to record a material change. The application is not affected.", e);
+            }
         }
 
         // Registers the hooks of both overloads of a setter, by property name and by property id.

@@ -8,7 +8,7 @@ using static PLUME.Core.Utils.SampleUtils;
 namespace PLUME.Base.Module.Unity.Renderer.SpriteRenderer
 {
     [Preserve]
-    public class SpriteRendererRecorderModule : RendererLifecycleRecorderModule<UnityEngine.SpriteRenderer,
+    public class SpriteRendererRecorderModule : ComponentLifecycleRecorderModule<UnityEngine.SpriteRenderer,
         SpriteRendererCreate, SpriteRendererDestroy>
     {
         protected override SpriteRendererCreate CreateCreateSample(ComponentIdentifier id) => new() { Component = id };

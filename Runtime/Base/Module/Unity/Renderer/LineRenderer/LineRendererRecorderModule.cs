@@ -11,7 +11,7 @@ using static PLUME.Core.Utils.SampleUtils;
 namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
 {
     [Preserve]
-    public class LineRendererRecorderModule : RendererRecorderModule<UnityEngine.LineRenderer, LineRendererFrameData>
+    public class LineRendererRecorderModule : ComponentRecorderModule<UnityEngine.LineRenderer, LineRendererFrameData>
     {
         private readonly Dictionary<LineRendererSafeRef, LineRendererCreate> _createSamples = new();
         private readonly Dictionary<LineRendererSafeRef, LineRendererDestroy> _destroySamples = new();
@@ -186,7 +186,6 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
             frameData.AddCreateSamples(_createSamples.Values);
             frameData.AddDestroySamples(_destroySamples.Values);
             frameData.AddUpdateSamples(_updateSamples.Values);
-            frameData.AddUpdateSamples(GetRendererUpdateSamples());
             return frameData;
         }
         

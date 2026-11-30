@@ -1,79 +1,93 @@
 #if HDRP_ENABLED
-using System.Collections.Generic;
-using PLUME.Core.Recorder;
-using PLUME.Core.Recorder.Module.Frame;
+using Google.Protobuf.WellKnownTypes;
+using PLUME.Base.Module.Unity.Common;
+using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.HDRP;
+using UnityEngine;
+using UnityEngine.Rendering.HighDefinition;
 using UnityEngine.Scripting;
-using HDAdditionalLightDataSafeRef =
-    PLUME.Core.Object.SafeRef.IComponentSafeRef<UnityEngine.Rendering.HighDefinition.HDAdditionalLightData>;
 using static PLUME.Core.Utils.SampleUtils;
 
 namespace PLUME.Base.Module.Unity.HDRP
 {
     [Preserve]
-    public class HDAdditionalLightDataRecorderModule : ComponentRecorderModule<
-        UnityEngine.Rendering.HighDefinition.HDAdditionalLightData, HDAdditionalLightDataFrameData>
+    public class HDAdditionalLightDataRecorderModule : PolledComponentRecorderModule<HDAdditionalLightData,
+        HDAdditionalLightDataRecorderModule.State, HDAdditionalLightDataCreate, HDAdditionalLightDataDestroy,
+        HDAdditionalLightDataUpdate, Empty>
     {
-        private readonly Dictionary<HDAdditionalLightDataSafeRef, HDAdditionalLightDataCreate> _createSamples = new();
-        private readonly Dictionary<HDAdditionalLightDataSafeRef, HDAdditionalLightDataDestroy> _destroySamples = new();
-        private readonly Dictionary<HDAdditionalLightDataSafeRef, HDAdditionalLightDataUpdate> _updateSamples = new();
-
-        protected override void OnObjectMarkedCreated(HDAdditionalLightDataSafeRef objSafeRef, RecorderContext ctx)
+        public struct State
         {
-            base.OnObjectMarkedCreated(objSafeRef, ctx);
-
-            var lightData = objSafeRef.Component;
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
-            updateSample.InteractsWithSky = lightData.interactsWithSky;
-            updateSample.AffectDiffuse = lightData.affectDiffuse;
-            updateSample.AffectSpecular = lightData.affectSpecular;
-            updateSample.AffectsVolumetric = lightData.affectsVolumetric;
-            updateSample.LightDimmer = lightData.lightDimmer;
-            updateSample.VolumetricDimmer = lightData.volumetricDimmer;
-            updateSample.ShadowDimmer = lightData.shadowDimmer;
-            updateSample.VolumetricShadowDimmer = lightData.volumetricShadowDimmer;
-            updateSample.VolumetricFadeDistance = lightData.volumetricFadeDistance;
-            updateSample.ShapeRadius = lightData.shapeRadius;
-            updateSample.ApplyRangeAttenuation = lightData.applyRangeAttenuation;
-            updateSample.SurfaceTint = lightData.surfaceTint.ToPayload();
-            updateSample.ShadowTint = lightData.shadowTint.ToPayload();
-            _createSamples[objSafeRef] = new HDAdditionalLightDataCreate
-            {
-                Component = GetComponentIdentifierPayload(objSafeRef)
-            };
+            public bool InteractsWithSky;
+            public bool AffectDiffuse;
+            public bool AffectSpecular;
+            public bool AffectsVolumetric;
+            public float LightDimmer;
+            public float VolumetricDimmer;
+            public float ShadowDimmer;
+            public float VolumetricShadowDimmer;
+            public float VolumetricFadeDistance;
+            public float ShapeRadius;
+            public bool ApplyRangeAttenuation;
+            public Color SurfaceTint;
+            public Color ShadowTint;
         }
 
-        protected override void OnObjectMarkedDestroyed(HDAdditionalLightDataSafeRef objSafeRef, RecorderContext ctx)
-        {
-            base.OnObjectMarkedDestroyed(objSafeRef, ctx);
-            _destroySamples[objSafeRef] =
-                new HDAdditionalLightDataDestroy { Component = GetComponentIdentifierPayload(objSafeRef) };
-        }
+        protected override bool PollOnlyChanged => true;
 
-        private HDAdditionalLightDataUpdate GetOrCreateUpdateSample(HDAdditionalLightDataSafeRef objSafeRef)
-        {
-            if (_updateSamples.TryGetValue(objSafeRef, out var sample))
-                return sample;
-            sample = new HDAdditionalLightDataUpdate { Component = GetComponentIdentifierPayload(objSafeRef) };
-            _updateSamples[objSafeRef] = sample;
-            return sample;
-        }
+        protected override HDAdditionalLightDataCreate CreateCreateSample(ComponentIdentifier id) =>
+            new() { Component = id };
 
-        protected override HDAdditionalLightDataFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
-        {
-            var frameData = HDAdditionalLightDataFrameData.Pool.Get();
-            frameData.AddCreateSamples(_createSamples.Values);
-            frameData.AddDestroySamples(_destroySamples.Values);
-            frameData.AddUpdateSamples(_updateSamples.Values);
-            return frameData;
-        }
+        protected override HDAdditionalLightDataDestroy CreateDestroySample(ComponentIdentifier id) =>
+            new() { Component = id };
 
-        protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
+        protected override HDAdditionalLightDataUpdate CreateUpdateSample(ComponentIdentifier id) =>
+            new() { Component = id };
+
+        protected override State ReadState(HDAdditionalLightData lightData) => new()
         {
-            base.AfterCollectFrameData(frameInfo, ctx);
-            _createSamples.Clear();
-            _destroySamples.Clear();
-            _updateSamples.Clear();
+            InteractsWithSky = lightData.interactsWithSky,
+            AffectDiffuse = lightData.affectDiffuse,
+            AffectSpecular = lightData.affectSpecular,
+            AffectsVolumetric = lightData.affectsVolumetric,
+            LightDimmer = lightData.lightDimmer,
+            VolumetricDimmer = lightData.volumetricDimmer,
+            ShadowDimmer = lightData.shadowDimmer,
+            VolumetricShadowDimmer = lightData.volumetricShadowDimmer,
+            VolumetricFadeDistance = lightData.volumetricFadeDistance,
+            ShapeRadius = lightData.shapeRadius,
+            ApplyRangeAttenuation = lightData.applyRangeAttenuation,
+            SurfaceTint = lightData.surfaceTint,
+            ShadowTint = lightData.shadowTint
+        };
+
+        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        {
+            if (StateDiff.Changed(has, p.InteractsWithSky, c.InteractsWithSky))
+                sample.Get().InteractsWithSky = c.InteractsWithSky;
+            if (StateDiff.Changed(has, p.AffectDiffuse, c.AffectDiffuse))
+                sample.Get().AffectDiffuse = c.AffectDiffuse;
+            if (StateDiff.Changed(has, p.AffectSpecular, c.AffectSpecular))
+                sample.Get().AffectSpecular = c.AffectSpecular;
+            if (StateDiff.Changed(has, p.AffectsVolumetric, c.AffectsVolumetric))
+                sample.Get().AffectsVolumetric = c.AffectsVolumetric;
+            if (StateDiff.Changed(has, p.LightDimmer, c.LightDimmer))
+                sample.Get().LightDimmer = c.LightDimmer;
+            if (StateDiff.Changed(has, p.VolumetricDimmer, c.VolumetricDimmer))
+                sample.Get().VolumetricDimmer = c.VolumetricDimmer;
+            if (StateDiff.Changed(has, p.ShadowDimmer, c.ShadowDimmer))
+                sample.Get().ShadowDimmer = c.ShadowDimmer;
+            if (StateDiff.Changed(has, p.VolumetricShadowDimmer, c.VolumetricShadowDimmer))
+                sample.Get().VolumetricShadowDimmer = c.VolumetricShadowDimmer;
+            if (StateDiff.Changed(has, p.VolumetricFadeDistance, c.VolumetricFadeDistance))
+                sample.Get().VolumetricFadeDistance = c.VolumetricFadeDistance;
+            if (StateDiff.Changed(has, p.ShapeRadius, c.ShapeRadius))
+                sample.Get().ShapeRadius = c.ShapeRadius;
+            if (StateDiff.Changed(has, p.ApplyRangeAttenuation, c.ApplyRangeAttenuation))
+                sample.Get().ApplyRangeAttenuation = c.ApplyRangeAttenuation;
+            if (StateDiff.Changed(has, p.SurfaceTint, c.SurfaceTint))
+                sample.Get().SurfaceTint = c.SurfaceTint.ToPayload();
+            if (StateDiff.Changed(has, p.ShadowTint, c.ShadowTint))
+                sample.Get().ShadowTint = c.ShadowTint.ToPayload();
         }
     }
 }

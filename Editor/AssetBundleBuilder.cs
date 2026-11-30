@@ -225,15 +225,22 @@ namespace PLUME.Editor
         private class DiffusionProfileHashEntry
         {
             public string name;
+
+            // Bundle path, so that the viewer loads the profiles alone.
+            public string path;
+
+            // 0 when unknown.
             public uint hash;
         }
 
         /// <summary>
-        /// Writes a name-to-hash manifest for every bundled diffusion profile next to the bundles (zipped with
-        /// them). HDRP derives a profile's hash from its asset GUID in the editor and bakes that value into
-        /// materials, but when the viewer loads the profile from the bundle in the editor, HDRP re-derives the
-        /// hash from the (nonexistent) AssetDatabase path and zeroes it, breaking the material-to-profile match
-        /// (skin renders red). The viewer restores the hashes from this manifest after loading.
+        /// Writes a manifest of every bundled diffusion profile next to the bundles (zipped with them), even when
+        /// there is none, so that the viewer loads exactly these: loading every asset of a type deserializes every
+        /// scripted asset, including those whose scripts the viewer lacks. HDRP derives a profile's hash from its
+        /// asset GUID in the editor and bakes that value into materials, but when the viewer loads the profile from
+        /// the bundle in the editor, HDRP re-derives the hash from the (nonexistent) AssetDatabase path and zeroes it,
+        /// breaking the material-to-profile match (skin renders red). The viewer restores the hashes from this
+        /// manifest after loading.
         /// The in-memory hash is read here (not the serialized one), which is always the GUID-derived value the
         /// materials were baked with, even if the profile asset was never saved after its hash was computed.
         /// </summary>
@@ -241,7 +248,7 @@ namespace PLUME.Editor
         {
             var settingsType = Type.GetType(
                 "UnityEngine.Rendering.HighDefinition.DiffusionProfileSettings, Unity.RenderPipelines.HighDefinition.Runtime");
-            if (settingsType == null || diffusionProfilePaths.Count == 0)
+            if (settingsType == null)
                 return;
 
             var profileField = settingsType.GetField("profile",
@@ -259,17 +266,13 @@ namespace PLUME.Editor
                 var hashField = diffusionProfile?.GetType().GetField("hash",
                     System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public |
                     System.Reflection.BindingFlags.NonPublic);
-                if (hashField?.GetValue(diffusionProfile) is not uint hash)
-                    continue;
+                var hash = hashField?.GetValue(diffusionProfile) as uint? ?? 0;
 
                 if (hash == 0)
-                {
                     Logger.LogWarning($"Diffusion profile '{settings.name}' ({path}) has hash 0 at build time; " +
                                       "subsurface materials using it will not match it on replay.");
-                    continue;
-                }
 
-                manifest.entries.Add(new DiffusionProfileHashEntry { name = settings.name, hash = hash });
+                manifest.entries.Add(new DiffusionProfileHashEntry { name = settings.name, path = path, hash = hash });
             }
 
             var manifestPath = Path.Join(outputPath, "plume_diffusion_hashes.json");

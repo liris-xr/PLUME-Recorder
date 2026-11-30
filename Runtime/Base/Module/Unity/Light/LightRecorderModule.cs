@@ -1,96 +1,170 @@
-using System.Collections.Generic;
-using PLUME.Core.Recorder;
-using PLUME.Core.Recorder.Module.Frame;
+using Google.Protobuf.WellKnownTypes;
+using PLUME.Base.Module.Unity.Common;
 using PLUME.Sample.Unity;
+using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Scripting;
-using LightSafeRef = PLUME.Core.Object.SafeRef.IComponentSafeRef<UnityEngine.Light>;
 using static PLUME.Core.Utils.SampleUtils;
 
 namespace PLUME.Base.Module.Unity.Light
 {
     [Preserve]
-    public class LightRecorderModule : ComponentRecorderModule<UnityEngine.Light, LightFrameData>
+    public class LightRecorderModule : PolledComponentRecorderModule<UnityEngine.Light, LightRecorderModule.State,
+        LightCreate, LightDestroy, LightUpdate, Empty>
     {
-        private readonly Dictionary<LightSafeRef, LightCreate> _createSamples = new();
-        private readonly Dictionary<LightSafeRef, LightDestroy> _destroySamples = new();
-        private readonly Dictionary<LightSafeRef, LightUpdate> _updateSamples = new();
-
-        protected override void OnObjectMarkedCreated(LightSafeRef objSafeRef, RecorderContext ctx)
+        public struct State
         {
-            base.OnObjectMarkedCreated(objSafeRef, ctx);
-
-            var light = objSafeRef.Component;
-            var updateSample = GetOrCreateUpdateSample(objSafeRef);
-            updateSample.Enabled = light.enabled;
-            updateSample.Type = light.type.ToPayload();
-            updateSample.Shape = light.shape.ToPayload();
-            updateSample.Intensity = light.intensity;
+            public UnityEngine.Light Light;
+            public bool Enabled;
+            public UnityEngine.LightType Type;
+            public UnityEngine.LightShape Shape;
+            public float Intensity;
+            public float BounceIntensity;
+            public float Range;
+            public Color Color;
+            public float ColorTemperature;
+            public bool UseColorTemperature;
+            public float SpotAngle;
+            public float InnerSpotAngle;
+            public UnityEngine.LightShadows Shadows;
+            public float ShadowStrength;
+            public UnityEngine.Rendering.LightShadowResolution ShadowResolution;
+            public Matrix4x4 ShadowMatrixOverride;
+            public bool UseShadowMatrixOverride;
+            public float ShadowBias;
+            public float ShadowNormalBias;
+            public float ShadowNearPlane;
+            public bool UseViewFrustumForShadowCasterCull;
+            public int ShadowCustomResolution;
+            public UnityEngine.LightShadowCasterMode LightShadowCasterMode;
+            public int RenderingLayerMask;
+            public int CullingMask;
+            public Vector4 BoundingSphereOverride;
+            public bool UseBoundingSphereOverride;
+            public Texture Cookie;
+            public float CookieSize;
+            public Flare Flare;
 #if UNITY_6000_0_OR_NEWER
-            updateSample.LightUnit = light.lightUnit.ToPayload();
+            public UnityEngine.Rendering.LightUnit LightUnit;
 #endif
-            updateSample.BounceIntensity = light.bounceIntensity;
-            updateSample.Range = light.range;
-            updateSample.Color = light.color.ToPayload();
-            updateSample.ColorTemperature = light.colorTemperature;
-            updateSample.UseColorTemperature = light.useColorTemperature;
-            updateSample.SpotAngle = light.spotAngle;
-            updateSample.InnerSpotAngle = light.innerSpotAngle;
-            updateSample.Shadows = light.shadows.ToPayload();
-            updateSample.ShadowStrength = light.shadowStrength;
-            updateSample.ShadowResolution = light.shadowResolution.ToPayload();
-            updateSample.ShadowMatrixOverride = light.shadowMatrixOverride.ToPayload();
-            updateSample.UseShadowMatrixOverride = light.useShadowMatrixOverride;
-            updateSample.ShadowBias = light.shadowBias;
-            updateSample.ShadowNormalBias = light.shadowNormalBias;
-            updateSample.ShadowNearPlane = light.shadowNearPlane;
-            updateSample.UseViewFrustumForShadowCasterCull = light.useViewFrustumForShadowCasterCull;
-            updateSample.LayerShadowCullDistances = new LayerShadowCullDistances();
-            updateSample.LayerShadowCullDistances.Distances.AddRange(light.layerShadowCullDistances);
-            updateSample.ShadowCustomResolution = light.shadowCustomResolution;
-            updateSample.LightShadowCasterMode = light.lightShadowCasterMode.ToPayload();
-            updateSample.RenderingLayerMask = light.renderingLayerMask;
-            updateSample.CullingMask = light.cullingMask;
-            updateSample.BoundingSphereOverride = light.boundingSphereOverride.ToPayload();
-            updateSample.UseBoundingSphereOverride = light.useBoundingSphereOverride;
-            updateSample.Cookie = GetAssetIdentifierPayload(light.cookie);
-            updateSample.CookieSize = light.cookieSize;
-            updateSample.Flare = GetAssetIdentifierPayload(light.flare);
-            _createSamples[objSafeRef] = new LightCreate
+        }
+
+        protected override bool PollOnlyChanged => true;
+
+        protected override LightCreate CreateCreateSample(ComponentIdentifier id) => new() { Component = id };
+
+        protected override LightDestroy CreateDestroySample(ComponentIdentifier id) => new() { Component = id };
+
+        protected override LightUpdate CreateUpdateSample(ComponentIdentifier id) => new() { Component = id };
+
+        protected override State ReadState(UnityEngine.Light light) => new()
+        {
+            Light = light,
+            Enabled = light.enabled,
+            Type = light.type,
+            Shape = light.shape,
+            Intensity = light.intensity,
+            BounceIntensity = light.bounceIntensity,
+            Range = light.range,
+            Color = light.color,
+            ColorTemperature = light.colorTemperature,
+            UseColorTemperature = light.useColorTemperature,
+            SpotAngle = light.spotAngle,
+            InnerSpotAngle = light.innerSpotAngle,
+            Shadows = light.shadows,
+            ShadowStrength = light.shadowStrength,
+            ShadowResolution = light.shadowResolution,
+            ShadowMatrixOverride = light.shadowMatrixOverride,
+            UseShadowMatrixOverride = light.useShadowMatrixOverride,
+            ShadowBias = light.shadowBias,
+            ShadowNormalBias = light.shadowNormalBias,
+            ShadowNearPlane = light.shadowNearPlane,
+            UseViewFrustumForShadowCasterCull = light.useViewFrustumForShadowCasterCull,
+            ShadowCustomResolution = light.shadowCustomResolution,
+            LightShadowCasterMode = light.lightShadowCasterMode,
+            RenderingLayerMask = light.renderingLayerMask,
+            CullingMask = light.cullingMask,
+            BoundingSphereOverride = light.boundingSphereOverride,
+            UseBoundingSphereOverride = light.useBoundingSphereOverride,
+            Cookie = light.cookie,
+            CookieSize = light.cookieSize,
+            Flare = light.flare,
+#if UNITY_6000_0_OR_NEWER
+            LightUnit = light.lightUnit
+#endif
+        };
+
+        protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
+        {
+            if (StateDiff.Changed(has, p.Enabled, c.Enabled))
+                sample.Get().Enabled = c.Enabled;
+            if (StateDiff.Changed(has, (int)p.Type, (int)c.Type))
+                sample.Get().Type = c.Type.ToPayload();
+            if (StateDiff.Changed(has, (int)p.Shape, (int)c.Shape))
+                sample.Get().Shape = c.Shape.ToPayload();
+            if (StateDiff.Changed(has, p.Intensity, c.Intensity))
+                sample.Get().Intensity = c.Intensity;
+            if (StateDiff.Changed(has, p.BounceIntensity, c.BounceIntensity))
+                sample.Get().BounceIntensity = c.BounceIntensity;
+            if (StateDiff.Changed(has, p.Range, c.Range))
+                sample.Get().Range = c.Range;
+            if (StateDiff.Changed(has, p.Color, c.Color))
+                sample.Get().Color = c.Color.ToPayload();
+            if (StateDiff.Changed(has, p.ColorTemperature, c.ColorTemperature))
+                sample.Get().ColorTemperature = c.ColorTemperature;
+            if (StateDiff.Changed(has, p.UseColorTemperature, c.UseColorTemperature))
+                sample.Get().UseColorTemperature = c.UseColorTemperature;
+            if (StateDiff.Changed(has, p.SpotAngle, c.SpotAngle))
+                sample.Get().SpotAngle = c.SpotAngle;
+            if (StateDiff.Changed(has, p.InnerSpotAngle, c.InnerSpotAngle))
+                sample.Get().InnerSpotAngle = c.InnerSpotAngle;
+            if (StateDiff.Changed(has, (int)p.Shadows, (int)c.Shadows))
+                sample.Get().Shadows = c.Shadows.ToPayload();
+            if (StateDiff.Changed(has, p.ShadowStrength, c.ShadowStrength))
+                sample.Get().ShadowStrength = c.ShadowStrength;
+            if (StateDiff.Changed(has, (int)p.ShadowResolution, (int)c.ShadowResolution))
+                sample.Get().ShadowResolution = c.ShadowResolution.ToPayload();
+            if ((!has || p.ShadowMatrixOverride != c.ShadowMatrixOverride))
+                sample.Get().ShadowMatrixOverride = c.ShadowMatrixOverride.ToPayload();
+            if (StateDiff.Changed(has, p.UseShadowMatrixOverride, c.UseShadowMatrixOverride))
+                sample.Get().UseShadowMatrixOverride = c.UseShadowMatrixOverride;
+            if (StateDiff.Changed(has, p.ShadowBias, c.ShadowBias))
+                sample.Get().ShadowBias = c.ShadowBias;
+            if (StateDiff.Changed(has, p.ShadowNormalBias, c.ShadowNormalBias))
+                sample.Get().ShadowNormalBias = c.ShadowNormalBias;
+            if (StateDiff.Changed(has, p.ShadowNearPlane, c.ShadowNearPlane))
+                sample.Get().ShadowNearPlane = c.ShadowNearPlane;
+            if (StateDiff.Changed(has, p.UseViewFrustumForShadowCasterCull, c.UseViewFrustumForShadowCasterCull))
+                sample.Get().UseViewFrustumForShadowCasterCull = c.UseViewFrustumForShadowCasterCull;
+            if (StateDiff.Changed(has, p.ShadowCustomResolution, c.ShadowCustomResolution))
+                sample.Get().ShadowCustomResolution = c.ShadowCustomResolution;
+            if (StateDiff.Changed(has, (int)p.LightShadowCasterMode, (int)c.LightShadowCasterMode))
+                sample.Get().LightShadowCasterMode = c.LightShadowCasterMode.ToPayload();
+            if (StateDiff.Changed(has, p.RenderingLayerMask, c.RenderingLayerMask))
+                sample.Get().RenderingLayerMask = c.RenderingLayerMask;
+            if (StateDiff.Changed(has, p.CullingMask, c.CullingMask))
+                sample.Get().CullingMask = c.CullingMask;
+            if (StateDiff.Changed(has, p.BoundingSphereOverride, c.BoundingSphereOverride))
+                sample.Get().BoundingSphereOverride = c.BoundingSphereOverride.ToPayload();
+            if (StateDiff.Changed(has, p.UseBoundingSphereOverride, c.UseBoundingSphereOverride))
+                sample.Get().UseBoundingSphereOverride = c.UseBoundingSphereOverride;
+            if (StateDiff.Changed(has, p.Cookie, c.Cookie))
+                sample.Get().Cookie = GetAssetIdentifierPayload(c.Cookie);
+            if (StateDiff.Changed(has, p.CookieSize, c.CookieSize))
+                sample.Get().CookieSize = c.CookieSize;
+            if (StateDiff.Changed(has, p.Flare, c.Flare))
+                sample.Get().Flare = GetAssetIdentifierPayload(c.Flare);
+#if UNITY_6000_0_OR_NEWER
+            if (StateDiff.Changed(has, (int)p.LightUnit, (int)c.LightUnit))
+                sample.Get().LightUnit = c.LightUnit.ToPayload();
+#endif
+
+            // Read when the light starts being recorded only: its getter allocates.
+            if (!has)
             {
-                Component = GetComponentIdentifierPayload(objSafeRef)
-            };
-        }
-
-        protected override void OnObjectMarkedDestroyed(LightSafeRef objSafeRef, RecorderContext ctx)
-        {
-            base.OnObjectMarkedDestroyed(objSafeRef, ctx);
-            _destroySamples[objSafeRef] = new LightDestroy { Component = GetComponentIdentifierPayload(objSafeRef) };
-        }
-
-        private LightUpdate GetOrCreateUpdateSample(LightSafeRef objSafeRef)
-        {
-            if (_updateSamples.TryGetValue(objSafeRef, out var sample))
-                return sample;
-            sample = new LightUpdate { Component = GetComponentIdentifierPayload(objSafeRef) };
-            _updateSamples[objSafeRef] = sample;
-            return sample;
-        }
-
-        protected override LightFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
-        {
-            var frameData = LightFrameData.Pool.Get();
-            frameData.AddCreateSamples(_createSamples.Values);
-            frameData.AddDestroySamples(_destroySamples.Values);
-            frameData.AddUpdateSamples(_updateSamples.Values);
-            return frameData;
-        }
-
-        protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
-        {
-            base.AfterCollectFrameData(frameInfo, ctx);
-            _createSamples.Clear();
-            _destroySamples.Clear();
-            _updateSamples.Clear();
+                sample.Get().LayerShadowCullDistances = new LayerShadowCullDistances();
+                sample.Get().LayerShadowCullDistances.Distances.AddRange(c.Light.layerShadowCullDistances);
+            }
         }
     }
 }

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using PLUME.Base.Hooks;
+using PLUME.Base.Module.Unity.Common;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
@@ -20,10 +21,25 @@ namespace PLUME.Base.Module.Unity.GameObject
         private readonly Dictionary<GameObjectSafeRef, GameObjectDestroy> _destroySamples = new();
         private readonly Dictionary<GameObjectSafeRef, GameObjectUpdate> _updateSamples = new();
 
+        // Animation activates game objects without notification: those under an animator are polled.
+        private readonly RecordedObjectStates<Behaviour> _animators;
+        private readonly RecordedObjectStates<bool> _active;
+
+        public GameObjectRecorderModule()
+        {
+            _animators = CreateObjectStates<Behaviour>();
+            _active = CreateObjectStates<bool>();
+        }
+
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
             GameObjectHooks.OnCreated += go => OnCreated(go, ctx);
+            GameObjectHooks.OnComponentAdded += (_, component) =>
+            {
+                if (ctx.IsRecordingWith(this))
+                    AnimatedComponents.AssignAddedAnimator(component, RecordedObjects, _animators);
+            };
             GameObjectHooks.OnActiveChanged += (go, _) => OnActiveChanged(go, ctx);
             GameObjectHooks.OnTagChanged += (go, tag) => OnTagChanged(go, tag, ctx);
             ObjectHooks.OnNameChanged += (obj, name) => OnNameChanged(obj, name, ctx);
@@ -68,6 +84,18 @@ namespace PLUME.Base.Module.Unity.GameObject
 
             var updateSample = GetOrCreateUpdateSample(objSafeRef);
             updateSample.Scene = GetSceneIdentifierPayload(objSafeRef.SceneSafeRef);
+        }
+
+        protected override void OnStartRecordingObject(GameObjectSafeRef objSafeRef, RecorderContext ctx)
+        {
+            base.OnStartRecordingObject(objSafeRef, ctx);
+
+            if (!TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
+                return;
+
+            var go = objSafeRef.GameObject;
+            _animators[index] = AnimatedComponents.FindAnimator(go.transform);
+            _active[index] = go.activeSelf;
         }
 
         private void OnActiveChanged(UnityEngine.GameObject go, RecorderContext ctx)
@@ -155,6 +183,21 @@ namespace PLUME.Base.Module.Unity.GameObject
 
         protected override GameObjectFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
+            var recorded = RecordedObjects;
+            var animating = new AnimatedComponents.AnimatingQuery();
+            for (var i = 0; i < recorded.Count; i++)
+            {
+                if (!animating.IsAnimating(_animators[i]))
+                    continue;
+
+                var go = recorded[i].GameObject;
+                if (go == null || go.activeSelf == _active[i])
+                    continue;
+
+                _active[i] = go.activeSelf;
+                GetOrCreateUpdateSample(recorded[i]).Active = _active[i];
+            }
+
             var frameData = GameObjectFrameData.Pool.Get();
             frameData.AddCreateSamples(_createSamples.Values);
             frameData.AddDestroySamples(_destroySamples.Values);

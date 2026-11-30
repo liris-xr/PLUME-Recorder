@@ -90,7 +90,7 @@ namespace PLUME.Base.Hooks
             }
         }
 
-        private static void NotifyPropertyChanged(Material material, int nameId)
+        internal static void NotifyPropertyChanged(Material material, int nameId)
         {
             try
             {
@@ -103,7 +103,7 @@ namespace PLUME.Base.Hooks
             }
         }
 
-        private static void NotifyKeywordChanged(Material material, string keyword, bool enabled)
+        internal static void NotifyKeywordChanged(Material material, string keyword, bool enabled)
         {
             try
             {
@@ -116,7 +116,7 @@ namespace PLUME.Base.Hooks
             }
         }
 
-        private static void NotifyShaderOrRenderQueueChanged(Material material)
+        internal static void NotifyShaderOrRenderQueueChanged(Material material)
         {
             try
             {
@@ -130,7 +130,7 @@ namespace PLUME.Base.Hooks
         }
 
         // The main color and texture are the properties flagged as such in the shader, or _Color and _MainTex.
-        private static int GetMainPropertyId(Material material, ShaderPropertyFlags flag, string defaultName)
+        internal static int GetMainPropertyId(Material material, ShaderPropertyFlags flag, string defaultName)
         {
             var shader = material.shader;
 

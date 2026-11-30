@@ -95,6 +95,32 @@ namespace Tests.Editor
             Assert.That(changed, Is.EqualTo(new Object[] { light }));
         }
 
+#if PARTICLE_SYSTEM_ENABLED
+        [Test]
+        public void InspectorListener_CallingAHookedEngineMethod_NotifiesTheCall()
+        {
+            var button = Create<Button>();
+            var system = _target.AddComponent<ParticleSystem>();
+            UnityEventTools.AddVoidPersistentListener(button.onClick, system.Clear);
+            EnableInEditMode(button.onClick);
+            StartRecording(button);
+            var cleared = new List<ParticleSystem>();
+            void OnCleared(ParticleSystem clearedSystem, bool _) => cleared.Add(clearedSystem);
+
+            ParticleSystemHooks.OnCleared += OnCleared;
+            try
+            {
+                button.onClick.Invoke();
+            }
+            finally
+            {
+                ParticleSystemHooks.OnCleared -= OnCleared;
+            }
+
+            Assert.That(cleared, Is.EqualTo(new[] { system }));
+        }
+#endif
+
         [Test]
         public void InspectorListener_OnEventInAList_NotifiesTheChange()
         {

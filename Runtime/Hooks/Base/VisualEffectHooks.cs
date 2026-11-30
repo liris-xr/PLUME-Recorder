@@ -102,7 +102,7 @@ namespace PLUME.Base.Hooks
                 NotifyEvent(effect, eventName);
         }
 
-        private static void NotifyEvent(VisualEffect effect, string eventName)
+        internal static void NotifyEvent(VisualEffect effect, string eventName)
         {
             try
             {
@@ -311,7 +311,11 @@ namespace PLUME.Base.Hooks
         public static void ReinitAndNotify(VisualEffect effect)
         {
             effect.Reinit();
+            NotifyReinit(effect);
+        }
 
+        internal static void NotifyReinit(VisualEffect effect)
+        {
             try
             {
                 OnReinit(effect);

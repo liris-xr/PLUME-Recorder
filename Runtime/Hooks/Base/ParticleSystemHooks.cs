@@ -53,7 +53,7 @@ namespace PLUME.Base.Hooks
                 typeof(ParticleSystem).GetMethod(targetName, parameters));
         }
 
-        private static void NotifyCleared(ParticleSystem system, bool withChildren)
+        internal static void NotifyCleared(ParticleSystem system, bool withChildren)
         {
             try
             {

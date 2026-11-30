@@ -12,7 +12,7 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
 {
     [Preserve]
     public class
-        SkinnedMeshRendererRecorderModule : RendererRecorderModule<SkinnedMeshRenderer, SkinnedMeshRendererFrameData>
+        SkinnedMeshRendererRecorderModule : ComponentRecorderModule<SkinnedMeshRenderer, SkinnedMeshRendererFrameData>
     {
         private readonly Dictionary<SkinnedMeshRendererSafeRef, SkinnedMeshRendererCreate> _createSamples = new();
         private readonly Dictionary<SkinnedMeshRendererSafeRef, SkinnedMeshRendererDestroy> _destroySamples = new();
@@ -116,7 +116,6 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
             frameData.AddCreateSamples(_createSamples.Values);
             frameData.AddDestroySamples(_destroySamples.Values);
             frameData.AddUpdateSamples(_updateSamples.Values);
-            frameData.AddUpdateSamples(GetRendererUpdateSamples());
             return frameData;
         }
 

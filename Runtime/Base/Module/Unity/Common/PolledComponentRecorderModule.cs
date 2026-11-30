@@ -31,9 +31,9 @@ namespace PLUME.Base.Module.Unity.Common
     {
         private readonly RecordedObjectStates<TState> _lastStates;
 
-        // With PollOnlyChanged: components notified as changed since the last poll, and animated components.
+        // With PollOnlyChanged: components notified as changed since the last poll, and the animator above each one.
         private readonly RecordedObjectStates<bool> _changed;
-        private readonly RecordedObjectStates<bool> _animated;
+        private readonly RecordedObjectStates<Behaviour> _animators;
 
         private readonly List<TCreate> _createSamples = new();
         private readonly List<TDestroy> _destroySamples = new();
@@ -46,14 +46,14 @@ namespace PLUME.Base.Module.Unity.Common
         {
             _lastStates = CreateObjectStates<TState>();
             _changed = CreateObjectStates<bool>();
-            _animated = CreateObjectStates<bool>();
+            _animators = CreateObjectStates<Behaviour>();
         }
 
         /// <summary>
         /// Whether a component is only polled when it may have changed: after a change notified by
-        /// <see cref="ChangeHooks"/> (or <see cref="InvalidateState"/>), or every frame when it can be animated, as
-        /// animation writes its state without notification. Only valid for components that nothing else (physics,
-        /// layout, the engine) changes. Otherwise every component is polled every frame.
+        /// <see cref="ChangeHooks"/> (or <see cref="InvalidateState"/>), or every frame while an animator above it is
+        /// animating, as animation writes its state without notification. Only valid for components that nothing
+        /// else (physics, layout, the engine) changes. Otherwise every component is polled every frame.
         /// </summary>
         protected virtual bool PollOnlyChanged => false;
 
@@ -68,6 +68,13 @@ namespace PLUME.Base.Module.Unity.Common
         protected abstract TUpdate CreateUpdateSample(ComponentIdentifier id);
 
         protected abstract TState ReadState(TC component);
+
+        /// <summary>
+        /// Whether a component polled only when notified changed without notification, e.g. a camera's output size
+        /// with the window. Called every frame: must be cheap. <paramref name="previous"/> is default when the
+        /// component was never polled.
+        /// </summary>
+        protected virtual bool ChangedWithoutNotification(in TState previous) => false;
 
         /// <summary>
         /// Writes into <c>sample.Get()</c> every property of <paramref name="current"/> that differs from
@@ -122,7 +129,11 @@ namespace PLUME.Base.Module.Unity.Common
                 return;
 
             ChangeHooks.OnChanged += obj => OnChanged(obj, ctx);
-            GameObjectHooks.OnComponentAdded += (_, component) => OnComponentAdded(component, ctx);
+            GameObjectHooks.OnComponentAdded += (_, component) =>
+            {
+                if (ctx.IsRecordingWith(this))
+                    AnimatedComponents.AssignAddedAnimator(component, RecordedComponents, _animators);
+            };
         }
 
         protected override void OnStartRecordingObject(IComponentSafeRef<TC> objSafeRef, RecorderContext ctx)
@@ -130,7 +141,7 @@ namespace PLUME.Base.Module.Unity.Common
             base.OnStartRecordingObject(objSafeRef, ctx);
 
             if (PollOnlyChanged && TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
-                _animated[index] = AnimatedComponents.CanBeAnimated(objSafeRef.Component);
+                _animators[index] = AnimatedComponents.FindAnimator(objSafeRef.Component);
         }
 
         private void OnChanged(Object obj, RecorderContext ctx)
@@ -139,21 +150,6 @@ namespace PLUME.Base.Module.Unity.Common
                 TryGetRecordedObjectIndex(ctx.SafeRefProvider.GetOrCreateComponentSafeRef(component).Identifier,
                     out var index))
                 _changed[index] = true;
-        }
-
-        // Components under an animator added afterwards can be animated from now on.
-        private void OnComponentAdded(Component component, RecorderContext ctx)
-        {
-            if (!AnimatedComponents.IsAnimator(component) || !ctx.IsRecordingWith(this))
-                return;
-
-            var recorded = RecordedComponents;
-            for (var i = 0; i < recorded.Count; i++)
-            {
-                var recordedComponent = recorded[i].Component;
-                if (recordedComponent != null && recordedComponent.transform.IsChildOf(component.transform))
-                    _animated[i] = true;
-            }
         }
 
         protected override void OnObjectMarkedCreated(IComponentSafeRef<TC> objSafeRef, RecorderContext ctx)
@@ -192,10 +188,12 @@ namespace PLUME.Base.Module.Unity.Common
             FrameInfo frameInfo, RecorderContext ctx)
         {
             var recorded = RecordedComponents;
+            var animating = new AnimatedComponents.AnimatingQuery();
 
             for (var i = 0; i < recorded.Count; i++)
             {
-                if (PollOnlyChanged && !_animated[i] && !_changed[i])
+                if (PollOnlyChanged && !_changed[i] && !animating.IsAnimating(_animators[i]) &&
+                    !ChangedWithoutNotification(in _lastStates[i]))
                     continue;
 
                 _changed[i] = false;
@@ -227,6 +225,7 @@ namespace PLUME.Base.Module.Unity.Common
             if (component == null)
                 return;
 
+            using var _ = ConvertingObject(component);
             var current = ReadState(component);
             var hasPrevious = _lastStates.TryGet(index, out var previous);
 

@@ -22,12 +22,21 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             base.OnCreate(ctx);
             MeshFilterHooks.OnMeshChanged += (mf, mesh) => OnMeshChanged(mf, mesh, ctx);
             MeshFilterHooks.OnSharedMeshChanged += (mf, mesh) => OnMeshChanged(mf, mesh, ctx);
+
+            // Saved even when not recording, as the meshes may be recorded later.
+            StaticBatchingHooks.OnCombining += StaticBatchedMeshes.Capture;
         }
 
         protected override void OnObjectMarkedCreated(MeshFilterSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedCreated(objSafeRef, ctx);
-            var meshAssetSafeRef = ctx.SafeRefProvider.GetOrCreateAssetSafeRef(objSafeRef.Component.sharedMesh);
+
+            // Static batching replaces the mesh with a combined one, which is not an asset.
+            var meshFilter = objSafeRef.Component;
+            var mesh = StaticBatchedMeshes.TryGetOriginalMesh(meshFilter, out var originalMesh)
+                ? originalMesh
+                : meshFilter.sharedMesh;
+            var meshAssetSafeRef = ctx.SafeRefProvider.GetOrCreateAssetSafeRef(mesh);
 
             var updateSample = GetOrCreateUpdateSample(objSafeRef);
             updateSample.Mesh = GetAssetIdentifierPayload(meshAssetSafeRef);

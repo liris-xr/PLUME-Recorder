@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Hooks;
 using PLUME.Base.Module.Unity.Common;
+using PLUME.Base.Module.Unity.MeshFilter;
 using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
 using UnityEngine;
@@ -91,7 +92,7 @@ namespace PLUME.Base.Module.Unity.Renderer
         protected override void WriteChanges(bool has, in State p, in State c, UpdateSampleBuilder sample)
         {
             if (!has)
-                sample.Get().LocalBounds = c.Renderer.localBounds.ToPayload();
+                sample.Get().LocalBounds = GetLocalBounds(c.Renderer).ToPayload();
 
             if (StateDiff.Changed(has, p.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
@@ -128,6 +129,13 @@ namespace PLUME.Base.Module.Unity.Renderer
                 sample.Get().Materials = materials;
             }
         }
+
+        // Static batching moves the bounds of the combined renderers to world space.
+        private static UnityEngine.Bounds GetLocalBounds(UnityEngine.Renderer renderer) =>
+            renderer.isPartOfStaticBatch && renderer.TryGetComponent<UnityEngine.MeshFilter>(out var meshFilter) &&
+            StaticBatchedMeshes.TryGetOriginalMesh(meshFilter, out var mesh)
+                ? mesh.bounds
+                : renderer.localBounds;
 
         // Materials generated and kept up to date by the engine (e.g. by visual effects) cannot be replayed, and
         // assigning them would override the ones the viewer's engine generates.

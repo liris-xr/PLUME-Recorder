@@ -14,13 +14,13 @@ namespace Tests.Editor
     [TestFixture]
     public class HooksInjectionTests
     {
-        private readonly List<GameObject> _created = new();
+        private readonly List<Object> _created = new();
 
         [TearDown]
         public void TearDown()
         {
-            foreach (var go in _created)
-                Object.DestroyImmediate(go);
+            foreach (var obj in _created)
+                Object.DestroyImmediate(obj);
             _created.Clear();
         }
 
@@ -198,6 +198,44 @@ namespace Tests.Editor
             }
 
             Assert.That(changed, Is.EqualTo(new Object[] { go.GetComponent<Camera>(), go.GetComponent<LODGroup>() }));
+        }
+
+        [Test]
+        public void CreatingAMesh_NotifiesItsCreationAndChange()
+        {
+            var created = new List<Mesh>();
+            var changed = new List<Mesh>();
+            void OnCreated(Mesh mesh, Mesh source) => created.Add(mesh);
+            void OnChanged(Mesh mesh) => changed.Add(mesh);
+
+            MeshHooks.OnCreated += OnCreated;
+            MeshHooks.OnChanged += OnChanged;
+            Mesh mesh;
+            try
+            {
+                mesh = Fixture.CreateMesh(new[] { Vector3.zero, Vector3.one, Vector3.up });
+                _created.Add(mesh);
+            }
+            finally
+            {
+                MeshHooks.OnCreated -= OnCreated;
+                MeshHooks.OnChanged -= OnChanged;
+            }
+
+            Assert.That(created, Is.EqualTo(new[] { mesh }));
+            Assert.That(changed, Is.EqualTo(new[] { mesh }));
+        }
+
+        // Generic changing methods are not notified, but must still run.
+        [Test]
+        public void SettingVerticesFromANativeArray_SetsThem()
+        {
+            var mesh = new Mesh();
+            _created.Add(mesh);
+
+            Fixture.SetVerticesFromNativeArray(mesh, new[] { Vector3.zero, Vector3.one, Vector3.up });
+
+            Assert.AreEqual(3, mesh.vertexCount);
         }
 
         [Test]

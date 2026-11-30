@@ -274,7 +274,9 @@ namespace PLUME.Editor.CodeGen
                     return true;
                 }
 
-                if (!notification.ChangingMethods.Contains(methodDefinition.Name) || method.HasGenericParameters)
+                // Generic arguments cannot type the temporaries.
+                if (!notification.ChangingMethods.Contains(methodDefinition.Name) || method.IsGenericInstance ||
+                    method.HasGenericParameters)
                     return false;
 
                 // The object returned is changed after the call: only notifiable before, with the instance on top.

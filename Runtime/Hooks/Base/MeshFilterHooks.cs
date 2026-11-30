@@ -97,6 +97,7 @@ namespace PLUME.Base.Hooks
             var mesh = meshFilter.mesh;
             if (previousMesh != mesh)
             {
+                MeshHooks.NotifyCreated(mesh, previousMesh);
                 NotifyMeshChanged(meshFilter, mesh);
             }
 

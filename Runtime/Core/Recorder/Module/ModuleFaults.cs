@@ -9,18 +9,18 @@ namespace PLUME.Core.Recorder.Module
     /// </summary>
     internal sealed class ModuleFaults
     {
-        // Value is true when the module stays disabled across recordings (it failed to initialize).
-        private readonly Dictionary<IRecorderModule, bool> _disabledModules = new();
+        // Value is true when the module stays disabled across recordings (it failed to initialize). Copy-on-write:
+        // read on every hook call and frame, without locking, while faults are rare. Never mutated once published.
+        private volatile Dictionary<IRecorderModule, bool> _disabledModules = new();
+
+        private readonly object _writeLock = new();
 
         /// <summary>
         /// Whether the module is disabled and must not be called for the rest of the recording.
         /// </summary>
         public bool IsDisabled(IRecorderModule module)
         {
-            lock (_disabledModules)
-            {
-                return _disabledModules.ContainsKey(module);
-            }
+            return _disabledModules.ContainsKey(module);
         }
 
         /// <summary>
@@ -28,10 +28,7 @@ namespace PLUME.Core.Recorder.Module
         /// </summary>
         public bool IsDisabledPermanently(IRecorderModule module)
         {
-            lock (_disabledModules)
-            {
-                return _disabledModules.TryGetValue(module, out var permanently) && permanently;
-            }
+            return _disabledModules.TryGetValue(module, out var permanently) && permanently;
         }
 
         /// <summary>
@@ -43,10 +40,12 @@ namespace PLUME.Core.Recorder.Module
         /// <param name="permanently">True if the module failed to initialize and must not be used again.</param>
         public void Disable(IRecorderModule module, string phase, Exception exception, bool permanently = false)
         {
-            lock (_disabledModules)
+            lock (_writeLock)
             {
-                _disabledModules.TryGetValue(module, out var wasPermanent);
-                _disabledModules[module] = wasPermanent || permanently;
+                var disabledModules = new Dictionary<IRecorderModule, bool>(_disabledModules);
+                disabledModules.TryGetValue(module, out var wasPermanent);
+                disabledModules[module] = wasPermanent || permanently;
+                _disabledModules = disabledModules;
             }
 
             var moduleName = module.GetType().Name;
@@ -73,17 +72,16 @@ namespace PLUME.Core.Recorder.Module
         /// </summary>
         internal void ResetForNewRecording()
         {
-            lock (_disabledModules)
+            lock (_writeLock)
             {
-                var temporarilyDisabled = new List<IRecorderModule>();
+                var permanentlyDisabled = new Dictionary<IRecorderModule, bool>();
                 foreach (var (module, permanently) in _disabledModules)
                 {
-                    if (!permanently)
-                        temporarilyDisabled.Add(module);
+                    if (permanently)
+                        permanentlyDisabled[module] = true;
                 }
 
-                foreach (var module in temporarilyDisabled)
-                    _disabledModules.Remove(module);
+                _disabledModules = permanentlyDisabled;
             }
         }
     }

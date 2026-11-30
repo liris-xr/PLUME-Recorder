@@ -32,6 +32,8 @@ namespace PLUME.Base.Module.Unity.HDRP
             public bool AffectsTransparency;
         }
 
+        protected override bool PollOnlyChanged => true;
+
         protected override DecalProjectorCreate CreateCreateSample(ComponentIdentifier id) => new() { Component = id };
 
         protected override DecalProjectorDestroy CreateDestroySample(ComponentIdentifier id) => new() { Component = id };

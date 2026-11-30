@@ -53,6 +53,8 @@ namespace PLUME.Base.Module.Unity.Colliders
         where TCreate : IMessage
         where TUpdate : IMessage, IColliderUpdate
     {
+        protected override bool PollOnlyChanged => true;
+
         protected abstract TShape ReadShape(TC collider);
 
         protected abstract void WriteShapeChanges(bool has, in TShape p, in TShape c, UpdateSampleBuilder sample);

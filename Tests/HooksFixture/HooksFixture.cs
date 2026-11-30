@@ -49,6 +49,16 @@ namespace Tests.HooksFixture
             return renderer.sharedMaterial;
         }
 
+        public static void SetSpriteColor(SpriteRenderer sprite, Color color) => sprite.color = color;
+
+        public static void SetLODs(LODGroup group, LOD[] lods) => group.SetLODs(lods);
+
+#if PHYSICS_ENABLED
+        public static void SetSize(BoxCollider collider, Vector3 size) => collider.size = size;
+
+        public static void SetTrigger(Collider collider, bool isTrigger) => collider.isTrigger = isTrigger;
+#endif
+
         /// <summary>Animates the renderers' material instances, as an application changing colors every frame.</summary>
         public static void AnimateMaterials(Renderer[] renderers, float time)
         {

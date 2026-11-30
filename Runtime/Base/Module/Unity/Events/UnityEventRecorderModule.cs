@@ -114,8 +114,12 @@ namespace PLUME.Base.Module.Unity.Events
                         continue;
 
                     var target = unityEvent.GetPersistentTarget(i);
-                    if (target != null)
-                        NotifyStateChange(target, unityEvent.GetPersistentMethodName(i));
+                    if (target == null)
+                        continue;
+
+                    NotifyStateChange(target, unityEvent.GetPersistentMethodName(i));
+                    // The call may have changed a component recorded only when notified of its changes.
+                    ChangeHooks.NotifyChanged(target);
                 }
             }
             catch (Exception e)

@@ -45,6 +45,8 @@ namespace PLUME.Base.Module.Unity.HDRP
             public float SphereBlendNormalDistance;
         }
 
+        protected override bool PollOnlyChanged => true;
+
         protected override HDAdditionalReflectionDataCreate CreateCreateSample(ComponentIdentifier id) =>
             new() { Component = id };
 

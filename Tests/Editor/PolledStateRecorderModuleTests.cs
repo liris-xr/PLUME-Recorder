@@ -17,6 +17,7 @@ using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Core.Settings;
 using Unity.Collections;
 using UnityEngine;
+using Fixture = Tests.HooksFixture.HooksFixture;
 
 namespace Tests.Editor
 {
@@ -81,10 +82,32 @@ namespace Tests.Editor
             Assert.That(RunFrame(), Is.GreaterThan(0), "Creation should be recorded.");
             Assert.That(RunFrame(), Is.Zero);
 
-            sprite.color = Color.red;
+            Fixture.SetSpriteColor(sprite, Color.red);
             Assert.That(RunFrame(), Is.GreaterThan(0), "Color change should be recorded.");
 
             Assert.That(RunFrame(), Is.Zero);
+        }
+
+        [Test]
+        public void ChangeOfNotAnimatedComponent_IsOnlyReadWhenNotified()
+        {
+            var sprite = Record<SpriteRenderer>(new SpriteRendererPropertiesRecorderModule());
+            RunFrame();
+
+            // This assembly is not hooked: the change is not notified, and the sprite is not polled.
+            sprite.color = Color.red;
+            Assert.That(RunFrame(), Is.Zero);
+        }
+
+        [Test]
+        public void ChangeOfAnimatedComponent_IsRecorded()
+        {
+            var sprite = Record<SpriteRenderer>(new SpriteRendererPropertiesRecorderModule(), animated: true);
+            RunFrame();
+
+            // Unnotified, as an animator's writes: the sprite is polled as it can be animated.
+            sprite.color = Color.red;
+            Assert.That(RunFrame(), Is.GreaterThan(0));
         }
 
         [Test]
@@ -95,7 +118,7 @@ namespace Tests.Editor
             Assert.That(RunFrame(), Is.GreaterThan(0), "Creation should be recorded.");
             Assert.That(RunFrame(), Is.Zero);
 
-            group.SetLODs(new[] { new LOD(0.5f, new Renderer[0]) });
+            Fixture.SetLODs(group, new[] { new LOD(0.5f, new Renderer[0]) });
             Assert.That(RunFrame(), Is.GreaterThan(0), "LODs change should be recorded.");
 
             Assert.That(RunFrame(), Is.Zero);
@@ -130,17 +153,17 @@ namespace Tests.Editor
             Assert.That(RunFrame(), Is.GreaterThan(0), "Creation should be recorded.");
             Assert.That(RunFrame(), Is.Zero);
 
-            collider.size = Vector3.one * 2;
+            Fixture.SetSize(collider, Vector3.one * 2);
             Assert.That(RunFrame(), Is.GreaterThan(0), "Shape change should be recorded.");
 
-            collider.isTrigger = true;
+            Fixture.SetTrigger(collider, true);
             Assert.That(RunFrame(), Is.GreaterThan(0), "Shared property change should be recorded.");
 
             Assert.That(RunFrame(), Is.Zero);
         }
 #endif
 
-        private T Record<T>(IRecorderModule module) where T : Component
+        private T Record<T>(IRecorderModule module, bool animated = false) where T : Component
         {
             _module = module;
             _ctx = new RecorderContext(new List<IRecorderModule> { module }.AsReadOnly(), new SafeRefProvider(),
@@ -152,6 +175,8 @@ namespace Tests.Editor
             _frame = 0;
 
             _go = new GameObject("recorded", typeof(RectTransform));
+            if (animated)
+                _go.AddComponent<Animator>();
             var component = _go.AddComponent<T>();
             var safeRef = _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(component);
             ((IObjectRecorderModule)module).StartRecordingObject(safeRef, true, _ctx);

@@ -22,6 +22,8 @@ namespace PLUME.Base.Module.Unity.HDRP
             public int CloudsUniqueId;
         }
 
+        protected override bool PollOnlyChanged => true;
+
         protected override StaticLightingSkyCreate CreateCreateSample(ComponentIdentifier id) =>
             new() { Component = id };
 

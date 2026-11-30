@@ -41,6 +41,8 @@ namespace PLUME.Base.Module.Unity.Renderer.TrailRenderer
             public SpriteMaskInteraction MaskInteraction;
         }
 
+        protected override bool PollOnlyChanged => true;
+
         protected override bool RecordLifecycle => false;
 
         protected override Empty CreateCreateSample(ComponentIdentifier id) => new();

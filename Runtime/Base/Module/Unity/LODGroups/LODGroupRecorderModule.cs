@@ -28,6 +28,8 @@ namespace PLUME.Base.Module.Unity.LODGroups
             public int LodCount;
         }
 
+        protected override bool PollOnlyChanged => true;
+
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);

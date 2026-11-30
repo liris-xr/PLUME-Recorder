@@ -33,6 +33,8 @@ namespace PLUME.Base.Module.Unity.LensFlares
             public bool VolumetricCloudOcclusion;
         }
 
+        protected override bool PollOnlyChanged => true;
+
         protected override LensFlareCreate CreateCreateSample(ComponentIdentifier id) => new() { Component = id };
 
         protected override LensFlareDestroy CreateDestroySample(ComponentIdentifier id) => new() { Component = id };

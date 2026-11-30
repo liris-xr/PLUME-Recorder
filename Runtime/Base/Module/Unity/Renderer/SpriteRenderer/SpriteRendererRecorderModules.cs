@@ -38,6 +38,8 @@ namespace PLUME.Base.Module.Unity.Renderer.SpriteRenderer
             public UnityEngine.SpriteSortPoint SpriteSortPoint;
         }
 
+        protected override bool PollOnlyChanged => true;
+
         protected override bool RecordLifecycle => false;
 
         protected override Empty CreateCreateSample(ComponentIdentifier id) => new();

@@ -21,6 +21,8 @@ namespace PLUME.Base.Module.Unity.HDRP
             public LocalVolumetricFogArtistParameters Parameters;
         }
 
+        protected override bool PollOnlyChanged => true;
+
         protected override LocalVolumetricFogCreate CreateCreateSample(ComponentIdentifier id) =>
             new() { Component = id };
 

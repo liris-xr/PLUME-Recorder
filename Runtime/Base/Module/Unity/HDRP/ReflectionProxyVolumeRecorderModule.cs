@@ -22,6 +22,8 @@ namespace PLUME.Base.Module.Unity.HDRP
             public float SphereRadius;
         }
 
+        protected override bool PollOnlyChanged => true;
+
         protected override ReflectionProxyVolumeCreate CreateCreateSample(ComponentIdentifier id) =>
             new() { Component = id };
 

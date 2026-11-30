@@ -97,6 +97,10 @@ namespace PLUME.Editor
                 }
             }
 
+#if PARTICLE_SYSTEM_ENABLED
+            assetsPaths.UnionWith(ParticleSystemSettingsExporter.Export(scenePaths));
+#endif
+
             // Bundling a render pipeline asset drags in its whole shader-variant set — the dominant
             // build cost. Only include the ones the user asked for (default: the active pipeline).
             var recorderSettings = SettingsEditor.GetSettings<RecorderSettings>();

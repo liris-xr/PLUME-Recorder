@@ -53,6 +53,8 @@ namespace Tests.HooksFixture
 
         public static void SetLODs(LODGroup group, LOD[] lods) => group.SetLODs(lods);
 
+        public static void SetAnimatorTrigger(Animator animator, string name) => animator.SetTrigger(name);
+
 #if PHYSICS_ENABLED
         public static void SetSize(BoxCollider collider, Vector3 size) => collider.size = size;
 

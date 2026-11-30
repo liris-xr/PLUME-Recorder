@@ -75,6 +75,15 @@ namespace PLUME.Core.Recorder.Module.Frame
             if (objSafeRef.IsNull)
                 return false;
 
+            // Stopped and started again in the same frame: it stays recorded, destroyed then created again.
+            if (_objectsToStopRecordingIdentifiers.Remove(objSafeRef.Identifier))
+            {
+                _objectsToStopRecording.Remove(objSafeRef);
+                if (markCreated)
+                    OnObjectMarkedCreated(objSafeRef, ctx);
+                return true;
+            }
+
             // If we fail to add the object, this means that it is already being recorded.
             if (!_recordedObjectIndices.TryAdd(objSafeRef.Identifier, _recordedObjects.Count))
                 return false;

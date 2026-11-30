@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using PLUME.Base.Hooks;
 using UnityEngine;
@@ -131,8 +132,8 @@ namespace Tests.Editor
         {
             var go = new GameObject();
             _created.Add(go);
-            var notified = 0;
-            void OnComponentAdded(GameObject target, Component component) => notified++;
+            var notified = new HashSet<Component>();
+            void OnComponentAdded(GameObject target, Component component) => notified.Add(component);
 
             GameObjectHooks.OnComponentAdded += OnComponentAdded;
             try
@@ -144,7 +145,118 @@ namespace Tests.Editor
                 GameObjectHooks.OnComponentAdded -= OnComponentAdded;
             }
 
-            Assert.AreEqual(2, notified);
+            Assert.That(notified, Does.Contain(go.GetComponent<BoxCollider>()));
+            Assert.That(notified, Does.Contain(go.GetComponent<SphereCollider>()));
+        }
+
+        [Test]
+        public void NewGameObject_NotifiesItsTransform()
+        {
+            var notified = new List<Component>();
+            void OnComponentAdded(GameObject target, Component component) => notified.Add(component);
+
+            GameObjectHooks.OnComponentAdded += OnComponentAdded;
+            GameObject go;
+            try
+            {
+                go = Fixture.CreateEmpty();
+                _created.Add(go);
+            }
+            finally
+            {
+                GameObjectHooks.OnComponentAdded -= OnComponentAdded;
+            }
+
+            Assert.That(notified, Is.EqualTo(new Component[] { go.transform }));
+        }
+
+        [Test]
+        public void InstantiatingAComponent_NotifiesItsWholeHierarchy()
+        {
+            var original = new GameObject("original", typeof(BoxCollider));
+            new GameObject("child").transform.SetParent(original.transform);
+            _created.Add(original);
+            var created = new List<GameObject>();
+            void OnCreated(GameObject go) => created.Add(go);
+
+            GameObjectHooks.OnCreated += OnCreated;
+            try
+            {
+                var clone = Fixture.InstantiateComponent(original.GetComponent<BoxCollider>());
+                _created.Add(clone.gameObject);
+            }
+            finally
+            {
+                GameObjectHooks.OnCreated -= OnCreated;
+            }
+
+            Assert.That(created.ConvertAll(go => go.name), Does.Contain("original(Clone)").And.Contain("child"));
+        }
+
+        [Test]
+        public void DestroyingAGameObject_NotifiesItsInactiveChildren()
+        {
+            var parent = new GameObject("parent");
+            var child = new GameObject("child");
+            child.transform.SetParent(parent.transform);
+            child.SetActive(false);
+            var destroyed = new List<Object>();
+            void OnBeforeDestroyed(Object obj, bool immediate) => destroyed.Add(obj);
+
+            ObjectHooks.OnBeforeDestroyed += OnBeforeDestroyed;
+            try
+            {
+                Fixture.DestroyThroughMethodGroup(parent);
+            }
+            finally
+            {
+                ObjectHooks.OnBeforeDestroyed -= OnBeforeDestroyed;
+            }
+
+            Assert.That(destroyed.Count(obj => obj is GameObject), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void SettingActive_ThroughMethodGroup_NotifiesTheChange()
+        {
+            var go = new GameObject();
+            _created.Add(go);
+            var notified = 0;
+            void OnActiveChanged(GameObject target, bool active) => notified++;
+
+            GameObjectHooks.OnActiveChanged += OnActiveChanged;
+            try
+            {
+                Fixture.SetActiveThroughMethodGroup(go, false);
+            }
+            finally
+            {
+                GameObjectHooks.OnActiveChanged -= OnActiveChanged;
+            }
+
+            Assert.IsFalse(go.activeSelf);
+            Assert.AreEqual(1, notified);
+        }
+
+        [Test]
+        public void Destroying_ThroughStaticMethodGroup_NotifiesTheDestruction()
+        {
+            var go = new GameObject();
+            var notified = false;
+            void OnBeforeDestroyed(Object obj, bool immediate) => notified |= obj == go;
+
+            ObjectHooks.OnBeforeDestroyed += OnBeforeDestroyed;
+            try
+            {
+                Fixture.DestroyThroughMethodGroup(go);
+            }
+            finally
+            {
+                ObjectHooks.OnBeforeDestroyed -= OnBeforeDestroyed;
+            }
+
+            Assert.IsTrue(go == null);
+            Assert.IsTrue(notified);
         }
 
         // Calls built through reflection have no call site to rewrite: the reflection APIs themselves are redirected.

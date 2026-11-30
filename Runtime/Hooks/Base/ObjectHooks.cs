@@ -114,12 +114,15 @@ namespace PLUME.Base.Hooks
             if (obj is GameObject go)
             {
                 using var _ = ListPool<Component>.Get(out var tmpComponents);
-                go.GetComponentsInChildren(tmpComponents);
+                go.GetComponentsInChildren(true, tmpComponents);
 
-                // Notified one by one, so that a failure for one component does not skip the others.
+                // Notified one by one, so that a failure for one component does not skip the others. Child GameObjects
+                // are destroyed with it.
                 foreach (var component in tmpComponents)
                 {
                     NotifyBeforeDestroyed(component, immediate);
+                    if (component is Transform t && t.gameObject != go)
+                        NotifyBeforeDestroyed(t.gameObject, immediate);
                 }
             }
 
@@ -167,9 +170,11 @@ namespace PLUME.Base.Hooks
             Object.Destroy(obj);
         }
 
+        // A delayed destruction is recorded when it happens, which the destroyed objects sweeps find.
         public static void DestroyAndNotify(Object obj, float t)
         {
-            NotifyHierarchyBeforeDestroyed(obj, false);
+            if (t <= 0)
+                NotifyHierarchyBeforeDestroyed(obj, false);
             Object.Destroy(obj, t);
         }
 
@@ -187,7 +192,9 @@ namespace PLUME.Base.Hooks
 
         internal static void NotifyInstantiated(Object obj)
         {
-            if (obj is GameObject go)
+            // Instantiating a component instantiates its whole GameObject.
+            var go = obj switch { GameObject g => g, Component c => c.gameObject, _ => null };
+            if (go != null)
             {
                 GameObjectHooks.NotifyCreated(go);
 
@@ -203,11 +210,6 @@ namespace PLUME.Base.Hooks
 
                     GameObjectHooks.NotifyComponentAdded(component.gameObject, component);
                 }
-            }
-            else if (obj is Component component)
-            {
-                GameObjectHooks.NotifyCreated(component.gameObject);
-                GameObjectHooks.NotifyComponentAdded(component.gameObject, component);
             }
         }
 

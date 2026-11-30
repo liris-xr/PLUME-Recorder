@@ -121,6 +121,22 @@ namespace Tests.HooksFixture
             go.AddComponent(typeof(SphereCollider));
         }
 
+        public static GameObject CreateEmpty() => new GameObject();
+
+        public static T InstantiateComponent<T>(T original) where T : Component => Object.Instantiate(original);
+
+        public static void SetActiveThroughMethodGroup(GameObject go, bool value)
+        {
+            Action<bool> setActive = go.SetActive;
+            setActive(value);
+        }
+
+        public static void DestroyThroughMethodGroup(Object obj)
+        {
+            Action<Object> destroy = Object.DestroyImmediate;
+            destroy(obj);
+        }
+
         private static readonly MethodInfo SetActive = typeof(GameObject).GetMethod(nameof(GameObject.SetActive));
 
         public static void SetActiveThroughCreateDelegate(GameObject go, bool value) =>

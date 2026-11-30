@@ -28,9 +28,12 @@ namespace PLUME.Base.Module.Unity.Animators
             public RuntimeAnimatorController Controller;
             public float Speed = float.NaN;
             public AnimatorControllerParameter[] Parameters;
-            public float[] ParameterValues;
+
+            // Doubles hold every int parameter exactly.
+            public double[] ParameterValues;
             public int[] LayerStates;
             public float[] LayerWeights;
+            public bool HasEvents;
 
             // Normalized time of the current and next state of each layer at the last poll, by state.
             public int[] TrackedStates;
@@ -42,7 +45,6 @@ namespace PLUME.Base.Module.Unity.Animators
         private readonly List<AnimationEventFired> _eventSamples = new();
         private readonly List<AnimatorClipInfo> _clipInfos = new();
 
-        // AnimationClip.events returns a copy.
         private readonly Dictionary<AnimationClip, AnimationEvent[]> _clipEvents = new();
 
         public AnimatorRecorderModule()
@@ -127,13 +129,17 @@ namespace PLUME.Base.Module.Unity.Animators
                 values.Parameters = controller == null
                     ? System.Array.Empty<AnimatorControllerParameter>()
                     : animator.parameters;
-                values.ParameterValues = new float[values.Parameters.Length];
-                System.Array.Fill(values.ParameterValues, float.NaN);
+                values.ParameterValues = new double[values.Parameters.Length];
+                System.Array.Fill(values.ParameterValues, double.NaN);
                 values.LayerStates = new int[layerCount];
                 values.LayerWeights = new float[layerCount];
                 System.Array.Fill(values.LayerWeights, float.NaN);
                 values.TrackedStates = new int[layerCount * 2];
                 values.TrackedTimes = new float[layerCount * 2];
+                values.HasEvents = false;
+                if (controller != null)
+                    foreach (var clip in controller.animationClips)
+                        values.HasEvents |= GetEvents(clip).Length > 0;
                 GetSample().Controller = GetAssetIdentifierPayload(controller);
             }
 
@@ -146,7 +152,7 @@ namespace PLUME.Base.Module.Unity.Animators
             for (var p = 0; p < values.Parameters.Length; p++)
             {
                 var parameter = values.Parameters[p];
-                var value = parameter.type switch
+                double value = parameter.type switch
                 {
                     AnimatorControllerParameterType.Float => animator.GetFloat(parameter.nameHash),
                     AnimatorControllerParameterType.Int => animator.GetInteger(parameter.nameHash),
@@ -157,33 +163,26 @@ namespace PLUME.Base.Module.Unity.Animators
                     continue;
 
                 values.ParameterValues[p] = value;
-                var payload = new AnimatorParameter { Name = parameter.name };
-                switch (parameter.type)
+                GetSample().Parameters.Add(parameter.type switch
                 {
-                    case AnimatorControllerParameterType.Float:
-                        payload.FloatValue = value;
-                        break;
-                    case AnimatorControllerParameterType.Int:
-                        payload.IntValue = (int)value;
-                        break;
-                    default:
-                        payload.BoolValue = value != 0;
-                        break;
-                }
-
-                GetSample().Parameters.Add(payload);
+                    AnimatorControllerParameterType.Float => new AnimatorParameter
+                        { Name = parameter.name, FloatValue = (float)value },
+                    AnimatorControllerParameterType.Int => new AnimatorParameter
+                        { Name = parameter.name, IntValue = (int)value },
+                    _ => new AnimatorParameter { Name = parameter.name, BoolValue = value != 0 }
+                });
             }
 
             for (var layer = 0; layer < values.LayerStates.Length; layer++)
             {
                 var current = animator.GetCurrentAnimatorStateInfo(layer);
                 var weight = layer == 0 ? 1 : animator.GetLayerWeight(layer);
-                animator.GetCurrentAnimatorClipInfo(layer, _clipInfos);
 
                 if (current.fullPathHash != values.LayerStates[layer] || !weight.Equals(values.LayerWeights[layer]))
                 {
                     values.LayerStates[layer] = current.fullPathHash;
                     values.LayerWeights[layer] = weight;
+                    animator.GetCurrentAnimatorClipInfo(layer, _clipInfos);
                     GetSample().Layers.Add(new AnimatorLayerState
                     {
                         Layer = layer,
@@ -193,22 +192,8 @@ namespace PLUME.Base.Module.Unity.Animators
                     });
                 }
 
-                var currentTime = GetTrackedTime(values, layer, current);
-                var hasNext = animator.IsInTransition(layer);
-                var next = hasNext ? animator.GetNextAnimatorStateInfo(layer) : default;
-                var nextTime = hasNext ? GetTrackedTime(values, layer, next) : 0;
-
-                RecordReachedEvents(objSafeRef, _clipInfos, currentTime, current.normalizedTime);
-                if (hasNext)
-                {
-                    animator.GetNextAnimatorClipInfo(layer, _clipInfos);
-                    RecordReachedEvents(objSafeRef, _clipInfos, nextTime, next.normalizedTime);
-                }
-
-                values.TrackedStates[layer * 2] = current.fullPathHash;
-                values.TrackedTimes[layer * 2] = current.normalizedTime;
-                values.TrackedStates[layer * 2 + 1] = hasNext ? next.fullPathHash : 0;
-                values.TrackedTimes[layer * 2 + 1] = next.normalizedTime;
+                if (values.HasEvents)
+                    RecordReachedEvents(objSafeRef, animator, values, layer, current);
             }
 
             if (sample != null)
@@ -245,22 +230,40 @@ namespace PLUME.Base.Module.Unity.Animators
             return clip == null ? "" : clip.name;
         }
 
-        // Events between the two normalized times of the state playing the clips, as the animator fires them.
-        private void RecordReachedEvents(AnimatorSafeRef objSafeRef, List<AnimatorClipInfo> clipInfos,
-            float previousTime, float currentTime)
+        // Events reached since the last poll by the current and next state of the layer, as the animator fires them.
+        private void RecordReachedEvents(AnimatorSafeRef objSafeRef, UnityEngine.Animator animator,
+            AnimatorValues values, int layer, in AnimatorStateInfo current)
+        {
+            var hasNext = animator.IsInTransition(layer);
+            var next = hasNext ? animator.GetNextAnimatorStateInfo(layer) : default;
+
+            animator.GetCurrentAnimatorClipInfo(layer, _clipInfos);
+            RecordReachedEvents(objSafeRef, GetTrackedTime(values, layer, current), current.normalizedTime);
+            if (hasNext)
+            {
+                animator.GetNextAnimatorClipInfo(layer, _clipInfos);
+                RecordReachedEvents(objSafeRef, GetTrackedTime(values, layer, next), next.normalizedTime);
+            }
+
+            values.TrackedStates[layer * 2] = current.fullPathHash;
+            values.TrackedTimes[layer * 2] = current.normalizedTime;
+            values.TrackedStates[layer * 2 + 1] = next.fullPathHash;
+            values.TrackedTimes[layer * 2 + 1] = next.normalizedTime;
+        }
+
+        // Events of the clips in _clipInfos between two normalized times of the state playing them.
+        private void RecordReachedEvents(AnimatorSafeRef objSafeRef, float previousTime, float currentTime)
         {
             if (currentTime <= previousTime)
                 return;
 
-            foreach (var clipInfo in clipInfos)
+            foreach (var clipInfo in _clipInfos)
             {
                 var clip = clipInfo.clip;
                 if (clip == null || clipInfo.weight <= 0 || clip.length <= 0)
                     continue;
 
-                if (!_clipEvents.TryGetValue(clip, out var events))
-                    _clipEvents[clip] = events = clip.events;
-
+                var events = GetEvents(clip);
                 foreach (var animationEvent in events)
                 {
                     var eventTime = animationEvent.time / clip.length;
@@ -274,6 +277,14 @@ namespace PLUME.Base.Module.Unity.Animators
                         _eventSamples.Add(ToPayload(objSafeRef, clip, animationEvent));
                 }
             }
+        }
+
+        // AnimationClip.events returns a copy.
+        private AnimationEvent[] GetEvents(AnimationClip clip)
+        {
+            if (!_clipEvents.TryGetValue(clip, out var events))
+                _clipEvents[clip] = events = clip.events;
+            return events;
         }
 
         private static AnimationEventFired ToPayload(AnimatorSafeRef objSafeRef, AnimationClip clip,

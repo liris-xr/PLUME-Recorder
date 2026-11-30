@@ -186,7 +186,7 @@ namespace PLUME.Base.Hooks
             }
         }
 
-        private static void NotifyProbesOrSortingChanged(Renderer renderer)
+        internal static void NotifyProbesOrSortingChanged(Renderer renderer)
         {
             try
             {

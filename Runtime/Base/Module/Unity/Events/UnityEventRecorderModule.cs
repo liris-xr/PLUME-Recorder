@@ -9,8 +9,12 @@ using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.Rendering;
 using UnityEngine.Scripting;
 using UnityEngine.UI;
+#if VFX_ENABLED
+using UnityEngine.VFX;
+#endif
 using Object = UnityEngine.Object;
 
 namespace PLUME.Base.Module.Unity.Events
@@ -166,6 +170,34 @@ namespace PLUME.Base.Module.Unity.Events
                 case UnityEngine.Renderer renderer when methodName == "set_sharedMaterial":
                     RendererHooks.NotifySharedMaterialChanged(renderer, renderer.sharedMaterial);
                     return;
+                case UnityEngine.Renderer renderer when methodName is "set_sortingOrder" or "set_sortingLayerID"
+                    or "set_sortingLayerName" or "set_probeAnchor":
+                    RendererHooks.NotifyProbesOrSortingChanged(renderer);
+                    return;
+                case Material material when methodName == "set_mainTexture":
+                    MaterialHooks.NotifyPropertyChanged(material,
+                        MaterialHooks.GetMainPropertyId(material, ShaderPropertyFlags.MainTexture, "_MainTex"));
+                    return;
+                case Material material when methodName is "set_shader" or "set_renderQueue":
+                    MaterialHooks.NotifyShaderOrRenderQueueChanged(material);
+                    return;
+#if PARTICLE_SYSTEM_ENABLED
+                // Clear(bool) is assumed to clear the children too, as its argument is not exposed.
+                case ParticleSystem system when methodName == nameof(ParticleSystem.Clear):
+                    ParticleSystemHooks.NotifyCleared(system, true);
+                    return;
+#endif
+#if VFX_ENABLED
+                case VisualEffect effect when methodName == nameof(VisualEffect.Play):
+                    VisualEffectHooks.NotifyEvent(effect, VisualEffectAsset.PlayEventName);
+                    return;
+                case VisualEffect effect when methodName == nameof(VisualEffect.Stop):
+                    VisualEffectHooks.NotifyEvent(effect, VisualEffectAsset.StopEventName);
+                    return;
+                case VisualEffect effect when methodName == nameof(VisualEffect.Reinit):
+                    VisualEffectHooks.NotifyReinit(effect);
+                    return;
+#endif
                 case UnityEngine.MeshFilter meshFilter when methodName == "set_mesh":
                     MeshFilterHooks.NotifyMeshChanged(meshFilter, meshFilter.sharedMesh);
                     return;

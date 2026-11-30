@@ -68,6 +68,21 @@
             "name": "com.unity.inputsystem",
             "expression": "0",
             "define": "INPUT_SYSTEM_ENABLED"
+        },
+        {
+            "name": "com.unity.modules.physics",
+            "expression": "0",
+            "define": "PHYSICS_ENABLED"
+        },
+        {
+            "name": "com.unity.modules.particlesystem",
+            "expression": "0",
+            "define": "PARTICLE_SYSTEM_ENABLED"
+        },
+        {
+            "name": "com.unity.visualeffectgraph",
+            "expression": "0",
+            "define": "VFX_ENABLED"
         }
     ],
     "noEngineReferences": false

@@ -1,6 +1,9 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using PLUME.Base.Module.Unity.Camera;
+#if PHYSICS_ENABLED
+using PLUME.Base.Module.Unity.Colliders;
+#endif
 using PLUME.Base.Module.Unity.UI.Graphics.Text;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
@@ -64,6 +67,25 @@ namespace Tests.Editor
 
             Assert.That(RunFrame(), Is.Zero);
         }
+
+#if PHYSICS_ENABLED
+        [Test]
+        public void ColliderChange_IsRecorded()
+        {
+            var collider = Record<BoxCollider>(new BoxColliderRecorderModule());
+
+            Assert.That(RunFrame(), Is.GreaterThan(0), "Creation should be recorded.");
+            Assert.That(RunFrame(), Is.Zero);
+
+            collider.size = Vector3.one * 2;
+            Assert.That(RunFrame(), Is.GreaterThan(0), "Shape change should be recorded.");
+
+            collider.isTrigger = true;
+            Assert.That(RunFrame(), Is.GreaterThan(0), "Shared property change should be recorded.");
+
+            Assert.That(RunFrame(), Is.Zero);
+        }
+#endif
 
         private T Record<T>(IRecorderModule module) where T : Component
         {

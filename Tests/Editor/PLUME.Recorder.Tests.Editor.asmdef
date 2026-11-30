@@ -37,6 +37,11 @@
             "name": "Unity",
             "expression": "6000.0",
             "define": "PLUME_INSTANTIATE_ASYNC"
+        },
+        {
+            "name": "com.unity.modules.physics",
+            "expression": "0",
+            "define": "PHYSICS_ENABLED"
         }
     ],
     "noEngineReferences": false

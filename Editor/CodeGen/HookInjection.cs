@@ -3,6 +3,7 @@ using System.Linq;
 using System.Reflection;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
+using Mono.Cecil.Rocks;
 using PLUME.Core.Hooks;
 
 namespace PLUME.Editor.CodeGen
@@ -120,6 +121,142 @@ namespace PLUME.Editor.CodeGen
 
             return injectedCount;
         }
+
+        /// <summary>
+        /// Notifies the changes the assembly makes to instances of watched types (see <see cref="ChangeNotification"/>).
+        /// The assembly defining a watched type is not changed: its own writes are its internal bookkeeping.
+        /// </summary>
+        /// <returns>The number of notified instructions.</returns>
+        public static int InjectChangeNotifications(IReadOnlyList<ChangeNotification> notifications,
+            AssemblyDefinition assembly)
+        {
+            var notificationsByType = new Dictionary<string, ChangeNotification>();
+            foreach (var notification in notifications)
+                notificationsByType[notification.TypeFullName] = notification;
+
+            return notificationsByType.Count == 0
+                ? 0
+                : GetAllMethods(assembly).Sum(method => InjectChangeNotificationsInMethod(notificationsByType, method));
+        }
+
+        private static int InjectChangeNotificationsInMethod(Dictionary<string, ChangeNotification> notificationsByType,
+            MethodDefinition methodDefinition)
+        {
+            if (!methodDefinition.HasBody)
+                return 0;
+
+            var body = methodDefinition.Body;
+            var module = methodDefinition.Module;
+            var il = body.GetILProcessor();
+            var temporaries = new Dictionary<string, VariableDefinition>();
+            var injectedCount = 0;
+
+            for (var i = 0; i < body.Instructions.Count; i++)
+            {
+                var instruction = body.Instructions[i];
+
+                if (!TryGetChange(instruction, notificationsByType, module, out var notification, out var valueType))
+                    continue;
+
+                // Long branches only: the inserted instructions could push short branch targets out of range.
+                if (injectedCount++ == 0)
+                    body.SimplifyMacros();
+
+                var notify = il.Create(OpCodes.Call, module.ImportReference(notification.NotifyMethod));
+                var original = CopyInstruction(il, instruction);
+
+                // The instruction itself becomes the first of the sequence, so that branches to it still run it all.
+                if (valueType == null)
+                {
+                    // [instance] -> notify before the instruction (address taken, or mutable object returned).
+                    instruction.OpCode = OpCodes.Dup;
+                    instruction.Operand = null;
+                    il.InsertAfter(instruction, notify);
+                    il.InsertAfter(notify, original);
+                    i += 2;
+                }
+                else
+                {
+                    // [instance, value] -> notify after the write, the instance being kept under the value.
+                    if (!temporaries.TryGetValue(valueType.FullName, out var temporary))
+                    {
+                        temporary = new VariableDefinition(valueType);
+                        body.Variables.Add(temporary);
+                        temporaries[valueType.FullName] = temporary;
+                    }
+
+                    instruction.OpCode = OpCodes.Stloc;
+                    instruction.Operand = temporary;
+                    var dup = il.Create(OpCodes.Dup);
+                    var load = il.Create(OpCodes.Ldloc, temporary);
+                    il.InsertAfter(instruction, dup);
+                    il.InsertAfter(dup, load);
+                    il.InsertAfter(load, original);
+                    il.InsertAfter(original, notify);
+                    i += 4;
+                }
+            }
+
+            if (injectedCount > 0)
+                body.OptimizeMacros();
+
+            return injectedCount;
+        }
+
+        /// <summary>
+        /// Whether the instruction changes an instance of a watched type of another assembly: a public property setter
+        /// call or public field write (<paramref name="valueType"/> is the written value's type), or a public field
+        /// address-taking or mutable getter call (<paramref name="valueType"/> is null).
+        /// </summary>
+        private static bool TryGetChange(Instruction instruction,
+            Dictionary<string, ChangeNotification> notificationsByType, ModuleDefinition module,
+            out ChangeNotification notification, out TypeReference valueType)
+        {
+            notification = default;
+            valueType = null;
+
+            if (instruction.Operand is MethodReference method &&
+                (instruction.OpCode == OpCodes.Call || instruction.OpCode == OpCodes.Callvirt) && method.HasThis &&
+                instruction.Previous?.OpCode != OpCodes.Constrained &&
+                notificationsByType.TryGetValue(method.DeclaringType.FullName, out notification))
+            {
+                var methodDefinition = method.Resolve();
+                if (methodDefinition == null || !methodDefinition.IsPublic ||
+                    methodDefinition.Module.Assembly.Name.Name == module.Assembly.Name.Name)
+                    return false;
+
+                if (methodDefinition.IsSetter && method.Parameters.Count == 1)
+                {
+                    valueType = method.Parameters[0].ParameterType;
+                    return true;
+                }
+
+                return methodDefinition.IsGetter && notification.MutableGetters.Contains(methodDefinition.Name);
+            }
+
+            if (instruction.Operand is FieldReference field &&
+                (instruction.OpCode == OpCodes.Stfld || instruction.OpCode == OpCodes.Ldflda) &&
+                notificationsByType.TryGetValue(field.DeclaringType.FullName, out notification))
+            {
+                var fieldDefinition = field.Resolve();
+                if (fieldDefinition == null || !fieldDefinition.IsPublic || fieldDefinition.IsStatic ||
+                    fieldDefinition.Module.Assembly.Name.Name == module.Assembly.Name.Name)
+                    return false;
+
+                if (instruction.OpCode == OpCodes.Stfld)
+                    valueType = field.FieldType;
+                return true;
+            }
+
+            return false;
+        }
+
+        private static Instruction CopyInstruction(ILProcessor il, Instruction instruction) => instruction.Operand switch
+        {
+            MethodReference method => il.Create(instruction.OpCode, method),
+            FieldReference field => il.Create(instruction.OpCode, field),
+            _ => throw new System.ArgumentException($"Unexpected operand of {instruction}")
+        };
 
         private static IEnumerable<MethodDefinition> GetAllMethods(AssemblyDefinition assembly)
         {

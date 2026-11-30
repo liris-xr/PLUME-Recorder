@@ -866,6 +866,37 @@ namespace PLUME.Core.Utils
             };
         }
 
+        public static Sample.Unity.SpriteDrawMode ToPayload(this UnityEngine.SpriteDrawMode drawMode)
+        {
+            return drawMode switch
+            {
+                UnityEngine.SpriteDrawMode.Simple => Sample.Unity.SpriteDrawMode.Simple,
+                UnityEngine.SpriteDrawMode.Sliced => Sample.Unity.SpriteDrawMode.Sliced,
+                UnityEngine.SpriteDrawMode.Tiled => Sample.Unity.SpriteDrawMode.Tiled,
+                _ => UnknownEnumValue<UnityEngine.SpriteDrawMode, Sample.Unity.SpriteDrawMode>(drawMode)
+            };
+        }
+
+        public static Sample.Unity.SpriteTileMode ToPayload(this UnityEngine.SpriteTileMode tileMode)
+        {
+            return tileMode switch
+            {
+                UnityEngine.SpriteTileMode.Continuous => Sample.Unity.SpriteTileMode.Continuous,
+                UnityEngine.SpriteTileMode.Adaptive => Sample.Unity.SpriteTileMode.Adaptive,
+                _ => UnknownEnumValue<UnityEngine.SpriteTileMode, Sample.Unity.SpriteTileMode>(tileMode)
+            };
+        }
+
+        public static Sample.Unity.SpriteSortPoint ToPayload(this UnityEngine.SpriteSortPoint sortPoint)
+        {
+            return sortPoint switch
+            {
+                UnityEngine.SpriteSortPoint.Center => Sample.Unity.SpriteSortPoint.Center,
+                UnityEngine.SpriteSortPoint.Pivot => Sample.Unity.SpriteSortPoint.Pivot,
+                _ => UnknownEnumValue<UnityEngine.SpriteSortPoint, Sample.Unity.SpriteSortPoint>(sortPoint)
+            };
+        }
+
         public static MaskInteraction ToPayload(this SpriteMaskInteraction spriteMaskInteraction)
         {
             return spriteMaskInteraction switch

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using PLUME.Base.Module.Unity.Camera;
 using PLUME.Base.Module.Unity.LODGroups;
+using PLUME.Base.Module.Unity.Renderer.SpriteRenderer;
 #if PHYSICS_ENABLED
 using PLUME.Base.Module.Unity.Colliders;
 #endif
@@ -65,6 +66,20 @@ namespace Tests.Editor
 
             camera.rect = new Rect(0, 0, 0.5f, 0.5f);
             Assert.That(RunFrame(), Is.GreaterThan(0), "Output size change should be recorded.");
+
+            Assert.That(RunFrame(), Is.Zero);
+        }
+
+        [Test]
+        public void SpriteColorChange_IsRecorded()
+        {
+            var sprite = Record<SpriteRenderer>(new SpriteRendererPropertiesRecorderModule());
+
+            Assert.That(RunFrame(), Is.GreaterThan(0), "Creation should be recorded.");
+            Assert.That(RunFrame(), Is.Zero);
+
+            sprite.color = Color.red;
+            Assert.That(RunFrame(), Is.GreaterThan(0), "Color change should be recorded.");
 
             Assert.That(RunFrame(), Is.Zero);
         }

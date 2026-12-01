@@ -51,6 +51,7 @@ namespace Tests.Editor
         {
             _module.StopRecording(_ctx);
             _ctx.Status = RecorderStatus.Stopped;
+            _module.Destroy(_ctx);
             _out.Dispose();
             Object.DestroyImmediate(_go);
         }

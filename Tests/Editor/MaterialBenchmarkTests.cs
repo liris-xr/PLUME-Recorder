@@ -94,6 +94,7 @@ namespace Tests.Editor
             {
                 recorderModule.StopRecording(ctx);
                 ctx.Status = RecorderStatus.Stopped;
+                recorderModule.Destroy(ctx);
                 output.Dispose();
 
                 foreach (var renderer in renderers)

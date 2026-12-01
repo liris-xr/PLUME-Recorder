@@ -50,6 +50,7 @@ namespace Tests.Editor
             GameObjectHooks.OnActiveChanged -= OnActiveChanged;
             ((IRecorderModule)_module).StopRecording(_ctx);
             _ctx.Status = RecorderStatus.Stopped;
+            ((IRecorderModule)_module).Destroy(_ctx);
             foreach (var obj in _created)
                 Object.DestroyImmediate(obj);
             _created.Clear();

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Google.Protobuf;
+using Google.Protobuf.WellKnownTypes;
 using K4os.Compression.LZ4.Streams;
 using NUnit.Framework;
 using PLUME.Core.Recorder;
@@ -12,7 +13,21 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
+#if UNITY_EDITOR
+using UnityEditor.SceneManagement;
+#endif
+#if INPUT_SYSTEM_ENABLED
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using InputActionSample = PLUME.Sample.Unity.InputAction;
+#endif
 using Frame = PLUME.Sample.Unity.Frame;
+using GameObjectCreate = PLUME.Sample.Unity.GameObjectCreate;
+using GameObjectDestroy = PLUME.Sample.Unity.GameObjectDestroy;
+using GameObjectUpdate = PLUME.Sample.Unity.GameObjectUpdate;
+using LoadScene = PLUME.Sample.Unity.LoadScene;
+using UnloadScene = PLUME.Sample.Unity.UnloadScene;
+using Object = UnityEngine.Object;
 
 namespace Tests.Runtime
 {
@@ -62,8 +77,8 @@ namespace Tests.Runtime
 
             Assert.That(_errors, Is.Empty, "Errors were logged while recording.");
 
-            var path = Directory.GetFiles(Application.persistentDataPath, RecordName + "_*.plm").Single();
-            var types = ReadSamples(path, 0).SelectMany(SampleTypes).ToHashSet();
+            var path = RecordPath(RecordName);
+            var types = Payloads(path).Select(p => TypeName(p.Payload)).ToHashSet();
 
             Assert.That(types, Does.Not.Contain("Empty"), "Placeholder samples were recorded.");
             Assert.That(types, Is.SupersetOf(new[]
@@ -89,9 +104,6 @@ namespace Tests.Runtime
         [UnityTest]
         public IEnumerator RecordingTrialsUnderLoad_GivesDecodableRecordsWithoutErrors()
         {
-            // Objects living less than a recorded frame are never in one, hence not recorded: bullets live two.
-            var updateRate = new FileSettingsProvider().GetOrCreate<FrameRecorderModuleSettings>().UpdateRate;
-            var lifetime = updateRate > 0 ? 2 / updateRate : 0;
 
             var list = Track(new GameObject("List")).transform;
             for (var i = 0; i < 30; i++)
@@ -108,7 +120,7 @@ namespace Tests.Runtime
                 {
                     for (var i = 0; i < 20; i++, nSpawned++)
                         spawned.Enqueue((new GameObject("Bullet"), Time.unscaledTime));
-                    while (Time.unscaledTime - spawned.Peek().Time > lifetime)
+                    while (Time.unscaledTime - spawned.Peek().Time > RecordedLifetime)
                         Object.Destroy(spawned.Dequeue().Bullet);
                     list.GetChild(0).SetAsLastSibling();
                     yield return null;
@@ -118,13 +130,116 @@ namespace Tests.Runtime
                 foreach (var (bullet, _) in spawned)
                     Object.Destroy(bullet);
 
-                var path = Directory.GetFiles(Application.persistentDataPath, name + "_*.plm").Single();
-                var nCreated = ReadSamples(path, 0).SelectMany(SampleTypes).Count(t => t == "GameObjectCreate");
+                var nCreated = Payloads(RecordPath(name)).Count(p => p.Payload.Is(GameObjectCreate.Descriptor));
                 Assert.That(nCreated, Is.GreaterThanOrEqualTo(nSpawned), $"Objects of trial {trial} are missing.");
             }
 
             Assert.That(_errors, Is.Empty, "Errors were logged while recording.");
         }
+
+        // A delegate to a hooked Unity method, here a listener, is rewritten to call the hook.
+        [UnityTest]
+        public IEnumerator ListenerCallingAHookedMethod_IsRecorded()
+        {
+            var target = Track(new GameObject("Target"));
+            var toggle = Track(new GameObject("Toggle", typeof(Toggle))).GetComponent<Toggle>();
+            toggle.isOn = true;
+            toggle.onValueChanged.AddListener(target.SetActive);
+
+            PlumeRecorder.StartRecording(RecordName);
+            yield return null;
+            toggle.isOn = false;
+            yield return null;
+            yield return Wait(PlumeRecorder.StopRecording());
+
+            Assert.That(Payloads(RecordPath(RecordName)).Where(p => p.Payload.Is(GameObjectUpdate.Descriptor))
+                .Select(p => p.Payload.Unpack<GameObjectUpdate>()).Any(update => update.HasActive && !update.Active));
+        }
+
+#if UNITY_EDITOR
+        // A scene loaded twice, one instance unloaded, then replaced by a single load: each instance has its own
+        // objects, and no object of an unloaded instance is left.
+        [UnityTest]
+        public IEnumerator ReloadingAScene_LeavesNoObjectOfItsPreviousInstances()
+        {
+            const string scenePath = "Packages/fr.liris.plume.recorder/Tests/Runtime/ReloadedScene.unity";
+            IEnumerator Load(LoadSceneMode mode)
+            {
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode(scenePath, new LoadSceneParameters(mode));
+                yield return WaitForRecordedFrame();
+            }
+
+            PlumeRecorder.StartRecording(RecordName);
+            yield return Load(LoadSceneMode.Additive);
+            yield return Load(LoadSceneMode.Additive);
+            yield return SceneManager.UnloadSceneAsync(SceneManager.GetSceneAt(SceneManager.sceneCount - 2));
+            yield return WaitForRecordedFrame();
+            yield return Load(LoadSceneMode.Single);
+            yield return Wait(PlumeRecorder.StopRecording());
+
+            var sceneOf = new Dictionary<string, int>();
+            var live = new HashSet<string>();
+            var unloaded = new HashSet<int>();
+            var instances = new HashSet<int>();
+            foreach (var (_, payload) in Payloads(RecordPath(RecordName)))
+            {
+                if (payload.Is(GameObjectCreate.Descriptor))
+                    live.Add(payload.Unpack<GameObjectCreate>().Id.Guid);
+                else if (payload.Is(GameObjectDestroy.Descriptor))
+                    live.Remove(payload.Unpack<GameObjectDestroy>().Id.Guid);
+                else if (payload.Is(GameObjectUpdate.Descriptor) &&
+                         payload.Unpack<GameObjectUpdate>() is { Scene: not null } update)
+                    sceneOf[update.Id.Guid] = update.Scene.RuntimeId;
+                else if (payload.Is(LoadScene.Descriptor) &&
+                         payload.Unpack<LoadScene>().Scene is { Name: "ReloadedScene" } scene)
+                    instances.Add(scene.RuntimeId);
+                else if (payload.Is(UnloadScene.Descriptor))
+                    unloaded.Add(payload.Unpack<UnloadScene>().Scene.RuntimeId);
+            }
+
+            Assert.That(instances, Has.Count.EqualTo(3));
+            foreach (var instance in instances)
+                Assert.That(sceneOf.Count(entry => entry.Value == instance), Is.EqualTo(4),
+                    "Each instance has its own Parent, Child, Root A and Root B.");
+            Assert.That(live.Where(guid => sceneOf.TryGetValue(guid, out var scene) && unloaded.Contains(scene)),
+                Is.Empty, "Objects of unloaded scenes are left.");
+        }
+#endif
+
+#if INPUT_SYSTEM_ENABLED
+        // Actions are timestamped with their input events: a press shorter than a frame keeps its duration.
+        [UnityTest]
+        public IEnumerator AShortPress_KeepsItsDuration()
+        {
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            var jump = new InputAction("PlumeTestJump", binding: "<Keyboard>/space");
+            try
+            {
+                jump.Enable();
+                PlumeRecorder.StartRecording(RecordName);
+                yield return null;
+
+                var time = InputState.currentTime;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space), time);
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(), time + 0.05);
+                InputSystem.Update();
+                yield return null;
+                yield return Wait(PlumeRecorder.StopRecording());
+            }
+            finally
+            {
+                jump.Disable();
+                InputSystem.RemoveDevice(keyboard);
+            }
+
+            var phases = Payloads(RecordPath(RecordName)).Where(p => p.Payload.Is(InputActionSample.Descriptor))
+                .Select(p => (p.Time, Action: p.Payload.Unpack<InputActionSample>()))
+                .Where(p => p.Action.Name == jump.name).ToList();
+            var pressed = phases.Single(p => p.Action.Phase == PLUME.Sample.Unity.InputActionPhase.Performed).Time;
+            var released = phases.Single(p => p.Action.Phase == PLUME.Sample.Unity.InputActionPhase.Canceled).Time;
+            Assert.That((double)(released - pressed), Is.EqualTo(50_000_000).Within(1_000));
+        }
+#endif
 
         private IEnumerator PlayScenario(float duration)
         {
@@ -226,18 +341,37 @@ namespace Tests.Runtime
                 _errors.Add($"{type}: {message}\n{stackTrace}");
         }
 
+        // Objects living less than a recorded frame are never in one, hence not recorded: twice the recorder's frame
+        // interval is always long enough.
+        private static float RecordedLifetime
+        {
+            get
+            {
+                var updateRate = new FileSettingsProvider().GetOrCreate<FrameRecorderModuleSettings>().UpdateRate;
+                return updateRate > 0 ? 2 / updateRate : 0;
+            }
+        }
+
+        private static IEnumerator WaitForRecordedFrame()
+        {
+            yield return new WaitForSecondsRealtime(RecordedLifetime);
+        }
+
         private static IEnumerator Wait(System.Threading.Tasks.Task task)
         {
             yield return new WaitUntil(() => task.IsCompleted);
         }
 
-        private static IEnumerable<string> SampleTypes(PackedSample sample)
-        {
-            var urls = sample.Payload.Is(Frame.Descriptor)
-                ? sample.Payload.Unpack<Frame>().Data.Select(data => data.TypeUrl)
-                : new[] { sample.Payload.TypeUrl };
-            return urls.Select(url => url[(url.LastIndexOf('.') + 1)..]);
-        }
+        private static string RecordPath(string name) =>
+            Directory.GetFiles(Application.persistentDataPath, name + "_*.plm").Single();
+
+        // Every sample of the record with its timestamp, a frame's samples having the frame's.
+        private static IEnumerable<(ulong Time, Any Payload)> Payloads(string path) =>
+            ReadSamples(path, 0).SelectMany(sample => sample.Payload.Is(Frame.Descriptor)
+                ? sample.Payload.Unpack<Frame>().Data.Select(data => (sample.Timestamp, data))
+                : new[] { (sample.Timestamp, sample.Payload) });
+
+        private static string TypeName(Any payload) => payload.TypeUrl[(payload.TypeUrl.LastIndexOf('.') + 1)..];
 
         // Every sample from the offset of a segment on, each segment being an LZ4 frame.
         private static List<PackedSample> ReadSamples(string path, long offset)

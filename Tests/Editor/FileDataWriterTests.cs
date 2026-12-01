@@ -64,14 +64,19 @@ namespace Tests.Editor
             Assert.AreEqual("hcd", Decode(path, (long)metrics.Keyframes[1].Offset));
         }
 
-        // A reader decodes every frame from the offset on.
+        // A reader decodes every LZ4 frame from the offset on, a decoder possibly ending with its frame.
         private static string Decode(string path, long offset)
         {
             using var file = File.OpenRead(path);
             file.Position = offset;
-            using var decoder = LZ4Stream.Decode(file);
-            using var reader = new StreamReader(decoder, Encoding.ASCII);
-            return reader.ReadToEnd();
+            var decoded = new StringBuilder();
+            while (file.Position < file.Length)
+            {
+                using var reader = new StreamReader(LZ4Stream.Decode(file, leaveOpen: true), Encoding.ASCII);
+                decoded.Append(reader.ReadToEnd());
+            }
+
+            return decoded.ToString();
         }
 
         private static void Write(FileDataWriter writer, params (ulong Timestamp, string Data)[] chunks)

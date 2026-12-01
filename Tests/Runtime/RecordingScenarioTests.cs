@@ -221,6 +221,7 @@ namespace Tests.Runtime
 
                 var time = InputState.currentTime;
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space), time);
+                InputSystem.Update();
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(), time + 0.05);
                 InputSystem.Update();
                 yield return null;

@@ -56,6 +56,8 @@ namespace PLUME.Base.Module.Unity.Materials
         private readonly Dictionary<(UnityEngine.Renderer, int), HashSet<int>> _pendingPropertyBlocks = new();
         private readonly Stack<HashSet<int>> _freePropertySets = new();
         private readonly ConditionalWeakTable<MaterialPropertyBlock, HashSet<int>> _blockProperties = new();
+        // Blocks recorded on renderers, recorded again at keyframes.
+        private readonly HashSet<(UnityEngine.Renderer, int)> _recordedBlocks = new();
         private readonly Dictionary<Material, Dictionary<int, RecordedValue>> _recordedValues = new();
         private readonly PropertyBlockReader _propertyBlocks = new();
 
@@ -108,6 +110,7 @@ namespace PLUME.Base.Module.Unity.Materials
             _pendingCreations.Clear();
             _pendingChanges.Clear();
             _pendingPropertyBlocks.Clear();
+            _recordedBlocks.Clear();
             _recordedValues.Clear();
             _propertyBlocks.Clear();
             _createSamples.Clear();
@@ -194,6 +197,25 @@ namespace PLUME.Base.Module.Unity.Materials
                 _destroySamples.Add(new MaterialDestroy { Material = GetAssetIdentifierPayload(material) });
         }
 
+        // The runtime materials are created again with their full state, and the blocks recorded again.
+        protected override void OnKeyframe(RecorderContext ctx)
+        {
+            base.OnKeyframe(ctx);
+
+            _runtimeMaterials.RemoveWhere(material => material == null);
+            foreach (var material in _runtimeMaterials)
+            {
+                _createSamples.Add(new MaterialCreate
+                    { Material = GetAssetIdentifierPayload(material), Shader = GetAssetIdentifierPayload(material.shader) });
+                _recordedValues.Remove(material);
+                GetPendingChanges(material).AllProperties = true;
+            }
+
+            _recordedBlocks.RemoveWhere(block => block.Item1 == null);
+            foreach (var block in _recordedBlocks)
+                _pendingPropertyBlocks.TryAdd(block, null);
+        }
+
         protected override MaterialFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             foreach (var (material, source) in _pendingCreations)
@@ -214,7 +236,11 @@ namespace PLUME.Base.Module.Unity.Materials
             foreach (var ((renderer, index), nameIds) in _pendingPropertyBlocks)
             {
                 if (renderer != null)
+                {
                     RecordPropertyBlock(renderer, index, nameIds);
+                    _recordedBlocks.Add((renderer, index));
+                }
+
                 if (nameIds != null)
                     ReleasePropertySet(nameIds);
             }

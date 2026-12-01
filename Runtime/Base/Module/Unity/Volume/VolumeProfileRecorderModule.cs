@@ -66,6 +66,13 @@ namespace PLUME.Base.Module.Unity.Volume
             ClearSamples();
         }
 
+        // The runtime profiles are created again with their full state when polled.
+        protected override void OnKeyframe(RecorderContext ctx)
+        {
+            base.OnKeyframe(ctx);
+            _profiles.Clear();
+        }
+
         protected override VolumeProfileFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             foreach (var objSafeRef in RecordedComponents)

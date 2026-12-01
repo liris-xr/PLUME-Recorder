@@ -24,7 +24,8 @@
         "Mono.Cecil.dll",
         "Mono.Cecil.Pdb.dll",
         "Mono.Cecil.Rocks.dll",
-        "Google.Protobuf.dll"
+        "Google.Protobuf.dll",
+        "K4os.Compression.LZ4.Streams.dll"
     ],
     "autoReferenced": false,
     "defineConstraints": [

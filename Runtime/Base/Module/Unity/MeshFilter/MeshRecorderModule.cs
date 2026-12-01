@@ -23,7 +23,8 @@ namespace PLUME.Base.Module.Unity.MeshFilter
     {
         private const int UVChannelCount = 8;
 
-        private readonly HashSet<Mesh> _runtimeMeshes = new();
+        // The mesh each runtime mesh was copied from, if any.
+        private readonly Dictionary<Mesh, Mesh> _runtimeMeshes = new();
         private readonly List<(Mesh Mesh, Mesh Source)> _pendingCreations = new();
         private readonly HashSet<Mesh> _changedMeshes = new();
 
@@ -77,7 +78,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
 
         private void RecordIfRuntime(Mesh mesh, RecorderContext ctx)
         {
-            if (mesh != null && !_runtimeMeshes.Contains(mesh) &&
+            if (mesh != null && !_runtimeMeshes.ContainsKey(mesh) &&
                 ctx.SafeRefProvider.GetOrCreateAssetSafeRef(mesh).Identifier.AssetPath.IsEmpty)
             {
                 _pendingCreations.Add((mesh, null));
@@ -99,13 +100,8 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             // Engine meshes (with hide flags, e.g. created by the render pipeline) are ignored.
             foreach (var (mesh, source) in _pendingCreations)
             {
-                if (mesh == null || mesh.hideFlags != HideFlags.None || !_runtimeMeshes.Add(mesh))
-                    continue;
-
-                var sample = new MeshCreate { Mesh = GetAssetIdentifierPayload(mesh) };
-                if (source != null)
-                    sample.Source = GetAssetIdentifierPayload(source);
-                _createSamples.Add(sample);
+                if (mesh != null && mesh.hideFlags == HideFlags.None && _runtimeMeshes.TryAdd(mesh, source))
+                    RecordCreation(mesh, source);
             }
 
             foreach (var mesh in _changedMeshes)
@@ -122,6 +118,29 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             frameData.AddDestroySamples(_destroySamples);
             frameData.AddUpdateSamples(_updateSamples);
             return frameData;
+        }
+
+        private void RecordCreation(Mesh mesh, Mesh source)
+        {
+            var sample = new MeshCreate { Mesh = GetAssetIdentifierPayload(mesh) };
+            if (source != null)
+                sample.Source = GetAssetIdentifierPayload(source);
+            _createSamples.Add(sample);
+        }
+
+        // The runtime meshes are created again with their data.
+        protected override void OnKeyframe(RecorderContext ctx)
+        {
+            base.OnKeyframe(ctx);
+
+            foreach (var (mesh, source) in _runtimeMeshes)
+            {
+                if (mesh == null)
+                    continue;
+
+                RecordCreation(mesh, source);
+                _changedMeshes.Add(mesh);
+            }
         }
 
         protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)

@@ -17,20 +17,26 @@ namespace PLUME.Sample.ProtoBurst.Unity
         public static readonly uint DataFieldTag =
             WireFormat.MakeTag(Sample.Unity.Frame.DataFieldNumber, WireFormat.WireType.LengthDelimited);
 
+        public static readonly uint KeyframeFieldTag =
+            WireFormat.MakeTag(Sample.Unity.Frame.KeyframeFieldNumber, WireFormat.WireType.VarInt);
+
         private readonly int _frameNumber;
+        private readonly bool _keyframe;
         private NativeList<byte> _frameDataRawBytes;
 
-        private Frame(int frameNumber, NativeList<byte> frameDataRawBytes)
+        private Frame(int frameNumber, bool keyframe, NativeList<byte> frameDataRawBytes)
         {
             _frameNumber = frameNumber;
+            _keyframe = keyframe;
             _frameDataRawBytes = frameDataRawBytes;
         }
 
-        public static Frame Pack(int frameNumber, ref NativeList<byte> frameDataRawBytes, Allocator allocator)
+        public static Frame Pack(int frameNumber, bool keyframe, ref NativeList<byte> frameDataRawBytes,
+            Allocator allocator)
         {
             var frameDataRawBytesCopy = new NativeList<byte>(frameDataRawBytes.Length, allocator);
             frameDataRawBytesCopy.AddRange(frameDataRawBytes.AsArray());
-            return new Frame(frameNumber, frameDataRawBytesCopy);
+            return new Frame(frameNumber, keyframe, frameDataRawBytesCopy);
         }
 
         public void WriteTo(ref BufferWriter bufferWriter)
@@ -38,6 +44,12 @@ namespace PLUME.Sample.ProtoBurst.Unity
             bufferWriter.WriteTag(FrameNumberFieldTag);
             bufferWriter.WriteInt32(_frameNumber);
             bufferWriter.WriteBytes(ref _frameDataRawBytes);
+
+            // A bool is encoded as the varint 1, and omitted when false.
+            if (!_keyframe)
+                return;
+            bufferWriter.WriteTag(KeyframeFieldTag);
+            bufferWriter.WriteInt32(1);
         }
 
         public int ComputeSize()
@@ -45,6 +57,9 @@ namespace PLUME.Sample.ProtoBurst.Unity
             var size = BufferWriterExtensions.ComputeTagSize(FrameNumberFieldTag) +
                        BufferWriterExtensions.ComputeInt32Size(_frameNumber) +
                        _frameDataRawBytes.Length;
+
+            if (_keyframe)
+                size += BufferWriterExtensions.ComputeTagSize(KeyframeFieldTag) + 1;
 
             return size;
         }

@@ -48,6 +48,14 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
             _weightThreshold = settings.WeightThreshold;
         }
 
+        // Recorded in full at the next poll, e.g. at a keyframe.
+        protected override void OnObjectMarkedCreated(SkinnedMeshRendererSafeRef objSafeRef, RecorderContext ctx)
+        {
+            base.OnObjectMarkedCreated(objSafeRef, ctx);
+            if (TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
+                _previousWeights.Reset(index);
+        }
+
         protected override SkinnedMeshRendererBlendShapeFrameData CollectFrameData(FrameInfo frameInfo,
             RecorderContext ctx)
         {

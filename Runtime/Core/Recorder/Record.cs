@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Concurrent;
 using Google.Protobuf;
+using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.ProtoBurst;
 using ProtoBurst;
 using ProtoBurst.Packages.ProtoBurst.Runtime;
@@ -30,6 +32,15 @@ namespace PLUME.Core.Recorder
 
         // Samples recorded after disposal, e.g. by another thread when the recording stops, are dropped.
         private bool _disposed;
+
+        // Keyframes announced before their frame sample is recorded, in order, for the writer to start their segment.
+        private readonly ConcurrentQueue<FrameInfo> _keyframes = new();
+
+        internal void AddKeyframe(FrameInfo frame) => _keyframes.Enqueue(frame);
+
+        internal bool TryPeekKeyframe(out FrameInfo frame) => _keyframes.TryPeek(out frame);
+
+        internal void RemoveKeyframe() => _keyframes.TryDequeue(out _);
 
         internal Record(Clock clock, RecordMetadata metadata, Allocator allocator)
         {

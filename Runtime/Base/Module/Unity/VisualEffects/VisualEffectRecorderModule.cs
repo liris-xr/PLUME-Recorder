@@ -142,9 +142,13 @@ namespace PLUME.Base.Module.Unity.VisualEffects
 
         protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            // Read once: its getter allocates.
             if (full)
+            {
+                // Read once: its getter allocates.
                 sample.Get().InitialEventName = c.Effect.initialEventName ?? string.Empty;
+                // A full state, e.g. on a keyframe, has every property again.
+                _recordedValues.Remove(c.Effect);
+            }
 
             if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;

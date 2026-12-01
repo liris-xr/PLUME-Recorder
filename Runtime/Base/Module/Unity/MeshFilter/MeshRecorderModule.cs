@@ -31,6 +31,9 @@ namespace PLUME.Base.Module.Unity.MeshFilter
         // Meshes whose data was recorded, read again at keyframes: asset meshes changed at runtime too.
         private readonly HashSet<Mesh> _recordedMeshes = new();
 
+        // The last data of the recorded meshes that are no longer readable, recorded again at keyframes.
+        private readonly Dictionary<Mesh, MeshUpdate> _unreadableMeshData = new();
+
         private readonly List<MeshCreate> _createSamples = new();
         private readonly List<MeshDestroy> _destroySamples = new();
         private readonly List<MeshUpdate> _updateSamples = new();
@@ -57,10 +60,18 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             };
             MeshHooks.OnBecomingUnreadable += mesh =>
             {
-                if (!ctx.IsRecordingWith(this) || !_changedMeshes.Remove(mesh))
+                if (!ctx.IsRecordingWith(this) || mesh.hideFlags != HideFlags.None)
                     return;
 
-                RecordData(mesh);
+                var changed = _changedMeshes.Remove(mesh);
+                if (!changed && !_recordedMeshes.Contains(mesh))
+                    return;
+
+                var data = ReadMesh(mesh);
+                _unreadableMeshData[mesh] = data;
+                _recordedMeshes.Add(mesh);
+                if (changed)
+                    _updateSamples.Add(data);
             };
             ObjectHooks.OnInstantiated += (original, instance) =>
             {
@@ -69,7 +80,11 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             };
             ObjectHooks.OnBeforeDestroyed += (obj, _) =>
             {
-                if (obj is Mesh mesh && ctx.IsRecordingWith(this) && _runtimeMeshes.Remove(mesh))
+                if (obj is not Mesh mesh || !ctx.IsRecordingWith(this))
+                    return;
+
+                _unreadableMeshData.Remove(mesh);
+                if (_runtimeMeshes.Remove(mesh))
                     _destroySamples.Add(new MeshDestroy { Mesh = GetAssetIdentifierPayload(mesh) });
             };
         }
@@ -103,6 +118,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             _pendingCreations.Clear();
             _changedMeshes.Clear();
             _recordedMeshes.Clear();
+            _unreadableMeshData.Clear();
             ClearSamples();
         }
 
@@ -165,7 +181,13 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             }
 
             _recordedMeshes.RemoveWhere(mesh => mesh == null);
-            _changedMeshes.UnionWith(_recordedMeshes);
+            foreach (var mesh in _recordedMeshes)
+            {
+                if (_unreadableMeshData.TryGetValue(mesh, out var data))
+                    _updateSamples.Add(data);
+                else
+                    _changedMeshes.Add(mesh);
+            }
         }
 
         protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)

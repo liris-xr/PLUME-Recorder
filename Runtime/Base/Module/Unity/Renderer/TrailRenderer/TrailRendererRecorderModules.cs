@@ -80,14 +80,14 @@ namespace PLUME.Base.Module.Unity.Renderer.TrailRenderer
 
         protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            // The gradient and the width curve are read when set (notified) or when their ends changed (e.g.
-            // animated): their getters allocate.
+            // The gradient and the width curve are read when set (notified), animated, or when their ends changed:
+            // their getters allocate.
             var endsChanged = StateDiff.Take(full, ref r.StartColor, c.StartColor) |
                               StateDiff.Take(full, ref r.EndColor, c.EndColor) |
                               StateDiff.Take(full, ref r.StartWidth, c.StartWidth) |
                               StateDiff.Take(full, ref r.EndWidth, c.EndWidth);
 
-            if (full || endsChanged || IsNotified)
+            if (full || endsChanged || IsNotified || IsAnimated)
             {
                 var color = c.Component.colorGradient;
                 if (full || !color.Equals(r.Color))

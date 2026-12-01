@@ -40,7 +40,10 @@ namespace PLUME.Base.Module.Unity.Volume
 
         private static readonly Dictionary<Type, PropertyInfo> ValueProperties = new();
 
+        // The recorded state of the runtime profiles, created again at keyframes.
         private readonly Dictionary<VolumeProfile, Dictionary<VolumeComponent, RecordedComponent>> _profiles = new();
+        // Every runtime profile created, whose destruction is recorded.
+        private readonly HashSet<VolumeProfile> _createdProfiles = new();
         private readonly HashSet<VolumeProfile> _bundledProfiles = new();
         private readonly HashSet<VolumeProfile> _polledProfiles = new();
 
@@ -53,7 +56,11 @@ namespace PLUME.Base.Module.Unity.Volume
             base.OnCreate(ctx);
             ObjectHooks.OnBeforeDestroyed += (obj, _) =>
             {
-                if (obj is VolumeProfile profile && ctx.IsRecordingWith(this) && _profiles.Remove(profile))
+                if (obj is not VolumeProfile profile || !ctx.IsRecordingWith(this))
+                    return;
+
+                _profiles.Remove(profile);
+                if (_createdProfiles.Remove(profile))
                     _destroySamples.Add(new VolumeProfileDestroy { Profile = GetAssetIdentifierPayload(profile) });
             };
         }
@@ -62,6 +69,7 @@ namespace PLUME.Base.Module.Unity.Volume
         {
             base.OnStopRecording(ctx);
             _profiles.Clear();
+            _createdProfiles.Clear();
             _bundledProfiles.Clear();
             ClearSamples();
         }
@@ -126,6 +134,7 @@ namespace PLUME.Base.Module.Unity.Volume
 
                 components = new Dictionary<VolumeComponent, RecordedComponent>();
                 _profiles[profile] = components;
+                _createdProfiles.Add(profile);
 
                 var sample = new VolumeProfileCreate { Profile = profileId };
                 if (volume.HasInstantiatedProfile() && volume.sharedProfile != null)

@@ -177,7 +177,7 @@ namespace PLUME.Base.Module.Unity.Events
                     return;
                 case UnityEngine.Transform t when methodName is nameof(UnityEngine.Transform.SetSiblingIndex)
                     or nameof(UnityEngine.Transform.SetAsFirstSibling) or nameof(UnityEngine.Transform.SetAsLastSibling):
-                    TransformHooks.NotifySiblingIndexChanged(t, t.GetSiblingIndex());
+                    TransformHooks.NotifySiblingIndexChanged(t);
                     return;
                 // The trigger set is not exposed: every trigger still set was set by this event or earlier in the
                 // frame, both before the animator consumes them.

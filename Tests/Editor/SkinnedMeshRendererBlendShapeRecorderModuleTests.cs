@@ -70,7 +70,10 @@ namespace Tests.Editor
         public void TearDown()
         {
             if (_ctx != null)
+            {
                 ((IRecorderModule)_module).StopRecording(_ctx);
+                ((IRecorderModule)_module).Destroy(_ctx);
+            }
             if (_out.IsCreated)
                 _out.Dispose();
             if (_go != null)

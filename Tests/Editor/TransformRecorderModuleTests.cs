@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using PLUME.Base.Hooks;
 using PLUME.Base.Module.Unity.Transform;
+using PLUME.Core;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
@@ -148,6 +150,124 @@ namespace Tests.Editor
             Assert.IsFalse(_module.IsRecordingObject(transform));
         }
 
+        // An index is a position among the recorded siblings that stay alive, the ones the replay has. Only the moved
+        // transforms record theirs: the others shift in the replay as they do here.
+        [Test]
+        public void SiblingIndex_AfterReordering_IsThePositionAmongRecordedSiblings()
+        {
+            var parent = new GameObject("parent").transform;
+            _created.Add(parent.gameObject);
+            Transform NewChild(string name, bool recorded)
+            {
+                var child = new GameObject(name).transform;
+                child.SetParent(parent);
+                if (recorded)
+                    Start(_ctx.SafeRefProvider.GetOrCreateComponentSafeRef(child));
+                return child;
+            }
+
+            var a = NewChild("a", true);
+            NewChild("unrecorded", false);
+            var b = NewChild("b", true);
+            var c = NewChild("c", true);
+            RunFrame();
+
+            TransformHooks.SetAsFirstSiblingAndNotify(c);
+            var d = NewChild("d", true);
+            TransformHooks.SetSiblingIndexAndNotify(d, 1);
+            ObjectHooks.DestroyImmediateAndNotify(a.gameObject);
+
+            var expected = new Dictionary<Guid, int> { [GuidOf(c)] = 0, [GuidOf(d)] = 1 };
+            CollectionAssert.AreEquivalent(expected, RunFrameSiblingIndices());
+        }
+
+        // Adding a UI component replaces the parent's Transform by a RectTransform: its children are still read.
+        [Test]
+        public void SiblingIndex_UnderAParentGettingARectTransform_IsThePositionAmongRecordedSiblings()
+        {
+            var parent = new GameObject("parent");
+            _created.Add(parent);
+            Start(_ctx.SafeRefProvider.GetOrCreateComponentSafeRef(parent.transform));
+            var label = new GameObject("label").transform;
+            var icon = new GameObject("icon").transform;
+            _created.Add(label.gameObject);
+            _created.Add(icon.gameObject);
+            Start(_ctx.SafeRefProvider.GetOrCreateComponentSafeRef(label));
+            Start(_ctx.SafeRefProvider.GetOrCreateComponentSafeRef(icon));
+            RunFrame();
+
+            TransformHooks.SetParentAndNotify(label, parent.transform);
+            TransformHooks.SetParentAndNotify(icon, parent.transform);
+            GameObjectHooks.AddComponentAndNotify<Image>(parent);
+
+            var siblingIndices = RunFrameSiblingIndices();
+            Assert.AreEqual(0, siblingIndices[GuidOf(label)]);
+            Assert.AreEqual(1, siblingIndices[GuidOf(icon)]);
+        }
+
+        // The siblings a move shifted record their index at the next keyframe, which holds every index.
+        [Test]
+        public void SiblingIndex_OnAKeyframe_IsRecordedForEverySibling()
+        {
+            var parent = new GameObject("parent").transform;
+            _created.Add(parent.gameObject);
+            var children = new Transform[3];
+            for (var i = 0; i < children.Length; i++)
+            {
+                children[i] = new GameObject("child" + i).transform;
+                children[i].SetParent(parent);
+                Start(_ctx.SafeRefProvider.GetOrCreateComponentSafeRef(children[i]));
+            }
+            RunFrame();
+
+            TransformHooks.SetAsFirstSiblingAndNotify(children[2]);
+            RunFrame();
+
+            var expected = new Dictionary<Guid, int>
+                { [GuidOf(children[2])] = 0, [GuidOf(children[0])] = 1, [GuidOf(children[1])] = 2 };
+            CollectionAssert.AreEquivalent(expected, RunFrameSiblingIndices(keyframe: true));
+        }
+
+        // A transform no longer recorded without being destroyed stays in the replay, among the siblings counted.
+        [Test]
+        public void SiblingIndex_CountsTransformsStoppedWithoutBeingDestroyed()
+        {
+            var parent = new GameObject("parent").transform;
+            _created.Add(parent.gameObject);
+            var children = new IComponentSafeRef<Transform>[3];
+            for (var i = 0; i < children.Length; i++)
+            {
+                var child = new GameObject("child" + i).transform;
+                child.SetParent(parent);
+                children[i] = _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(child);
+                Start(children[i]);
+            }
+            RunFrame();
+
+            ((IObjectRecorderModule)_module).StopRecordingObject(children[0], false, _ctx);
+            RunFrame();
+            TransformHooks.SetAsFirstSiblingAndNotify(children[1].Component);
+            RunFrame();
+
+            var expected = new Dictionary<Guid, int>
+                { [children[1].Identifier.Guid] = 0, [children[2].Identifier.Guid] = 2 };
+            CollectionAssert.AreEquivalent(expected, RunFrameSiblingIndices(keyframe: true));
+        }
+
+        private Guid GuidOf(Transform t) => _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(t).Identifier.Guid;
+
+        private Dictionary<Guid, int> RunFrameSiblingIndices(bool keyframe = false)
+        {
+            var start = _out.Length;
+            RunFrame(keyframe);
+            var data = _out.AsArray().GetSubArray(start, _out.Length - start).ToArray();
+            return PLUME.Sample.Unity.Frame.Parser.ParseFrom(data).Data
+                .Where(sample => sample.Is(PLUME.Sample.Unity.TransformUpdate.Descriptor))
+                .Select(sample => sample.Unpack<PLUME.Sample.Unity.TransformUpdate>())
+                .Where(update => update.HasSiblingIdx)
+                .ToDictionary(update => Guid.FromString(update.Component.Guid), update => update.SiblingIdx);
+        }
+
         private static int CountWarnings(System.Action action)
         {
             var warnings = 0;
@@ -175,9 +295,9 @@ namespace Tests.Editor
             Assert.IsTrue(((IObjectRecorderModule)_module).StartRecordingObject(t, false, _ctx));
         }
 
-        private void RunFrame()
+        private void RunFrame(bool keyframe = false)
         {
-            var frameInfo = new FrameInfo((ulong)_frame, _frame++);
+            var frameInfo = new FrameInfo((ulong)_frame, _frame++, keyframe);
             var module = (IFrameDataRecorderModule)_module;
             module.BeforeEnqueueFrameData(frameInfo, _ctx);
             _ctx.StopRecordingDestroyedObjectsIfRequested();

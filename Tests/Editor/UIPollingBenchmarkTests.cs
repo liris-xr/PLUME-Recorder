@@ -80,6 +80,7 @@ namespace Tests.Editor
             {
                 module.StopRecording(ctx);
                 ctx.Status = RecorderStatus.Stopped;
+                module.Destroy(ctx);
                 output.Dispose();
                 Object.DestroyImmediate(root);
             }

@@ -69,78 +69,85 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
 
             for (var r = 0; r < recorded.Count; r++)
             {
-                var objSafeRef = recorded[r];
-
-                var skinnedMeshRenderer = objSafeRef.Component;
-
-                if (skinnedMeshRenderer == null)
-                    continue;
-
-                var sharedMesh = skinnedMeshRenderer.sharedMesh;
-
-                if (sharedMesh == null)
-                    continue;
-
-                var count = sharedMesh.blendShapeCount;
-
-                if (count <= 0)
-                    continue;
-
-                // Fetch/allocate this renderer's previous-weights buffer. A missing buffer means the renderer is
-                // newly recorded; a size mismatch means its mesh was swapped. Either way, force an update.
-                var hasPrevious = _previousWeights.TryGet(r, out var previous);
-                var changed = !hasPrevious || previous.Length != count;
-
-                if (changed)
+                try
                 {
-                    previous = new float[count];
-                    _previousWeights.Set(r, previous);
-                }
+                    var objSafeRef = recorded[r];
 
-                // Compare against the last recorded weights without touching the baseline, so a weight drifting
-                // slower than the threshold per frame still accumulates and is eventually recorded instead of being
-                // dropped frame after frame.
-                if (!changed)
-                {
-                    for (var i = 0; i < count; i++)
+                    var skinnedMeshRenderer = objSafeRef.Component;
+
+                    if (skinnedMeshRenderer == null)
+                        continue;
+
+                    var sharedMesh = skinnedMeshRenderer.sharedMesh;
+
+                    if (sharedMesh == null)
+                        continue;
+
+                    var count = sharedMesh.blendShapeCount;
+
+                    if (count <= 0)
+                        continue;
+
+                    // Fetch/allocate this renderer's previous-weights buffer. A missing buffer means the renderer is
+                    // newly recorded; a size mismatch means its mesh was swapped. Either way, force an update.
+                    var hasPrevious = _previousWeights.TryGet(r, out var previous);
+                    var changed = !hasPrevious || previous.Length != count;
+
+                    if (changed)
                     {
-                        if (Math.Abs(skinnedMeshRenderer.GetBlendShapeWeight(i) - previous[i]) > _weightThreshold)
+                        previous = new float[count];
+                        _previousWeights.Set(r, previous);
+                    }
+
+                    // Compare against the last recorded weights without touching the baseline, so a weight drifting
+                    // slower than the threshold per frame still accumulates and is eventually recorded instead of being
+                    // dropped frame after frame.
+                    if (!changed)
+                    {
+                        for (var i = 0; i < count; i++)
                         {
-                            changed = true;
-                            break;
+                            if (Math.Abs(skinnedMeshRenderer.GetBlendShapeWeight(i) - previous[i]) > _weightThreshold)
+                            {
+                                changed = true;
+                                break;
+                            }
                         }
                     }
+
+                    if (!changed)
+                        continue;
+
+                    if (!weights.IsCreated)
+                    {
+                        // First change this frame: allocate the shared buffers now (and only now).
+                        updateSamples =
+                            new NativeList<SkinnedMeshRendererBlendShapeUpdate>(recorded.Count - r, Allocator.Persistent);
+                        // Shared buffer holding every changed renderer's weights back to back; samples index into it by
+                        // offset/count.
+                        weights = new NativeList<float>(Allocator.Persistent);
+                    }
+
+                    // Record current weights and advance the baseline to them, so the next comparison is against the
+                    // last recorded value.
+                    var offset = weights.Length;
+                    for (var i = 0; i < count; i++)
+                    {
+                        var weight = skinnedMeshRenderer.GetBlendShapeWeight(i);
+                        previous[i] = weight;
+                        weights.Add(weight);
+                    }
+
+                    updateSamples.Add(new SkinnedMeshRendererBlendShapeUpdate
+                    {
+                        Component = objSafeRef.Identifier,
+                        WeightsOffset = offset,
+                        WeightsCount = count
+                    });
                 }
-
-                if (!changed)
-                    continue;
-
-                if (!weights.IsCreated)
+                catch (Exception e)
                 {
-                    // First change this frame: allocate the shared buffers now (and only now).
-                    updateSamples =
-                        new NativeList<SkinnedMeshRendererBlendShapeUpdate>(recorded.Count - r, Allocator.Persistent);
-                    // Shared buffer holding every changed renderer's weights back to back; samples index into it by
-                    // offset/count.
-                    weights = new NativeList<float>(Allocator.Persistent);
+                    StopRecordingFailedObject(recorded[r], nameof(CollectFrameData), e, ctx);
                 }
-
-                // Record current weights and advance the baseline to them, so the next comparison is against the
-                // last recorded value.
-                var offset = weights.Length;
-                for (var i = 0; i < count; i++)
-                {
-                    var weight = skinnedMeshRenderer.GetBlendShapeWeight(i);
-                    previous[i] = weight;
-                    weights.Add(weight);
-                }
-
-                updateSamples.Add(new SkinnedMeshRendererBlendShapeUpdate
-                {
-                    Component = objSafeRef.Identifier,
-                    WeightsOffset = offset,
-                    WeightsCount = count
-                });
             }
 
             return new SkinnedMeshRendererBlendShapeFrameData(updateSamples, weights);

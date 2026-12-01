@@ -1,7 +1,9 @@
+using System;
 using System.Collections.Generic;
 using PLUME.Base.Hooks;
 using PLUME.Core;
 using PLUME.Core.Recorder;
+using PLUME.Core.Recorder.Module;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.Unity;
 using UnityEngine;
@@ -132,7 +134,16 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             }
 
             foreach (var mesh in _changedMeshes)
-                RecordData(mesh);
+            {
+                try
+                {
+                    RecordData(mesh);
+                }
+                catch (Exception e)
+                {
+                    ModuleFaults.ReportObjectFailure(this, nameof(RecordData), e);
+                }
+            }
 
             _pendingCreations.Clear();
             _changedMeshes.Clear();

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Empty = Google.Protobuf.WellKnownTypes.Empty;
 using NUnit.Framework;
 using PLUME.Base.Module.Unity.Animators;
 using PLUME.Base.Module.Unity.Camera;
@@ -409,6 +410,55 @@ namespace Tests.Editor
             var jump = stateMachine.AddState("Jump");
             idle.AddTransition(jump).AddCondition(AnimatorConditionMode.If, 0, "jump");
             return controller;
+        }
+
+        // A component failing to be polled stops being recorded alone: the module and the other components go on.
+        [Test]
+        public void Poll_OfAFailingComponent_OnlyStopsRecordingIt()
+        {
+            var module = new FailingLightRecorderModule();
+            StartRecording(module, false);
+            Light AddLight(string name)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(_go.transform);
+                var light = go.AddComponent<Light>();
+                ((IObjectRecorderModule)module).StartRecordingObject(
+                    _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(light), true, _ctx);
+                return light;
+            }
+
+            var failing = AddLight("failing");
+            var healthy = AddLight("healthy");
+            RunFrame();
+
+            LogAssert.ignoreFailingMessages = true;
+            module.Failing = failing;
+            RunFrame();
+            healthy.intensity = 2;
+
+            Assert.That(RunFrame(), Is.GreaterThan(0), "The other component should still be recorded.");
+            Assert.IsFalse(module.IsRecordingObject(_ctx.SafeRefProvider.GetOrCreateComponentSafeRef(failing)));
+            Assert.IsFalse(_ctx.Faults.IsDisabled(module));
+        }
+
+        private class FailingLightRecorderModule : PolledComponentRecorderModule<Light, float, Empty, Empty, Empty, Empty>
+        {
+            public Light Failing;
+
+            protected override Empty CreateCreateSample(PLUME.Sample.Unity.ComponentIdentifier id) => new();
+            protected override Empty CreateDestroySample(PLUME.Sample.Unity.ComponentIdentifier id) => new();
+            protected override Empty CreateUpdateSample(PLUME.Sample.Unity.ComponentIdentifier id) => new();
+
+            protected override float ReadState(Light light) =>
+                light == Failing ? throw new System.InvalidOperationException("Failing component") : light.intensity;
+
+            protected override void WriteChanges(bool full, ref float recorded, in float current,
+                UpdateSampleBuilder sample)
+            {
+                if (StateDiff.Take(full, ref recorded, current))
+                    sample.Get();
+            }
         }
 
         private T Record<T>(IRecorderModule module, bool animated = false) where T : Component

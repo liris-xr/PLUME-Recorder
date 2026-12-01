@@ -85,13 +85,20 @@ namespace PLUME.Base.Module.Unity.Volume
         {
             foreach (var objSafeRef in RecordedComponents)
             {
-                var volume = objSafeRef.Component;
-                if (volume == null)
-                    continue;
+                try
+                {
+                    var volume = objSafeRef.Component;
+                    if (volume == null)
+                        continue;
 
-                var profile = volume.HasInstantiatedProfile() ? volume.profile : volume.sharedProfile;
-                if (profile != null && _polledProfiles.Add(profile))
-                    PollProfile(profile, volume, ctx);
+                    var profile = volume.HasInstantiatedProfile() ? volume.profile : volume.sharedProfile;
+                    if (profile != null && _polledProfiles.Add(profile))
+                        PollProfile(profile, volume, ctx);
+                }
+                catch (Exception e)
+                {
+                    StopRecordingFailedObject(objSafeRef, nameof(PollProfile), e, ctx);
+                }
             }
 
             _polledProfiles.Clear();

@@ -205,12 +205,35 @@ namespace Tests.Editor
             Assert.AreEqual(1, siblingIndices[GuidOf(icon)]);
         }
 
+        // The siblings a move shifted record their index at the next keyframe, which holds every index.
+        [Test]
+        public void SiblingIndex_OnAKeyframe_IsRecordedForEverySibling()
+        {
+            var parent = new GameObject("parent").transform;
+            _created.Add(parent.gameObject);
+            var children = new Transform[3];
+            for (var i = 0; i < children.Length; i++)
+            {
+                children[i] = new GameObject("child" + i).transform;
+                children[i].SetParent(parent);
+                Start(_ctx.SafeRefProvider.GetOrCreateComponentSafeRef(children[i]));
+            }
+            RunFrame();
+
+            TransformHooks.SetAsFirstSiblingAndNotify(children[2]);
+            RunFrame();
+
+            var expected = new Dictionary<Guid, int>
+                { [GuidOf(children[2])] = 0, [GuidOf(children[0])] = 1, [GuidOf(children[1])] = 2 };
+            CollectionAssert.AreEquivalent(expected, RunFrameSiblingIndices(keyframe: true));
+        }
+
         private Guid GuidOf(Transform t) => _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(t).Identifier.Guid;
 
-        private Dictionary<Guid, int> RunFrameSiblingIndices()
+        private Dictionary<Guid, int> RunFrameSiblingIndices(bool keyframe = false)
         {
             var start = _out.Length;
-            RunFrame();
+            RunFrame(keyframe);
             var data = _out.AsArray().GetSubArray(start, _out.Length - start).ToArray();
             return PLUME.Sample.Unity.Frame.Parser.ParseFrom(data).Data
                 .Where(sample => sample.Is(PLUME.Sample.Unity.TransformUpdate.Descriptor))
@@ -246,9 +269,9 @@ namespace Tests.Editor
             Assert.IsTrue(((IObjectRecorderModule)_module).StartRecordingObject(t, false, _ctx));
         }
 
-        private void RunFrame()
+        private void RunFrame(bool keyframe = false)
         {
-            var frameInfo = new FrameInfo((ulong)_frame, _frame++);
+            var frameInfo = new FrameInfo((ulong)_frame, _frame++, keyframe);
             var module = (IFrameDataRecorderModule)_module;
             module.BeforeEnqueueFrameData(frameInfo, _ctx);
             _ctx.StopRecordingDestroyedObjectsIfRequested();

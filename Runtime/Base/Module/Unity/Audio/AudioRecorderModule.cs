@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using NAudio.Wave;
+using PLUME.Base.Hooks;
 using PLUME.Base.Settings;
 using PLUME.Core;
 using PLUME.Core.Recorder;
@@ -18,8 +20,9 @@ namespace PLUME.Base.Module.Unity.Audio
     public class AudioRecorderModule : RecorderModule
     {
         private WaveFileWriter _audioFileWriter;
-        private AudioListener _audioListener;
-        private AudioListenerRecorderScript _recorderScript;
+
+        // One per audio listener: only the active listener receives the audio mix.
+        private readonly List<AudioListenerRecorderScript> _recorderScripts = new();
 
         private int _channelCount;
         private int _outputSampleRate;
@@ -35,14 +38,16 @@ namespace PLUME.Base.Module.Unity.Audio
         {
             base.OnCreate(ctx);
             _settings = ctx.SettingsProvider.GetOrCreate<AudioRecorderModuleSettings>();
+            GameObjectHooks.OnComponentAdded += (_, component) =>
+            {
+                if (component is AudioListener listener && _audioFileWriter != null)
+                    AttachRecorderScript(listener, ctx);
+            };
         }
 
         protected override void OnStartRecording(RecorderContext ctx)
         {
             base.OnStartRecording(ctx);
-
-            var audioListeners =
-                Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
 
             if (!_settings.Enabled)
             {
@@ -50,19 +55,6 @@ namespace PLUME.Base.Module.Unity.Audio
                 return;
             }
 
-            if (audioListeners.Length == 0)
-            {
-                Logger.LogWarning("No AudioListener found in the scene. No audio recording will be performed.");
-                return;
-            }
-
-            if (audioListeners.Length > 1)
-            {
-                Logger.LogWarning(
-                    "Multiple AudioListeners found in the scene. First found AudioListener will be used for audio recording.");
-            }
-
-            _audioListener = audioListeners[0];
             StartRecordingAudio(ctx);
         }
 
@@ -89,9 +81,10 @@ namespace PLUME.Base.Module.Unity.Audio
             var waveFormat = new WaveFormat(_outputSampleRate, _channelCount);
             _audioFileWriter = new WaveFileWriter(audioFilePath, waveFormat);
 
-            _recorderScript = _audioListener.gameObject.AddComponent<AudioListenerRecorderScript>();
-            _recorderScript.Context = ctx;
-            _recorderScript.OnNewAudioSamples += OnNewAudioSamples;
+            // Inactive listeners too: the audio follows the listener the application enables.
+            foreach (var listener in Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Include,
+                         FindObjectsSortMode.None))
+                AttachRecorderScript(listener, ctx);
 
             var audioRecordingThread = new Thread(() => RecordAudioLoop(ctx))
             {
@@ -102,12 +95,23 @@ namespace PLUME.Base.Module.Unity.Audio
             _audioRecordingThread = audioRecordingThread;
         }
 
+        private void AttachRecorderScript(AudioListener listener, RecorderContext ctx)
+        {
+            var recorderScript = listener.gameObject.AddComponent<AudioListenerRecorderScript>();
+            recorderScript.Context = ctx;
+            recorderScript.OnNewAudioSamples += OnNewAudioSamples;
+            _recorderScripts.Add(recorderScript);
+        }
+
         private void StopRecordingAudio()
         {
             // Unsubscribe first so the audio thread stops feeding the queue the recording thread is draining.
             // 'is not null': a component destroyed with its GameObject compares == null but still holds the handler.
-            if (_recorderScript is not null)
-                _recorderScript.OnNewAudioSamples -= OnNewAudioSamples;
+            foreach (var recorderScript in _recorderScripts)
+            {
+                if (recorderScript is not null)
+                    recorderScript.OnNewAudioSamples -= OnNewAudioSamples;
+            }
 
             try
             {
@@ -125,68 +129,44 @@ namespace PLUME.Base.Module.Unity.Audio
                     {
                     }
 
-                    var recorderScript = _recorderScript;
-                    _recorderScript = null;
-                    _audioListener = null;
                     _audioRecordingThread = null;
                     _audioFileWriter = null;
 
-                    if (recorderScript != null)
-                        Object.Destroy(recorderScript);
+                    foreach (var recorderScript in _recorderScripts)
+                    {
+                        if (recorderScript != null)
+                            Object.Destroy(recorderScript);
+                    }
+
+                    _recorderScripts.Clear();
                 }
             }
         }
 
         private void RecordAudioLoop(RecorderContext ctx)
         {
+            var syncThresholdFrames = (long)(TriggerAudioSyncThresholdSeconds * _outputSampleRate);
+
             while (ctx.IsRecording || _audioSamplesQueue.Count > 0)
             {
                 if (!_audioSamplesQueue.TryTake(out var audioSamples, 100)) continue;
                 // Samples that fail to be written are lost, but the thread must survive to write the rest.
                 try
                 {
-                    var samples = audioSamples.Samples;
-                    var channelCount = audioSamples.ChannelCount;
-                    var samplesTimestampSeconds = audioSamples.Timestamp / 1_000_000_000.0;
-                    var samplesChunkDurationSeconds = samples.Length / (double)_outputSampleRate / channelCount;
-                    var audioFileDurationSeconds = _audioFileWriter.TotalTime.TotalSeconds;
+                    var frameCount = audioSamples.Samples.Length / audioSamples.ChannelCount;
+                    // Timestamped when received, at the end of the chunk.
+                    var startFrame = (long)Math.Round(audioSamples.Timestamp / 1_000_000_000.0 * _outputSampleRate) -
+                                     frameCount;
+                    var writtenFrames = _audioFileWriter.Length / _audioFileWriter.WaveFormat.BlockAlign;
 
-                    // Samples are timestamped before the duration of the audio file, skipping.
-                    if (samplesTimestampSeconds < audioFileDurationSeconds)
-                        continue;
+                    var aligned = AlignChunk(audioSamples.Samples, audioSamples.ChannelCount, _channelCount,
+                        startFrame - writtenFrames, syncThresholdFrames);
+                    _audioFileWriter.WriteSamples(aligned, 0, aligned.Length);
 
-                    // Ensure recorder time and audio dsp time are in sync by inserting silence if needed
-                    if (samplesTimestampSeconds - samplesChunkDurationSeconds - audioFileDurationSeconds >
-                        TriggerAudioSyncThresholdSeconds)
+                    if (_settings.LogSilenceInsertion && startFrame - writtenFrames > syncThresholdFrames)
                     {
-                        var silenceDurationSeconds = samplesTimestampSeconds - audioFileDurationSeconds;
-                        var silenceSamplesCount = (int)(silenceDurationSeconds * _outputSampleRate * _channelCount);
-                        var silenceSamples = new float[silenceSamplesCount];
-                        _audioFileWriter.WriteSamples(silenceSamples, 0, silenceSamples.Length);
-
-                        if (_settings.LogSilenceInsertion)
-                        {
-                            Logger.Log(
-                                $"Inserted {silenceDurationSeconds * 1000}ms of silence to audio recording to sync with recorder time.");
-                        }
-                    }
-
-                    if (channelCount == _channelCount)
-                    {
-                        _audioFileWriter.WriteSamples(samples, 0, samples.Length);
-                    }
-                    else
-                    {
-                        Logger.LogWarning(
-                            $"Channel count mismatch. Expected {_channelCount} channels, but received {channelCount} channels. Resampling audio samples to match expected channel count.");
-                        // TODO: copy channels to match expected channel count
-                        // var stride = channelCount * _outputSampleRate;
-                        // var expectedStride = _channelCount * _outputSampleRate;
-                        //
-                        // for (var i = 0; i < samples.Length; i += stride)
-                        // {
-                        //     _audioFileWriter.WriteSamples(samples, 0, expectedStride);
-                        // }
+                        Logger.Log(
+                            $"Inserted {(startFrame - writtenFrames) * 1000.0 / _outputSampleRate}ms of silence to audio recording to sync with recorder time.");
                     }
                 }
                 catch (Exception e)
@@ -195,6 +175,42 @@ namespace PLUME.Base.Module.Unity.Audio
                         "Failed to write audio samples. Those samples are lost, audio recording continues.", e);
                 }
             }
+        }
+
+        /// <summary>
+        /// Returns the interleaved samples to append to the file for a chunk starting <paramref name="gapFrames"/>
+        /// frames after the end of the file: a gap is filled with silence and an overlap is trimmed, beyond a
+        /// threshold absorbing the audio thread's jitter. The chunk is mixed to the file's channel count: each
+        /// output channel takes the input channel it maps to, or the average of the input channels mapping to it.
+        /// </summary>
+        internal static float[] AlignChunk(float[] samples, int channelCount, int outputChannelCount, long gapFrames,
+            long syncThresholdFrames)
+        {
+            var frameCount = samples.Length / channelCount;
+            var silenceFrames = gapFrames > syncThresholdFrames ? gapFrames : 0;
+            var skippedFrames = gapFrames < -syncThresholdFrames ? Math.Min(-gapFrames, frameCount) : 0;
+            var output = new float[(silenceFrames + frameCount - skippedFrames) * outputChannelCount];
+
+            var o = silenceFrames * outputChannelCount;
+            for (var i = skippedFrames * channelCount; i < samples.Length; i += channelCount)
+            {
+                for (var c = 0; c < outputChannelCount; c++, o++)
+                {
+                    if (channelCount <= outputChannelCount)
+                    {
+                        output[o] = samples[i + c % channelCount];
+                        continue;
+                    }
+
+                    var sum = 0f;
+                    var count = 0;
+                    for (var k = c; k < channelCount; k += outputChannelCount, count++)
+                        sum += samples[i + k];
+                    output[o] = sum / count;
+                }
+            }
+
+            return output;
         }
 
         private void OnNewAudioSamples(AudioSamples audioSamples)

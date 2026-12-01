@@ -1,5 +1,4 @@
 ﻿using System;
-using UnityEngine;
 
 namespace PLUME.Base.Module.LSL
 {
@@ -15,6 +14,10 @@ namespace PLUME.Base.Module.LSL
         public readonly double CreatedAt;
         public readonly string InfoXml;
         protected readonly StreamInlet Inlet;
+
+        // Short: liblsl only blocks until its first estimate, which is reused meanwhile.
+        private const double TimeCorrectionTimeout = 0.1;
+        private double _timeCorrection;
 
         protected BufferedInlet(StreamInfo info, uint streamId)
         {
@@ -36,28 +39,34 @@ namespace PLUME.Base.Module.LSL
 
         public abstract double[] GetTimestampBuffer();
 
+        /// <summary>The offset from the stream's clock to the local one, or the last known one if not available.</summary>
         public double TimeCorrection()
         {
-            return Inlet.time_correction();
+            try
+            {
+                _timeCorrection = Inlet.time_correction(TimeCorrectionTimeout);
+            }
+            catch (TimeoutException)
+            {
+            }
+
+            return _timeCorrection;
         }
 
         public void Close()
         {
             Inlet.close_stream();
         }
-
-        public void Dispose()
-        {
-            Inlet.close_stream();
-        }
     }
 
-    public class BufferedInlet<T> : BufferedInlet, IDisposable
+    public class BufferedInlet<T> : BufferedInlet
     {
         // Flattened buffer for all channels values interleaved by sample.
         private readonly T[] _dataBuffer;
         // Timestamps buffer for each pulled sample.
         private readonly double[] _timestampBuffer;
+
+        private const int MinBufferSamples = 64;
 
         /**
          * @param info Stream information such as source_id, uid, hostname, ...
@@ -65,7 +74,8 @@ namespace PLUME.Base.Module.LSL
          */
         public BufferedInlet(StreamInfo info, uint streamId, double maxChunkDuration = 0.2) : base(info, streamId)
         {
-            var bufSamples = (int)Mathf.Ceil((float)(info.nominal_srate() * maxChunkDuration));
+            // Irregular streams (e.g. markers) have a nominal rate of 0.
+            var bufSamples = Math.Max(MinBufferSamples, (int)Math.Ceiling(info.nominal_srate() * maxChunkDuration));
             var nChannels = info.channel_count();
             _dataBuffer = new T[bufSamples * nChannels];
             _timestampBuffer = new double[bufSamples];

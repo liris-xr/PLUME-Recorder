@@ -39,7 +39,8 @@ namespace PLUME.Base.Module.Unity.Audio
             if (data.Length == 0)
                 return;
 
-            OnNewAudioSamples(new AudioSamples(currentRecord.Time, data, channels));
+            // Unity reuses the buffer for the next chunk.
+            OnNewAudioSamples(new AudioSamples(currentRecord.Time, (float[])data.Clone(), channels));
         }
     }
 }

@@ -27,6 +27,12 @@ using GameObjectDestroy = PLUME.Sample.Unity.GameObjectDestroy;
 using GameObjectUpdate = PLUME.Sample.Unity.GameObjectUpdate;
 using LoadScene = PLUME.Sample.Unity.LoadScene;
 using UnloadScene = PLUME.Sample.Unity.UnloadScene;
+#if USE_XRITK_3
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
+using PLUME.Sample.Unity.XRITK;
+#endif
 using Object = UnityEngine.Object;
 
 namespace Tests.Runtime
@@ -116,13 +122,15 @@ namespace Tests.Runtime
 
                 var spawned = new Queue<(GameObject Bullet, float Time)>();
                 var nSpawned = 0;
+                var previousFrameTime = Time.unscaledTime;
                 for (var frame = 0; frame < 120; frame++)
                 {
                     for (var i = 0; i < 20; i++, nSpawned++)
                         spawned.Enqueue((new GameObject("Bullet"), Time.unscaledTime));
-                    while (Time.unscaledTime - spawned.Peek().Time > RecordedLifetime)
+                    while (previousFrameTime - spawned.Peek().Time > RecordedLifetime)
                         Object.Destroy(spawned.Dequeue().Bullet);
                     list.GetChild(0).SetAsLastSibling();
+                    previousFrameTime = Time.unscaledTime;
                     yield return null;
                 }
 
@@ -242,6 +250,49 @@ namespace Tests.Runtime
         }
 #endif
 
+#if USE_XRITK_3
+        // An object grabbed before the recording starts is recorded grabbed, as it is at every keyframe, without an
+        // enter event; its release clears the interactors and is recorded as an event.
+        [UnityTest]
+        public IEnumerator InteractionInProgress_IsRecordedAsState()
+        {
+            var manager = Track(new GameObject("Manager")).AddComponent<XRInteractionManager>();
+            var interactorObject = Track(new GameObject("Hand"));
+            interactorObject.AddComponent<SphereCollider>().isTrigger = true;
+            var interactor = interactorObject.AddComponent<XRDirectInteractor>();
+            var hoverInteractor = (IXRHoverInteractor)interactor;
+            var selectInteractor = (IXRSelectInteractor)interactor;
+            var interactableObject = Track(new GameObject("Cup", typeof(BoxCollider)));
+            var interactable = interactableObject.AddComponent<XRSimpleInteractable>();
+            var hoverInteractable = (IXRHoverInteractable)interactable;
+            var selectInteractable = (IXRSelectInteractable)interactable;
+            yield return null;
+
+            // Interactions are driven here, not by the manager's update.
+            manager.enabled = false;
+            manager.HoverEnter(hoverInteractor, hoverInteractable);
+            manager.SelectEnter(selectInteractor, selectInteractable);
+
+            PlumeRecorder.StartRecording(RecordName);
+            yield return WaitForRecordedFrame();
+            manager.SelectExit(selectInteractor, selectInteractable);
+            manager.HoverExit(hoverInteractor, hoverInteractable);
+            yield return WaitForRecordedFrame();
+            yield return Wait(PlumeRecorder.StopRecording());
+
+            var payloads = Payloads(RecordPath(RecordName)).Select(p => p.Payload).ToList();
+            var states = payloads.Where(p => p.Is(XRBaseInteractableUpdate.Descriptor))
+                .Select(p => p.Unpack<XRBaseInteractableUpdate>()).Where(u => u.Selecting != null).ToList();
+            Assert.That(states.Select(u => (u.Hovering.Ids.Count, u.Selecting.Ids.Count)),
+                Is.EqualTo(new[] { (1, 1), (0, 0) }), "Grabbed when the recording starts, then released.");
+
+            var interactions = payloads.Where(p => p.Is(XRITKInteraction.Descriptor))
+                .Select(p => p.Unpack<XRITKInteraction>().Type).ToList();
+            Assert.That(interactions, Is.EquivalentTo(new[]
+                { XRITKInteractionType.SelectExit, XRITKInteractionType.HoverExit }));
+        }
+#endif
+
         private IEnumerator PlayScenario(float duration)
         {
             var light = Track(new GameObject("Light")).AddComponent<Light>();
@@ -342,8 +393,9 @@ namespace Tests.Runtime
                 _errors.Add($"{type}: {message}\n{stackTrace}");
         }
 
-        // Objects living less than a recorded frame are never in one, hence not recorded: twice the recorder's frame
-        // interval is always long enough.
+        // Objects living less than a recorded frame are never in one, hence not recorded. The recorder records at the
+        // first frame after each of its intervals: a change lasting twice its interval, and one more frame, has been in
+        // a recorded frame, even when that frame came late.
         private static float RecordedLifetime
         {
             get
@@ -356,6 +408,7 @@ namespace Tests.Runtime
         private static IEnumerator WaitForRecordedFrame()
         {
             yield return new WaitForSecondsRealtime(RecordedLifetime);
+            yield return null;
         }
 
         private static IEnumerator Wait(System.Threading.Tasks.Task task)

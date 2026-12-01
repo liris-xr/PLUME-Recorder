@@ -64,7 +64,7 @@ namespace PLUME.Base.Module.Unity.Transform
             _invalidIndices = new NativeQueue<int>(Allocator.Persistent);
 
             TransformHooks.OnParentChanged += (t, parent) => OnParentChanged(t, parent, ctx);
-            TransformHooks.OnSiblingIndexChanged += (t, _) =>
+            TransformHooks.OnSiblingIndexChanged += t =>
             {
                 if (ctx.IsRecordingWith(this))
                     MarkMoved(t);

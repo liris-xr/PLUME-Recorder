@@ -31,8 +31,8 @@ namespace PLUME.Base.Module.Unity.Common
     {
         private readonly RecordedObjectStates<TState> _recorded;
 
-        // With PollOnlyChanged: components notified as changed since the last poll. With TracksAnimators: the animator
-        // above each one.
+        // With PollOnlyChanged: components notified as changed, or animated at the last poll. With TracksAnimators:
+        // the animator above each one.
         private readonly RecordedObjectStates<bool> _changed;
         private readonly RecordedObjectStates<Behaviour> _animators;
 
@@ -229,7 +229,8 @@ namespace PLUME.Base.Module.Unity.Common
                     !ChangedWithoutNotification(recorded[i].Component, in _recorded[i]))
                     continue;
 
-                _changed[i] = false;
+                // Polled once more when its animator stops: disabling it reverts the state it wrote.
+                _changed[i] = animated;
                 IsAnimated = animated;
                 IsNotified = notified;
                 PollComponent(recorded[i], i);

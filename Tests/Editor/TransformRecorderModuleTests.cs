@@ -181,6 +181,30 @@ namespace Tests.Editor
             CollectionAssert.AreEquivalent(expected, RunFrameSiblingIndices());
         }
 
+        // Adding a UI component replaces the parent's Transform by a RectTransform: its children are still read.
+        [Test]
+        public void SiblingIndex_UnderAParentGettingARectTransform_IsThePositionAmongRecordedSiblings()
+        {
+            var parent = new GameObject("parent");
+            _created.Add(parent);
+            Start(_ctx.SafeRefProvider.GetOrCreateComponentSafeRef(parent.transform));
+            var label = new GameObject("label").transform;
+            var icon = new GameObject("icon").transform;
+            _created.Add(label.gameObject);
+            _created.Add(icon.gameObject);
+            Start(_ctx.SafeRefProvider.GetOrCreateComponentSafeRef(label));
+            Start(_ctx.SafeRefProvider.GetOrCreateComponentSafeRef(icon));
+            RunFrame();
+
+            TransformHooks.SetParentAndNotify(label, parent.transform);
+            TransformHooks.SetParentAndNotify(icon, parent.transform);
+            GameObjectHooks.AddComponentAndNotify<Image>(parent);
+
+            var siblingIndices = RunFrameSiblingIndices();
+            Assert.AreEqual(0, siblingIndices[GuidOf(label)]);
+            Assert.AreEqual(1, siblingIndices[GuidOf(icon)]);
+        }
+
         private Guid GuidOf(Transform t) => _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(t).Identifier.Guid;
 
         private Dictionary<Guid, int> RunFrameSiblingIndices()

@@ -37,7 +37,8 @@ namespace PLUME.Base.Module.Unity.Transform
         // Where transforms may have moved among their siblings: creating, destroying, moving or reparenting one shifts
         // the others. Their index is read when the frame is collected. Only the moved transforms record it: their
         // siblings shift in the replay as they do here.
-        private readonly HashSet<UnityEngine.Transform> _reorderedParents = new();
+        // By GameObject: a parent's Transform is replaced when it gets a UI component.
+        private readonly HashSet<UnityEngine.GameObject> _reorderedParents = new();
         private readonly HashSet<UnityEngine.SceneManagement.Scene> _reorderedScenes = new();
 
         private readonly List<UnityEngine.GameObject> _roots = new();
@@ -293,7 +294,8 @@ namespace PLUME.Base.Module.Unity.Transform
         private void OnMovedToScene(UnityEngine.GameObject go, UnityEngine.SceneManagement.Scene oldScene,
             UnityEngine.SceneManagement.Scene scene, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
+            // Unity ignores DontDestroyOnLoad on a child, which stays in its scene.
+            if (!ctx.IsRecordingWith(this) || oldScene == scene)
                 return;
 
             MarkMoved(go.transform);
@@ -303,10 +305,9 @@ namespace PLUME.Base.Module.Unity.Transform
 
         private void MarkMoved(UnityEngine.Transform t)
         {
-            if (!_transformByGameObject.TryGetValue(t.gameObject.GetInstanceID(), out var tSafeRef))
+            if (!TryGetStateIndex(t, out var idx))
                 return;
 
-            var idx = _identifierToIndex[tSafeRef.Identifier];
             var state = _alignedStates[idx];
             state.SiblingIndexDirty = true;
             _alignedStates[idx] = state;
@@ -316,7 +317,7 @@ namespace PLUME.Base.Module.Unity.Transform
         private void MarkSiblingsReordered(UnityEngine.Transform parent, UnityEngine.SceneManagement.Scene scene)
         {
             if (parent != null)
-                _reorderedParents.Add(parent);
+                _reorderedParents.Add(parent.gameObject);
             else if (scene.IsValid())
                 _reorderedScenes.Add(scene);
         }
@@ -329,12 +330,13 @@ namespace PLUME.Base.Module.Unity.Transform
 
         private void UpdateReorderedSiblingIndices()
         {
-            foreach (var parent in _reorderedParents)
+            foreach (var parentGameObject in _reorderedParents)
             {
                 // Destroyed immediately, with its children.
-                if (parent == null)
+                if (parentGameObject == null)
                     continue;
 
+                var parent = parentGameObject.transform;
                 var siblingIndex = 0;
                 for (var i = 0; i < parent.childCount; i++)
                     UpdateSiblingIndex(parent.GetChild(i), ref siblingIndex);
@@ -359,16 +361,23 @@ namespace PLUME.Base.Module.Unity.Transform
         // in the frame is left out, although Unity removes it from its siblings only at the end of the frame.
         private void UpdateSiblingIndex(UnityEngine.Transform t, ref int siblingIndex)
         {
-            if (!_transformByGameObject.TryGetValue(t.gameObject.GetInstanceID(), out var tSafeRef))
+            if (!TryGetStateIndex(t, out var idx))
                 return;
 
-            var idx = _identifierToIndex[tSafeRef.Identifier];
             var state = _alignedStates[idx];
             if (state.Status is TransformState.LifeStatus.DestroyedInFrame or TransformState.LifeStatus.Discarded)
                 return;
 
             state.SiblingIndex = siblingIndex++;
             _alignedStates[idx] = state;
+        }
+
+        // Absent from the arrays while its transform is being replaced by a RectTransform.
+        private bool TryGetStateIndex(UnityEngine.Transform t, out int idx)
+        {
+            idx = -1;
+            return _transformByGameObject.TryGetValue(t.gameObject.GetInstanceID(), out var tSafeRef) &&
+                   _identifierToIndex.TryGetValue(tSafeRef.Identifier, out idx);
         }
 
         protected override void OnStopRecording(RecorderContext ctx)

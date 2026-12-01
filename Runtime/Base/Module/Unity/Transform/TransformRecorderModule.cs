@@ -34,14 +34,13 @@ namespace PLUME.Base.Module.Unity.Transform
         private int _nCreatedInFrame;
         private int _nDestroyedInFrame;
 
-        // The transforms the replay has, by instance id: the siblings an index counts. They stay when no longer recorded
-        // without being destroyed, as the replay keeps them. A transform destroyed in the frame leaves them, although
-        // Unity removes it from its siblings at the frame's end.
+        // Transforms the replay has, by instance id: the siblings an index counts. Kept when only stopped, as the
+        // replay keeps them; removed when marked destroyed, before Unity detaches them at the frame's end.
         private readonly HashSet<int> _replayedTransforms = new();
 
-        // Transforms moved among their siblings (moved, reparented or created), by instance id. Only they record their
-        // index, read when the frame is collected: their siblings shift in the replay as they do here.
-        private readonly Dictionary<int, UnityEngine.Transform> _movedTransforms = new();
+        // Transforms moved among their siblings (moved, reparented or created). Only they record their index, read when
+        // the frame is collected: their siblings shift in the replay as they do here.
+        private readonly HashSet<UnityEngine.Transform> _movedTransforms = new();
 
         private readonly HashSet<UnityEngine.Transform> _movedParents = new();
         private readonly HashSet<UnityEngine.SceneManagement.Scene> _movedScenes = new();
@@ -65,7 +64,11 @@ namespace PLUME.Base.Module.Unity.Transform
             _invalidIndices = new NativeQueue<int>(Allocator.Persistent);
 
             TransformHooks.OnParentChanged += (t, parent) => OnParentChanged(t, parent, ctx);
-            TransformHooks.OnSiblingIndexChanged += (t, _) => OnSiblingIndexChanged(t, ctx);
+            TransformHooks.OnSiblingIndexChanged += (t, _) =>
+            {
+                if (ctx.IsRecordingWith(this))
+                    MarkMoved(t);
+            };
             SceneManagerHooks.OnGameObjectMovedToScene += (go, oldScene, scene) =>
                 OnMovedToScene(go, oldScene, scene, ctx);
             GameObjectHooks.OnBeforeTransformReplaced += go => OnBeforeTransformReplaced(go, ctx);
@@ -179,10 +182,10 @@ namespace PLUME.Base.Module.Unity.Transform
         {
             base.OnObjectMarkedDestroyed(tSafeRef, ctx);
 
+            _replayedTransforms.Remove(tSafeRef.Identifier.RuntimeId);
             var idx = _identifierToIndex[tSafeRef.Identifier];
             
             var state = _alignedStates[idx];
-            _replayedTransforms.Remove(tSafeRef.Identifier.RuntimeId);
             if (state.Status == TransformState.LifeStatus.AliveCreatedInFrame)
             {
                 state.Status = TransformState.LifeStatus.Discarded;
@@ -202,7 +205,6 @@ namespace PLUME.Base.Module.Unity.Transform
 
             var t = tSafeRef.Component;
 
-            var siblingIndex = t.GetSiblingIndex();
             var localScale = t.localScale;
             t.GetLocalPositionAndRotation(out var localPosition, out var localRotation);
 
@@ -216,7 +218,6 @@ namespace PLUME.Base.Module.Unity.Transform
                 LocalScale = localScale,
 
                 ParentTransformId = parentIdentifier,
-                SiblingIndex = siblingIndex,
 
                 Status = TransformState.LifeStatus.Alive
             };
@@ -282,14 +283,6 @@ namespace PLUME.Base.Module.Unity.Transform
             MarkMoved(t);
         }
 
-        private void OnSiblingIndexChanged(UnityEngine.Transform t, RecorderContext ctx)
-        {
-            if (!ctx.IsRecordingWith(this))
-                return;
-
-            MarkMoved(t);
-        }
-
         private void OnMovedToScene(UnityEngine.GameObject go, UnityEngine.SceneManagement.Scene oldScene,
             UnityEngine.SceneManagement.Scene scene, RecorderContext ctx)
         {
@@ -303,14 +296,14 @@ namespace PLUME.Base.Module.Unity.Transform
         private void MarkMoved(UnityEngine.Transform t)
         {
             if (t != null && _replayedTransforms.Contains(t.GetInstanceID()))
-                _movedTransforms[t.GetInstanceID()] = t;
+                _movedTransforms.Add(t);
         }
 
         // The siblings of a transform are the children of its parent or, for a root, the roots of its scene: each is
         // read once, whatever the number of its moved transforms.
         private void UpdateMovedSiblingIndices()
         {
-            foreach (var t in _movedTransforms.Values)
+            foreach (var t in _movedTransforms)
             {
                 if (t == null)
                     continue;
@@ -348,7 +341,7 @@ namespace PLUME.Base.Module.Unity.Transform
             if (!_replayedTransforms.Contains(id))
                 return;
 
-            if (_movedTransforms.ContainsKey(id) && TryGetStateIndex(t, out var idx))
+            if (_movedTransforms.Contains(t) && TryGetStateIndex(t, out var idx))
             {
                 var state = _alignedStates[idx];
                 state.SiblingIndex = siblingIndex;
@@ -381,7 +374,8 @@ namespace PLUME.Base.Module.Unity.Transform
             _movedTransforms.Clear();
         }
 
-        // Every transform is created again: all their indices are read, those of the siblings shifted since too.
+        // Every transform marked created again is marked moved: all indices are read again, after
+        // BeforeCollectFrameData ran.
         protected override void OnKeyframe(RecorderContext ctx)
         {
             base.OnKeyframe(ctx);

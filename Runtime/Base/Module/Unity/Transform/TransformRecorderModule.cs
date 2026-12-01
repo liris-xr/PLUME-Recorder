@@ -255,10 +255,14 @@ namespace PLUME.Base.Module.Unity.Transform
             var parentSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(parent);
             var parentIdentifier = parentSafeRef.Identifier;
 
+            // Reparenting also moves the transform among its new siblings.
+            var siblingIndex = t.GetSiblingIndex();
             var idx = _identifierToIndex[tSafeRef.Identifier];
             var state = _alignedStates[idx];
             state.ParentTransformIdDirty = !parentIdentifier.Equals(state.ParentTransformId);
             state.ParentTransformId = parentIdentifier;
+            state.SiblingIndexDirty |= siblingIndex != state.SiblingIndex;
+            state.SiblingIndex = siblingIndex;
             _alignedStates[idx] = state;
         }
 

@@ -73,10 +73,18 @@ namespace PLUME.Base.Module.Unity.Animators
                 return;
 
             var objSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(animator);
-            if (!TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index) || _values[index]?.Parameters == null)
+            if (!TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
                 return;
 
             var values = _values[index];
+
+            // Not polled yet: polled now, so that its first state includes the trigger.
+            if (values?.Parameters == null)
+            {
+                if (animator.isInitialized)
+                    Poll(objSafeRef, animator, _values[index] ??= new AnimatorValues());
+                return;
+            }
             for (var p = 0; p < values.Parameters.Length; p++)
             {
                 if (values.Parameters[p].nameHash != nameHash || values.ParameterValues[p] == 1)

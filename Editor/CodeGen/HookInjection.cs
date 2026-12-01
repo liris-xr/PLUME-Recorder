@@ -195,6 +195,15 @@ namespace PLUME.Editor.CodeGen
                     body.SimplifyMacros();
 
                 var notify = il.Create(OpCodes.Call, module.ImportReference(notification.NotifyMethod));
+
+                // Nothing to keep on the stack: notified after the change.
+                if (notification.IsStatic)
+                {
+                    il.InsertAfter(instruction, notify);
+                    i++;
+                    continue;
+                }
+
                 var original = CopyInstruction(il, instruction);
 
                 // The instruction itself becomes the first of the sequence, so that branches to it still run it all.
@@ -249,9 +258,10 @@ namespace PLUME.Editor.CodeGen
             arguments = null;
 
             if (instruction.Operand is MethodReference method &&
-                (instruction.OpCode == OpCodes.Call || instruction.OpCode == OpCodes.Callvirt) && method.HasThis &&
+                (instruction.OpCode == OpCodes.Call || instruction.OpCode == OpCodes.Callvirt) &&
                 instruction.Previous?.OpCode != OpCodes.Constrained &&
-                notificationsByType.TryGetValue(method.DeclaringType.FullName, out notification))
+                notificationsByType.TryGetValue(method.DeclaringType.FullName, out notification) &&
+                method.HasThis != notification.IsStatic)
             {
                 var methodDefinition = method.Resolve();
                 if (methodDefinition == null || !methodDefinition.IsPublic ||
@@ -281,6 +291,7 @@ namespace PLUME.Editor.CodeGen
             {
                 var fieldDefinition = field.Resolve();
                 if (fieldDefinition == null || !fieldDefinition.IsPublic || fieldDefinition.IsStatic ||
+                    notification.IsStatic ||
                     fieldDefinition.Module.Assembly.Name.Name == module.Assembly.Name.Name)
                     return false;
 

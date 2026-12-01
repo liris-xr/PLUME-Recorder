@@ -1,4 +1,5 @@
-﻿using PLUME.Core;
+﻿using PLUME.Base.Hooks;
+using PLUME.Core;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.Unity;
@@ -15,6 +16,13 @@ namespace PLUME.Base.Module.Unity.Lightmaps
     {
         private LightmapsUpdate _lightmapsUpdateSample;
         private RecorderContext _ctx;
+        private bool _changed;
+
+        protected override void OnCreate(RecorderContext ctx)
+        {
+            base.OnCreate(ctx);
+            RenderSettingsHooks.OnLightmapSettingsChanged += () => _changed = true;
+        }
 
         protected override void OnStartRecording(RecorderContext ctx)
         {
@@ -84,6 +92,13 @@ namespace PLUME.Base.Module.Unity.Lightmaps
 
         protected override LightmapsFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
+            // Several changes in a frame are recorded once.
+            if (_changed)
+            {
+                _changed = false;
+                RecordLightmapsUpdate(ctx);
+            }
+
             var lightmapsFrameData = LightmapsFrameData.Pool.Get();
             lightmapsFrameData.SetLightmapsUpdateSample(_lightmapsUpdateSample);
             return lightmapsFrameData;

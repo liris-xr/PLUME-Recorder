@@ -16,9 +16,12 @@ namespace PLUME.Base.Hooks
 
         public delegate void OnBlendShapeWeightChangedDelegate(SkinnedMeshRenderer renderer, int index, float value);
 
+        public delegate void OnSharedMeshChangedDelegate(SkinnedMeshRenderer renderer, Mesh mesh);
+
         public static event OnBonesChangedDelegate OnBonesChanged = delegate { };
         public static event OnRootBoneChangedDelegate OnRootBoneChanged = delegate { };
         public static event OnBlendShapeWeightChangedDelegate OnBlendShapeWeightChanged = delegate { };
+        public static event OnSharedMeshChangedDelegate OnSharedMeshChanged = delegate { };
         
         public void RegisterHooks(HooksRegistry hooksRegistry)
         {
@@ -28,6 +31,9 @@ namespace PLUME.Base.Hooks
             hooksRegistry.RegisterHook(typeof(SkinnedMeshRendererHooks).GetMethod(nameof(SetRootBoneAndNotify)),
                 typeof(SkinnedMeshRenderer).GetProperty(nameof(SkinnedMeshRenderer.rootBone))!.GetSetMethod());
             
+            hooksRegistry.RegisterHook(typeof(SkinnedMeshRendererHooks).GetMethod(nameof(SetSharedMeshAndNotify)),
+                typeof(SkinnedMeshRenderer).GetProperty(nameof(SkinnedMeshRenderer.sharedMesh))!.GetSetMethod());
+
             hooksRegistry.RegisterHook(typeof(SkinnedMeshRendererHooks).GetMethod(nameof(SetBlendShapeWeightAndNotify)),
                 typeof(SkinnedMeshRenderer).GetMethod(nameof(SkinnedMeshRenderer.SetBlendShapeWeight), new[] {typeof(int), typeof(float)}));
         }
@@ -85,6 +91,30 @@ namespace PLUME.Base.Hooks
             if (!previousBones.SequenceEqual(bones))
             {
                 NotifyBonesChanged(skinnedMeshRenderer, bones);
+            }
+        }
+
+        public static void SetSharedMeshAndNotify(SkinnedMeshRenderer skinnedMeshRenderer, Mesh mesh)
+        {
+            if (skinnedMeshRenderer == null)
+            {
+                skinnedMeshRenderer.sharedMesh = mesh;
+                return;
+            }
+
+            var previousMesh = skinnedMeshRenderer.sharedMesh;
+            skinnedMeshRenderer.sharedMesh = mesh;
+            if (previousMesh == mesh)
+                return;
+
+            try
+            {
+                OnSharedMeshChanged(skinnedMeshRenderer, mesh);
+            }
+            catch (Exception e)
+            {
+                HookErrors.Report($"{nameof(SkinnedMeshRendererHooks)}.{nameof(OnSharedMeshChanged)}",
+                    "Failed to record a mesh change. The application is not affected.", e);
             }
         }
 

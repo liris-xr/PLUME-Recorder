@@ -121,8 +121,10 @@ namespace PLUME.Base.Hooks
                 return;
             }
 
+            // Read back: Unity clamps the requested index.
             var previousSiblingIndex = t.GetSiblingIndex();
             t.SetSiblingIndex(siblingIdx);
+            siblingIdx = t.GetSiblingIndex();
             if (siblingIdx != previousSiblingIndex)
                 NotifySiblingIndexChanged(t, siblingIdx);
         }

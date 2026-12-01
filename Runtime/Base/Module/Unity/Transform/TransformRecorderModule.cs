@@ -317,7 +317,8 @@ namespace PLUME.Base.Module.Unity.Transform
 
                 if (t.parent != null)
                     _movedParents.Add(t.parent);
-                else
+                // A root outside any loaded scene (e.g. a prefab asset) has no siblings.
+                else if (t.gameObject.scene.isLoaded)
                     _movedScenes.Add(t.gameObject.scene);
             }
 

@@ -23,7 +23,7 @@ namespace PLUME.Core
             if (!TryMarkReported(key))
                 return;
 
-            Logger.LogError(nameof(PLUME), message);
+            Logger.LogError(message);
             Logger.LogException(exception);
         }
 
@@ -33,7 +33,7 @@ namespace PLUME.Core
         public static void Warn(string key, string message)
         {
             if (TryMarkReported(key))
-                Logger.LogWarning(nameof(PLUME), message);
+                Logger.LogWarning(message);
         }
 
         /// <summary>

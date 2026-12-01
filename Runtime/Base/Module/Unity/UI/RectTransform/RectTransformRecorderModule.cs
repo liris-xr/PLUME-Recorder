@@ -1,3 +1,4 @@
+using System;
 using PLUME.Base.Module.Unity.Common;
 using Google.Protobuf.WellKnownTypes;
 using System.Collections.Generic;
@@ -77,23 +78,30 @@ namespace PLUME.Base.Module.Unity.UI.RectTransform
             // ReSharper disable once ForCanBeConvertedToForeach
             for (var i = 0; i < RecordedComponents.Count; i++)
             {
-                var objSafeRef = RecordedComponents[i];
-                var rectTransform = objSafeRef.Component;
+                try
+                {
+                    var objSafeRef = RecordedComponents[i];
+                    var rectTransform = objSafeRef.Component;
 
-                if (rectTransform == null)
-                    continue;
+                    if (rectTransform == null)
+                        continue;
 
-                ref var last = ref _states[i];
-                var state = new State(rectTransform, last.GameObject);
+                    ref var last = ref _states[i];
+                    var state = new State(rectTransform, last.GameObject);
 
-                if (state.Equals(last))
-                    continue;
+                    if (state.Equals(last))
+                        continue;
 
-                if (!state.Layout.Equals(last.Layout))
-                    RecordLayoutChanges(objSafeRef, false, last.Layout, state.Layout);
+                    if (!state.Layout.Equals(last.Layout))
+                        RecordLayoutChanges(objSafeRef, false, last.Layout, state.Layout);
 
-                NotifyHierarchyChanges(rectTransform, last, state);
-                last = state;
+                    NotifyHierarchyChanges(rectTransform, last, state);
+                    last = state;
+                }
+                catch (Exception e)
+                {
+                    StopRecordingFailedObject(RecordedComponents[i], nameof(BeforeCollectFrameData), e, ctx);
+                }
             }
         }
 

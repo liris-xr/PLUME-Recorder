@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using PLUME.Base.Hooks;
 using PLUME.Base.Module.Unity.Transform.Job;
@@ -5,6 +6,7 @@ using PLUME.Base.Settings;
 using PLUME.Core;
 using PLUME.Core.Object;
 using PLUME.Core.Recorder;
+using PLUME.Core.Recorder.Module;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.ProtoBurst.Unity;
 using Unity.Collections;
@@ -324,17 +326,31 @@ namespace PLUME.Base.Module.Unity.Transform
 
             foreach (var parent in _movedParents)
             {
-                var siblingIndex = 0;
-                for (var i = 0; i < parent.childCount; i++)
-                    UpdateSiblingIndex(parent.GetChild(i), ref siblingIndex);
+                try
+                {
+                    var siblingIndex = 0;
+                    for (var i = 0; i < parent.childCount; i++)
+                        UpdateSiblingIndex(parent.GetChild(i), ref siblingIndex);
+                }
+                catch (Exception e)
+                {
+                    ModuleFaults.ReportObjectFailure(this, nameof(UpdateMovedSiblingIndices), e);
+                }
             }
 
             foreach (var scene in _movedScenes)
             {
-                scene.GetRootGameObjects(_roots);
-                var siblingIndex = 0;
-                foreach (var root in _roots)
-                    UpdateSiblingIndex(root.transform, ref siblingIndex);
+                try
+                {
+                    scene.GetRootGameObjects(_roots);
+                    var siblingIndex = 0;
+                    foreach (var root in _roots)
+                        UpdateSiblingIndex(root.transform, ref siblingIndex);
+                }
+                catch (Exception e)
+                {
+                    ModuleFaults.ReportObjectFailure(this, nameof(UpdateMovedSiblingIndices), e);
+                }
             }
 
             _movedTransforms.Clear();

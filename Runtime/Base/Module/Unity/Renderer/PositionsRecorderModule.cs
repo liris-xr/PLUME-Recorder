@@ -70,72 +70,79 @@ namespace PLUME.Base.Module.Unity.Renderer
 
             for (var r = 0; r < recorded.Count; r++)
             {
-                var objSafeRef = recorded[r];
-                var component = objSafeRef.Component;
-
-                if (component == null)
-                    continue;
-
-                var count = GetPositionCount(component);
-                EnsureScratchCapacity(count);
-
-                if (count > 0)
-                    GetPositions(component, _scratch);
-
-                var hasPrevious = _previousPositions.TryGet(r, out var previous);
-                var changed = !hasPrevious || previous.Length != count;
-
-                // Compare against the last recorded positions without touching the baseline, so a slow drift still
-                // accumulates past the threshold and is eventually recorded.
-                if (!changed)
+                try
                 {
-                    for (var i = 0; i < count; i++)
-                    {
-                        var a = _scratch[i];
-                        var b = previous[i];
+                    var objSafeRef = recorded[r];
+                    var component = objSafeRef.Component;
 
-                        if (Math.Abs(a.x - b.x) > PositionThreshold ||
-                            Math.Abs(a.y - b.y) > PositionThreshold ||
-                            Math.Abs(a.z - b.z) > PositionThreshold)
+                    if (component == null)
+                        continue;
+
+                    var count = GetPositionCount(component);
+                    EnsureScratchCapacity(count);
+
+                    if (count > 0)
+                        GetPositions(component, _scratch);
+
+                    var hasPrevious = _previousPositions.TryGet(r, out var previous);
+                    var changed = !hasPrevious || previous.Length != count;
+
+                    // Compare against the last recorded positions without touching the baseline, so a slow drift still
+                    // accumulates past the threshold and is eventually recorded.
+                    if (!changed)
+                    {
+                        for (var i = 0; i < count; i++)
                         {
-                            changed = true;
-                            break;
+                            var a = _scratch[i];
+                            var b = previous[i];
+
+                            if (Math.Abs(a.x - b.x) > PositionThreshold ||
+                                Math.Abs(a.y - b.y) > PositionThreshold ||
+                                Math.Abs(a.z - b.z) > PositionThreshold)
+                            {
+                                changed = true;
+                                break;
+                            }
                         }
                     }
+
+                    if (!changed)
+                        continue;
+
+                    if (!hasPrevious || previous.Length != count)
+                    {
+                        previous = new Vector3[count];
+                        _previousPositions.Set(r, previous);
+                    }
+
+                    if (!positions.IsCreated)
+                    {
+                        // First change this frame: allocate the shared buffers now (and only now).
+                        updateSamples = new NativeList<PositionsUpdate>(recorded.Count - r, Allocator.Persistent);
+                        positions = new NativeList<Vector3>(count, Allocator.Persistent);
+                    }
+
+                    // Record the current positions and advance the baseline to them.
+                    var offset = positions.Length;
+
+                    if (count > 0)
+                    {
+                        var current = _scratch.GetSubArray(0, count);
+                        positions.AddRange(current);
+                        NativeArray<Vector3>.Copy(current, 0, previous, 0, count);
+                    }
+
+                    updateSamples.Add(new PositionsUpdate
+                    {
+                        Component = objSafeRef.Identifier,
+                        PositionsOffset = offset,
+                        PositionsCount = count
+                    });
                 }
-
-                if (!changed)
-                    continue;
-
-                if (!hasPrevious || previous.Length != count)
+                catch (Exception e)
                 {
-                    previous = new Vector3[count];
-                    _previousPositions.Set(r, previous);
+                    StopRecordingFailedObject(recorded[r], nameof(CollectFrameData), e, ctx);
                 }
-
-                if (!positions.IsCreated)
-                {
-                    // First change this frame: allocate the shared buffers now (and only now).
-                    updateSamples = new NativeList<PositionsUpdate>(recorded.Count - r, Allocator.Persistent);
-                    positions = new NativeList<Vector3>(count, Allocator.Persistent);
-                }
-
-                // Record the current positions and advance the baseline to them.
-                var offset = positions.Length;
-
-                if (count > 0)
-                {
-                    var current = _scratch.GetSubArray(0, count);
-                    positions.AddRange(current);
-                    NativeArray<Vector3>.Copy(current, 0, previous, 0, count);
-                }
-
-                updateSamples.Add(new PositionsUpdate
-                {
-                    Component = objSafeRef.Identifier,
-                    PositionsOffset = offset,
-                    PositionsCount = count
-                });
             }
 
             return new PositionsFrameData(TypeUrl, updateSamples, positions);

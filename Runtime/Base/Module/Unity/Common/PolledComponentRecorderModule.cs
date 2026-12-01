@@ -223,17 +223,24 @@ namespace PLUME.Base.Module.Unity.Common
                 if (IsStoppingRecordingObject(recorded[i].Identifier))
                     continue;
 
-                var animated = _tracksAnimators && animating.IsAnimating(_animators[i]);
-                var notified = _pollOnlyChanged && _changed[i];
-                if (_pollOnlyChanged && !notified && !animated &&
-                    !ChangedWithoutNotification(recorded[i].Component, in _recorded[i]))
-                    continue;
+                try
+                {
+                    var animated = _tracksAnimators && animating.IsAnimating(_animators[i]);
+                    var notified = _pollOnlyChanged && _changed[i];
+                    if (_pollOnlyChanged && !notified && !animated &&
+                        !ChangedWithoutNotification(recorded[i].Component, in _recorded[i]))
+                        continue;
 
-                // Polled once more when its animator stops: disabling it reverts the state it wrote.
-                _changed[i] = animated;
-                IsAnimated = animated;
-                IsNotified = notified;
-                PollComponent(recorded[i], i);
+                    // Polled once more when its animator stops: disabling it reverts the state it wrote.
+                    _changed[i] = animated;
+                    IsAnimated = animated;
+                    IsNotified = notified;
+                    PollComponent(recorded[i], i);
+                }
+                catch (System.Exception e)
+                {
+                    StopRecordingFailedObject(recorded[i], nameof(PollComponent), e, ctx);
+                }
             }
 
             IsAnimated = false;

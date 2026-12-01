@@ -1,7 +1,9 @@
+using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using PLUME.Base.Hooks;
 using PLUME.Core.Recorder;
+using PLUME.Core.Recorder.Module;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.Unity;
 using UnityEngine;
@@ -233,8 +235,15 @@ namespace PLUME.Base.Module.Unity.Materials
 
             foreach (var (material, pending) in _pendingChanges)
             {
-                if (material != null)
-                    RecordChanges(material, pending);
+                try
+                {
+                    if (material != null)
+                        RecordChanges(material, pending);
+                }
+                catch (Exception e)
+                {
+                    ModuleFaults.ReportObjectFailure(this, nameof(RecordChanges), e);
+                }
 
                 ReleasePendingChanges(pending);
             }
@@ -243,10 +252,17 @@ namespace PLUME.Base.Module.Unity.Materials
 
             foreach (var ((renderer, index), nameIds) in _pendingPropertyBlocks)
             {
-                if (renderer != null)
+                try
                 {
-                    RecordPropertyBlock(renderer, index, nameIds);
-                    _recordedBlocks.Add((renderer, index));
+                    if (renderer != null)
+                    {
+                        RecordPropertyBlock(renderer, index, nameIds);
+                        _recordedBlocks.Add((renderer, index));
+                    }
+                }
+                catch (Exception e)
+                {
+                    ModuleFaults.ReportObjectFailure(this, nameof(RecordPropertyBlock), e);
                 }
 
                 if (nameIds != null)

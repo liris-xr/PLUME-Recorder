@@ -149,6 +149,18 @@ namespace PLUME.Core.Recorder.Module.Frame
             return true;
         }
 
+        /// <summary>
+        /// Isolates an object that failed in a per-frame loop: it stops being recorded, so that it does not fail every
+        /// frame, without being marked destroyed, so that the replay keeps its last state. The others keep being
+        /// recorded.
+        /// </summary>
+        protected void StopRecordingFailedObject(TObjectSafeRef objSafeRef, string phase, Exception exception,
+            RecorderContext ctx)
+        {
+            ModuleFaults.ReportObjectFailure(this, phase, exception);
+            StopRecordingObject(objSafeRef, false, ctx);
+        }
+
         void IObjectRecorderModule.StopRecordingDestroyedObjects(RecorderContext ctx)
         {
             // ReSharper disable once ForCanBeConvertedToForeach

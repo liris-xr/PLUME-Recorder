@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using NUnit.Framework;
@@ -15,16 +16,27 @@ using Debug = UnityEngine.Debug;
 using Fixture = Tests.HooksFixture.HooksFixture;
 using Object = UnityEngine.Object;
 
-namespace Tests.Editor
+namespace Tests.Runtime
 {
     /// <summary>
-    /// Cost per frame of recording materials animated every frame from hooked code, including the hooks. Explicit: run
-    /// on demand.
+    /// Cost per frame of recording materials animated every frame from hooked code, including the hooks. In play mode,
+    /// where renderer.material is the regular use. Explicit: run on demand.
     /// </summary>
     [TestFixture, Explicit("Benchmark")]
     public class MaterialBenchmarkTests
     {
         private const int Frames = 200;
+
+        // The recorder starts on play by default: only the measured module records.
+        [UnitySetUp]
+        public IEnumerator SetUp()
+        {
+            if (!PlumeRecorder.IsRecording)
+                yield break;
+
+            var stop = PlumeRecorder.StopRecording();
+            yield return new WaitUntil(() => stop.IsCompleted);
+        }
 
         [TestCase(500)]
         public void AnimatedMaterialInstances(int count) =>
@@ -39,8 +51,6 @@ namespace Tests.Editor
 
         private static void Measure(int count, Action<Renderer[], float> animate)
         {
-            // Unity logs an error for renderer.material in edit mode, the instances being destroyed by the test.
-            LogAssert.ignoreFailingMessages = true;
             var module = new MaterialRecorderModule();
             var ctx = new RecorderContext(new List<IRecorderModule> { module }.AsReadOnly(), new SafeRefProvider(),
                 new FileSettingsProvider());
@@ -63,7 +73,9 @@ namespace Tests.Editor
                 frameModule.BeforeEnqueueFrameData(frameInfo, ctx);
                 frameModule.EnqueueFrameData(frameInfo, ctx);
                 frameModule.AfterEnqueueFrameData(frameInfo, ctx);
-                frameModule.SerializeFrameDataTo(frameInfo, output);
+                using var writer = new FrameDataWriter(Allocator.Temp);
+                frameModule.SerializeFrameData(frameInfo, writer);
+                writer.CopyTo(output);
             }
 
             try

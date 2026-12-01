@@ -8,7 +8,8 @@
         "PLUME.Recorder.Hooks",
         "PLUME.Recorder.Tests.HooksFixture",
         "UnityEngine.UI",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Unity.Collections"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

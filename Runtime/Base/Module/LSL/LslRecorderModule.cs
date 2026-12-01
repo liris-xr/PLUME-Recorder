@@ -322,21 +322,12 @@ namespace PLUME.Base.Module.LSL
             return bufferedInlet;
         }
 
-        private void RecordOpenStream(BufferedInlet inlet, RecorderContext ctx)
+        // Timeless: written again at the start of every segment, so that a record read from a keyframe has the
+        // definition of its streams.
+        private static void RecordOpenStream(BufferedInlet inlet, RecorderContext ctx)
         {
-            // LSL timestamp corrected using the NTP protocol. Precision of these estimates should be below 1 ms.
-            // Change the time referential so t=0 corresponds to the start of the recording.
-            var lslCorrectedTimestamp = inlet.CreatedAt + inlet.TimeCorrection() - _lslRecordingStartTime;
-
-            // If the stream was opened before we started recording, assume it was opened at t=0.
-            if (lslCorrectedTimestamp < 0)
-                lslCorrectedTimestamp = 0;
-
-            // Convert the timestamp to nanoseconds
-            var correctedTimestamp = (ulong)(lslCorrectedTimestamp * 1_000_000_000);
-
             var streamOpen = new StreamOpen { StreamId = inlet.StreamId, XmlHeader = inlet.InfoXml };
-            ctx.CurrentRecord.RecordTimestampedManagedSample(streamOpen, correctedTimestamp);
+            ctx.CurrentRecord.RecordTimelessManagedSample(streamOpen);
         }
 
         private void RecordCloseStream(BufferedInlet inlet, RecorderContext ctx)

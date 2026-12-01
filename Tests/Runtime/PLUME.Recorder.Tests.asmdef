@@ -7,7 +7,8 @@
         "PLUME.Recorder",
         "PLUME.Recorder.Hooks",
         "PLUME.Recorder.Tests.HooksFixture",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -22,6 +23,12 @@
     "defineConstraints": [
         "UNITY_INCLUDE_TESTS"
     ],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "0",
+            "define": "INPUT_SYSTEM_ENABLED"
+        }
+    ],
     "noEngineReferences": false
 }

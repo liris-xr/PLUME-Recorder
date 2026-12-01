@@ -123,6 +123,19 @@ namespace Tests.HooksFixture
 
         public static GameObject CreateEmpty() => new GameObject();
 
+        public static Mesh CreateMesh(Vector3[] vertices)
+        {
+            var mesh = new Mesh();
+            mesh.SetVertices(vertices);
+            return mesh;
+        }
+
+        public static void SetVerticesFromNativeArray(Mesh mesh, Vector3[] vertices)
+        {
+            using var array = new Unity.Collections.NativeArray<Vector3>(vertices, Unity.Collections.Allocator.Temp);
+            mesh.SetVertices(array);
+        }
+
         public static void RemoveAllListeners(UnityEngine.Events.UnityEventBase unityEvent) =>
             unityEvent.RemoveAllListeners();
 

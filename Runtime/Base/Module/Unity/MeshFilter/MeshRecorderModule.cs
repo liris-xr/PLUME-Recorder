@@ -1,0 +1,234 @@
+using System.Collections.Generic;
+using PLUME.Base.Hooks;
+using PLUME.Core;
+using PLUME.Core.Recorder;
+using PLUME.Core.Recorder.Module.Frame;
+using PLUME.Sample.Unity;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Scripting;
+using static PLUME.Core.Utils.SampleUtils;
+using MeshFrameData = PLUME.Base.Module.Unity.Common.ComponentFrameData<PLUME.Sample.Unity.MeshCreate,
+    PLUME.Sample.Unity.MeshDestroy, PLUME.Sample.Unity.MeshUpdate, Google.Protobuf.WellKnownTypes.Empty>;
+using Object = UnityEngine.Object;
+
+namespace PLUME.Base.Module.Unity.MeshFilter
+{
+    /// <summary>
+    /// Records the meshes created at runtime (not in the bundle: mesh filter instances, new meshes, copies) and the
+    /// data of the meshes changed at runtime, read once per frame whatever the number of changes.
+    /// </summary>
+    [Preserve]
+    public class MeshRecorderModule : FrameDataRecorderModule<MeshFrameData>
+    {
+        private const int UVChannelCount = 8;
+
+        private readonly HashSet<Mesh> _runtimeMeshes = new();
+        private readonly List<(Mesh Mesh, Mesh Source)> _pendingCreations = new();
+        private readonly HashSet<Mesh> _changedMeshes = new();
+
+        private readonly List<MeshCreate> _createSamples = new();
+        private readonly List<MeshDestroy> _destroySamples = new();
+        private readonly List<MeshUpdate> _updateSamples = new();
+
+        private readonly List<Vector2> _vector2s = new();
+        private readonly List<Vector3> _vector3s = new();
+        private readonly List<Vector4> _vector4s = new();
+        private readonly List<Color> _colors = new();
+        private readonly List<int> _indices = new();
+
+        protected override void OnCreate(RecorderContext ctx)
+        {
+            base.OnCreate(ctx);
+
+            MeshHooks.OnCreated += (mesh, source) =>
+            {
+                if (ctx.IsRecordingWith(this))
+                    _pendingCreations.Add((mesh, source));
+            };
+            MeshHooks.OnChanged += mesh =>
+            {
+                if (ctx.IsRecordingWith(this))
+                    _changedMeshes.Add(mesh);
+            };
+            ObjectHooks.OnInstantiated += (original, instance) =>
+            {
+                if (instance is Mesh mesh && ctx.IsRecordingWith(this))
+                    _pendingCreations.Add((mesh, (Mesh)original));
+            };
+            ObjectHooks.OnBeforeDestroyed += (obj, _) =>
+            {
+                if (obj is Mesh mesh && ctx.IsRecordingWith(this) && _runtimeMeshes.Remove(mesh))
+                    _destroySamples.Add(new MeshDestroy { Mesh = GetAssetIdentifierPayload(mesh) });
+            };
+        }
+
+        // The runtime meshes created before the recording, with their data.
+        protected override void OnStartRecording(RecorderContext ctx)
+        {
+            base.OnStartRecording(ctx);
+
+            foreach (var meshFilter in Object.FindObjectsByType<UnityEngine.MeshFilter>(FindObjectsSortMode.None))
+                RecordIfRuntime(meshFilter.sharedMesh, ctx);
+
+            foreach (var renderer in Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None))
+                RecordIfRuntime(renderer.sharedMesh, ctx);
+        }
+
+        private void RecordIfRuntime(Mesh mesh, RecorderContext ctx)
+        {
+            if (mesh != null && !_runtimeMeshes.Contains(mesh) &&
+                ctx.SafeRefProvider.GetOrCreateAssetSafeRef(mesh).Identifier.AssetPath.IsEmpty)
+            {
+                _pendingCreations.Add((mesh, null));
+                _changedMeshes.Add(mesh);
+            }
+        }
+
+        protected override void OnStopRecording(RecorderContext ctx)
+        {
+            base.OnStopRecording(ctx);
+            _runtimeMeshes.Clear();
+            _pendingCreations.Clear();
+            _changedMeshes.Clear();
+            ClearSamples();
+        }
+
+        protected override MeshFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
+        {
+            // Engine meshes (with hide flags, e.g. created by the render pipeline) are ignored.
+            foreach (var (mesh, source) in _pendingCreations)
+            {
+                if (mesh == null || mesh.hideFlags != HideFlags.None || !_runtimeMeshes.Add(mesh))
+                    continue;
+
+                var sample = new MeshCreate { Mesh = GetAssetIdentifierPayload(mesh) };
+                if (source != null)
+                    sample.Source = GetAssetIdentifierPayload(source);
+                _createSamples.Add(sample);
+            }
+
+            foreach (var mesh in _changedMeshes)
+            {
+                if (mesh != null && mesh.hideFlags == HideFlags.None)
+                    _updateSamples.Add(ReadMesh(mesh));
+            }
+
+            _pendingCreations.Clear();
+            _changedMeshes.Clear();
+
+            var frameData = MeshFrameData.Pool.Get();
+            frameData.AddCreateSamples(_createSamples);
+            frameData.AddDestroySamples(_destroySamples);
+            frameData.AddUpdateSamples(_updateSamples);
+            return frameData;
+        }
+
+        protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
+        {
+            base.AfterCollectFrameData(frameInfo, ctx);
+            ClearSamples();
+        }
+
+        private void ClearSamples()
+        {
+            _createSamples.Clear();
+            _destroySamples.Clear();
+            _updateSamples.Clear();
+        }
+
+        private MeshUpdate ReadMesh(Mesh mesh)
+        {
+            var sample = new MeshUpdate { Mesh = GetAssetIdentifierPayload(mesh), Bounds = mesh.bounds.ToPayload() };
+
+            // Its data is only on the GPU (UploadMeshData(true)).
+            if (!mesh.isReadable)
+            {
+                ErrorReporter.Warn($"{nameof(MeshRecorderModule)}.NotReadable.{mesh.name}",
+                    $"The mesh '{mesh.name}' was changed but is not readable: only its bounds are recorded.");
+                return sample;
+            }
+
+            mesh.GetVertices(_vector3s);
+            AddRange(sample.Vertices, _vector3s);
+            mesh.GetNormals(_vector3s);
+            AddRange(sample.Normals, _vector3s);
+            mesh.GetTangents(_vector4s);
+            AddRange(sample.Tangents, _vector4s);
+
+            mesh.GetColors(_colors);
+            foreach (var color in _colors)
+            {
+                sample.Colors.Add(color.r);
+                sample.Colors.Add(color.g);
+                sample.Colors.Add(color.b);
+                sample.Colors.Add(color.a);
+            }
+
+            for (var channel = 0; channel < UVChannelCount; channel++)
+            {
+                var attribute = VertexAttribute.TexCoord0 + channel;
+                if (!mesh.HasVertexAttribute(attribute))
+                    continue;
+
+                var uvs = new MeshUpdate.Types.UVChannel
+                    { Channel = channel, Dimension = mesh.GetVertexAttributeDimension(attribute) };
+
+                switch (uvs.Dimension)
+                {
+                    case 2:
+                        mesh.GetUVs(channel, _vector2s);
+                        foreach (var uv in _vector2s)
+                        {
+                            uvs.Values.Add(uv.x);
+                            uvs.Values.Add(uv.y);
+                        }
+
+                        break;
+                    case 3:
+                        mesh.GetUVs(channel, _vector3s);
+                        AddRange(uvs.Values, _vector3s);
+                        break;
+                    default:
+                        mesh.GetUVs(channel, _vector4s);
+                        AddRange(uvs.Values, _vector4s);
+                        break;
+                }
+
+                sample.Uvs.Add(uvs);
+            }
+
+            for (var subMesh = 0; subMesh < mesh.subMeshCount; subMesh++)
+            {
+                mesh.GetIndices(_indices, subMesh);
+                var subMeshSample = new MeshUpdate.Types.SubMesh { Topology = (int)mesh.GetTopology(subMesh) };
+                foreach (var index in _indices)
+                    subMeshSample.Indices.Add((uint)index);
+                sample.SubMeshes.Add(subMeshSample);
+            }
+
+            return sample;
+        }
+
+        private static void AddRange(Google.Protobuf.Collections.RepeatedField<float> values, List<Vector3> vectors)
+        {
+            foreach (var vector in vectors)
+            {
+                values.Add(vector.x);
+                values.Add(vector.y);
+                values.Add(vector.z);
+            }
+        }
+
+        private static void AddRange(Google.Protobuf.Collections.RepeatedField<float> values, List<Vector4> vectors)
+        {
+            foreach (var vector in vectors)
+            {
+                values.Add(vector.x);
+                values.Add(vector.y);
+                values.Add(vector.z);
+                values.Add(vector.w);
+            }
+        }
+    }
+}

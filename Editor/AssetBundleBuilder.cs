@@ -39,7 +39,8 @@ namespace PLUME.Editor
             }
             catch (Exception e)
             {
-                Logger.LogError("Failed to build asset bundle.", e);
+                Logger.LogError("Failed to build asset bundle.");
+                Logger.LogException(e);
             }
             finally
             {
@@ -196,7 +197,8 @@ namespace PLUME.Editor
             }
             catch (Exception e)
             {
-                Logger.LogError("Failed to build asset bundle.", e);
+                Logger.LogError("Failed to build asset bundle.");
+                Logger.LogException(e);
             }
         }
 

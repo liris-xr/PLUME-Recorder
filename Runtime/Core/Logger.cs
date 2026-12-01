@@ -50,7 +50,12 @@ namespace PLUME.Core
         
         public static void LogWarning(object message)
         {
-            Instance._logger.LogWarning("", message);
+            Instance._logger.Log(LogType.Warning, message);
+        }
+
+        public static void LogError(object message)
+        {
+            Instance._logger.Log(LogType.Error, message);
         }
         
         public static void LogWarning(string tag, object message)

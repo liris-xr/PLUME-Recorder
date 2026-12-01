@@ -36,7 +36,7 @@ namespace PLUME.Editor.Core.Hooks
 
             if (compiledVersion != Guid.Empty && compiledVersion != loadedVersion)
             {
-                Logger.LogWarning(nameof(PLUME),
+                Logger.LogWarning(
                     "PLUME hooks were modified but Unity is still running their previous version. " +
                     "Restart Unity to apply the changes.");
             }

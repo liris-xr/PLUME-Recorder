@@ -4,12 +4,16 @@ using UnityEngine.Scripting;
 
 namespace PLUME.Base.Hooks
 {
-    /// <summary>Changes of the global render and lightmap settings, which loading a scene also sets.</summary>
+    /// <summary>
+    /// Changes of the global render, lightmap and quality settings. Loading a scene also sets the render and lightmap
+    /// settings.
+    /// </summary>
     [Preserve]
     public class RenderSettingsHooks : IRegisterHooksCallback
     {
         public static event Action OnRenderSettingsChanged = delegate { };
         public static event Action OnLightmapSettingsChanged = delegate { };
+        public static event Action OnQualitySettingsChanged = delegate { };
 
         public void RegisterHooks(HooksRegistry hooksRegistry)
         {
@@ -17,6 +21,8 @@ namespace PLUME.Base.Hooks
                 typeof(RenderSettingsHooks).GetMethod(nameof(NotifyRenderSettingsChanged)));
             hooksRegistry.RegisterChangeNotifications("UnityEngine.LightmapSettings",
                 typeof(RenderSettingsHooks).GetMethod(nameof(NotifyLightmapSettingsChanged)));
+            hooksRegistry.RegisterChangeNotifications("UnityEngine.QualitySettings",
+                typeof(RenderSettingsHooks).GetMethod(nameof(NotifyQualitySettingsChanged)), "SetQualityLevel");
         }
 
         public static void NotifyRenderSettingsChanged() =>
@@ -24,6 +30,9 @@ namespace PLUME.Base.Hooks
 
         public static void NotifyLightmapSettingsChanged() =>
             Notify(OnLightmapSettingsChanged, nameof(OnLightmapSettingsChanged));
+
+        public static void NotifyQualitySettingsChanged() =>
+            Notify(OnQualitySettingsChanged, nameof(OnQualitySettingsChanged));
 
         private static void Notify(Action onChanged, string eventName)
         {

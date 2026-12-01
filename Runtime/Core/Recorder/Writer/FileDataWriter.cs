@@ -60,7 +60,6 @@ namespace PLUME.Core.Recorder.Writer
         {
             if (dataChunks.IsEmpty()) return;
             _stream.Write(dataChunks.GetDataSpan());
-            _metrics.NSamples += (ulong)dataChunks.ChunksCount;
             UpdateMetaFileEverySecond();
         }
 
@@ -71,7 +70,6 @@ namespace PLUME.Core.Recorder.Writer
             // Samples recorded with a past timestamp (e.g. input events) can be written after later ones.
             _metrics.IsSequential &= dataChunks.Timestamps[0] >= _metrics.Duration;
             _metrics.Duration = Math.Max(_metrics.Duration, dataChunks.Timestamps[^1]);
-            _metrics.NSamples += (ulong)dataChunks.ChunksCount;
             UpdateMetaFileEverySecond();
         }
 

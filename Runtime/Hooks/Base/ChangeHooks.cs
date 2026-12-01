@@ -25,10 +25,10 @@ namespace PLUME.Base.Hooks
                      {
                          "UnityEngine.Behaviour", "UnityEngine.Collider", "UnityEngine.BoxCollider",
                          "UnityEngine.SphereCollider", "UnityEngine.CapsuleCollider", "UnityEngine.MeshCollider",
-                         "UnityEngine.CharacterController", "UnityEngine.Renderer",
+                         "UnityEngine.CharacterController", "UnityEngine.Rigidbody", "UnityEngine.Renderer",
                          "UnityEngine.SpriteRenderer", "UnityEngine.TrailRenderer", "UnityEngine.LineRenderer",
                          "UnityEngine.Terrain",
-                         "UnityEngine.ReflectionProbe", "UnityEngine.Rendering.Volume",
+                         "UnityEngine.ReflectionProbe", "UnityEngine.AudioSource", "UnityEngine.Rendering.Volume",
                          "UnityEngine.Rendering.LensFlareComponentSRP",
                          "UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData",
                          "UnityEngine.Rendering.HighDefinition.DecalProjector",

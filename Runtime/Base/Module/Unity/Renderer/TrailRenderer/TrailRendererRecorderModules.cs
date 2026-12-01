@@ -11,7 +11,8 @@ namespace PLUME.Base.Module.Unity.Renderer.TrailRenderer
     public class TrailRendererRecorderModule : ComponentLifecycleRecorderModule<UnityEngine.TrailRenderer,
         TrailRendererCreate, TrailRendererDestroy>
     {
-        protected override TrailRendererCreate CreateCreateSample(ComponentIdentifier id) => new() { Component = id };
+        protected override TrailRendererCreate CreateCreateSample(ComponentIdentifier id,
+            UnityEngine.TrailRenderer component) => new() { Component = id };
 
         protected override TrailRendererDestroy CreateDestroySample(ComponentIdentifier id) => new() { Component = id };
     }

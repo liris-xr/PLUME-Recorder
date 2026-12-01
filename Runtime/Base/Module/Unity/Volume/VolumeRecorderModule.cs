@@ -11,7 +11,7 @@ namespace PLUME.Base.Module.Unity.Volume
 {
     [Preserve]
     public class VolumeRecorderModule : PolledComponentRecorderModule<UnityEngine.Rendering.Volume,
-        VolumeRecorderModule.State, VolumeCreate, VolumeDestroy, VolumeUpdate, VolumeUpdateEnabled>
+        VolumeRecorderModule.State, VolumeCreate, VolumeDestroy, VolumeUpdate, Google.Protobuf.WellKnownTypes.Empty>
     {
         public struct State
         {
@@ -74,8 +74,7 @@ namespace PLUME.Base.Module.Unity.Volume
                 sample.Get().SharedProfile = GetAssetIdentifierPayload(c.SharedProfile);
 
             if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
-                AddEventSample(new VolumeUpdateEnabled
-                    { Component = GetComponentIdentifierPayload(c.Volume), Enabled = c.Enabled });
+                sample.Get().Enabled = c.Enabled;
         }
     }
 }

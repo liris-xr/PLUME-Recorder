@@ -26,16 +26,17 @@ namespace PLUME.Sample.Unity.Settings {
           string.Concat(
             "CjJwbHVtZS9zYW1wbGUvdW5pdHkvc2V0dGluZ3MvcXVhbGl0eV9zZXR0aW5n",
             "cy5wcm90bxIbcGx1bWUuc2FtcGxlLnVuaXR5LnNldHRpbmdzGiRwbHVtZS9z",
-            "YW1wbGUvdW5pdHkvaWRlbnRpZmllcnMucHJvdG8iowEKFVF1YWxpdHlTZXR0",
-            "aW5nc1VwZGF0ZRISCgRuYW1lGAEgASgJUgRuYW1lElwKFXJlbmRlcl9waXBl",
-            "bGluZV9hc3NldBgCIAEoCzIjLnBsdW1lLnNhbXBsZS51bml0eS5Bc3NldElk",
-            "ZW50aWZpZXJIAFITcmVuZGVyUGlwZWxpbmVBc3NldIgBAUIYChZfcmVuZGVy",
-            "X3BpcGVsaW5lX2Fzc2V0Qh6qAhtQTFVNRS5TYW1wbGUuVW5pdHkuU2V0dGlu",
-            "Z3NiBnByb3RvMw=="));
+            "YW1wbGUvdW5pdHkvaWRlbnRpZmllcnMucHJvdG8i1gEKFVF1YWxpdHlTZXR0",
+            "aW5nc1VwZGF0ZRIXCgRuYW1lGAEgASgJSABSBG5hbWWIAQESXAoVcmVuZGVy",
+            "X3BpcGVsaW5lX2Fzc2V0GAIgASgLMiMucGx1bWUuc2FtcGxlLnVuaXR5LkFz",
+            "c2V0SWRlbnRpZmllckgBUhNyZW5kZXJQaXBlbGluZUFzc2V0iAEBEhkKBWxl",
+            "dmVsGAMgASgFSAJSBWxldmVsiAEBQgcKBV9uYW1lQhgKFl9yZW5kZXJfcGlw",
+            "ZWxpbmVfYXNzZXRCCAoGX2xldmVsQh6qAhtQTFVNRS5TYW1wbGUuVW5pdHku",
+            "U2V0dGluZ3NiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.Settings.QualitySettingsUpdate), global::PLUME.Sample.Unity.Settings.QualitySettingsUpdate.Parser, new[]{ "Name", "RenderPipelineAsset" }, new[]{ "RenderPipelineAsset" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.Settings.QualitySettingsUpdate), global::PLUME.Sample.Unity.Settings.QualitySettingsUpdate.Parser, new[]{ "Name", "RenderPipelineAsset", "Level" }, new[]{ "Name", "RenderPipelineAsset", "Level" }, null, null, null)
           }));
     }
     #endregion
@@ -53,6 +54,7 @@ namespace PLUME.Sample.Unity.Settings {
   {
     private static readonly pb::MessageParser<QualitySettingsUpdate> _parser = new pb::MessageParser<QualitySettingsUpdate>(() => new QualitySettingsUpdate());
     private pb::UnknownFieldSet _unknownFields;
+    private int _hasBits0;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pb::MessageParser<QualitySettingsUpdate> Parser { get { return _parser; } }
@@ -80,8 +82,10 @@ namespace PLUME.Sample.Unity.Settings {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public QualitySettingsUpdate(QualitySettingsUpdate other) : this() {
+      _hasBits0 = other._hasBits0;
       name_ = other.name_;
       renderPipelineAsset_ = other.renderPipelineAsset_ != null ? other.renderPipelineAsset_.Clone() : null;
+      level_ = other.level_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -93,22 +97,33 @@ namespace PLUME.Sample.Unity.Settings {
 
     /// <summary>Field number for the "name" field.</summary>
     public const int NameFieldNumber = 1;
-    private string name_ = "";
+    private readonly static string NameDefaultValue = "";
+
+    private string name_;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Name {
-      get { return name_; }
+      get { return name_ ?? NameDefaultValue; }
       set {
         name_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
       }
+    }
+    /// <summary>Gets whether the "name" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasName {
+      get { return name_ != null; }
+    }
+    /// <summary>Clears the value of the "name" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearName() {
+      name_ = null;
     }
 
     /// <summary>Field number for the "render_pipeline_asset" field.</summary>
     public const int RenderPipelineAssetFieldNumber = 2;
     private global::PLUME.Sample.Unity.AssetIdentifier renderPipelineAsset_;
-    /// <summary>
-    /// TODO: add other properties (ie. antialiasing, particles settings, terrain settings, etc.)
-    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::PLUME.Sample.Unity.AssetIdentifier RenderPipelineAsset {
@@ -116,6 +131,36 @@ namespace PLUME.Sample.Unity.Settings {
       set {
         renderPipelineAsset_ = value;
       }
+    }
+
+    /// <summary>Field number for the "level" field.</summary>
+    public const int LevelFieldNumber = 3;
+    private readonly static int LevelDefaultValue = 0;
+
+    private int level_;
+    /// <summary>
+    /// Index of the quality level in Project Settings > Quality
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int Level {
+      get { if ((_hasBits0 & 1) != 0) { return level_; } else { return LevelDefaultValue; } }
+      set {
+        _hasBits0 |= 1;
+        level_ = value;
+      }
+    }
+    /// <summary>Gets whether the "level" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasLevel {
+      get { return (_hasBits0 & 1) != 0; }
+    }
+    /// <summary>Clears the value of the "level" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearLevel() {
+      _hasBits0 &= ~1;
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -135,6 +180,7 @@ namespace PLUME.Sample.Unity.Settings {
       }
       if (Name != other.Name) return false;
       if (!object.Equals(RenderPipelineAsset, other.RenderPipelineAsset)) return false;
+      if (Level != other.Level) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -142,8 +188,9 @@ namespace PLUME.Sample.Unity.Settings {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override int GetHashCode() {
       int hash = 1;
-      if (Name.Length != 0) hash ^= Name.GetHashCode();
+      if (HasName) hash ^= Name.GetHashCode();
       if (renderPipelineAsset_ != null) hash ^= RenderPipelineAsset.GetHashCode();
+      if (HasLevel) hash ^= Level.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -162,13 +209,17 @@ namespace PLUME.Sample.Unity.Settings {
     #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       output.WriteRawMessage(this);
     #else
-      if (Name.Length != 0) {
+      if (HasName) {
         output.WriteRawTag(10);
         output.WriteString(Name);
       }
       if (renderPipelineAsset_ != null) {
         output.WriteRawTag(18);
         output.WriteMessage(RenderPipelineAsset);
+      }
+      if (HasLevel) {
+        output.WriteRawTag(24);
+        output.WriteInt32(Level);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
@@ -180,13 +231,17 @@ namespace PLUME.Sample.Unity.Settings {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-      if (Name.Length != 0) {
+      if (HasName) {
         output.WriteRawTag(10);
         output.WriteString(Name);
       }
       if (renderPipelineAsset_ != null) {
         output.WriteRawTag(18);
         output.WriteMessage(RenderPipelineAsset);
+      }
+      if (HasLevel) {
+        output.WriteRawTag(24);
+        output.WriteInt32(Level);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
@@ -198,11 +253,14 @@ namespace PLUME.Sample.Unity.Settings {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
       int size = 0;
-      if (Name.Length != 0) {
+      if (HasName) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Name);
       }
       if (renderPipelineAsset_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(RenderPipelineAsset);
+      }
+      if (HasLevel) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Level);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -216,7 +274,7 @@ namespace PLUME.Sample.Unity.Settings {
       if (other == null) {
         return;
       }
-      if (other.Name.Length != 0) {
+      if (other.HasName) {
         Name = other.Name;
       }
       if (other.renderPipelineAsset_ != null) {
@@ -224,6 +282,9 @@ namespace PLUME.Sample.Unity.Settings {
           RenderPipelineAsset = new global::PLUME.Sample.Unity.AssetIdentifier();
         }
         RenderPipelineAsset.MergeFrom(other.RenderPipelineAsset);
+      }
+      if (other.HasLevel) {
+        Level = other.Level;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -255,6 +316,10 @@ namespace PLUME.Sample.Unity.Settings {
             input.ReadMessage(RenderPipelineAsset);
             break;
           }
+          case 24: {
+            Level = input.ReadInt32();
+            break;
+          }
         }
       }
     #endif
@@ -283,6 +348,10 @@ namespace PLUME.Sample.Unity.Settings {
               RenderPipelineAsset = new global::PLUME.Sample.Unity.AssetIdentifier();
             }
             input.ReadMessage(RenderPipelineAsset);
+            break;
+          }
+          case 24: {
+            Level = input.ReadInt32();
             break;
           }
         }

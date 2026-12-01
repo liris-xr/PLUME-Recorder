@@ -1011,7 +1011,8 @@ namespace PLUME.Sample.Unity {
   }
 
   /// <summary>
-  /// Values set on a renderer through Renderer.SetPropertyBlock. Replaces the previous block of the same index.
+  /// A full snapshot of the values set on a renderer through Renderer.SetPropertyBlock. Replaces the previous block
+  /// of the same material index (the key of the block).
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class RendererPropertyBlockUpdate : pb::IMessage<RendererPropertyBlockUpdate>

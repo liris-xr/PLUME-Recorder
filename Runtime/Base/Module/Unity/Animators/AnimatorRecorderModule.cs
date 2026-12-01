@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Hooks;
 using PLUME.Base.Module.Unity.Common;
 using PLUME.Core.Recorder;
@@ -18,7 +17,7 @@ namespace PLUME.Base.Module.Unity.Animators
     /// </summary>
     [Preserve]
     public class AnimatorRecorderModule : ComponentRecorderModule<UnityEngine.Animator,
-        ComponentFrameData<Empty, Empty, AnimatorUpdate, AnimationEventFired>>
+        ComponentFrameData<AnimatorCreate, AnimatorDestroy, AnimatorUpdate, AnimationEventFired>>
     {
         // State entered in the current frame: its events at time 0 are reached.
         private const float EnteredTime = -1e-5f;
@@ -41,8 +40,9 @@ namespace PLUME.Base.Module.Unity.Animators
         }
 
         private readonly RecordedObjectStates<AnimatorValues> _values;
-        private readonly List<AnimatorUpdate> _updateSamples = new();
-        private readonly List<AnimationEventFired> _eventSamples = new();
+        private readonly FrameSamples<AnimatorSafeRef, AnimatorCreate, AnimatorDestroy, AnimatorUpdate,
+            AnimationEventFired> _samples =
+            new(objSafeRef => new AnimatorUpdate { Component = GetComponentIdentifierPayload(objSafeRef) });
         private readonly List<AnimatorClipInfo> _clipInfos = new();
 
         private readonly Dictionary<AnimationClip, AnimationEvent[]> _clipEvents = new();
@@ -61,9 +61,20 @@ namespace PLUME.Base.Module.Unity.Animators
         protected override void OnStopRecording(RecorderContext ctx)
         {
             base.OnStopRecording(ctx);
-            _updateSamples.Clear();
-            _eventSamples.Clear();
+            _samples.Clear();
             _clipEvents.Clear();
+        }
+
+        protected override void OnObjectMarkedCreated(AnimatorSafeRef objSafeRef, RecorderContext ctx)
+        {
+            base.OnObjectMarkedCreated(objSafeRef, ctx);
+            _samples.Create(objSafeRef, new AnimatorCreate { Component = GetComponentIdentifierPayload(objSafeRef) });
+        }
+
+        protected override void OnObjectMarkedDestroyed(AnimatorSafeRef objSafeRef, RecorderContext ctx)
+        {
+            base.OnObjectMarkedDestroyed(objSafeRef, ctx);
+            _samples.Destroy(objSafeRef, new AnimatorDestroy { Component = GetComponentIdentifierPayload(objSafeRef) });
         }
 
         // Recorded when set, as the animator usually consumes it before the poll.
@@ -91,14 +102,13 @@ namespace PLUME.Base.Module.Unity.Animators
                     continue;
 
                 values.ParameterValues[p] = 1;
-                var sample = new AnimatorUpdate { Component = GetComponentIdentifierPayload(objSafeRef) };
-                sample.Parameters.Add(new AnimatorParameter { Name = values.Parameters[p].name, BoolValue = true });
-                _updateSamples.Add(sample);
+                _samples.Update(objSafeRef).Parameters.Add(new AnimatorParameter
+                    { Name = values.Parameters[p].name, BoolValue = true });
             }
         }
 
-        protected override ComponentFrameData<Empty, Empty, AnimatorUpdate, AnimationEventFired> CollectFrameData(
-            FrameInfo frameInfo, RecorderContext ctx)
+        protected override ComponentFrameData<AnimatorCreate, AnimatorDestroy, AnimatorUpdate, AnimationEventFired>
+            CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             var recorded = RecordedComponents;
             for (var i = 0; i < recorded.Count; i++)
@@ -109,25 +119,21 @@ namespace PLUME.Base.Module.Unity.Animators
                     Poll(recorded[i], animator, _values[i] ??= new AnimatorValues());
             }
 
-            var frameData = ComponentFrameData<Empty, Empty, AnimatorUpdate, AnimationEventFired>.Pool.Get();
-            frameData.AddUpdateSamples(_updateSamples);
-            frameData.AddEventSamples(_eventSamples);
+            var frameData =
+                ComponentFrameData<AnimatorCreate, AnimatorDestroy, AnimatorUpdate, AnimationEventFired>.Pool.Get();
+            _samples.CopyTo(frameData);
             return frameData;
         }
 
         protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             base.AfterCollectFrameData(frameInfo, ctx);
-            _updateSamples.Clear();
-            _eventSamples.Clear();
+            _samples.Clear();
         }
 
         private void Poll(AnimatorSafeRef objSafeRef, UnityEngine.Animator animator, AnimatorValues values)
         {
-            AnimatorUpdate sample = null;
-
-            AnimatorUpdate GetSample() =>
-                sample ??= new AnimatorUpdate { Component = GetComponentIdentifierPayload(objSafeRef) };
+            AnimatorUpdate GetSample() => _samples.Update(objSafeRef);
 
             var controller = animator.runtimeAnimatorController;
             if (controller != values.Controller || values.Parameters == null)
@@ -204,9 +210,6 @@ namespace PLUME.Base.Module.Unity.Animators
                 if (values.HasEvents)
                     RecordReachedEvents(objSafeRef, animator, values, layer, current);
             }
-
-            if (sample != null)
-                _updateSamples.Add(sample);
         }
 
         // shortcut: a state entered this frame is assumed to start at time 0, so with a transition offset the events
@@ -283,7 +286,7 @@ namespace PLUME.Base.Module.Unity.Animators
                         : previousTime < eventTime && eventTime <= currentTime ? 1 : 0;
 
                     for (var n = 0; n < reached; n++)
-                        _eventSamples.Add(ToPayload(objSafeRef, clip, animationEvent));
+                        _samples.Event(ToPayload(objSafeRef, clip, animationEvent));
                 }
             }
         }

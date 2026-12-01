@@ -11,7 +11,8 @@ namespace PLUME.Base.Module.Unity.Renderer.SpriteRenderer
     public class SpriteRendererRecorderModule : ComponentLifecycleRecorderModule<UnityEngine.SpriteRenderer,
         SpriteRendererCreate, SpriteRendererDestroy>
     {
-        protected override SpriteRendererCreate CreateCreateSample(ComponentIdentifier id) => new() { Component = id };
+        protected override SpriteRendererCreate CreateCreateSample(ComponentIdentifier id,
+            UnityEngine.SpriteRenderer component) => new() { Component = id };
 
         protected override SpriteRendererDestroy CreateDestroySample(ComponentIdentifier id) =>
             new() { Component = id };

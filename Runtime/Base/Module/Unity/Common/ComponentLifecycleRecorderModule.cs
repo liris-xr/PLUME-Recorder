@@ -23,20 +23,26 @@ namespace PLUME.Base.Module.Unity.Common
         private readonly FrameSamples<IComponentSafeRef<TC>, TCreate, TDestroy, Empty, Empty> _samples =
             new(_ => new Empty());
 
-        protected abstract TCreate CreateCreateSample(ComponentIdentifier id);
+        protected abstract TCreate CreateCreateSample(ComponentIdentifier id, TC component);
 
         protected abstract TDestroy CreateDestroySample(ComponentIdentifier id);
+
+        /// <summary>Whether the creation and destruction of the component are recorded by this module.</summary>
+        protected virtual bool RecordsLifecycle(TC component) => true;
 
         protected override void OnObjectMarkedCreated(IComponentSafeRef<TC> objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedCreated(objSafeRef, ctx);
-            _samples.Create(objSafeRef, CreateCreateSample(GetComponentIdentifierPayload(objSafeRef)));
+            if (RecordsLifecycle(objSafeRef.Component))
+                _samples.Create(objSafeRef,
+                    CreateCreateSample(GetComponentIdentifierPayload(objSafeRef), objSafeRef.Component));
         }
 
         protected override void OnObjectMarkedDestroyed(IComponentSafeRef<TC> objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedDestroyed(objSafeRef, ctx);
-            _samples.Destroy(objSafeRef, CreateDestroySample(GetComponentIdentifierPayload(objSafeRef)));
+            if (RecordsLifecycle(objSafeRef.Component))
+                _samples.Destroy(objSafeRef, CreateDestroySample(GetComponentIdentifierPayload(objSafeRef)));
         }
 
         protected override void OnStopRecording(RecorderContext ctx)

@@ -224,7 +224,7 @@ namespace PLUME.Base.Module.Unity.Common
                     continue;
 
                 var animated = _tracksAnimators && animating.IsAnimating(_animators[i]);
-                var notified = _changed[i];
+                var notified = _pollOnlyChanged && _changed[i];
                 if (_pollOnlyChanged && !notified && !animated &&
                     !ChangedWithoutNotification(recorded[i].Component, in _recorded[i]))
                     continue;

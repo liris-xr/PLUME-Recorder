@@ -34,9 +34,10 @@ namespace PLUME.Base.Module.Unity.Transform
         private int _nCreatedInFrame;
         private int _nDestroyedInFrame;
 
-        // Recorded transforms that stay alive, by instance id: the siblings an index counts, the ones the replay has. A
-        // transform destroyed in the frame leaves them, although Unity removes it from its siblings at the frame's end.
-        private readonly HashSet<int> _aliveTransforms = new();
+        // The transforms the replay has, by instance id: the siblings an index counts. They stay when no longer recorded
+        // without being destroyed, as the replay keeps them. A transform destroyed in the frame leaves them, although
+        // Unity removes it from its siblings at the frame's end.
+        private readonly HashSet<int> _replayedTransforms = new();
 
         // Transforms moved among their siblings (moved, reparented or created), by instance id. Only they record their
         // index, read when the frame is collected: their siblings shift in the replay as they do here.
@@ -181,7 +182,7 @@ namespace PLUME.Base.Module.Unity.Transform
             var idx = _identifierToIndex[tSafeRef.Identifier];
             
             var state = _alignedStates[idx];
-            _aliveTransforms.Remove(tSafeRef.Identifier.RuntimeId);
+            _replayedTransforms.Remove(tSafeRef.Identifier.RuntimeId);
             if (state.Status == TransformState.LifeStatus.AliveCreatedInFrame)
             {
                 state.Status = TransformState.LifeStatus.Discarded;
@@ -224,7 +225,7 @@ namespace PLUME.Base.Module.Unity.Transform
             _transformAccessArray.Add(tSafeRef);
             _identifierToIndex.Add(tSafeRef.Identifier, idx);
             _alignedStates.Add(initialState);
-            _aliveTransforms.Add(tSafeRef.Identifier.RuntimeId);
+            _replayedTransforms.Add(tSafeRef.Identifier.RuntimeId);
             MarkMoved(t);
 
             // A GameObject has a single transform: a different one recorded for it was replaced, and is gone. It
@@ -243,7 +244,6 @@ namespace PLUME.Base.Module.Unity.Transform
             if (_transformByGameObject.TryGetValue(gameObjectId, out var current) && current == tSafeRef)
                 _transformByGameObject.Remove(gameObjectId);
 
-            _aliveTransforms.Remove(tSafeRef.Identifier.RuntimeId);
             RemoveFromArrays(tSafeRef);
         }
 
@@ -302,7 +302,7 @@ namespace PLUME.Base.Module.Unity.Transform
 
         private void MarkMoved(UnityEngine.Transform t)
         {
-            if (t != null && _aliveTransforms.Contains(t.GetInstanceID()))
+            if (t != null && _replayedTransforms.Contains(t.GetInstanceID()))
                 _movedTransforms[t.GetInstanceID()] = t;
         }
 
@@ -344,7 +344,7 @@ namespace PLUME.Base.Module.Unity.Transform
         private void UpdateSiblingIndex(UnityEngine.Transform t, ref int siblingIndex)
         {
             var id = t.GetInstanceID();
-            if (!_aliveTransforms.Contains(id))
+            if (!_replayedTransforms.Contains(id))
                 return;
 
             if (_movedTransforms.ContainsKey(id) && TryGetStateIndex(t, out var idx))
@@ -376,7 +376,7 @@ namespace PLUME.Base.Module.Unity.Transform
             _warnedReplacedTransforms.Clear();
             _nCreatedInFrame = 0;
             _nDestroyedInFrame = 0;
-            _aliveTransforms.Clear();
+            _replayedTransforms.Clear();
             _movedTransforms.Clear();
         }
 

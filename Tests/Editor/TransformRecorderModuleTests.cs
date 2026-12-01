@@ -228,6 +228,32 @@ namespace Tests.Editor
             CollectionAssert.AreEquivalent(expected, RunFrameSiblingIndices(keyframe: true));
         }
 
+        // A transform no longer recorded without being destroyed stays in the replay, among the siblings counted.
+        [Test]
+        public void SiblingIndex_CountsTransformsStoppedWithoutBeingDestroyed()
+        {
+            var parent = new GameObject("parent").transform;
+            _created.Add(parent.gameObject);
+            var children = new IComponentSafeRef<Transform>[3];
+            for (var i = 0; i < children.Length; i++)
+            {
+                var child = new GameObject("child" + i).transform;
+                child.SetParent(parent);
+                children[i] = _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(child);
+                Start(children[i]);
+            }
+            RunFrame();
+
+            ((IObjectRecorderModule)_module).StopRecordingObject(children[0], false, _ctx);
+            RunFrame();
+            TransformHooks.SetAsFirstSiblingAndNotify(children[1].Component);
+            RunFrame();
+
+            var expected = new Dictionary<Guid, int>
+                { [children[1].Identifier.Guid] = 0, [children[2].Identifier.Guid] = 2 };
+            CollectionAssert.AreEquivalent(expected, RunFrameSiblingIndices(keyframe: true));
+        }
+
         private Guid GuidOf(Transform t) => _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(t).Identifier.Guid;
 
         private Dictionary<Guid, int> RunFrameSiblingIndices(bool keyframe = false)

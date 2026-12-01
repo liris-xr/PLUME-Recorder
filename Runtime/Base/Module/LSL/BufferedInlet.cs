@@ -11,7 +11,6 @@ namespace PLUME.Base.Module.LSL
         public readonly channel_format_t ChannelFormat;
         public readonly string Uid;
         public readonly string SourceId;
-        public readonly double CreatedAt;
         public readonly string InfoXml;
         protected readonly StreamInlet Inlet;
 
@@ -32,7 +31,6 @@ namespace PLUME.Base.Module.LSL
             ChannelFormat = info.channel_format();
             Uid = info.uid();
             SourceId = info.source_id();
-            CreatedAt = info.created_at();
             InfoXml = info.as_xml();
         }
 

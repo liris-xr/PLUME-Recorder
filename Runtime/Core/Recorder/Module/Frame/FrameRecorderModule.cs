@@ -122,7 +122,7 @@ namespace PLUME.Core.Recorder.Module.Frame
 
             var remainingFramesCount = _frameQueue.Count;
             if (remainingFramesCount > 0)
-                Logger.Log(nameof(FrameRecorderModule), $"{remainingFramesCount} frames left in queue.");
+                Logger.Log($"{remainingFramesCount} frames left in the queue to serialize.");
 
             await Task.Run(_serializationThread.Join);
         }

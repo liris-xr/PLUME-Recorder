@@ -112,7 +112,7 @@ namespace PLUME.Editor
 
             if (!TryParseVersion(packageInfo.version, out var version, out var error))
             {
-                Logger.Log(UnityEngine.LogType.Error, error);
+                Logger.LogError(error);
                 return;
             }
 

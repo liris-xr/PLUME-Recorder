@@ -11,7 +11,7 @@ namespace PLUME.Base.Hooks
     {
         public delegate void OnParentChangedDelegate(Transform t, Transform parent);
 
-        public delegate void OnSiblingIndexChangedDelegate(Transform t, int siblingIdx);
+        public delegate void OnSiblingIndexChangedDelegate(Transform t);
 
         public static event OnParentChangedDelegate OnParentChanged = delegate { };
 
@@ -46,11 +46,11 @@ namespace PLUME.Base.Hooks
             }
         }
 
-        internal static void NotifySiblingIndexChanged(Transform t, int siblingIdx)
+        internal static void NotifySiblingIndexChanged(Transform t)
         {
             try
             {
-                OnSiblingIndexChanged(t, siblingIdx);
+                OnSiblingIndexChanged(t);
             }
             catch (Exception e)
             {
@@ -121,12 +121,10 @@ namespace PLUME.Base.Hooks
                 return;
             }
 
-            // Read back: Unity clamps the requested index.
             var previousSiblingIndex = t.GetSiblingIndex();
             t.SetSiblingIndex(siblingIdx);
-            siblingIdx = t.GetSiblingIndex();
-            if (siblingIdx != previousSiblingIndex)
-                NotifySiblingIndexChanged(t, siblingIdx);
+            if (t.GetSiblingIndex() != previousSiblingIndex)
+                NotifySiblingIndexChanged(t);
         }
 
         public static void SetAsLastSiblingAndNotify(Transform t)
@@ -139,9 +137,8 @@ namespace PLUME.Base.Hooks
 
             var previousSiblingIndex = t.GetSiblingIndex();
             t.SetAsLastSibling();
-            var siblingIdx = t.GetSiblingIndex();
-            if (siblingIdx != previousSiblingIndex)
-                NotifySiblingIndexChanged(t, siblingIdx);
+            if (t.GetSiblingIndex() != previousSiblingIndex)
+                NotifySiblingIndexChanged(t);
         }
 
         public static void SetAsFirstSiblingAndNotify(Transform t)
@@ -154,9 +151,8 @@ namespace PLUME.Base.Hooks
 
             var previousSiblingIndex = t.GetSiblingIndex();
             t.SetAsFirstSibling();
-            var siblingIdx = t.GetSiblingIndex();
-            if (siblingIdx != previousSiblingIndex)
-                NotifySiblingIndexChanged(t, siblingIdx);
+            if (t.GetSiblingIndex() != previousSiblingIndex)
+                NotifySiblingIndexChanged(t);
         }
     }
 }

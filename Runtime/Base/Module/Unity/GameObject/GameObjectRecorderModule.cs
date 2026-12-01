@@ -31,6 +31,7 @@ namespace PLUME.Base.Module.Unity.GameObject
         private readonly RecordedObjectStates<int> _sceneHandles;
 
         private readonly List<UnityEngine.Transform> _hierarchy = new();
+        private readonly List<GameObjectSafeRef> _createdByHook = new();
 
         public GameObjectRecorderModule()
         {
@@ -152,7 +153,8 @@ namespace PLUME.Base.Module.Unity.GameObject
             if (IsRecordingObject(objSafeRef))
                 return;
 
-            StartRecordingObject(objSafeRef, true, ctx);
+            if (StartRecordingObject(objSafeRef, true, ctx))
+                _createdByHook.Add(objSafeRef);
         }
 
         private void OnTagChanged(UnityEngine.GameObject go, string tag, RecorderContext ctx)
@@ -224,10 +226,27 @@ namespace PLUME.Base.Module.Unity.GameObject
             return frameData;
         }
 
+        protected override void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
+        {
+            // Hidden objects (e.g. HDRP's default light data) belong to the engine, not to the scene: scene scans skip
+            // them, but the creation hook runs before their creator hides them. Created and stopped in the same
+            // recorded frame, they leave no sample.
+            foreach (var objSafeRef in _createdByHook)
+            {
+                var go = objSafeRef.GameObject;
+                if (go != null && (go.hideFlags & HideFlags.DontSave) != 0)
+                    ctx.StopRecordingGameObjectInternal(go);
+            }
+
+            _createdByHook.Clear();
+            base.BeforeCollectFrameData(frameInfo, ctx);
+        }
+
         protected override void OnStopRecording(RecorderContext ctx)
         {
             base.OnStopRecording(ctx);
             _samples.Clear();
+            _createdByHook.Clear();
         }
 
         protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)

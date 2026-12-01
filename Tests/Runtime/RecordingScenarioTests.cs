@@ -293,6 +293,24 @@ namespace Tests.Runtime
         }
 #endif
 
+        // Engine objects, such as HDRP's default light data, are created then hidden: they are not part of the scene.
+        [UnityTest]
+        public IEnumerator HiddenObjectCreatedWhileRecording_IsNotRecorded()
+        {
+            PlumeRecorder.StartRecording(RecordName);
+            yield return null;
+            Track(new GameObject("Default Hidden") { hideFlags = HideFlags.HideAndDontSave })
+                .AddComponent<Light>();
+            Track(new GameObject("Visible"));
+            yield return WaitForRecordedFrame();
+            yield return Wait(PlumeRecorder.StopRecording());
+
+            var names = Payloads(RecordPath(RecordName)).Where(p => p.Payload.Is(GameObjectUpdate.Descriptor))
+                .Select(p => p.Payload.Unpack<GameObjectUpdate>().Name).ToList();
+            Assert.That(names, Does.Contain("Visible"));
+            Assert.That(names, Does.Not.Contain("Default Hidden"));
+        }
+
         private IEnumerator PlayScenario(float duration)
         {
             var light = Track(new GameObject("Light")).AddComponent<Light>();

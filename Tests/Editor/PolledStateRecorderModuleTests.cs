@@ -30,6 +30,7 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 using UnityEngine.TestTools;
+using Tests.HooksFixture;
 using Fixture = Tests.HooksFixture.HooksFixture;
 
 namespace Tests.Editor
@@ -273,7 +274,7 @@ namespace Tests.Editor
             RunFrame();
 
             Fixture.AddAnimator(_go);
-            _go.GetComponent<Animator>().runtimeAnimatorController = new AnimatorController();
+            _go.GetComponent<Animator>().runtimeAnimatorController = CreateEmptyController();
             sprite.color = Color.red;
             Assert.That(RunFrame(), Is.GreaterThan(0));
         }
@@ -347,7 +348,7 @@ namespace Tests.Editor
             RunFrame();
 
             Fixture.AddAnimator(_go);
-            _go.GetComponent<Animator>().runtimeAnimatorController = new AnimatorController();
+            _go.GetComponent<Animator>().runtimeAnimatorController = CreateEmptyController();
             Assert.That(RunFrame(), Is.Zero);
 
             // Unnotified, as an animation writing m_IsActive.
@@ -361,6 +362,7 @@ namespace Tests.Editor
         {
             var animator = Record<Animator>(new AnimatorRecorderModule());
             animator.runtimeAnimatorController = CreateController();
+            animator.gameObject.AddComponent<AnimationEventReceiver>();
             animator.Rebind();
 
             Assert.That(RunFrame(), Is.GreaterThan(0), "Initial state should be recorded.");
@@ -380,14 +382,18 @@ namespace Tests.Editor
             animator.Update(2);
             Assert.That(RunFrame(), Is.EqualTo(2 * eventSize), "Each loop should reach the event.");
 
-            // The animator fired the same events: they have no receiver here.
-            for (var i = 0; i < 3; i++)
-                LogAssert.Expect(LogType.Error, new Regex("AnimationEvent 'Step' .* has no receiver"));
-
             // Consumed by the update before the poll: only recorded by its hook.
             Fixture.SetAnimatorTrigger(animator, "jump");
             animator.Update(0.01f);
             Assert.That(RunFrame(), Is.GreaterThan(0), "Trigger should be recorded.");
+        }
+
+        // A controller without layer is reported invalid.
+        private static AnimatorController CreateEmptyController()
+        {
+            var controller = new AnimatorController();
+            controller.AddLayer("Base");
+            return controller;
         }
 
         private static AnimatorController CreateController()
@@ -432,9 +438,10 @@ namespace Tests.Editor
             var healthy = AddLight("healthy");
             RunFrame();
 
-            LogAssert.ignoreFailingMessages = true;
             module.Failing = failing;
             RunFrame();
+            LogAssert.Expect(LogType.Error, new Regex("FailingLightRecorderModule failed during PollComponent"));
+            LogAssert.Expect(LogType.Exception, new Regex("Failing component"));
             healthy.intensity = 2;
 
             Assert.That(RunFrame(), Is.GreaterThan(0), "The other component should still be recorded.");
@@ -483,7 +490,7 @@ namespace Tests.Editor
 
             _go = new GameObject("recorded", typeof(RectTransform));
             if (animated)
-                _go.AddComponent<Animator>().runtimeAnimatorController = new AnimatorController();
+                _go.AddComponent<Animator>().runtimeAnimatorController = CreateEmptyController();
         }
 
         private void StopRecording(Component component) =>

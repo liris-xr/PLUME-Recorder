@@ -174,7 +174,8 @@ namespace PLUME.Base.Module.Unity.Particles
             if (full)
                 WriteSource(c.System, sample.Get());
 
-            // A new seed, or emitting again while stopped particles are still alive, means the system was played.
+            // A new seed, or emitting again while stopped particles are still alive, means the system was played. A full
+            // state (e.g. on a keyframe) plays it again: a replay ignores it for a system playing with that seed.
             var played = c.IsPlaying && !c.IsPaused && (full || !r.IsPlaying || r.IsPaused ||
                                                         r.RandomSeed != c.RandomSeed || (!r.IsEmitting && c.IsEmitting));
 

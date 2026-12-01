@@ -1,8 +1,6 @@
-using System.Text.RegularExpressions;
 using NUnit.Framework;
 using PLUME.Core.Utils;
 using UnityEngine;
-using UnityEngine.TestTools;
 
 namespace Tests.Editor
 {
@@ -19,9 +17,11 @@ namespace Tests.Editor
             try
             {
                 // Unity's setters reject such values: only corrupted serialized data holds them.
-                LogAssert.Expect(LogType.Warning, new Regex(@"'1234' on 'Cameras/Broken Camera' \(Camera\)"));
+                using var logs = new LogCapture();
                 using (SampleUtils.ConvertingObject(camera))
                     ((UnityEngine.Rendering.ShadowCastingMode)1234).ToPayload();
+
+                Assert.That(logs.Messages, Has.Some.Contains("'1234' on 'Cameras/Broken Camera' (Camera)"));
             }
             finally
             {

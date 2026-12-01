@@ -1,11 +1,9 @@
 #if INPUT_SYSTEM_ENABLED
 using System.Linq;
-using System.Text.RegularExpressions;
 using NUnit.Framework;
 using PLUME.Core.Utils;
 using PLUME.Sample.Unity;
 using UnityEngine;
-using UnityEngine.TestTools;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.InputSystem.XR;
 
@@ -59,8 +57,9 @@ namespace Tests.Editor
         [Test]
         public void ReferenceType_HasNoLayout()
         {
-            LogAssert.Expect(LogType.Warning, new Regex("System.String"));
+            using var logs = new LogCapture();
             Assert.That(RawValueLayouts.Get(typeof(string)), Is.Null);
+            Assert.That(logs.Messages, Has.Some.Contains("System.String"));
         }
 
         private static string[] Describe(RawValueLayout layout) =>

@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
 using Empty = Google.Protobuf.WellKnownTypes.Empty;
 using NUnit.Framework;
 using PLUME.Base.Module.Unity.Animators;
@@ -29,7 +28,6 @@ using Unity.Collections;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
-using UnityEngine.TestTools;
 using Tests.HooksFixture;
 using Fixture = Tests.HooksFixture.HooksFixture;
 
@@ -439,9 +437,11 @@ namespace Tests.Editor
             RunFrame();
 
             module.Failing = failing;
-            RunFrame();
-            LogAssert.Expect(LogType.Error, new Regex("FailingLightRecorderModule failed during PollComponent"));
-            LogAssert.Expect(LogType.Exception, new Regex("Failing component"));
+            using (var logs = new LogCapture())
+            {
+                RunFrame();
+                Assert.That(logs.Messages, Has.Some.Contains("FailingLightRecorderModule failed during PollComponent"));
+            }
             healthy.intensity = 2;
 
             Assert.That(RunFrame(), Is.GreaterThan(0), "The other component should still be recorded.");

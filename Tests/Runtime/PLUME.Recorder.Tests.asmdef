@@ -5,6 +5,8 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "PLUME.Recorder",
+        "PLUME.Recorder.Hooks",
+        "PLUME.Recorder.Tests.HooksFixture",
         "UnityEngine.UI"
     ],
     "includePlatforms": [],

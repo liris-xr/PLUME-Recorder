@@ -89,6 +89,10 @@ namespace Tests.Runtime
         [UnityTest]
         public IEnumerator RecordingTrialsUnderLoad_GivesDecodableRecordsWithoutErrors()
         {
+            // Objects living less than a recorded frame are never in one, hence not recorded: bullets live two.
+            var updateRate = new FileSettingsProvider().GetOrCreate<FrameRecorderModuleSettings>().UpdateRate;
+            var lifetime = updateRate > 0 ? 2 / updateRate : 0;
+
             var list = Track(new GameObject("List")).transform;
             for (var i = 0; i < 30; i++)
                 new GameObject("Item " + i).transform.SetParent(list, false);
@@ -98,21 +102,21 @@ namespace Tests.Runtime
                 var name = $"{RecordName}_Trial{trial}";
                 PlumeRecorder.StartRecording(name);
 
-                var spawned = new Queue<GameObject>();
+                var spawned = new Queue<(GameObject Bullet, float Time)>();
                 var nSpawned = 0;
                 for (var frame = 0; frame < 120; frame++)
                 {
                     for (var i = 0; i < 20; i++, nSpawned++)
-                        spawned.Enqueue(new GameObject("Bullet"));
-                    while (spawned.Count > 100)
-                        Object.Destroy(spawned.Dequeue());
+                        spawned.Enqueue((new GameObject("Bullet"), Time.unscaledTime));
+                    while (Time.unscaledTime - spawned.Peek().Time > lifetime)
+                        Object.Destroy(spawned.Dequeue().Bullet);
                     list.GetChild(0).SetAsLastSibling();
                     yield return null;
                 }
 
-                foreach (var bullet in spawned)
-                    Object.Destroy(bullet);
                 yield return Wait(PlumeRecorder.StopRecording());
+                foreach (var (bullet, _) in spawned)
+                    Object.Destroy(bullet);
 
                 var path = Directory.GetFiles(Application.persistentDataPath, name + "_*.plm").Single();
                 var nCreated = ReadSamples(path, 0).SelectMany(SampleTypes).Count(t => t == "GameObjectCreate");

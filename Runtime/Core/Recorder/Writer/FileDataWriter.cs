@@ -117,8 +117,10 @@ namespace PLUME.Core.Recorder.Writer
             ulong offset = 0;
             if (_metrics.Keyframes.Count > 0)
             {
-                // Ends the LZ4 frame.
+                // Ends the LZ4 frame, written to the file before the .meta lists the next one: after a crash, every
+                // listed segment starts within the file.
                 _stream.Dispose();
+                _file.Flush();
                 offset = (ulong)_file.Position;
                 _stream = LZ4Stream.Encode(_file, CompressionLevel, leaveOpen: true);
                 _stream.Write(_timelessData.GetBuffer(), 0, (int)_timelessData.Length);
@@ -151,12 +153,12 @@ namespace PLUME.Core.Recorder.Writer
             _metaStream.Flush();
         }
 
+        // On application pause, after which the application can be killed.
         public void Flush()
         {
             _stream.Flush();
             _file.Flush();
-            _metaStream.Flush();
-            _metaCodedOutputStream.Flush();
+            UpdateMetaFile();
         }
 
         public void Close()

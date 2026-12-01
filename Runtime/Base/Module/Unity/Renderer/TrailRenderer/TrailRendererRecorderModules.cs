@@ -16,17 +16,16 @@ namespace PLUME.Base.Module.Unity.Renderer.TrailRenderer
         protected override TrailRendererDestroy CreateDestroySample(ComponentIdentifier id) => new() { Component = id };
     }
 
-    /// <summary>
-    /// Records the trail renderer properties. The width curve and color gradient are only read when the trail starts
-    /// being recorded, as their getters allocate.
-    /// </summary>
+    /// <summary>Records the trail renderer properties.</summary>
     [Preserve]
     public class TrailRendererPropertiesRecorderModule : PolledComponentRecorderModule<UnityEngine.TrailRenderer,
         TrailRendererPropertiesRecorderModule.State, Empty, Empty, TrailRendererUpdate, Empty>
     {
         public struct State
         {
-            public UnityEngine.TrailRenderer Trail;
+            // Compared by value: their getters return copies.
+            public Gradient Color;
+            public AnimationCurve WidthCurve;
             public bool Emitting;
             public float Time;
             public float MinVertexDistance;
@@ -53,7 +52,8 @@ namespace PLUME.Base.Module.Unity.Renderer.TrailRenderer
 
         protected override State ReadState(UnityEngine.TrailRenderer trail) => new()
         {
-            Trail = trail,
+            Color = trail.colorGradient,
+            WidthCurve = trail.widthCurve,
             Emitting = trail.emitting,
             Time = trail.time,
             MinVertexDistance = trail.minVertexDistance,
@@ -70,10 +70,16 @@ namespace PLUME.Base.Module.Unity.Renderer.TrailRenderer
 
         protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (full)
+            if (full || !c.Color.Equals(r.Color))
             {
-                sample.Get().WidthCurve = c.Trail.widthCurve.ToPayload();
-                sample.Get().Color = c.Trail.colorGradient.ToPayload();
+                r.Color = c.Color;
+                sample.Get().Color = c.Color.ToPayload();
+            }
+
+            if (full || !c.WidthCurve.Equals(r.WidthCurve))
+            {
+                r.WidthCurve = c.WidthCurve;
+                sample.Get().WidthCurve = c.WidthCurve.ToPayload();
             }
 
             if (StateDiff.Take(full, ref r.Emitting, c.Emitting))

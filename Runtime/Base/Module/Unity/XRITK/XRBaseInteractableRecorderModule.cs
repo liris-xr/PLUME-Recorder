@@ -57,12 +57,18 @@ namespace PLUME.Base.Module.Unity.XRITK
             var interactable = objSafeRef.Component;
             var unsubscribers = new[]
             {
-                Subscribe(interactable.hoverEntered, args => OnHoverEntered(objSafeRef, args)),
-                Subscribe(interactable.hoverExited, args => OnHoverExited(objSafeRef, args)),
-                Subscribe(interactable.selectEntered, args => OnSelectEntered(objSafeRef, args)),
-                Subscribe(interactable.selectExited, args => OnSelectExited(objSafeRef, args)),
-                Subscribe(interactable.activated, args => OnActivateEnter(objSafeRef, args)),
-                Subscribe(interactable.deactivated, args => OnActivateExit(objSafeRef, args))
+                Subscribe(interactable.hoverEntered,
+                    args => OnInteraction(objSafeRef, args.interactorObject, XRITKInteractionType.HoverEnter)),
+                Subscribe(interactable.hoverExited,
+                    args => OnInteraction(objSafeRef, args.interactorObject, XRITKInteractionType.HoverExit)),
+                Subscribe(interactable.selectEntered,
+                    args => OnInteraction(objSafeRef, args.interactorObject, XRITKInteractionType.SelectEnter)),
+                Subscribe(interactable.selectExited,
+                    args => OnInteraction(objSafeRef, args.interactorObject, XRITKInteractionType.SelectExit)),
+                Subscribe(interactable.activated,
+                    args => OnInteraction(objSafeRef, args.interactorObject, XRITKInteractionType.ActivateEnter)),
+                Subscribe(interactable.deactivated,
+                    args => OnInteraction(objSafeRef, args.interactorObject, XRITKInteractionType.ActivateExit))
             };
             _unsubscribers[objSafeRef] = () =>
             {
@@ -79,6 +85,7 @@ namespace PLUME.Base.Module.Unity.XRITK
                 unsubscribe();
 
             _unsubscribers.Clear();
+            _samples.Clear();
         }
 
         private static Action Subscribe<T>(UnityEvent<T> unityEvent, UnityAction<T> listener)
@@ -101,6 +108,7 @@ namespace PLUME.Base.Module.Unity.XRITK
 
             _samples.Create(objSafeRef, new XRBaseInteractableCreate
                 { Component = GetComponentIdentifierPayload(objSafeRef) });
+            RecordInteractors(objSafeRef);
         }
 
         protected override void OnObjectMarkedDestroyed(XRBaseInteractableSafeRef objSafeRef, RecorderContext ctx)
@@ -110,108 +118,42 @@ namespace PLUME.Base.Module.Unity.XRITK
                 { Component = GetComponentIdentifierPayload(objSafeRef) });
         }
 
-        private void OnHoverEntered(XRBaseInteractableSafeRef objSafeRef, HoverEnterEventArgs args)
+        private void OnInteraction(XRBaseInteractableSafeRef objSafeRef, object interactor,
+            XRITKInteractionType type)
         {
-            if (!_ctx.IsRecordingWith(this))
-                return;
-            
-            var interactor = (Component) args.interactorObject;
-            
-            var interactableHoverEnter = new XRITKInteraction
-            {
-                Interactable = GetComponentIdentifierPayload(objSafeRef),
-                Interactor = GetComponentIdentifierPayload(interactor),
-                Type = XRITKInteractionType.HoverEnter
-            };
-
-            _samples.Event(interactableHoverEnter);
-        }
-
-        private void OnHoverExited(XRBaseInteractableSafeRef objSafeRef, HoverExitEventArgs args)
-        {
-            if (!_ctx.IsRecordingWith(this))
+            // Also raised by its destruction, after its destroy sample.
+            if (!_ctx.IsRecordingWith(this) || IsStoppingRecordingObject(objSafeRef.Identifier))
                 return;
 
-            var interactor = (Component) args.interactorObject;
-            
-            var interactableHoverExit = new XRITKInteraction
+            _samples.Event(new XRITKInteraction
             {
                 Interactable = GetComponentIdentifierPayload(objSafeRef),
-                Interactor = GetComponentIdentifierPayload(interactor),
-                Type = XRITKInteractionType.HoverExit
-            };
+                Interactor = GetComponentIdentifierPayload(interactor as Component),
+                Type = type
+            });
 
-            _samples.Event(interactableHoverExit);
+            // Activation is momentary: it has no state.
+            if (type is not (XRITKInteractionType.ActivateEnter or XRITKInteractionType.ActivateExit))
+                RecordInteractors(objSafeRef);
         }
 
-        private void OnSelectEntered(XRBaseInteractableSafeRef objSafeRef, SelectEnterEventArgs args)
+        // The interactors hovering and selecting it, whole: when they change, and at its creation, keyframes included.
+        // XRI updates them before raising the interaction events.
+        private void RecordInteractors(XRBaseInteractableSafeRef objSafeRef)
         {
-            if (!_ctx.IsRecordingWith(this))
-                return;
-
-            var interactor = (Component) args.interactorObject;
-            
-            var interactableSelectEnter = new XRITKInteraction
-            {
-                Interactable = GetComponentIdentifierPayload(objSafeRef),
-                Interactor = GetComponentIdentifierPayload(interactor),
-                Type = XRITKInteractionType.SelectEnter
-            };
-
-            _samples.Event(interactableSelectEnter);
+            var interactable = objSafeRef.Component;
+            var update = _samples.Update(objSafeRef);
+            update.Hovering = ToPayload(interactable.interactorsHovering);
+            update.Selecting = ToPayload(interactable.interactorsSelecting);
         }
 
-        private void OnSelectExited(XRBaseInteractableSafeRef objSafeRef, SelectExitEventArgs args)
+        private static XRBaseInteractableUpdate.Types.Interactors ToPayload<T>(List<T> interactors) where T : class
         {
-            if (!_ctx.IsRecordingWith(this))
-                return;
-
-            var interactor = (Component) args.interactorObject;
-            
-            var interactableSelectExit = new XRITKInteraction
-            {
-                Interactable = GetComponentIdentifierPayload(objSafeRef),
-                Interactor = GetComponentIdentifierPayload(interactor),
-                Type = XRITKInteractionType.SelectExit
-            };
-
-            _samples.Event(interactableSelectExit);
+            var payload = new XRBaseInteractableUpdate.Types.Interactors();
+            foreach (var interactor in interactors)
+                payload.Ids.Add(GetComponentIdentifierPayload(interactor as Component));
+            return payload;
         }
-
-        private void OnActivateEnter(XRBaseInteractableSafeRef objSafeRef, ActivateEventArgs args)
-        {
-            if (!_ctx.IsRecordingWith(this))
-                return;
-
-            var interactor = (Component) args.interactorObject;
-            
-            var interactableActivateEnter = new XRITKInteraction
-            {
-                Interactable = GetComponentIdentifierPayload(objSafeRef),
-                Interactor = GetComponentIdentifierPayload(interactor),
-                Type = XRITKInteractionType.ActivateEnter
-            };
-            
-            _samples.Event(interactableActivateEnter);
-        }
-
-        private void OnActivateExit(XRBaseInteractableSafeRef objSafeRef, DeactivateEventArgs args)
-        {
-            if (!_ctx.IsRecordingWith(this))
-                return;
-
-            var interactor = (Component) args.interactorObject;
-            
-            var interactableActivateExit = new XRITKInteraction
-            {
-                Interactable = GetComponentIdentifierPayload(objSafeRef),
-                Interactor = GetComponentIdentifierPayload(interactor),
-                Type = XRITKInteractionType.ActivateExit
-            };
-            
-            _samples.Event(interactableActivateExit);
-        }
-
 
         protected override XRBaseInteractableFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {

@@ -9,7 +9,8 @@
         "PLUME.Recorder.Tests.HooksFixture",
         "UnityEngine.UI",
         "Unity.InputSystem",
-        "Unity.Collections"
+        "Unity.Collections",
+        "Unity.XR.Interaction.Toolkit"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -29,6 +30,11 @@
             "name": "com.unity.inputsystem",
             "expression": "0",
             "define": "INPUT_SYSTEM_ENABLED"
+        },
+        {
+            "name": "com.unity.xr.interaction.toolkit",
+            "expression": "[3.0,4.0)",
+            "define": "USE_XRITK_3"
         }
     ],
     "noEngineReferences": false

@@ -31,17 +31,23 @@ namespace PLUME.Sample.Unity.XRITK {
             "dW5pdHkuQ29tcG9uZW50SWRlbnRpZmllclIJY29tcG9uZW50ImIKGVhSQmFz",
             "ZUludGVyYWN0YWJsZURlc3Ryb3kSRQoJY29tcG9uZW50GAEgASgLMicucGx1",
             "bWUuc2FtcGxlLnVuaXR5LkNvbXBvbmVudElkZW50aWZpZXJSCWNvbXBvbmVu",
-            "dCKMAQoYWFJCYXNlSW50ZXJhY3RhYmxlVXBkYXRlEkUKCWNvbXBvbmVudBgB",
+            "dCK1AwoYWFJCYXNlSW50ZXJhY3RhYmxlVXBkYXRlEkUKCWNvbXBvbmVudBgB",
             "IAEoCzInLnBsdW1lLnNhbXBsZS51bml0eS5Db21wb25lbnRJZGVudGlmaWVy",
-            "Ugljb21wb25lbnQSHQoHZW5hYmxlZBgCIAEoCEgAUgdlbmFibGVkiAEBQgoK",
-            "CF9lbmFibGVkQhuqAhhQTFVNRS5TYW1wbGUuVW5pdHkuWFJJVEtiBnByb3Rv",
-            "Mw=="));
+            "Ugljb21wb25lbnQSHQoHZW5hYmxlZBgCIAEoCEgAUgdlbmFibGVkiAEBEl8K",
+            "CGhvdmVyaW5nGAMgASgLMj4ucGx1bWUuc2FtcGxlLnVuaXR5LnhyaXRrLlhS",
+            "QmFzZUludGVyYWN0YWJsZVVwZGF0ZS5JbnRlcmFjdG9yc0gBUghob3Zlcmlu",
+            "Z4gBARJhCglzZWxlY3RpbmcYBCABKAsyPi5wbHVtZS5zYW1wbGUudW5pdHku",
+            "eHJpdGsuWFJCYXNlSW50ZXJhY3RhYmxlVXBkYXRlLkludGVyYWN0b3JzSAJS",
+            "CXNlbGVjdGluZ4gBARpICgtJbnRlcmFjdG9ycxI5CgNpZHMYASADKAsyJy5w",
+            "bHVtZS5zYW1wbGUudW5pdHkuQ29tcG9uZW50SWRlbnRpZmllclIDaWRzQgoK",
+            "CF9lbmFibGVkQgsKCV9ob3ZlcmluZ0IMCgpfc2VsZWN0aW5nQhuqAhhQTFVN",
+            "RS5TYW1wbGUuVW5pdHkuWFJJVEtiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.XRITK.XRBaseInteractableCreate), global::PLUME.Sample.Unity.XRITK.XRBaseInteractableCreate.Parser, new[]{ "Component" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.XRITK.XRBaseInteractableDestroy), global::PLUME.Sample.Unity.XRITK.XRBaseInteractableDestroy.Parser, new[]{ "Component" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.XRITK.XRBaseInteractableUpdate), global::PLUME.Sample.Unity.XRITK.XRBaseInteractableUpdate.Parser, new[]{ "Component", "Enabled" }, new[]{ "Enabled" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.XRITK.XRBaseInteractableUpdate), global::PLUME.Sample.Unity.XRITK.XRBaseInteractableUpdate.Parser, new[]{ "Component", "Enabled", "Hovering", "Selecting" }, new[]{ "Enabled", "Hovering", "Selecting" }, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.XRITK.XRBaseInteractableUpdate.Types.Interactors), global::PLUME.Sample.Unity.XRITK.XRBaseInteractableUpdate.Types.Interactors.Parser, new[]{ "Ids" }, null, null, null, null)})
           }));
     }
     #endregion
@@ -501,6 +507,8 @@ namespace PLUME.Sample.Unity.XRITK {
       _hasBits0 = other._hasBits0;
       component_ = other.component_ != null ? other.component_.Clone() : null;
       enabled_ = other.enabled_;
+      hovering_ = other.hovering_ != null ? other.hovering_.Clone() : null;
+      selecting_ = other.selecting_ != null ? other.selecting_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -549,6 +557,34 @@ namespace PLUME.Sample.Unity.XRITK {
       _hasBits0 &= ~1;
     }
 
+    /// <summary>Field number for the "hovering" field.</summary>
+    public const int HoveringFieldNumber = 3;
+    private global::PLUME.Sample.Unity.XRITK.XRBaseInteractableUpdate.Types.Interactors hovering_;
+    /// <summary>
+    /// The interactors currently hovering and selecting it, in the order they started: when present, the whole set.
+    /// Recorded when they change and at every keyframe, the hover and select events being recorded separately.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.XRITK.XRBaseInteractableUpdate.Types.Interactors Hovering {
+      get { return hovering_; }
+      set {
+        hovering_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "selecting" field.</summary>
+    public const int SelectingFieldNumber = 4;
+    private global::PLUME.Sample.Unity.XRITK.XRBaseInteractableUpdate.Types.Interactors selecting_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.XRITK.XRBaseInteractableUpdate.Types.Interactors Selecting {
+      get { return selecting_; }
+      set {
+        selecting_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -566,6 +602,8 @@ namespace PLUME.Sample.Unity.XRITK {
       }
       if (!object.Equals(Component, other.Component)) return false;
       if (Enabled != other.Enabled) return false;
+      if (!object.Equals(Hovering, other.Hovering)) return false;
+      if (!object.Equals(Selecting, other.Selecting)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -575,6 +613,8 @@ namespace PLUME.Sample.Unity.XRITK {
       int hash = 1;
       if (component_ != null) hash ^= Component.GetHashCode();
       if (HasEnabled) hash ^= Enabled.GetHashCode();
+      if (hovering_ != null) hash ^= Hovering.GetHashCode();
+      if (selecting_ != null) hash ^= Selecting.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -601,6 +641,14 @@ namespace PLUME.Sample.Unity.XRITK {
         output.WriteRawTag(16);
         output.WriteBool(Enabled);
       }
+      if (hovering_ != null) {
+        output.WriteRawTag(26);
+        output.WriteMessage(Hovering);
+      }
+      if (selecting_ != null) {
+        output.WriteRawTag(34);
+        output.WriteMessage(Selecting);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -619,6 +667,14 @@ namespace PLUME.Sample.Unity.XRITK {
         output.WriteRawTag(16);
         output.WriteBool(Enabled);
       }
+      if (hovering_ != null) {
+        output.WriteRawTag(26);
+        output.WriteMessage(Hovering);
+      }
+      if (selecting_ != null) {
+        output.WriteRawTag(34);
+        output.WriteMessage(Selecting);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -634,6 +690,12 @@ namespace PLUME.Sample.Unity.XRITK {
       }
       if (HasEnabled) {
         size += 1 + 1;
+      }
+      if (hovering_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Hovering);
+      }
+      if (selecting_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Selecting);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -655,6 +717,18 @@ namespace PLUME.Sample.Unity.XRITK {
       }
       if (other.HasEnabled) {
         Enabled = other.Enabled;
+      }
+      if (other.hovering_ != null) {
+        if (hovering_ == null) {
+          Hovering = new global::PLUME.Sample.Unity.XRITK.XRBaseInteractableUpdate.Types.Interactors();
+        }
+        Hovering.MergeFrom(other.Hovering);
+      }
+      if (other.selecting_ != null) {
+        if (selecting_ == null) {
+          Selecting = new global::PLUME.Sample.Unity.XRITK.XRBaseInteractableUpdate.Types.Interactors();
+        }
+        Selecting.MergeFrom(other.Selecting);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -684,6 +758,20 @@ namespace PLUME.Sample.Unity.XRITK {
           }
           case 16: {
             Enabled = input.ReadBool();
+            break;
+          }
+          case 26: {
+            if (hovering_ == null) {
+              Hovering = new global::PLUME.Sample.Unity.XRITK.XRBaseInteractableUpdate.Types.Interactors();
+            }
+            input.ReadMessage(Hovering);
+            break;
+          }
+          case 34: {
+            if (selecting_ == null) {
+              Selecting = new global::PLUME.Sample.Unity.XRITK.XRBaseInteractableUpdate.Types.Interactors();
+            }
+            input.ReadMessage(Selecting);
             break;
           }
         }
@@ -716,10 +804,219 @@ namespace PLUME.Sample.Unity.XRITK {
             Enabled = input.ReadBool();
             break;
           }
+          case 26: {
+            if (hovering_ == null) {
+              Hovering = new global::PLUME.Sample.Unity.XRITK.XRBaseInteractableUpdate.Types.Interactors();
+            }
+            input.ReadMessage(Hovering);
+            break;
+          }
+          case 34: {
+            if (selecting_ == null) {
+              Selecting = new global::PLUME.Sample.Unity.XRITK.XRBaseInteractableUpdate.Types.Interactors();
+            }
+            input.ReadMessage(Selecting);
+            break;
+          }
         }
       }
     }
     #endif
+
+    #region Nested types
+    /// <summary>Container for nested types declared in the XRBaseInteractableUpdate message type.</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static partial class Types {
+      [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+      public sealed partial class Interactors : pb::IMessage<Interactors>
+      #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          , pb::IBufferMessage
+      #endif
+      {
+        private static readonly pb::MessageParser<Interactors> _parser = new pb::MessageParser<Interactors>(() => new Interactors());
+        private pb::UnknownFieldSet _unknownFields;
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static pb::MessageParser<Interactors> Parser { get { return _parser; } }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static pbr::MessageDescriptor Descriptor {
+          get { return global::PLUME.Sample.Unity.XRITK.XRBaseInteractableUpdate.Descriptor.NestedTypes[0]; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        pbr::MessageDescriptor pb::IMessage.Descriptor {
+          get { return Descriptor; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public Interactors() {
+          OnConstruction();
+        }
+
+        partial void OnConstruction();
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public Interactors(Interactors other) : this() {
+          ids_ = other.ids_.Clone();
+          _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public Interactors Clone() {
+          return new Interactors(this);
+        }
+
+        /// <summary>Field number for the "ids" field.</summary>
+        public const int IdsFieldNumber = 1;
+        private static readonly pb::FieldCodec<global::PLUME.Sample.Unity.ComponentIdentifier> _repeated_ids_codec
+            = pb::FieldCodec.ForMessage(10, global::PLUME.Sample.Unity.ComponentIdentifier.Parser);
+        private readonly pbc::RepeatedField<global::PLUME.Sample.Unity.ComponentIdentifier> ids_ = new pbc::RepeatedField<global::PLUME.Sample.Unity.ComponentIdentifier>();
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public pbc::RepeatedField<global::PLUME.Sample.Unity.ComponentIdentifier> Ids {
+          get { return ids_; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override bool Equals(object other) {
+          return Equals(other as Interactors);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public bool Equals(Interactors other) {
+          if (ReferenceEquals(other, null)) {
+            return false;
+          }
+          if (ReferenceEquals(other, this)) {
+            return true;
+          }
+          if(!ids_.Equals(other.ids_)) return false;
+          return Equals(_unknownFields, other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override int GetHashCode() {
+          int hash = 1;
+          hash ^= ids_.GetHashCode();
+          if (_unknownFields != null) {
+            hash ^= _unknownFields.GetHashCode();
+          }
+          return hash;
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override string ToString() {
+          return pb::JsonFormatter.ToDiagnosticString(this);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void WriteTo(pb::CodedOutputStream output) {
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          output.WriteRawMessage(this);
+        #else
+          ids_.WriteTo(output, _repeated_ids_codec);
+          if (_unknownFields != null) {
+            _unknownFields.WriteTo(output);
+          }
+        #endif
+        }
+
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+          ids_.WriteTo(ref output, _repeated_ids_codec);
+          if (_unknownFields != null) {
+            _unknownFields.WriteTo(ref output);
+          }
+        }
+        #endif
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize() {
+          int size = 0;
+          size += ids_.CalculateSize(_repeated_ids_codec);
+          if (_unknownFields != null) {
+            size += _unknownFields.CalculateSize();
+          }
+          return size;
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void MergeFrom(Interactors other) {
+          if (other == null) {
+            return;
+          }
+          ids_.Add(other.ids_);
+          _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void MergeFrom(pb::CodedInputStream input) {
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          input.ReadRawMessage(this);
+        #else
+          uint tag;
+          while ((tag = input.ReadTag()) != 0) {
+          if ((tag & 7) == 4) {
+            // Abort on any end group tag.
+            return;
+          }
+          switch(tag) {
+              default:
+                _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+                break;
+              case 10: {
+                ids_.AddEntriesFrom(input, _repeated_ids_codec);
+                break;
+              }
+            }
+          }
+        #endif
+        }
+
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+          uint tag;
+          while ((tag = input.ReadTag()) != 0) {
+          if ((tag & 7) == 4) {
+            // Abort on any end group tag.
+            return;
+          }
+          switch(tag) {
+              default:
+                _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+                break;
+              case 10: {
+                ids_.AddEntriesFrom(ref input, _repeated_ids_codec);
+                break;
+              }
+            }
+          }
+        }
+        #endif
+
+      }
+
+    }
+    #endregion
 
   }
 

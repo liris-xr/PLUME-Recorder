@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using PLUME.Base.Hooks;
 using PLUME.Base.Module.Unity.Transform;
+using PLUME.Core;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
@@ -146,6 +148,51 @@ namespace Tests.Editor
             RunFrame();
 
             Assert.IsFalse(_module.IsRecordingObject(transform));
+        }
+
+        // An index is a position among the recorded siblings that stay alive, the ones the replay has. Only the moved
+        // transforms record theirs: the others shift in the replay as they do here.
+        [Test]
+        public void SiblingIndex_AfterReordering_IsThePositionAmongRecordedSiblings()
+        {
+            var parent = new GameObject("parent").transform;
+            _created.Add(parent.gameObject);
+            Transform NewChild(string name, bool recorded)
+            {
+                var child = new GameObject(name).transform;
+                child.SetParent(parent);
+                if (recorded)
+                    Start(_ctx.SafeRefProvider.GetOrCreateComponentSafeRef(child));
+                return child;
+            }
+
+            var a = NewChild("a", true);
+            NewChild("unrecorded", false);
+            var b = NewChild("b", true);
+            var c = NewChild("c", true);
+            RunFrame();
+
+            TransformHooks.SetAsFirstSiblingAndNotify(c);
+            var d = NewChild("d", true);
+            TransformHooks.SetSiblingIndexAndNotify(d, 1);
+            ObjectHooks.DestroyImmediateAndNotify(a.gameObject);
+
+            var expected = new Dictionary<Guid, int> { [GuidOf(c)] = 0, [GuidOf(d)] = 1 };
+            CollectionAssert.AreEquivalent(expected, RunFrameSiblingIndices());
+        }
+
+        private Guid GuidOf(Transform t) => _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(t).Identifier.Guid;
+
+        private Dictionary<Guid, int> RunFrameSiblingIndices()
+        {
+            var start = _out.Length;
+            RunFrame();
+            var data = _out.AsArray().GetSubArray(start, _out.Length - start).ToArray();
+            return PLUME.Sample.Unity.Frame.Parser.ParseFrom(data).Data
+                .Where(sample => sample.Is(PLUME.Sample.Unity.TransformUpdate.Descriptor))
+                .Select(sample => sample.Unpack<PLUME.Sample.Unity.TransformUpdate>())
+                .Where(update => update.HasSiblingIdx)
+                .ToDictionary(update => Guid.FromString(update.Component.Guid), update => update.SiblingIdx);
         }
 
         private static int CountWarnings(System.Action action)

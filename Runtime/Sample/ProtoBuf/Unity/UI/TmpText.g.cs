@@ -35,34 +35,37 @@ namespace PLUME.Sample.Unity.UI {
             "cmVhdGUSRQoJY29tcG9uZW50GAEgASgLMicucGx1bWUuc2FtcGxlLnVuaXR5",
             "LkNvbXBvbmVudElkZW50aWZpZXJSCWNvbXBvbmVudCJbChJUZXh0TWVzaFBy",
             "b0Rlc3Ryb3kSRQoJY29tcG9uZW50GAEgASgLMicucGx1bWUuc2FtcGxlLnVu",
-            "aXR5LkNvbXBvbmVudElkZW50aWZpZXJSCWNvbXBvbmVudCKFCQoNVE1QVGV4",
-            "dFVwZGF0ZRJFCgljb21wb25lbnQYASABKAsyJy5wbHVtZS5zYW1wbGUudW5p",
-            "dHkuQ29tcG9uZW50SWRlbnRpZmllclIJY29tcG9uZW50EhcKBHRleHQYAiAB",
-            "KAlIAFIEdGV4dIgBARI8CgRmb250GAMgASgLMiMucGx1bWUuc2FtcGxlLnVu",
-            "aXR5LkFzc2V0SWRlbnRpZmllckgBUgRmb250iAEBEiIKCmZvbnRfc3R5bGUY",
-            "BCABKAVIAlIJZm9udFN0eWxliAEBEiAKCWZvbnRfc2l6ZRgFIAEoAkgDUghm",
-            "b250U2l6ZYgBARIgCglhdXRvX3NpemUYBiABKAhIBFIIYXV0b1NpemWIAQES",
-            "JwoNZm9udF9zaXplX21pbhgHIAEoAkgFUgtmb250U2l6ZU1pbogBARInCg1m",
-            "b250X3NpemVfbWF4GAggASgCSAZSC2ZvbnRTaXplTWF4iAEBEjUKBWNvbG9y",
-            "GAkgASgLMhoucGx1bWUuc2FtcGxlLmNvbW1vbi5Db2xvckgHUgVjb2xvcogB",
-            "ARIwChFjaGFyYWN0ZXJfc3BhY2luZxgKIAEoAkgIUhBjaGFyYWN0ZXJTcGFj",
-            "aW5niAEBEiYKDHdvcmRfc3BhY2luZxgLIAEoAkgJUgt3b3JkU3BhY2luZ4gB",
-            "ARImCgxsaW5lX3NwYWNpbmcYDCABKAJIClILbGluZVNwYWNpbmeIAQESMAoR",
-            "cGFyYWdyYXBoX3NwYWNpbmcYDSABKAJIC1IQcGFyYWdyYXBoU3BhY2luZ4gB",
-            "ARIuChB3cmFwcGluZ19lbmFibGVkGA4gASgISAxSD3dyYXBwaW5nRW5hYmxl",
-            "ZIgBARIhCglhbGlnbm1lbnQYDyABKAVIDVIJYWxpZ25tZW50iAEBEh8KCG92",
-            "ZXJmbG93GBAgASgFSA5SCG92ZXJmbG93iAEBEjIKEmhvcml6b250YWxfbWFw",
-            "cGluZxgRIAEoBUgPUhFob3Jpem9udGFsTWFwcGluZ4gBARIuChB2ZXJ0aWNh",
-            "bF9tYXBwaW5nGBIgASgFSBBSD3ZlcnRpY2FsTWFwcGluZ4gBARI5CgZtYXJn",
-            "aW4YEyABKAsyHC5wbHVtZS5zYW1wbGUuY29tbW9uLlZlY3RvcjRIEVIGbWFy",
-            "Z2luiAEBQgcKBV90ZXh0QgcKBV9mb250Qg0KC19mb250X3N0eWxlQgwKCl9m",
-            "b250X3NpemVCDAoKX2F1dG9fc2l6ZUIQCg5fZm9udF9zaXplX21pbkIQCg5f",
-            "Zm9udF9zaXplX21heEIICgZfY29sb3JCFAoSX2NoYXJhY3Rlcl9zcGFjaW5n",
-            "Qg8KDV93b3JkX3NwYWNpbmdCDwoNX2xpbmVfc3BhY2luZ0IUChJfcGFyYWdy",
-            "YXBoX3NwYWNpbmdCEwoRX3dyYXBwaW5nX2VuYWJsZWRCDAoKX2FsaWdubWVu",
-            "dEILCglfb3ZlcmZsb3dCFQoTX2hvcml6b250YWxfbWFwcGluZ0ITChFfdmVy",
-            "dGljYWxfbWFwcGluZ0IJCgdfbWFyZ2luQhiqAhVQTFVNRS5TYW1wbGUuVW5p",
-            "dHkuVUliBnByb3RvMw=="));
+            "aXR5LkNvbXBvbmVudElkZW50aWZpZXJSCWNvbXBvbmVudCKFAQoRVGV4dE1l",
+            "c2hQcm9VcGRhdGUSRQoJY29tcG9uZW50GAEgASgLMicucGx1bWUuc2FtcGxl",
+            "LnVuaXR5LkNvbXBvbmVudElkZW50aWZpZXJSCWNvbXBvbmVudBIdCgdlbmFi",
+            "bGVkGAIgASgISABSB2VuYWJsZWSIAQFCCgoIX2VuYWJsZWQihQkKDVRNUFRl",
+            "eHRVcGRhdGUSRQoJY29tcG9uZW50GAEgASgLMicucGx1bWUuc2FtcGxlLnVu",
+            "aXR5LkNvbXBvbmVudElkZW50aWZpZXJSCWNvbXBvbmVudBIXCgR0ZXh0GAIg",
+            "ASgJSABSBHRleHSIAQESPAoEZm9udBgDIAEoCzIjLnBsdW1lLnNhbXBsZS51",
+            "bml0eS5Bc3NldElkZW50aWZpZXJIAVIEZm9udIgBARIiCgpmb250X3N0eWxl",
+            "GAQgASgFSAJSCWZvbnRTdHlsZYgBARIgCglmb250X3NpemUYBSABKAJIA1II",
+            "Zm9udFNpemWIAQESIAoJYXV0b19zaXplGAYgASgISARSCGF1dG9TaXpliAEB",
+            "EicKDWZvbnRfc2l6ZV9taW4YByABKAJIBVILZm9udFNpemVNaW6IAQESJwoN",
+            "Zm9udF9zaXplX21heBgIIAEoAkgGUgtmb250U2l6ZU1heIgBARI1CgVjb2xv",
+            "chgJIAEoCzIaLnBsdW1lLnNhbXBsZS5jb21tb24uQ29sb3JIB1IFY29sb3KI",
+            "AQESMAoRY2hhcmFjdGVyX3NwYWNpbmcYCiABKAJICFIQY2hhcmFjdGVyU3Bh",
+            "Y2luZ4gBARImCgx3b3JkX3NwYWNpbmcYCyABKAJICVILd29yZFNwYWNpbmeI",
+            "AQESJgoMbGluZV9zcGFjaW5nGAwgASgCSApSC2xpbmVTcGFjaW5niAEBEjAK",
+            "EXBhcmFncmFwaF9zcGFjaW5nGA0gASgCSAtSEHBhcmFncmFwaFNwYWNpbmeI",
+            "AQESLgoQd3JhcHBpbmdfZW5hYmxlZBgOIAEoCEgMUg93cmFwcGluZ0VuYWJs",
+            "ZWSIAQESIQoJYWxpZ25tZW50GA8gASgFSA1SCWFsaWdubWVudIgBARIfCghv",
+            "dmVyZmxvdxgQIAEoBUgOUghvdmVyZmxvd4gBARIyChJob3Jpem9udGFsX21h",
+            "cHBpbmcYESABKAVID1IRaG9yaXpvbnRhbE1hcHBpbmeIAQESLgoQdmVydGlj",
+            "YWxfbWFwcGluZxgSIAEoBUgQUg92ZXJ0aWNhbE1hcHBpbmeIAQESOQoGbWFy",
+            "Z2luGBMgASgLMhwucGx1bWUuc2FtcGxlLmNvbW1vbi5WZWN0b3I0SBFSBm1h",
+            "cmdpbogBAUIHCgVfdGV4dEIHCgVfZm9udEINCgtfZm9udF9zdHlsZUIMCgpf",
+            "Zm9udF9zaXplQgwKCl9hdXRvX3NpemVCEAoOX2ZvbnRfc2l6ZV9taW5CEAoO",
+            "X2ZvbnRfc2l6ZV9tYXhCCAoGX2NvbG9yQhQKEl9jaGFyYWN0ZXJfc3BhY2lu",
+            "Z0IPCg1fd29yZF9zcGFjaW5nQg8KDV9saW5lX3NwYWNpbmdCFAoSX3BhcmFn",
+            "cmFwaF9zcGFjaW5nQhMKEV93cmFwcGluZ19lbmFibGVkQgwKCl9hbGlnbm1l",
+            "bnRCCwoJX292ZXJmbG93QhUKE19ob3Jpem9udGFsX21hcHBpbmdCEwoRX3Zl",
+            "cnRpY2FsX21hcHBpbmdCCQoHX21hcmdpbkIYqgIVUExVTUUuU2FtcGxlLlVu",
+            "aXR5LlVJYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, global::PLUME.Sample.Common.Vector4Reflection.Descriptor, global::PLUME.Sample.Common.ColorReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -70,6 +73,7 @@ namespace PLUME.Sample.Unity.UI {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.UI.TMPTextDestroy), global::PLUME.Sample.Unity.UI.TMPTextDestroy.Parser, new[]{ "Component" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.UI.TextMeshProCreate), global::PLUME.Sample.Unity.UI.TextMeshProCreate.Parser, new[]{ "Component" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.UI.TextMeshProDestroy), global::PLUME.Sample.Unity.UI.TextMeshProDestroy.Parser, new[]{ "Component" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.UI.TextMeshProUpdate), global::PLUME.Sample.Unity.UI.TextMeshProUpdate.Parser, new[]{ "Component", "Enabled" }, new[]{ "Enabled" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.UI.TMPTextUpdate), global::PLUME.Sample.Unity.UI.TMPTextUpdate.Parser, new[]{ "Component", "Text", "Font", "FontStyle", "FontSize", "AutoSize", "FontSizeMin", "FontSizeMax", "Color", "CharacterSpacing", "WordSpacing", "LineSpacing", "ParagraphSpacing", "WrappingEnabled", "Alignment", "Overflow", "HorizontalMapping", "VerticalMapping", "Margin" }, new[]{ "Text", "Font", "FontStyle", "FontSize", "AutoSize", "FontSizeMin", "FontSizeMax", "Color", "CharacterSpacing", "WordSpacing", "LineSpacing", "ParagraphSpacing", "WrappingEnabled", "Alignment", "Overflow", "HorizontalMapping", "VerticalMapping", "Margin" }, null, null, null)
           }));
     }
@@ -908,6 +912,270 @@ namespace PLUME.Sample.Unity.UI {
 
   }
 
+  /// <summary>
+  /// The 3D text's own state: the UI text's enabled is in GraphicUpdate.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class TextMeshProUpdate : pb::IMessage<TextMeshProUpdate>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<TextMeshProUpdate> _parser = new pb::MessageParser<TextMeshProUpdate>(() => new TextMeshProUpdate());
+    private pb::UnknownFieldSet _unknownFields;
+    private int _hasBits0;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<TextMeshProUpdate> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::PLUME.Sample.Unity.UI.TmpTextReflection.Descriptor.MessageTypes[4]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TextMeshProUpdate() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TextMeshProUpdate(TextMeshProUpdate other) : this() {
+      _hasBits0 = other._hasBits0;
+      component_ = other.component_ != null ? other.component_.Clone() : null;
+      enabled_ = other.enabled_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TextMeshProUpdate Clone() {
+      return new TextMeshProUpdate(this);
+    }
+
+    /// <summary>Field number for the "component" field.</summary>
+    public const int ComponentFieldNumber = 1;
+    private global::PLUME.Sample.Unity.ComponentIdentifier component_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.ComponentIdentifier Component {
+      get { return component_; }
+      set {
+        component_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "enabled" field.</summary>
+    public const int EnabledFieldNumber = 2;
+    private readonly static bool EnabledDefaultValue = false;
+
+    private bool enabled_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Enabled {
+      get { if ((_hasBits0 & 1) != 0) { return enabled_; } else { return EnabledDefaultValue; } }
+      set {
+        _hasBits0 |= 1;
+        enabled_ = value;
+      }
+    }
+    /// <summary>Gets whether the "enabled" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasEnabled {
+      get { return (_hasBits0 & 1) != 0; }
+    }
+    /// <summary>Clears the value of the "enabled" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearEnabled() {
+      _hasBits0 &= ~1;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as TextMeshProUpdate);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(TextMeshProUpdate other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (!object.Equals(Component, other.Component)) return false;
+      if (Enabled != other.Enabled) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (component_ != null) hash ^= Component.GetHashCode();
+      if (HasEnabled) hash ^= Enabled.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (component_ != null) {
+        output.WriteRawTag(10);
+        output.WriteMessage(Component);
+      }
+      if (HasEnabled) {
+        output.WriteRawTag(16);
+        output.WriteBool(Enabled);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (component_ != null) {
+        output.WriteRawTag(10);
+        output.WriteMessage(Component);
+      }
+      if (HasEnabled) {
+        output.WriteRawTag(16);
+        output.WriteBool(Enabled);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (component_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Component);
+      }
+      if (HasEnabled) {
+        size += 1 + 1;
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(TextMeshProUpdate other) {
+      if (other == null) {
+        return;
+      }
+      if (other.component_ != null) {
+        if (component_ == null) {
+          Component = new global::PLUME.Sample.Unity.ComponentIdentifier();
+        }
+        Component.MergeFrom(other.Component);
+      }
+      if (other.HasEnabled) {
+        Enabled = other.Enabled;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            if (component_ == null) {
+              Component = new global::PLUME.Sample.Unity.ComponentIdentifier();
+            }
+            input.ReadMessage(Component);
+            break;
+          }
+          case 16: {
+            Enabled = input.ReadBool();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            if (component_ == null) {
+              Component = new global::PLUME.Sample.Unity.ComponentIdentifier();
+            }
+            input.ReadMessage(Component);
+            break;
+          }
+          case 16: {
+            Enabled = input.ReadBool();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class TMPTextUpdate : pb::IMessage<TMPTextUpdate>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -924,7 +1192,7 @@ namespace PLUME.Sample.Unity.UI {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::PLUME.Sample.Unity.UI.TmpTextReflection.Descriptor.MessageTypes[4]; }
+      get { return global::PLUME.Sample.Unity.UI.TmpTextReflection.Descriptor.MessageTypes[5]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

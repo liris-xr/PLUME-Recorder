@@ -14,6 +14,7 @@ namespace PLUME.Base.Module.Unity.UI.CanvasScaler
     {
         public struct State
         {
+            public bool Enabled;
             public UnityEngine.UI.CanvasScaler.ScaleMode UiScaleMode;
             public float ReferencePixelsPerUnit;
             public float ScaleFactor;
@@ -34,6 +35,7 @@ namespace PLUME.Base.Module.Unity.UI.CanvasScaler
 
         protected override State ReadState(UnityEngine.UI.CanvasScaler scaler) => new()
         {
+            Enabled = scaler.enabled,
             UiScaleMode = scaler.uiScaleMode,
             ReferencePixelsPerUnit = scaler.referencePixelsPerUnit,
             ScaleFactor = scaler.scaleFactor,
@@ -48,6 +50,8 @@ namespace PLUME.Base.Module.Unity.UI.CanvasScaler
 
         protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
+                sample.Get().Enabled = c.Enabled;
             if (StateDiff.Take(full, ref r.UiScaleMode, c.UiScaleMode))
                 sample.Get().UiScaleMode = c.UiScaleMode.ToPayload();
             if (StateDiff.Take(full, ref r.ReferencePixelsPerUnit, c.ReferencePixelsPerUnit))

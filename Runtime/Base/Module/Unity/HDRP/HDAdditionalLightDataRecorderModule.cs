@@ -17,6 +17,7 @@ namespace PLUME.Base.Module.Unity.HDRP
     {
         public struct State
         {
+            public bool Enabled;
             public bool InteractsWithSky;
             public bool AffectDiffuse;
             public bool AffectSpecular;
@@ -45,6 +46,7 @@ namespace PLUME.Base.Module.Unity.HDRP
 
         protected override State ReadState(HDAdditionalLightData lightData) => new()
         {
+            Enabled = lightData.enabled,
             InteractsWithSky = lightData.interactsWithSky,
             AffectDiffuse = lightData.affectDiffuse,
             AffectSpecular = lightData.affectSpecular,
@@ -62,6 +64,8 @@ namespace PLUME.Base.Module.Unity.HDRP
 
         protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
+                sample.Get().Enabled = c.Enabled;
             if (StateDiff.Take(full, ref r.InteractsWithSky, c.InteractsWithSky))
                 sample.Get().InteractsWithSky = c.InteractsWithSky;
             if (StateDiff.Take(full, ref r.AffectDiffuse, c.AffectDiffuse))

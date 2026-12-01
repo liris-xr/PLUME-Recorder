@@ -45,40 +45,41 @@ namespace PLUME.Sample.Unity {
             "CgRTdG9wGgcKBVBhdXNlGgkKB1VuUGF1c2UaaQoLUGxheU9uZVNob3QSNwoE",
             "Y2xpcBgBIAEoCzIjLnBsdW1lLnNhbXBsZS51bml0eS5Bc3NldElkZW50aWZp",
             "ZXJSBGNsaXASIQoMdm9sdW1lX3NjYWxlGAIgASgCUgt2b2x1bWVTY2FsZUIH",
-            "CgVldmVudCLACwoRQXVkaW9Tb3VyY2VVcGRhdGUSRQoJY29tcG9uZW50GAEg",
+            "CgVldmVudCLrCwoRQXVkaW9Tb3VyY2VVcGRhdGUSRQoJY29tcG9uZW50GAEg",
             "ASgLMicucGx1bWUuc2FtcGxlLnVuaXR5LkNvbXBvbmVudElkZW50aWZpZXJS",
-            "CWNvbXBvbmVudBJHCgphdWRpb19jbGlwGAIgASgLMiMucGx1bWUuc2FtcGxl",
-            "LnVuaXR5LkFzc2V0SWRlbnRpZmllckgAUglhdWRpb0NsaXCIAQESVAoRYXVk",
-            "aW9fbWl4ZXJfZ3JvdXAYAyABKAsyIy5wbHVtZS5zYW1wbGUudW5pdHkuQXNz",
-            "ZXRJZGVudGlmaWVySAFSD2F1ZGlvTWl4ZXJHcm91cIgBARIiCgppc19wbGF5",
-            "aW5nGAQgASgISAJSCWlzUGxheWluZ4gBARImCgx0aW1lX3NhbXBsZXMYBSAB",
-            "KAVIA1ILdGltZVNhbXBsZXOIAQESFwoEbXV0ZRgGIAEoCEgEUgRtdXRliAEB",
-            "EioKDmJ5cGFzc19lZmZlY3RzGAcgASgISAVSDWJ5cGFzc0VmZmVjdHOIAQES",
-            "OwoXYnlwYXNzX2xpc3RlbmVyX2VmZmVjdHMYCCABKAhIBlIVYnlwYXNzTGlz",
-            "dGVuZXJFZmZlY3RziAEBEjMKE2J5cGFzc19yZXZlcmJfem9uZXMYCSABKAhI",
-            "B1IRYnlwYXNzUmV2ZXJiWm9uZXOIAQESHwoIcHJpb3JpdHkYCiABKAVICFII",
-            "cHJpb3JpdHmIAQESGwoGdm9sdW1lGAsgASgCSAlSBnZvbHVtZYgBARIZCgVw",
-            "aXRjaBgMIAEoAkgKUgVwaXRjaIgBARIiCgpzdGVyZW9fcGFuGA0gASgCSAtS",
-            "CXN0ZXJlb1BhbogBARJNCg1zcGF0aWFsX2JsZW5kGA4gASgLMiMucGx1bWUu",
-            "c2FtcGxlLmNvbW1vbi5BbmltYXRpb25DdXJ2ZUgMUgxzcGF0aWFsQmxlbmSI",
-            "AQESUAoPcmV2ZXJiX3pvbmVfbWl4GA8gASgLMiMucGx1bWUuc2FtcGxlLmNv",
-            "bW1vbi5BbmltYXRpb25DdXJ2ZUgNUg1yZXZlcmJab25lTWl4iAEBEigKDWRv",
-            "cHBsZXJfbGV2ZWwYECABKAJIDlIMZG9wcGxlckxldmVsiAEBEkAKBnNwcmVh",
-            "ZBgRIAEoCzIjLnBsdW1lLnNhbXBsZS5jb21tb24uQW5pbWF0aW9uQ3VydmVI",
-            "D1IGc3ByZWFkiAEBEk8KDnZvbHVtZV9yb2xsb2ZmGBIgASgLMiMucGx1bWUu",
-            "c2FtcGxlLmNvbW1vbi5BbmltYXRpb25DdXJ2ZUgQUg12b2x1bWVSb2xsb2Zm",
-            "iAEBEhcKBGxvb3AYEyABKAhIEVIEbG9vcIgBARImCgxyb2xsb2ZmX21vZGUY",
-            "FCABKAVIElILcm9sbG9mZk1vZGWIAQESJgoMbWluX2Rpc3RhbmNlGBUgASgC",
-            "SBNSC21pbkRpc3RhbmNliAEBEiYKDG1heF9kaXN0YW5jZRgWIAEoAkgUUgtt",
-            "YXhEaXN0YW5jZYgBAUINCgtfYXVkaW9fY2xpcEIUChJfYXVkaW9fbWl4ZXJf",
-            "Z3JvdXBCDQoLX2lzX3BsYXlpbmdCDwoNX3RpbWVfc2FtcGxlc0IHCgVfbXV0",
-            "ZUIRCg9fYnlwYXNzX2VmZmVjdHNCGgoYX2J5cGFzc19saXN0ZW5lcl9lZmZl",
-            "Y3RzQhYKFF9ieXBhc3NfcmV2ZXJiX3pvbmVzQgsKCV9wcmlvcml0eUIJCgdf",
-            "dm9sdW1lQggKBl9waXRjaEINCgtfc3RlcmVvX3BhbkIQCg5fc3BhdGlhbF9i",
-            "bGVuZEISChBfcmV2ZXJiX3pvbmVfbWl4QhAKDl9kb3BwbGVyX2xldmVsQgkK",
-            "B19zcHJlYWRCEQoPX3ZvbHVtZV9yb2xsb2ZmQgcKBV9sb29wQg8KDV9yb2xs",
-            "b2ZmX21vZGVCDwoNX21pbl9kaXN0YW5jZUIPCg1fbWF4X2Rpc3RhbmNlQhWq",
-            "AhJQTFVNRS5TYW1wbGUuVW5pdHliBnByb3RvMw=="));
+            "CWNvbXBvbmVudBIdCgdlbmFibGVkGBcgASgISABSB2VuYWJsZWSIAQESRwoK",
+            "YXVkaW9fY2xpcBgCIAEoCzIjLnBsdW1lLnNhbXBsZS51bml0eS5Bc3NldElk",
+            "ZW50aWZpZXJIAVIJYXVkaW9DbGlwiAEBElQKEWF1ZGlvX21peGVyX2dyb3Vw",
+            "GAMgASgLMiMucGx1bWUuc2FtcGxlLnVuaXR5LkFzc2V0SWRlbnRpZmllckgC",
+            "Ug9hdWRpb01peGVyR3JvdXCIAQESIgoKaXNfcGxheWluZxgEIAEoCEgDUglp",
+            "c1BsYXlpbmeIAQESJgoMdGltZV9zYW1wbGVzGAUgASgFSARSC3RpbWVTYW1w",
+            "bGVziAEBEhcKBG11dGUYBiABKAhIBVIEbXV0ZYgBARIqCg5ieXBhc3NfZWZm",
+            "ZWN0cxgHIAEoCEgGUg1ieXBhc3NFZmZlY3RziAEBEjsKF2J5cGFzc19saXN0",
+            "ZW5lcl9lZmZlY3RzGAggASgISAdSFWJ5cGFzc0xpc3RlbmVyRWZmZWN0c4gB",
+            "ARIzChNieXBhc3NfcmV2ZXJiX3pvbmVzGAkgASgISAhSEWJ5cGFzc1JldmVy",
+            "YlpvbmVziAEBEh8KCHByaW9yaXR5GAogASgFSAlSCHByaW9yaXR5iAEBEhsK",
+            "BnZvbHVtZRgLIAEoAkgKUgZ2b2x1bWWIAQESGQoFcGl0Y2gYDCABKAJIC1IF",
+            "cGl0Y2iIAQESIgoKc3RlcmVvX3BhbhgNIAEoAkgMUglzdGVyZW9QYW6IAQES",
+            "TQoNc3BhdGlhbF9ibGVuZBgOIAEoCzIjLnBsdW1lLnNhbXBsZS5jb21tb24u",
+            "QW5pbWF0aW9uQ3VydmVIDVIMc3BhdGlhbEJsZW5kiAEBElAKD3JldmVyYl96",
+            "b25lX21peBgPIAEoCzIjLnBsdW1lLnNhbXBsZS5jb21tb24uQW5pbWF0aW9u",
+            "Q3VydmVIDlINcmV2ZXJiWm9uZU1peIgBARIoCg1kb3BwbGVyX2xldmVsGBAg",
+            "ASgCSA9SDGRvcHBsZXJMZXZlbIgBARJACgZzcHJlYWQYESABKAsyIy5wbHVt",
+            "ZS5zYW1wbGUuY29tbW9uLkFuaW1hdGlvbkN1cnZlSBBSBnNwcmVhZIgBARJP",
+            "Cg52b2x1bWVfcm9sbG9mZhgSIAEoCzIjLnBsdW1lLnNhbXBsZS5jb21tb24u",
+            "QW5pbWF0aW9uQ3VydmVIEVINdm9sdW1lUm9sbG9mZogBARIXCgRsb29wGBMg",
+            "ASgISBJSBGxvb3CIAQESJgoMcm9sbG9mZl9tb2RlGBQgASgFSBNSC3JvbGxv",
+            "ZmZNb2RliAEBEiYKDG1pbl9kaXN0YW5jZRgVIAEoAkgUUgttaW5EaXN0YW5j",
+            "ZYgBARImCgxtYXhfZGlzdGFuY2UYFiABKAJIFVILbWF4RGlzdGFuY2WIAQFC",
+            "CgoIX2VuYWJsZWRCDQoLX2F1ZGlvX2NsaXBCFAoSX2F1ZGlvX21peGVyX2dy",
+            "b3VwQg0KC19pc19wbGF5aW5nQg8KDV90aW1lX3NhbXBsZXNCBwoFX211dGVC",
+            "EQoPX2J5cGFzc19lZmZlY3RzQhoKGF9ieXBhc3NfbGlzdGVuZXJfZWZmZWN0",
+            "c0IWChRfYnlwYXNzX3JldmVyYl96b25lc0ILCglfcHJpb3JpdHlCCQoHX3Zv",
+            "bHVtZUIICgZfcGl0Y2hCDQoLX3N0ZXJlb19wYW5CEAoOX3NwYXRpYWxfYmxl",
+            "bmRCEgoQX3JldmVyYl96b25lX21peEIQCg5fZG9wcGxlcl9sZXZlbEIJCgdf",
+            "c3ByZWFkQhEKD192b2x1bWVfcm9sbG9mZkIHCgVfbG9vcEIPCg1fcm9sbG9m",
+            "Zl9tb2RlQg8KDV9taW5fZGlzdGFuY2VCDwoNX21heF9kaXN0YW5jZUIVqgIS",
+            "UExVTUUuU2FtcGxlLlVuaXR5YgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Common.AnimationCurveReflection.Descriptor, global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -89,7 +90,7 @@ namespace PLUME.Sample.Unity {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceEvent.Types.Pause), global::PLUME.Sample.Unity.AudioSourceEvent.Types.Pause.Parser, null, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceEvent.Types.UnPause), global::PLUME.Sample.Unity.AudioSourceEvent.Types.UnPause.Parser, null, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceEvent.Types.PlayOneShot), global::PLUME.Sample.Unity.AudioSourceEvent.Types.PlayOneShot.Parser, new[]{ "Clip", "VolumeScale" }, null, null, null, null)}),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceUpdate), global::PLUME.Sample.Unity.AudioSourceUpdate.Parser, new[]{ "Component", "AudioClip", "AudioMixerGroup", "IsPlaying", "TimeSamples", "Mute", "BypassEffects", "BypassListenerEffects", "BypassReverbZones", "Priority", "Volume", "Pitch", "StereoPan", "SpatialBlend", "ReverbZoneMix", "DopplerLevel", "Spread", "VolumeRolloff", "Loop", "RolloffMode", "MinDistance", "MaxDistance" }, new[]{ "AudioClip", "AudioMixerGroup", "IsPlaying", "TimeSamples", "Mute", "BypassEffects", "BypassListenerEffects", "BypassReverbZones", "Priority", "Volume", "Pitch", "StereoPan", "SpatialBlend", "ReverbZoneMix", "DopplerLevel", "Spread", "VolumeRolloff", "Loop", "RolloffMode", "MinDistance", "MaxDistance" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceUpdate), global::PLUME.Sample.Unity.AudioSourceUpdate.Parser, new[]{ "Component", "Enabled", "AudioClip", "AudioMixerGroup", "IsPlaying", "TimeSamples", "Mute", "BypassEffects", "BypassListenerEffects", "BypassReverbZones", "Priority", "Volume", "Pitch", "StereoPan", "SpatialBlend", "ReverbZoneMix", "DopplerLevel", "Spread", "VolumeRolloff", "Loop", "RolloffMode", "MinDistance", "MaxDistance" }, new[]{ "Enabled", "AudioClip", "AudioMixerGroup", "IsPlaying", "TimeSamples", "Mute", "BypassEffects", "BypassListenerEffects", "BypassReverbZones", "Priority", "Volume", "Pitch", "StereoPan", "SpatialBlend", "ReverbZoneMix", "DopplerLevel", "Spread", "VolumeRolloff", "Loop", "RolloffMode", "MinDistance", "MaxDistance" }, null, null, null)
           }));
     }
     #endregion
@@ -1986,6 +1987,7 @@ namespace PLUME.Sample.Unity {
     public AudioSourceUpdate(AudioSourceUpdate other) : this() {
       _hasBits0 = other._hasBits0;
       component_ = other.component_ != null ? other.component_.Clone() : null;
+      enabled_ = other.enabled_;
       audioClip_ = other.audioClip_ != null ? other.audioClip_.Clone() : null;
       audioMixerGroup_ = other.audioMixerGroup_ != null ? other.audioMixerGroup_.Clone() : null;
       isPlaying_ = other.isPlaying_;
@@ -2026,6 +2028,33 @@ namespace PLUME.Sample.Unity {
       set {
         component_ = value;
       }
+    }
+
+    /// <summary>Field number for the "enabled" field.</summary>
+    public const int EnabledFieldNumber = 23;
+    private readonly static bool EnabledDefaultValue = false;
+
+    private bool enabled_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Enabled {
+      get { if ((_hasBits0 & 32768) != 0) { return enabled_; } else { return EnabledDefaultValue; } }
+      set {
+        _hasBits0 |= 32768;
+        enabled_ = value;
+      }
+    }
+    /// <summary>Gets whether the "enabled" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasEnabled {
+      get { return (_hasBits0 & 32768) != 0; }
+    }
+    /// <summary>Clears the value of the "enabled" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearEnabled() {
+      _hasBits0 &= ~32768;
     }
 
     /// <summary>Field number for the "audio_clip" field.</summary>
@@ -2524,6 +2553,7 @@ namespace PLUME.Sample.Unity {
         return true;
       }
       if (!object.Equals(Component, other.Component)) return false;
+      if (Enabled != other.Enabled) return false;
       if (!object.Equals(AudioClip, other.AudioClip)) return false;
       if (!object.Equals(AudioMixerGroup, other.AudioMixerGroup)) return false;
       if (IsPlaying != other.IsPlaying) return false;
@@ -2553,6 +2583,7 @@ namespace PLUME.Sample.Unity {
     public override int GetHashCode() {
       int hash = 1;
       if (component_ != null) hash ^= Component.GetHashCode();
+      if (HasEnabled) hash ^= Enabled.GetHashCode();
       if (audioClip_ != null) hash ^= AudioClip.GetHashCode();
       if (audioMixerGroup_ != null) hash ^= AudioMixerGroup.GetHashCode();
       if (HasIsPlaying) hash ^= IsPlaying.GetHashCode();
@@ -2680,6 +2711,10 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(181, 1);
         output.WriteFloat(MaxDistance);
       }
+      if (HasEnabled) {
+        output.WriteRawTag(184, 1);
+        output.WriteBool(Enabled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -2778,6 +2813,10 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(181, 1);
         output.WriteFloat(MaxDistance);
       }
+      if (HasEnabled) {
+        output.WriteRawTag(184, 1);
+        output.WriteBool(Enabled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -2790,6 +2829,9 @@ namespace PLUME.Sample.Unity {
       int size = 0;
       if (component_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Component);
+      }
+      if (HasEnabled) {
+        size += 2 + 1;
       }
       if (audioClip_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(AudioClip);
@@ -2871,6 +2913,9 @@ namespace PLUME.Sample.Unity {
           Component = new global::PLUME.Sample.Unity.ComponentIdentifier();
         }
         Component.MergeFrom(other.Component);
+      }
+      if (other.HasEnabled) {
+        Enabled = other.Enabled;
       }
       if (other.audioClip_ != null) {
         if (audioClip_ == null) {
@@ -3081,6 +3126,10 @@ namespace PLUME.Sample.Unity {
             MaxDistance = input.ReadFloat();
             break;
           }
+          case 184: {
+            Enabled = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -3207,6 +3256,10 @@ namespace PLUME.Sample.Unity {
           }
           case 181: {
             MaxDistance = input.ReadFloat();
+            break;
+          }
+          case 184: {
+            Enabled = input.ReadBool();
             break;
           }
         }

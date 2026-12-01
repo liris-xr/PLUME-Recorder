@@ -30,23 +30,24 @@ namespace PLUME.Sample.Unity.UI {
             "dGUSRQoJY29tcG9uZW50GAEgASgLMicucGx1bWUuc2FtcGxlLnVuaXR5LkNv",
             "bXBvbmVudElkZW50aWZpZXJSCWNvbXBvbmVudCJhChhDb250ZW50U2l6ZUZp",
             "dHRlckRlc3Ryb3kSRQoJY29tcG9uZW50GAEgASgLMicucGx1bWUuc2FtcGxl",
-            "LnVuaXR5LkNvbXBvbmVudElkZW50aWZpZXJSCWNvbXBvbmVudCKYAgoXQ29u",
+            "LnVuaXR5LkNvbXBvbmVudElkZW50aWZpZXJSCWNvbXBvbmVudCLDAgoXQ29u",
             "dGVudFNpemVGaXR0ZXJVcGRhdGUSRQoJY29tcG9uZW50GAEgASgLMicucGx1",
             "bWUuc2FtcGxlLnVuaXR5LkNvbXBvbmVudElkZW50aWZpZXJSCWNvbXBvbmVu",
-            "dBJKCg5ob3Jpem9udGFsX2ZpdBgCIAEoDjIeLnBsdW1lLnNhbXBsZS51bml0",
-            "eS51aS5GaXRNb2RlSABSDWhvcml6b250YWxGaXSIAQESRgoMdmVydGljYWxf",
-            "Zml0GAMgASgOMh4ucGx1bWUuc2FtcGxlLnVuaXR5LnVpLkZpdE1vZGVIAVIL",
-            "dmVydGljYWxGaXSIAQFCEQoPX2hvcml6b250YWxfZml0Qg8KDV92ZXJ0aWNh",
-            "bF9maXQqdwoHRml0TW9kZRIaChZGSVRfTU9ERV9VTkNPTlNUUkFJTkVEEAAS",
-            "IQoURklUX01PREVfVU5TUEVDSUZJRUQQ////////////ARIVChFGSVRfTU9E",
-            "RV9NSU5fU0laRRABEhYKEkZJVF9NT0RFX1BSRUZfU0laRRACQhiqAhVQTFVN",
-            "RS5TYW1wbGUuVW5pdHkuVUliBnByb3RvMw=="));
+            "dBIdCgdlbmFibGVkGAQgASgISABSB2VuYWJsZWSIAQESSgoOaG9yaXpvbnRh",
+            "bF9maXQYAiABKA4yHi5wbHVtZS5zYW1wbGUudW5pdHkudWkuRml0TW9kZUgB",
+            "Ug1ob3Jpem9udGFsRml0iAEBEkYKDHZlcnRpY2FsX2ZpdBgDIAEoDjIeLnBs",
+            "dW1lLnNhbXBsZS51bml0eS51aS5GaXRNb2RlSAJSC3ZlcnRpY2FsRml0iAEB",
+            "QgoKCF9lbmFibGVkQhEKD19ob3Jpem9udGFsX2ZpdEIPCg1fdmVydGljYWxf",
+            "Zml0KncKB0ZpdE1vZGUSGgoWRklUX01PREVfVU5DT05TVFJBSU5FRBAAEiEK",
+            "FEZJVF9NT0RFX1VOU1BFQ0lGSUVEEP///////////wESFQoRRklUX01PREVf",
+            "TUlOX1NJWkUQARIWChJGSVRfTU9ERV9QUkVGX1NJWkUQAkIYqgIVUExVTUUu",
+            "U2FtcGxlLlVuaXR5LlVJYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.UI.FitMode), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.UI.ContentSizeFitterCreate), global::PLUME.Sample.Unity.UI.ContentSizeFitterCreate.Parser, new[]{ "Component" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.UI.ContentSizeFitterDestroy), global::PLUME.Sample.Unity.UI.ContentSizeFitterDestroy.Parser, new[]{ "Component" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.UI.ContentSizeFitterUpdate), global::PLUME.Sample.Unity.UI.ContentSizeFitterUpdate.Parser, new[]{ "Component", "HorizontalFit", "VerticalFit" }, new[]{ "HorizontalFit", "VerticalFit" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.UI.ContentSizeFitterUpdate), global::PLUME.Sample.Unity.UI.ContentSizeFitterUpdate.Parser, new[]{ "Component", "Enabled", "HorizontalFit", "VerticalFit" }, new[]{ "Enabled", "HorizontalFit", "VerticalFit" }, null, null, null)
           }));
     }
     #endregion
@@ -515,6 +516,7 @@ namespace PLUME.Sample.Unity.UI {
     public ContentSizeFitterUpdate(ContentSizeFitterUpdate other) : this() {
       _hasBits0 = other._hasBits0;
       component_ = other.component_ != null ? other.component_.Clone() : null;
+      enabled_ = other.enabled_;
       horizontalFit_ = other.horizontalFit_;
       verticalFit_ = other.verticalFit_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
@@ -536,6 +538,33 @@ namespace PLUME.Sample.Unity.UI {
       set {
         component_ = value;
       }
+    }
+
+    /// <summary>Field number for the "enabled" field.</summary>
+    public const int EnabledFieldNumber = 4;
+    private readonly static bool EnabledDefaultValue = false;
+
+    private bool enabled_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Enabled {
+      get { if ((_hasBits0 & 4) != 0) { return enabled_; } else { return EnabledDefaultValue; } }
+      set {
+        _hasBits0 |= 4;
+        enabled_ = value;
+      }
+    }
+    /// <summary>Gets whether the "enabled" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasEnabled {
+      get { return (_hasBits0 & 4) != 0; }
+    }
+    /// <summary>Clears the value of the "enabled" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearEnabled() {
+      _hasBits0 &= ~4;
     }
 
     /// <summary>Field number for the "horizontal_fit" field.</summary>
@@ -608,6 +637,7 @@ namespace PLUME.Sample.Unity.UI {
         return true;
       }
       if (!object.Equals(Component, other.Component)) return false;
+      if (Enabled != other.Enabled) return false;
       if (HorizontalFit != other.HorizontalFit) return false;
       if (VerticalFit != other.VerticalFit) return false;
       return Equals(_unknownFields, other._unknownFields);
@@ -618,6 +648,7 @@ namespace PLUME.Sample.Unity.UI {
     public override int GetHashCode() {
       int hash = 1;
       if (component_ != null) hash ^= Component.GetHashCode();
+      if (HasEnabled) hash ^= Enabled.GetHashCode();
       if (HasHorizontalFit) hash ^= HorizontalFit.GetHashCode();
       if (HasVerticalFit) hash ^= VerticalFit.GetHashCode();
       if (_unknownFields != null) {
@@ -650,6 +681,10 @@ namespace PLUME.Sample.Unity.UI {
         output.WriteRawTag(24);
         output.WriteEnum((int) VerticalFit);
       }
+      if (HasEnabled) {
+        output.WriteRawTag(32);
+        output.WriteBool(Enabled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -672,6 +707,10 @@ namespace PLUME.Sample.Unity.UI {
         output.WriteRawTag(24);
         output.WriteEnum((int) VerticalFit);
       }
+      if (HasEnabled) {
+        output.WriteRawTag(32);
+        output.WriteBool(Enabled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -684,6 +723,9 @@ namespace PLUME.Sample.Unity.UI {
       int size = 0;
       if (component_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Component);
+      }
+      if (HasEnabled) {
+        size += 1 + 1;
       }
       if (HasHorizontalFit) {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) HorizontalFit);
@@ -708,6 +750,9 @@ namespace PLUME.Sample.Unity.UI {
           Component = new global::PLUME.Sample.Unity.ComponentIdentifier();
         }
         Component.MergeFrom(other.Component);
+      }
+      if (other.HasEnabled) {
+        Enabled = other.Enabled;
       }
       if (other.HasHorizontalFit) {
         HorizontalFit = other.HorizontalFit;
@@ -749,6 +794,10 @@ namespace PLUME.Sample.Unity.UI {
             VerticalFit = (global::PLUME.Sample.Unity.UI.FitMode) input.ReadEnum();
             break;
           }
+          case 32: {
+            Enabled = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -781,6 +830,10 @@ namespace PLUME.Sample.Unity.UI {
           }
           case 24: {
             VerticalFit = (global::PLUME.Sample.Unity.UI.FitMode) input.ReadEnum();
+            break;
+          }
+          case 32: {
+            Enabled = input.ReadBool();
             break;
           }
         }

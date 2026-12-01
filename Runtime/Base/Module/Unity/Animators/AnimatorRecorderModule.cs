@@ -24,6 +24,7 @@ namespace PLUME.Base.Module.Unity.Animators
 
         private sealed class AnimatorValues
         {
+            public bool? Enabled;
             public RuntimeAnimatorController Controller;
             public float Speed = float.NaN;
             public AnimatorControllerParameter[] Parameters;
@@ -43,6 +44,7 @@ namespace PLUME.Base.Module.Unity.Animators
             // Recorded again in full at the next poll. The tracked times are kept: no event is reached twice.
             public void ResetRecorded()
             {
+                Enabled = null;
                 RecordController = true;
                 Speed = float.NaN;
                 if (Parameters == null)
@@ -130,9 +132,20 @@ namespace PLUME.Base.Module.Unity.Animators
             for (var i = 0; i < recorded.Count; i++)
             {
                 var animator = recorded[i].Component;
-                if (animator != null && animator.isActiveAndEnabled && animator.isInitialized &&
-                    !IsStoppingRecordingObject(recorded[i].Identifier))
-                    Poll(recorded[i], animator, _values[i] ??= new AnimatorValues());
+                if (animator == null || IsStoppingRecordingObject(recorded[i].Identifier))
+                    continue;
+
+                var values = _values[i] ??= new AnimatorValues();
+
+                // Recorded while disabled too, unlike the rest of its state, which then stops changing.
+                if (values.Enabled != animator.enabled)
+                {
+                    values.Enabled = animator.enabled;
+                    _samples.Update(recorded[i]).Enabled = animator.enabled;
+                }
+
+                if (animator.isActiveAndEnabled && animator.isInitialized)
+                    Poll(recorded[i], animator, values);
             }
 
             var frameData =

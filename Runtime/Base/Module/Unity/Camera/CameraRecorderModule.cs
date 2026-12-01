@@ -19,6 +19,7 @@ namespace PLUME.Base.Module.Unity.Camera
     {
         public struct State
         {
+            public bool Enabled;
             public UnityEngine.Camera Camera;
             public float NearClipPlane;
             public float FarClipPlane;
@@ -76,6 +77,7 @@ namespace PLUME.Base.Module.Unity.Camera
 
         protected override State ReadState(UnityEngine.Camera camera) => new()
         {
+            Enabled = camera.enabled,
             Camera = camera,
             NearClipPlane = camera.nearClipPlane,
             FarClipPlane = camera.farClipPlane,
@@ -130,6 +132,8 @@ namespace PLUME.Base.Module.Unity.Camera
                 sample.Get().NonJitteredProjectionMatrix = camera.nonJitteredProjectionMatrix.ToPayload();
             }
 
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
+                sample.Get().Enabled = c.Enabled;
             if (StateDiff.Take(full, ref r.NearClipPlane, c.NearClipPlane))
                 sample.Get().NearClipPlane = c.NearClipPlane;
             if (StateDiff.Take(full, ref r.FarClipPlane, c.FarClipPlane))

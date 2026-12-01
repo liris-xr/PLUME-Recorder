@@ -125,13 +125,27 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.Text
     }
 
     [Preserve]
-    public class TextMeshProRecorderModule :
-        ComponentLifecycleRecorderModule<TextMeshPro, TextMeshProCreate, TextMeshProDestroy>
+    public class TextMeshProRecorderModule : PolledComponentRecorderModule<TextMeshPro,
+        TextMeshProRecorderModule.State, TextMeshProCreate, TextMeshProDestroy, TextMeshProUpdate, Empty>
     {
-        protected override TextMeshProCreate CreateCreateSample(ComponentIdentifier id, TextMeshPro component) =>
-            new() { Component = id };
+        public struct State
+        {
+            public bool Enabled;
+        }
+
+        protected override TextMeshProCreate CreateCreateSample(ComponentIdentifier id) => new() { Component = id };
 
         protected override TextMeshProDestroy CreateDestroySample(ComponentIdentifier id) => new() { Component = id };
+
+        protected override TextMeshProUpdate CreateUpdateSample(ComponentIdentifier id) => new() { Component = id };
+
+        protected override State ReadState(TextMeshPro text) => new() { Enabled = text.enabled };
+
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        {
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
+                sample.Get().Enabled = c.Enabled;
+        }
     }
 
     [Preserve]

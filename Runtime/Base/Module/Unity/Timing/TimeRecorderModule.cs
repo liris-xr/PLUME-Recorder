@@ -44,6 +44,12 @@ namespace PLUME.Base.Module.Unity.Timing
             _lastTimeScale = float.NaN;
         }
 
+        protected override void OnKeyframe(RecorderContext ctx)
+        {
+            base.OnKeyframe(ctx);
+            _lastTimeScale = float.NaN;
+        }
+
         protected override TimeFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             var timeScale = UnityEngine.Time.timeScale;

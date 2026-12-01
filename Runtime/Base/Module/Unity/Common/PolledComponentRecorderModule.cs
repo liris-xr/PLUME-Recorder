@@ -73,6 +73,9 @@ namespace PLUME.Base.Module.Unity.Common
         /// <summary>Whether an animator above the component being polled is animating it.</summary>
         protected bool IsAnimated { get; private set; }
 
+        /// <summary>Whether the component being polled was notified as changed (see <see cref="PollOnlyChanged"/>).</summary>
+        protected bool IsNotified { get; private set; }
+
         /// <summary>Whether creation and destruction samples are emitted. Disabled for modules recording a facet
         /// of a component whose lifecycle is already recorded by another module.</summary>
         protected virtual bool RecordLifecycle => true;
@@ -221,16 +224,19 @@ namespace PLUME.Base.Module.Unity.Common
                     continue;
 
                 var animated = _tracksAnimators && animating.IsAnimating(_animators[i]);
-                if (_pollOnlyChanged && !_changed[i] && !animated &&
+                var notified = _pollOnlyChanged && _changed[i];
+                if (_pollOnlyChanged && !notified && !animated &&
                     !ChangedWithoutNotification(recorded[i].Component, in _recorded[i]))
                     continue;
 
                 _changed[i] = false;
                 IsAnimated = animated;
+                IsNotified = notified;
                 PollComponent(recorded[i], i);
             }
 
             IsAnimated = false;
+            IsNotified = false;
 
             var frameData = ComponentFrameData<TCreate, TDestroy, TUpdate, TEvent>.Pool.Get();
             _samples.CopyTo(frameData);

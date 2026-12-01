@@ -18,10 +18,15 @@ namespace PLUME.Base.Hooks
         public static event OnCreatedDelegate OnCreated = delegate { };
         public static event OnChangedDelegate OnChanged = delegate { };
 
+        // Raised before the CPU copy of the mesh data is released, the last moment it can be read.
+        public static event OnChangedDelegate OnBecomingUnreadable = delegate { };
+
         public void RegisterHooks(HooksRegistry hooksRegistry)
         {
             hooksRegistry.RegisterHook(typeof(MeshHooks).GetMethod(nameof(CreateAndNotify)),
                 typeof(Mesh).GetConstructor(Type.EmptyTypes));
+            hooksRegistry.RegisterHook(typeof(MeshHooks).GetMethod(nameof(UploadMeshDataAndNotify)),
+                typeof(Mesh).GetMethod(nameof(Mesh.UploadMeshData), new[] { typeof(bool) }));
 
             // Setters, and the methods changing the data. Generic ones (e.g. SetVertexBufferData) are not notified.
             hooksRegistry.RegisterChangeNotifications("UnityEngine.Mesh",
@@ -31,7 +36,7 @@ namespace PLUME.Base.Hooks
                 nameof(Mesh.SetSubMeshes), nameof(Mesh.RecalculateBounds), nameof(Mesh.RecalculateNormals),
                 nameof(Mesh.RecalculateTangents), nameof(Mesh.CombineMeshes), nameof(Mesh.Optimize),
                 nameof(Mesh.OptimizeIndexBuffers), nameof(Mesh.OptimizeReorderVertexBuffer),
-                nameof(Mesh.MarkModified), nameof(Mesh.UploadMeshData));
+                nameof(Mesh.MarkModified));
         }
 
         internal static void NotifyCreated(Mesh mesh, Mesh source)
@@ -58,6 +63,24 @@ namespace PLUME.Base.Hooks
                 HookErrors.Report($"{nameof(MeshHooks)}.{nameof(OnChanged)}",
                     "Failed to record a mesh change. The application is not affected.", e);
             }
+        }
+
+        public static void UploadMeshDataAndNotify(Mesh mesh, bool markNoLongerReadable)
+        {
+            if (markNoLongerReadable && mesh != null && mesh.isReadable)
+            {
+                try
+                {
+                    OnBecomingUnreadable(mesh);
+                }
+                catch (Exception e)
+                {
+                    HookErrors.Report($"{nameof(MeshHooks)}.{nameof(OnBecomingUnreadable)}",
+                        "Failed to record a mesh before its upload. The application is not affected.", e);
+                }
+            }
+
+            mesh.UploadMeshData(markNoLongerReadable);
         }
 
         public static Mesh CreateAndNotify()

@@ -25,6 +25,12 @@ namespace PLUME.Base.Module.Unity.HDRP
             RecordHDRPGlobalSettingsUpdate(ctx);
         }
 
+        protected override void OnKeyframe(RecorderContext ctx)
+        {
+            base.OnKeyframe(ctx);
+            RecordHDRPGlobalSettingsUpdate(ctx);
+        }
+
         private void RecordHDRPGlobalSettingsUpdate(RecorderContext ctx)
         {
             var sample = new HDRPGlobalSettingsUpdate();

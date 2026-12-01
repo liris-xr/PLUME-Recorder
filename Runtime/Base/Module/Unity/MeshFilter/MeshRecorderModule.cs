@@ -28,6 +28,9 @@ namespace PLUME.Base.Module.Unity.MeshFilter
         private readonly List<(Mesh Mesh, Mesh Source)> _pendingCreations = new();
         private readonly HashSet<Mesh> _changedMeshes = new();
 
+        // Meshes whose data was recorded, read again at keyframes: asset meshes changed at runtime too.
+        private readonly HashSet<Mesh> _recordedMeshes = new();
+
         private readonly List<MeshCreate> _createSamples = new();
         private readonly List<MeshDestroy> _destroySamples = new();
         private readonly List<MeshUpdate> _updateSamples = new();
@@ -51,6 +54,13 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             {
                 if (ctx.IsRecordingWith(this))
                     _changedMeshes.Add(mesh);
+            };
+            MeshHooks.OnBecomingUnreadable += mesh =>
+            {
+                if (!ctx.IsRecordingWith(this) || !_changedMeshes.Remove(mesh))
+                    return;
+
+                RecordData(mesh);
             };
             ObjectHooks.OnInstantiated += (original, instance) =>
             {
@@ -92,6 +102,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             _runtimeMeshes.Clear();
             _pendingCreations.Clear();
             _changedMeshes.Clear();
+            _recordedMeshes.Clear();
             ClearSamples();
         }
 
@@ -105,10 +116,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             }
 
             foreach (var mesh in _changedMeshes)
-            {
-                if (mesh != null && mesh.hideFlags == HideFlags.None)
-                    _updateSamples.Add(ReadMesh(mesh));
-            }
+                RecordData(mesh);
 
             _pendingCreations.Clear();
             _changedMeshes.Clear();
@@ -118,6 +126,23 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             frameData.AddDestroySamples(_destroySamples);
             frameData.AddUpdateSamples(_updateSamples);
             return frameData;
+        }
+
+        private void RecordData(Mesh mesh)
+        {
+            if (mesh == null || mesh.hideFlags != HideFlags.None)
+                return;
+
+            // Its data is only on the GPU (UploadMeshData(true)): its last recorded data stays.
+            if (!mesh.isReadable)
+            {
+                ErrorReporter.Warn($"{nameof(MeshRecorderModule)}.NotReadable.{mesh.name}",
+                    $"The mesh '{mesh.name}' was changed but is not readable: the change is not recorded.");
+                return;
+            }
+
+            _updateSamples.Add(ReadMesh(mesh));
+            _recordedMeshes.Add(mesh);
         }
 
         private void RecordCreation(Mesh mesh, Mesh source)
@@ -135,12 +160,12 @@ namespace PLUME.Base.Module.Unity.MeshFilter
 
             foreach (var (mesh, source) in _runtimeMeshes)
             {
-                if (mesh == null)
-                    continue;
-
-                RecordCreation(mesh, source);
-                _changedMeshes.Add(mesh);
+                if (mesh != null)
+                    RecordCreation(mesh, source);
             }
+
+            _recordedMeshes.RemoveWhere(mesh => mesh == null);
+            _changedMeshes.UnionWith(_recordedMeshes);
         }
 
         protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
@@ -159,14 +184,6 @@ namespace PLUME.Base.Module.Unity.MeshFilter
         private MeshUpdate ReadMesh(Mesh mesh)
         {
             var sample = new MeshUpdate { Mesh = GetAssetIdentifierPayload(mesh), Bounds = mesh.bounds.ToPayload() };
-
-            // Its data is only on the GPU (UploadMeshData(true)).
-            if (!mesh.isReadable)
-            {
-                ErrorReporter.Warn($"{nameof(MeshRecorderModule)}.NotReadable.{mesh.name}",
-                    $"The mesh '{mesh.name}' was changed but is not readable: only its bounds are recorded.");
-                return sample;
-            }
 
             mesh.GetVertices(_vector3s);
             AddRange(sample.Vertices, _vector3s);

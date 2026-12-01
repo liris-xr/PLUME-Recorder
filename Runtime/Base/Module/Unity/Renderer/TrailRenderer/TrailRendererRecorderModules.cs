@@ -24,7 +24,13 @@ namespace PLUME.Base.Module.Unity.Renderer.TrailRenderer
     {
         public struct State
         {
-            // Compared by value: their getters return copies.
+            public UnityEngine.TrailRenderer Component;
+            public UnityEngine.Color StartColor;
+            public UnityEngine.Color EndColor;
+            public float StartWidth;
+            public float EndWidth;
+
+            // Last recorded, compared by value: their getters allocate copies.
             public Gradient Color;
             public AnimationCurve WidthCurve;
             public bool Emitting;
@@ -53,8 +59,11 @@ namespace PLUME.Base.Module.Unity.Renderer.TrailRenderer
 
         protected override State ReadState(UnityEngine.TrailRenderer trail) => new()
         {
-            Color = trail.colorGradient,
-            WidthCurve = trail.widthCurve,
+            Component = trail,
+            StartColor = trail.startColor,
+            EndColor = trail.endColor,
+            StartWidth = trail.startWidth,
+            EndWidth = trail.endWidth,
             Emitting = trail.emitting,
             Time = trail.time,
             MinVertexDistance = trail.minVertexDistance,
@@ -71,16 +80,28 @@ namespace PLUME.Base.Module.Unity.Renderer.TrailRenderer
 
         protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
-            if (full || !c.Color.Equals(r.Color))
-            {
-                r.Color = c.Color;
-                sample.Get().Color = c.Color.ToPayload();
-            }
+            // The gradient and the width curve are read when set (notified) or when their ends changed (e.g.
+            // animated): their getters allocate.
+            var endsChanged = StateDiff.Take(full, ref r.StartColor, c.StartColor) |
+                              StateDiff.Take(full, ref r.EndColor, c.EndColor) |
+                              StateDiff.Take(full, ref r.StartWidth, c.StartWidth) |
+                              StateDiff.Take(full, ref r.EndWidth, c.EndWidth);
 
-            if (full || !c.WidthCurve.Equals(r.WidthCurve))
+            if (full || endsChanged || IsNotified)
             {
-                r.WidthCurve = c.WidthCurve;
-                sample.Get().WidthCurve = c.WidthCurve.ToPayload();
+                var color = c.Component.colorGradient;
+                if (full || !color.Equals(r.Color))
+                {
+                    r.Color = color;
+                    sample.Get().Color = color.ToPayload();
+                }
+
+                var widthCurve = c.Component.widthCurve;
+                if (full || !widthCurve.Equals(r.WidthCurve))
+                {
+                    r.WidthCurve = widthCurve;
+                    sample.Get().WidthCurve = widthCurve.ToPayload();
+                }
             }
 
             if (StateDiff.Take(full, ref r.Emitting, c.Emitting))

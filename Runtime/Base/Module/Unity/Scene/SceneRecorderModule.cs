@@ -90,7 +90,9 @@ namespace PLUME.Base.Module.Unity.Scene
 
             foreach (var scene in _loadedScenes)
             {
-                if (_cachedSceneIdentifiers.TryGetValue(scene, out var sceneIdentifier))
+                // A scene loaded in this frame is already recorded loaded.
+                if (_cachedSceneIdentifiers.TryGetValue(scene, out var sceneIdentifier) &&
+                    !_loadSceneSamples.Exists(sample => sample.Scene.RuntimeId == sceneIdentifier.RuntimeId))
                     _loadSceneSamples.Add(new LoadScene
                         { Scene = sceneIdentifier, Mode = LoadSceneMode.Additive.ToPayload() });
             }

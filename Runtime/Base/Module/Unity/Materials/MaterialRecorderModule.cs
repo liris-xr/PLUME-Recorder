@@ -207,9 +207,17 @@ namespace PLUME.Base.Module.Unity.Materials
             {
                 _createSamples.Add(new MaterialCreate
                     { Material = GetAssetIdentifierPayload(material), Shader = GetAssetIdentifierPayload(material.shader) });
-                _recordedValues.Remove(material);
                 GetPendingChanges(material).AllProperties = true;
             }
+
+            // Asset materials changed at runtime too.
+            foreach (var material in _recordedValues.Keys)
+            {
+                if (material != null)
+                    GetPendingChanges(material).AllProperties = true;
+            }
+
+            _recordedValues.Clear();
 
             _recordedBlocks.RemoveWhere(block => block.Item1 == null);
             foreach (var block in _recordedBlocks)

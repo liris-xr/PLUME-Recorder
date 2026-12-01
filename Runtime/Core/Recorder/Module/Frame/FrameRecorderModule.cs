@@ -310,6 +310,11 @@ namespace PLUME.Core.Recorder.Module.Frame
 
             var frame = new FrameInfo(timestamp, frameNumber, isKeyframe);
 
+            // Announced at once: samples recorded from now on, possibly before the frame is serialized, belong to the
+            // keyframe's segment.
+            if (isKeyframe)
+                ctx.CurrentRecord.AddKeyframe(frame);
+
             RunPhase(Phase.BeforeEnqueueFrameData, 0, frame, ctx);
             // Objects found destroyed before collection are recorded destroyed in this very frame. A keyframe
             // recreates every recorded object: all of them are checked.
@@ -387,10 +392,6 @@ namespace PLUME.Core.Recorder.Module.Frame
             using var frameSample = Sample.ProtoBurst.Unity.Frame.Pack(frame.FrameNumber, frame.IsKeyframe,
                 ref frameDataRawBytes, Allocator.Persistent);
             using var frameSampleBytes = frameSample.ToBytes(Allocator.Persistent);
-
-            // Announced first: the writer starts the keyframe's segment when its sample is written.
-            if (frame.IsKeyframe)
-                record.AddKeyframe(frame);
             record.RecordTimestampedSample(frameSampleBytes, frameSampleTypeUrl, frame.Timestamp);
         }
     }

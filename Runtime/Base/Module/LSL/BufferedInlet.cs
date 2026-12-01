@@ -15,9 +15,12 @@ namespace PLUME.Base.Module.LSL
         public readonly string InfoXml;
         protected readonly StreamInlet Inlet;
 
-        // Short: liblsl only blocks until its first estimate, which is reused meanwhile.
+        // liblsl blocks until its first estimate, which a remote host can take seconds to give: waited for once,
+        // then the last estimate is reused while a new one is not available.
+        private const double FirstTimeCorrectionTimeout = 2;
         private const double TimeCorrectionTimeout = 0.1;
         private double _timeCorrection;
+        private bool _waitedForTimeCorrection;
 
         protected BufferedInlet(StreamInfo info, uint streamId)
         {
@@ -42,9 +45,12 @@ namespace PLUME.Base.Module.LSL
         /// <summary>The offset from the stream's clock to the local one, or the last known one if not available.</summary>
         public double TimeCorrection()
         {
+            var timeout = _waitedForTimeCorrection ? TimeCorrectionTimeout : FirstTimeCorrectionTimeout;
+            _waitedForTimeCorrection = true;
+
             try
             {
-                _timeCorrection = Inlet.time_correction(TimeCorrectionTimeout);
+                _timeCorrection = Inlet.time_correction(timeout);
             }
             catch (TimeoutException)
             {

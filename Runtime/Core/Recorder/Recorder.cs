@@ -68,7 +68,6 @@ namespace PLUME.Core.Recorder
                 record.RecordTimelessManagedSample(recordMetadata.ToPayload());
                 // Record the application settings (ie. graphics settings, quality settings, etc.)
                 RecordApplicationGlobalSettings(record);
-                RecordApplicationCurrentSettings(record);
 
                 _dataDispatcher.Start(_context.CurrentRecord);
             }
@@ -97,18 +96,14 @@ namespace PLUME.Core.Recorder
                 ColorSpace = QualitySettings.activeColorSpace.ToPayload()
             };
 
-            record.RecordTimelessManagedSample(graphicsSettingsSample);
-        }
-
-        private static void RecordApplicationCurrentSettings(Record record)
-        {
-            var audioSettingsUpdateSample = new AudioSettingsUpdate
+            var audioSettingsSample = new AudioSettingsUpdate
             {
                 SpeakerMode = AudioSettings.speakerMode.ToPayload(),
                 SpatializerPluginName = AudioSettings.GetSpatializerPluginName()
             };
 
-            record.RecordTimestampedManagedSample(audioSettingsUpdateSample);
+            record.RecordTimelessManagedSample(graphicsSettingsSample);
+            record.RecordTimelessManagedSample(audioSettingsSample);
         }
 
         /// <summary>

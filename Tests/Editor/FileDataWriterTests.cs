@@ -30,11 +30,17 @@ namespace Tests.Editor
         }
 
         [Test]
-        public void Keyframes_StartLZ4FramesDecodableFromTheirOffsets()
+        public void Keyframes_StartLZ4FramesDecodableFromTheirOffsets_WithTheTimelessSamples()
         {
             using var record = new Record(new Clock(), new RecordMetadata(_name, "", DateTime.UtcNow),
                 Allocator.Persistent);
             var writer = new FileDataWriter(record);
+
+            using (var timeless = new DataChunks(Allocator.Persistent))
+            {
+                timeless.Add(Encoding.ASCII.GetBytes("h"));
+                writer.WriteTimelessData(timeless);
+            }
 
             record.AddKeyframe(new FrameInfo(0, 1, true));
             Write(writer, (0, "a"));
@@ -54,8 +60,8 @@ namespace Tests.Editor
                 Is.EqualTo(new[] { (0UL, 1), (100UL, 2) }));
             Assert.AreEqual(0, metrics.Keyframes[0].Offset);
 
-            Assert.AreEqual("abcd", Decode(path, 0));
-            Assert.AreEqual("cd", Decode(path, (long)metrics.Keyframes[1].Offset));
+            Assert.AreEqual("habhcd", Decode(path, 0));
+            Assert.AreEqual("hcd", Decode(path, (long)metrics.Keyframes[1].Offset));
         }
 
         // A reader decodes every frame from the offset on.

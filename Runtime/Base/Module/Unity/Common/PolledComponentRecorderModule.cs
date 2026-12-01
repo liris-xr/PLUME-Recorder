@@ -39,6 +39,8 @@ namespace PLUME.Base.Module.Unity.Common
 
         private UpdateSampleBuilder _builder;
 
+        private readonly List<TC> _moved = new();
+
         // Read once: checked for every component every frame.
         private readonly bool _pollOnlyChanged;
 
@@ -126,6 +128,24 @@ namespace PLUME.Base.Module.Unity.Common
                 if (ctx.IsRecordingWith(this))
                     AnimatedComponents.AssignAddedAnimator(component, RecordedComponents, _animators);
             };
+            TransformHooks.OnParentChanged += (t, _) => OnParentChanged(t, ctx);
+        }
+
+        // Moved under another hierarchy: the animator above the moved components may have changed.
+        private void OnParentChanged(UnityEngine.Transform t, RecorderContext ctx)
+        {
+            if (!ctx.IsRecordingWith(this))
+                return;
+
+            t.GetComponentsInChildren(true, _moved);
+            foreach (var component in _moved)
+            {
+                if (TryGetRecordedObjectIndex(ctx.SafeRefProvider.GetOrCreateComponentSafeRef(component).Identifier,
+                        out var index))
+                    _animators[index] = AnimatedComponents.FindAnimator(component);
+            }
+
+            _moved.Clear();
         }
 
         protected override void OnStartRecordingObject(IComponentSafeRef<TC> objSafeRef, RecorderContext ctx)

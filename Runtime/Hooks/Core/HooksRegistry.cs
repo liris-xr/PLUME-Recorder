@@ -88,7 +88,7 @@ namespace PLUME.Core.Hooks
         /// <paramref name="notifyMethod"/>, so that state no hook targets is recorded without polling it.
         /// </summary>
         public void RegisterChangeNotifications(string typeFullName, MethodInfo notifyMethod,
-            params string[] mutableGetters)
+            params string[] changingMethods)
         {
             if (notifyMethod == null || !notifyMethod.IsStatic || notifyMethod.GetParameters().Length != 1 ||
                 notifyMethod.GetParameters()[0].ParameterType != typeof(UnityEngine.Object))
@@ -97,7 +97,7 @@ namespace PLUME.Core.Hooks
                 return;
             }
 
-            _changeNotifications.Add(new ChangeNotification(typeFullName, notifyMethod, mutableGetters));
+            _changeNotifications.Add(new ChangeNotification(typeFullName, notifyMethod, changingMethods));
         }
 
         /// <summary>

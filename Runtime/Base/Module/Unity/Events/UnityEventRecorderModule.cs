@@ -11,7 +11,6 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Rendering;
 using UnityEngine.Scripting;
-using UnityEngine.UI;
 #if VFX_ENABLED
 using UnityEngine.VFX;
 #endif
@@ -39,6 +38,15 @@ namespace PLUME.Base.Module.Unity.Events
 
         private readonly Dictionary<IComponentSafeRef<MonoBehaviour>, List<Action>> _unsubscribers = new();
 
+        // The component of each subscribed event, to subscribe again after the application removed every listener.
+        private readonly Dictionary<UnityEventBase, IComponentSafeRef<MonoBehaviour>> _owners = new();
+
+        protected override void OnCreate(RecorderContext ctx)
+        {
+            base.OnCreate(ctx);
+            UnityEventHooks.OnAllListenersRemoved += unityEvent => OnAllListenersRemoved(unityEvent, ctx);
+        }
+
         protected override void OnStartRecordingObject(IComponentSafeRef<MonoBehaviour> objSafeRef,
             RecorderContext ctx)
         {
@@ -56,12 +64,16 @@ namespace PLUME.Base.Module.Unity.Events
                 {
                     foreach (var unityEvent in eventField.GetEvents(component))
                     {
+                        // Without inspector listeners, the event has nothing to record.
+                        if (unityEvent.GetPersistentEventCount() == 0)
+                            continue;
+
                         var subscriber = GetSubscriber(unityEvent.GetType());
                         if (subscriber == null)
                             continue;
 
                         unsubscribers ??= new List<Action>();
-                        unsubscribers.Add(subscriber(unityEvent, () => OnEventInvoked(unityEvent, ctx)));
+                        unsubscribers.Add(Subscribe(subscriber, unityEvent, objSafeRef, ctx));
                     }
                 }
                 catch (Exception e)
@@ -74,6 +86,26 @@ namespace PLUME.Base.Module.Unity.Events
 
             if (unsubscribers != null)
                 _unsubscribers[objSafeRef] = unsubscribers;
+        }
+
+        private Action Subscribe(Subscriber subscriber, UnityEventBase unityEvent,
+            IComponentSafeRef<MonoBehaviour> owner, RecorderContext ctx)
+        {
+            var unsubscribe = subscriber(unityEvent, () => OnEventInvoked(unityEvent, ctx));
+            _owners[unityEvent] = owner;
+            return () =>
+            {
+                unsubscribe();
+                _owners.Remove(unityEvent);
+            };
+        }
+
+        private void OnAllListenersRemoved(UnityEventBase unityEvent, RecorderContext ctx)
+        {
+            if (!ctx.IsRecordingWith(this) || !_owners.TryGetValue(unityEvent, out var owner))
+                return;
+
+            _unsubscribers[owner].Add(Subscribe(GetSubscriber(unityEvent.GetType()), unityEvent, owner, ctx));
         }
 
         protected override void OnStopRecordingObject(IComponentSafeRef<MonoBehaviour> objSafeRef,
@@ -154,6 +186,17 @@ namespace PLUME.Base.Module.Unity.Events
                     or nameof(UnityEngine.Transform.SetAsFirstSibling) or nameof(UnityEngine.Transform.SetAsLastSibling):
                     TransformHooks.NotifySiblingIndexChanged(t, t.GetSiblingIndex());
                     return;
+                // The trigger set is not exposed: every trigger still set was set by this event or earlier in the
+                // frame, both before the animator consumes them.
+                case Animator animator when methodName == nameof(Animator.SetTrigger):
+                    foreach (var parameter in animator.parameters)
+                    {
+                        if (parameter.type == AnimatorControllerParameterType.Trigger &&
+                            animator.GetBool(parameter.nameHash))
+                            AnimatorHooks.NotifyTriggerSet(animator, parameter.nameHash);
+                    }
+
+                    return;
                 case UnityEngine.SkinnedMeshRenderer skinnedMeshRenderer when methodName == "set_rootBone":
                     SkinnedMeshRendererHooks.NotifyRootBoneChanged(skinnedMeshRenderer, skinnedMeshRenderer.rootBone);
                     return;
@@ -199,9 +242,6 @@ namespace PLUME.Base.Module.Unity.Events
                     return;
                 case UnityEngine.MeshFilter meshFilter when methodName == "set_sharedMesh":
                     MeshFilterHooks.NotifySharedMeshChanged(meshFilter, meshFilter.sharedMesh);
-                    return;
-                case Text text when methodName == "set_text":
-                    TextHooks.NotifyTextChanged(text, text.text);
                     return;
                 case not null when methodName == "set_name":
                     ObjectHooks.NotifyNameChanged(target, target.name);

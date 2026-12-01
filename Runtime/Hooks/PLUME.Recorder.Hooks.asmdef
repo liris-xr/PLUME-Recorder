@@ -1,9 +1,7 @@
 {
     "name": "PLUME.Recorder.Hooks",
     "rootNamespace": "PLUME",
-    "references": [
-        "UnityEngine.UI"
-    ],
+    "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

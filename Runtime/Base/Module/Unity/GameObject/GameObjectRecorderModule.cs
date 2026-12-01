@@ -48,6 +48,7 @@ namespace PLUME.Base.Module.Unity.GameObject
                 if (ctx.IsRecordingWith(this))
                     AnimatedComponents.AssignAddedAnimator(component, RecordedObjects, _animators);
             };
+            TransformHooks.OnParentChanged += (t, _) => OnParentChanged(t, ctx);
             GameObjectHooks.OnActiveChanged += (go, _) => OnActiveChanged(go, ctx);
             GameObjectHooks.OnTagChanged += (go, tag) => OnTagChanged(go, tag, ctx);
             ObjectHooks.OnNameChanged += (obj, name) => OnNameChanged(obj, name, ctx);
@@ -92,6 +93,23 @@ namespace PLUME.Base.Module.Unity.GameObject
 
                 _sceneHandles[index] = scene.handle;
                 _samples.Update(objSafeRef).Scene = GetSceneIdentifierPayload(scene);
+            }
+
+            _hierarchy.Clear();
+        }
+
+        // Moved under another hierarchy: the animator above the moved objects may have changed.
+        private void OnParentChanged(UnityEngine.Transform moved, RecorderContext ctx)
+        {
+            if (!ctx.IsRecordingWith(this))
+                return;
+
+            moved.GetComponentsInChildren(true, _hierarchy);
+            foreach (var t in _hierarchy)
+            {
+                var objSafeRef = ctx.SafeRefProvider.GetOrCreateGameObjectSafeRef(t.gameObject);
+                if (TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
+                    _animators[index] = AnimatedComponents.FindAnimator(t);
             }
 
             _hierarchy.Clear();

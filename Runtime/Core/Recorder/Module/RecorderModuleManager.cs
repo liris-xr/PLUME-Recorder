@@ -59,8 +59,13 @@ namespace PLUME.Core.Recorder.Module
         {
             var currentAssembly = Assembly.GetExecutingAssembly();
             var currentAssemblyName = currentAssembly.GetName();
-            var referencingAssemblies = AppDomain.CurrentDomain.GetAssemblies()
-                .Where(asm => asm.GetReferencedAssemblies().Any(asmRef => asmRef.FullName.Equals(currentAssemblyName.FullName)));
+            var referencingAssemblies = AppDomain.CurrentDomain.GetAssemblies().Where(asm =>
+            {
+                var references = asm.GetReferencedAssemblies();
+                // Test assemblies define modules for their tests only.
+                return references.Any(asmRef => asmRef.FullName.Equals(currentAssemblyName.FullName)) &&
+                       references.All(asmRef => asmRef.Name != "nunit.framework");
+            });
             
             var moduleTypes = new List<Type>();
 

@@ -34,106 +34,107 @@ namespace PLUME.Sample.Unity {
             "EkUKCWNvbXBvbmVudBgBIAEoCzInLnBsdW1lLnNhbXBsZS51bml0eS5Db21w",
             "b25lbnRJZGVudGlmaWVyUgljb21wb25lbnQiVgoNQ2FtZXJhRGVzdHJveRJF",
             "Cgljb21wb25lbnQYASABKAsyJy5wbHVtZS5zYW1wbGUudW5pdHkuQ29tcG9u",
-            "ZW50SWRlbnRpZmllclIJY29tcG9uZW50IpUcCgxDYW1lcmFVcGRhdGUSRQoJ",
+            "ZW50SWRlbnRpZmllclIJY29tcG9uZW50IsAcCgxDYW1lcmFVcGRhdGUSRQoJ",
             "Y29tcG9uZW50GAEgASgLMicucGx1bWUuc2FtcGxlLnVuaXR5LkNvbXBvbmVu",
-            "dElkZW50aWZpZXJSCWNvbXBvbmVudBIrCg9uZWFyX2NsaXBfcGxhbmUYAiAB",
-            "KAJIAFINbmVhckNsaXBQbGFuZYgBARIpCg5mYXJfY2xpcF9wbGFuZRgDIAEo",
-            "AkgBUgxmYXJDbGlwUGxhbmWIAQESJwoNZmllbGRfb2ZfdmlldxgEIAEoAkgC",
-            "UgtmaWVsZE9mVmlld4gBARJNCg5yZW5kZXJpbmdfcGF0aBgFIAEoDjIhLnBs",
-            "dW1lLnNhbXBsZS51bml0eS5SZW5kZXJpbmdQYXRoSANSDXJlbmRlcmluZ1Bh",
-            "dGiIAQESIAoJYWxsb3dfaGRyGAYgASgISARSCGFsbG93SGRyiAEBEiIKCmFs",
-            "bG93X21zYWEYByABKAhIBVIJYWxsb3dNc2FhiAEBEj0KGGFsbG93X2R5bmFt",
-            "aWNfcmVzb2x1dGlvbhgIIAEoCEgGUhZhbGxvd0R5bmFtaWNSZXNvbHV0aW9u",
-            "iAEBEj4KGWZvcmNlX2ludG9fcmVuZGVyX3RleHR1cmUYCSABKAhIB1IWZm9y",
-            "Y2VJbnRvUmVuZGVyVGV4dHVyZYgBARIwChFvcnRob2dyYXBoaWNfc2l6ZRgK",
-            "IAEoAkgIUhBvcnRob2dyYXBoaWNTaXpliAEBEicKDG9ydGhvZ3JhcGhpYxgL",
-            "IAEoCEgJUgxvcnRob2dyYXBoaWOIAQESUQoQb3BhcXVlX3NvcnRfbW9kZRgM",
-            "IAEoDjIiLnBsdW1lLnNhbXBsZS51bml0eS5PcGFxdWVTb3J0TW9kZUgKUg5v",
-            "cGFxdWVTb3J0TW9kZYgBARJjChZ0cmFuc3BhcmVuY3lfc29ydF9tb2RlGA0g",
-            "ASgOMigucGx1bWUuc2FtcGxlLnVuaXR5LlRyYW5zcGFyZW5jeVNvcnRNb2Rl",
-            "SAtSFHRyYW5zcGFyZW5jeVNvcnRNb2RliAEBElcKFnRyYW5zcGFyZW5jeV9z",
-            "b3J0X2F4aXMYDiABKAsyHC5wbHVtZS5zYW1wbGUuY29tbW9uLlZlY3RvcjNI",
-            "DFIUdHJhbnNwYXJlbmN5U29ydEF4aXOIAQESGQoFZGVwdGgYDyABKAJIDVIF",
-            "ZGVwdGiIAQESGwoGYXNwZWN0GBAgASgCSA5SBmFzcGVjdIgBARImCgxjdWxs",
-            "aW5nX21hc2sYESABKAVID1ILY3VsbGluZ01hc2uIAQESIgoKZXZlbnRfbWFz",
-            "axgSIAEoBUgQUglldmVudE1hc2uIAQESNQoUbGF5ZXJfY3VsbF9zcGhlcmlj",
-            "YWwYEyABKAhIEVISbGF5ZXJDdWxsU3BoZXJpY2FsiAEBEiQKC2NhbWVyYV90",
-            "eXBlGBQgASgNSBJSCmNhbWVyYVR5cGWIAQESYwoUbGF5ZXJfY3VsbF9kaXN0",
-            "YW5jZXMYFSABKAsyLC5wbHVtZS5zYW1wbGUudW5pdHkuQ2FtZXJhTGF5ZXJD",
-            "dWxsRGlzdGFuY2VzSBNSEmxheWVyQ3VsbERpc3RhbmNlc4gBARI3ChV1c2Vf",
-            "b2NjbHVzaW9uX2N1bGxpbmcYFiABKAhIFFITdXNlT2NjbHVzaW9uQ3VsbGlu",
-            "Z4gBARJKCg5jdWxsaW5nX21hdHJpeBgXIAEoCzIeLnBsdW1lLnNhbXBsZS5j",
-            "b21tb24uTWF0cml4NHg0SBVSDWN1bGxpbmdNYXRyaXiIAQESSgoQYmFja2dy",
-            "b3VuZF9jb2xvchgYIAEoCzIaLnBsdW1lLnNhbXBsZS5jb21tb24uQ29sb3JI",
-            "FlIPYmFja2dyb3VuZENvbG9yiAEBEiQKC2NsZWFyX2ZsYWdzGBkgASgNSBdS",
-            "CmNsZWFyRmxhZ3OIAQESMQoSZGVwdGhfdGV4dHVyZV9tb2RlGBogASgNSBhS",
-            "EGRlcHRoVGV4dHVyZU1vZGWIAQESTQohY2xlYXJfc3RlbmNpbF9hZnRlcl9s",
-            "aWdodGluZ19wYXNzGBsgASgISBlSHWNsZWFyU3RlbmNpbEFmdGVyTGlnaHRp",
-            "bmdQYXNziAEBEjsKF3VzZV9waHlzaWNhbF9wcm9wZXJ0aWVzGBwgASgISBpS",
-            "FXVzZVBoeXNpY2FsUHJvcGVydGllc4gBARJCCgtzZW5zb3Jfc2l6ZRgdIAEo",
-            "CzIcLnBsdW1lLnNhbXBsZS5jb21tb24uVmVjdG9yMkgbUgpzZW5zb3JTaXpl",
-            "iAEBEkAKCmxlbnNfc2hpZnQYHiABKAsyHC5wbHVtZS5zYW1wbGUuY29tbW9u",
-            "LlZlY3RvcjJIHFIJbGVuc1NoaWZ0iAEBEiYKDGZvY2FsX2xlbmd0aBgfIAEo",
-            "AkgdUgtmb2NhbExlbmd0aIgBARJFCghnYXRlX2ZpdBggIAEoDjIlLnBsdW1l",
-            "LnNhbXBsZS51bml0eS5DYW1lcmFHYXRlRml0TW9kZUgeUgdnYXRlRml0iAEB",
-            "EjIKBHJlY3QYISABKAsyGS5wbHVtZS5zYW1wbGUuY29tbW9uLlJlY3RIH1IE",
-            "cmVjdIgBARI9CgpwaXhlbF9yZWN0GCIgASgLMhkucGx1bWUuc2FtcGxlLmNv",
-            "bW1vbi5SZWN0SCBSCXBpeGVsUmVjdIgBARJPCg50YXJnZXRfdGV4dHVyZRgj",
-            "IAEoCzIjLnBsdW1lLnNhbXBsZS51bml0eS5Bc3NldElkZW50aWZpZXJIIVIN",
-            "dGFyZ2V0VGV4dHVyZYgBARIqCg50YXJnZXRfZGlzcGxheRgkIAEoBUgiUg10",
-            "YXJnZXREaXNwbGF5iAEBElgKFndvcmxkX3RvX2NhbWVyYV9tYXRyaXgYJSAB",
-            "KAsyHi5wbHVtZS5zYW1wbGUuY29tbW9uLk1hdHJpeDR4NEgjUhN3b3JsZFRv",
-            "Q2FtZXJhTWF0cml4iAEBElAKEXByb2plY3Rpb25fbWF0cml4GCYgASgLMh4u",
-            "cGx1bWUuc2FtcGxlLmNvbW1vbi5NYXRyaXg0eDRIJFIQcHJvamVjdGlvbk1h",
-            "dHJpeIgBARJoCh5ub25faml0dGVyZWRfcHJvamVjdGlvbl9tYXRyaXgYJyAB",
-            "KAsyHi5wbHVtZS5zYW1wbGUuY29tbW9uLk1hdHJpeDR4NEglUhtub25KaXR0",
-            "ZXJlZFByb2plY3Rpb25NYXRyaXiIAQESeQo4dXNlX2ppdHRlcmVkX3Byb2pl",
-            "Y3Rpb25fbWF0cml4X2Zvcl90cmFuc3BhcmVudF9yZW5kZXJpbmcYKCABKAhI",
-            "JlIydXNlSml0dGVyZWRQcm9qZWN0aW9uTWF0cml4Rm9yVHJhbnNwYXJlbnRS",
-            "ZW5kZXJpbmeIAQESMAoRc3RlcmVvX3NlcGFyYXRpb24YKSABKAJIJ1IQc3Rl",
-            "cmVvU2VwYXJhdGlvbogBARIyChJzdGVyZW9fY29udmVyZ2VuY2UYKiABKAJI",
-            "KFIRc3RlcmVvQ29udmVyZ2VuY2WIAQESXgoRc3RlcmVvX3RhcmdldF9leWUY",
-            "KyABKA4yLS5wbHVtZS5zYW1wbGUudW5pdHkuQ2FtZXJhU3RlcmVvVGFyZ2V0",
-            "RXllTWFza0gpUg9zdGVyZW9UYXJnZXRFeWWIAQFCEgoQX25lYXJfY2xpcF9w",
-            "bGFuZUIRCg9fZmFyX2NsaXBfcGxhbmVCEAoOX2ZpZWxkX29mX3ZpZXdCEQoP",
-            "X3JlbmRlcmluZ19wYXRoQgwKCl9hbGxvd19oZHJCDQoLX2FsbG93X21zYWFC",
-            "GwoZX2FsbG93X2R5bmFtaWNfcmVzb2x1dGlvbkIcChpfZm9yY2VfaW50b19y",
-            "ZW5kZXJfdGV4dHVyZUIUChJfb3J0aG9ncmFwaGljX3NpemVCDwoNX29ydGhv",
-            "Z3JhcGhpY0ITChFfb3BhcXVlX3NvcnRfbW9kZUIZChdfdHJhbnNwYXJlbmN5",
-            "X3NvcnRfbW9kZUIZChdfdHJhbnNwYXJlbmN5X3NvcnRfYXhpc0IICgZfZGVw",
-            "dGhCCQoHX2FzcGVjdEIPCg1fY3VsbGluZ19tYXNrQg0KC19ldmVudF9tYXNr",
-            "QhcKFV9sYXllcl9jdWxsX3NwaGVyaWNhbEIOCgxfY2FtZXJhX3R5cGVCFwoV",
-            "X2xheWVyX2N1bGxfZGlzdGFuY2VzQhgKFl91c2Vfb2NjbHVzaW9uX2N1bGxp",
-            "bmdCEQoPX2N1bGxpbmdfbWF0cml4QhMKEV9iYWNrZ3JvdW5kX2NvbG9yQg4K",
-            "DF9jbGVhcl9mbGFnc0IVChNfZGVwdGhfdGV4dHVyZV9tb2RlQiQKIl9jbGVh",
-            "cl9zdGVuY2lsX2FmdGVyX2xpZ2h0aW5nX3Bhc3NCGgoYX3VzZV9waHlzaWNh",
-            "bF9wcm9wZXJ0aWVzQg4KDF9zZW5zb3Jfc2l6ZUINCgtfbGVuc19zaGlmdEIP",
-            "Cg1fZm9jYWxfbGVuZ3RoQgsKCV9nYXRlX2ZpdEIHCgVfcmVjdEINCgtfcGl4",
-            "ZWxfcmVjdEIRCg9fdGFyZ2V0X3RleHR1cmVCEQoPX3RhcmdldF9kaXNwbGF5",
-            "QhkKF193b3JsZF90b19jYW1lcmFfbWF0cml4QhQKEl9wcm9qZWN0aW9uX21h",
-            "dHJpeEIhCh9fbm9uX2ppdHRlcmVkX3Byb2plY3Rpb25fbWF0cml4QjsKOV91",
-            "c2Vfaml0dGVyZWRfcHJvamVjdGlvbl9tYXRyaXhfZm9yX3RyYW5zcGFyZW50",
-            "X3JlbmRlcmluZ0IUChJfc3RlcmVvX3NlcGFyYXRpb25CFQoTX3N0ZXJlb19j",
-            "b252ZXJnZW5jZUIUChJfc3RlcmVvX3RhcmdldF9leWUiOAoYQ2FtZXJhTGF5",
-            "ZXJDdWxsRGlzdGFuY2VzEhwKCWRpc3RhbmNlcxgBIAMoAlIJZGlzdGFuY2Vz",
-            "KusBChFDYW1lcmFHYXRlRml0TW9kZRIdChlDQU1FUkFfR0FURV9GSVRfTU9E",
-            "RV9OT05FEAASLQogQ0FNRVJBX0dBVEVfRklUX01PREVfVU5TUEVDSUZJRUQQ",
-            "////////////ARIhCh1DQU1FUkFfR0FURV9GSVRfTU9ERV9WRVJUSUNBTBAB",
-            "EiMKH0NBTUVSQV9HQVRFX0ZJVF9NT0RFX0hPUklaT05UQUwQAhIdChlDQU1F",
-            "UkFfR0FURV9GSVRfTU9ERV9GSUxMEAMSIQodQ0FNRVJBX0dBVEVfRklUX01P",
-            "REVfT1ZFUlNDQU4QBCr0AQoZQ2FtZXJhU3RlcmVvVGFyZ2V0RXllTWFzaxIm",
-            "CiJDQU1FUkFfU1RFUkVPX1RBUkdFVF9FWUVfTUFTS19OT05FEAASNgopQ0FN",
-            "RVJBX1NURVJFT19UQVJHRVRfRVlFX01BU0tfVU5TUEVDSUZJRUQQ////////",
-            "////ARImCiJDQU1FUkFfU1RFUkVPX1RBUkdFVF9FWUVfTUFTS19MRUZUEAES",
-            "JwojQ0FNRVJBX1NURVJFT19UQVJHRVRfRVlFX01BU0tfUklHSFQQAhImCiJD",
-            "QU1FUkFfU1RFUkVPX1RBUkdFVF9FWUVfTUFTS19CT1RIEANCFaoCElBMVU1F",
-            "LlNhbXBsZS5Vbml0eWIGcHJvdG8z"));
+            "dElkZW50aWZpZXJSCWNvbXBvbmVudBIdCgdlbmFibGVkGCwgASgISABSB2Vu",
+            "YWJsZWSIAQESKwoPbmVhcl9jbGlwX3BsYW5lGAIgASgCSAFSDW5lYXJDbGlw",
+            "UGxhbmWIAQESKQoOZmFyX2NsaXBfcGxhbmUYAyABKAJIAlIMZmFyQ2xpcFBs",
+            "YW5liAEBEicKDWZpZWxkX29mX3ZpZXcYBCABKAJIA1ILZmllbGRPZlZpZXeI",
+            "AQESTQoOcmVuZGVyaW5nX3BhdGgYBSABKA4yIS5wbHVtZS5zYW1wbGUudW5p",
+            "dHkuUmVuZGVyaW5nUGF0aEgEUg1yZW5kZXJpbmdQYXRoiAEBEiAKCWFsbG93",
+            "X2hkchgGIAEoCEgFUghhbGxvd0hkcogBARIiCgphbGxvd19tc2FhGAcgASgI",
+            "SAZSCWFsbG93TXNhYYgBARI9ChhhbGxvd19keW5hbWljX3Jlc29sdXRpb24Y",
+            "CCABKAhIB1IWYWxsb3dEeW5hbWljUmVzb2x1dGlvbogBARI+Chlmb3JjZV9p",
+            "bnRvX3JlbmRlcl90ZXh0dXJlGAkgASgISAhSFmZvcmNlSW50b1JlbmRlclRl",
+            "eHR1cmWIAQESMAoRb3J0aG9ncmFwaGljX3NpemUYCiABKAJICVIQb3J0aG9n",
+            "cmFwaGljU2l6ZYgBARInCgxvcnRob2dyYXBoaWMYCyABKAhIClIMb3J0aG9n",
+            "cmFwaGljiAEBElEKEG9wYXF1ZV9zb3J0X21vZGUYDCABKA4yIi5wbHVtZS5z",
+            "YW1wbGUudW5pdHkuT3BhcXVlU29ydE1vZGVIC1IOb3BhcXVlU29ydE1vZGWI",
+            "AQESYwoWdHJhbnNwYXJlbmN5X3NvcnRfbW9kZRgNIAEoDjIoLnBsdW1lLnNh",
+            "bXBsZS51bml0eS5UcmFuc3BhcmVuY3lTb3J0TW9kZUgMUhR0cmFuc3BhcmVu",
+            "Y3lTb3J0TW9kZYgBARJXChZ0cmFuc3BhcmVuY3lfc29ydF9heGlzGA4gASgL",
+            "MhwucGx1bWUuc2FtcGxlLmNvbW1vbi5WZWN0b3IzSA1SFHRyYW5zcGFyZW5j",
+            "eVNvcnRBeGlziAEBEhkKBWRlcHRoGA8gASgCSA5SBWRlcHRoiAEBEhsKBmFz",
+            "cGVjdBgQIAEoAkgPUgZhc3BlY3SIAQESJgoMY3VsbGluZ19tYXNrGBEgASgF",
+            "SBBSC2N1bGxpbmdNYXNriAEBEiIKCmV2ZW50X21hc2sYEiABKAVIEVIJZXZl",
+            "bnRNYXNriAEBEjUKFGxheWVyX2N1bGxfc3BoZXJpY2FsGBMgASgISBJSEmxh",
+            "eWVyQ3VsbFNwaGVyaWNhbIgBARIkCgtjYW1lcmFfdHlwZRgUIAEoDUgTUgpj",
+            "YW1lcmFUeXBliAEBEmMKFGxheWVyX2N1bGxfZGlzdGFuY2VzGBUgASgLMiwu",
+            "cGx1bWUuc2FtcGxlLnVuaXR5LkNhbWVyYUxheWVyQ3VsbERpc3RhbmNlc0gU",
+            "UhJsYXllckN1bGxEaXN0YW5jZXOIAQESNwoVdXNlX29jY2x1c2lvbl9jdWxs",
+            "aW5nGBYgASgISBVSE3VzZU9jY2x1c2lvbkN1bGxpbmeIAQESSgoOY3VsbGlu",
+            "Z19tYXRyaXgYFyABKAsyHi5wbHVtZS5zYW1wbGUuY29tbW9uLk1hdHJpeDR4",
+            "NEgWUg1jdWxsaW5nTWF0cml4iAEBEkoKEGJhY2tncm91bmRfY29sb3IYGCAB",
+            "KAsyGi5wbHVtZS5zYW1wbGUuY29tbW9uLkNvbG9ySBdSD2JhY2tncm91bmRD",
+            "b2xvcogBARIkCgtjbGVhcl9mbGFncxgZIAEoDUgYUgpjbGVhckZsYWdziAEB",
+            "EjEKEmRlcHRoX3RleHR1cmVfbW9kZRgaIAEoDUgZUhBkZXB0aFRleHR1cmVN",
+            "b2RliAEBEk0KIWNsZWFyX3N0ZW5jaWxfYWZ0ZXJfbGlnaHRpbmdfcGFzcxgb",
+            "IAEoCEgaUh1jbGVhclN0ZW5jaWxBZnRlckxpZ2h0aW5nUGFzc4gBARI7Chd1",
+            "c2VfcGh5c2ljYWxfcHJvcGVydGllcxgcIAEoCEgbUhV1c2VQaHlzaWNhbFBy",
+            "b3BlcnRpZXOIAQESQgoLc2Vuc29yX3NpemUYHSABKAsyHC5wbHVtZS5zYW1w",
+            "bGUuY29tbW9uLlZlY3RvcjJIHFIKc2Vuc29yU2l6ZYgBARJACgpsZW5zX3No",
+            "aWZ0GB4gASgLMhwucGx1bWUuc2FtcGxlLmNvbW1vbi5WZWN0b3IySB1SCWxl",
+            "bnNTaGlmdIgBARImCgxmb2NhbF9sZW5ndGgYHyABKAJIHlILZm9jYWxMZW5n",
+            "dGiIAQESRQoIZ2F0ZV9maXQYICABKA4yJS5wbHVtZS5zYW1wbGUudW5pdHku",
+            "Q2FtZXJhR2F0ZUZpdE1vZGVIH1IHZ2F0ZUZpdIgBARIyCgRyZWN0GCEgASgL",
+            "MhkucGx1bWUuc2FtcGxlLmNvbW1vbi5SZWN0SCBSBHJlY3SIAQESPQoKcGl4",
+            "ZWxfcmVjdBgiIAEoCzIZLnBsdW1lLnNhbXBsZS5jb21tb24uUmVjdEghUglw",
+            "aXhlbFJlY3SIAQESTwoOdGFyZ2V0X3RleHR1cmUYIyABKAsyIy5wbHVtZS5z",
+            "YW1wbGUudW5pdHkuQXNzZXRJZGVudGlmaWVySCJSDXRhcmdldFRleHR1cmWI",
+            "AQESKgoOdGFyZ2V0X2Rpc3BsYXkYJCABKAVII1INdGFyZ2V0RGlzcGxheYgB",
+            "ARJYChZ3b3JsZF90b19jYW1lcmFfbWF0cml4GCUgASgLMh4ucGx1bWUuc2Ft",
+            "cGxlLmNvbW1vbi5NYXRyaXg0eDRIJFITd29ybGRUb0NhbWVyYU1hdHJpeIgB",
+            "ARJQChFwcm9qZWN0aW9uX21hdHJpeBgmIAEoCzIeLnBsdW1lLnNhbXBsZS5j",
+            "b21tb24uTWF0cml4NHg0SCVSEHByb2plY3Rpb25NYXRyaXiIAQESaAoebm9u",
+            "X2ppdHRlcmVkX3Byb2plY3Rpb25fbWF0cml4GCcgASgLMh4ucGx1bWUuc2Ft",
+            "cGxlLmNvbW1vbi5NYXRyaXg0eDRIJlIbbm9uSml0dGVyZWRQcm9qZWN0aW9u",
+            "TWF0cml4iAEBEnkKOHVzZV9qaXR0ZXJlZF9wcm9qZWN0aW9uX21hdHJpeF9m",
+            "b3JfdHJhbnNwYXJlbnRfcmVuZGVyaW5nGCggASgISCdSMnVzZUppdHRlcmVk",
+            "UHJvamVjdGlvbk1hdHJpeEZvclRyYW5zcGFyZW50UmVuZGVyaW5niAEBEjAK",
+            "EXN0ZXJlb19zZXBhcmF0aW9uGCkgASgCSChSEHN0ZXJlb1NlcGFyYXRpb26I",
+            "AQESMgoSc3RlcmVvX2NvbnZlcmdlbmNlGCogASgCSClSEXN0ZXJlb0NvbnZl",
+            "cmdlbmNliAEBEl4KEXN0ZXJlb190YXJnZXRfZXllGCsgASgOMi0ucGx1bWUu",
+            "c2FtcGxlLnVuaXR5LkNhbWVyYVN0ZXJlb1RhcmdldEV5ZU1hc2tIKlIPc3Rl",
+            "cmVvVGFyZ2V0RXlliAEBQgoKCF9lbmFibGVkQhIKEF9uZWFyX2NsaXBfcGxh",
+            "bmVCEQoPX2Zhcl9jbGlwX3BsYW5lQhAKDl9maWVsZF9vZl92aWV3QhEKD19y",
+            "ZW5kZXJpbmdfcGF0aEIMCgpfYWxsb3dfaGRyQg0KC19hbGxvd19tc2FhQhsK",
+            "GV9hbGxvd19keW5hbWljX3Jlc29sdXRpb25CHAoaX2ZvcmNlX2ludG9fcmVu",
+            "ZGVyX3RleHR1cmVCFAoSX29ydGhvZ3JhcGhpY19zaXplQg8KDV9vcnRob2dy",
+            "YXBoaWNCEwoRX29wYXF1ZV9zb3J0X21vZGVCGQoXX3RyYW5zcGFyZW5jeV9z",
+            "b3J0X21vZGVCGQoXX3RyYW5zcGFyZW5jeV9zb3J0X2F4aXNCCAoGX2RlcHRo",
+            "QgkKB19hc3BlY3RCDwoNX2N1bGxpbmdfbWFza0INCgtfZXZlbnRfbWFza0IX",
+            "ChVfbGF5ZXJfY3VsbF9zcGhlcmljYWxCDgoMX2NhbWVyYV90eXBlQhcKFV9s",
+            "YXllcl9jdWxsX2Rpc3RhbmNlc0IYChZfdXNlX29jY2x1c2lvbl9jdWxsaW5n",
+            "QhEKD19jdWxsaW5nX21hdHJpeEITChFfYmFja2dyb3VuZF9jb2xvckIOCgxf",
+            "Y2xlYXJfZmxhZ3NCFQoTX2RlcHRoX3RleHR1cmVfbW9kZUIkCiJfY2xlYXJf",
+            "c3RlbmNpbF9hZnRlcl9saWdodGluZ19wYXNzQhoKGF91c2VfcGh5c2ljYWxf",
+            "cHJvcGVydGllc0IOCgxfc2Vuc29yX3NpemVCDQoLX2xlbnNfc2hpZnRCDwoN",
+            "X2ZvY2FsX2xlbmd0aEILCglfZ2F0ZV9maXRCBwoFX3JlY3RCDQoLX3BpeGVs",
+            "X3JlY3RCEQoPX3RhcmdldF90ZXh0dXJlQhEKD190YXJnZXRfZGlzcGxheUIZ",
+            "Chdfd29ybGRfdG9fY2FtZXJhX21hdHJpeEIUChJfcHJvamVjdGlvbl9tYXRy",
+            "aXhCIQofX25vbl9qaXR0ZXJlZF9wcm9qZWN0aW9uX21hdHJpeEI7CjlfdXNl",
+            "X2ppdHRlcmVkX3Byb2plY3Rpb25fbWF0cml4X2Zvcl90cmFuc3BhcmVudF9y",
+            "ZW5kZXJpbmdCFAoSX3N0ZXJlb19zZXBhcmF0aW9uQhUKE19zdGVyZW9fY29u",
+            "dmVyZ2VuY2VCFAoSX3N0ZXJlb190YXJnZXRfZXllIjgKGENhbWVyYUxheWVy",
+            "Q3VsbERpc3RhbmNlcxIcCglkaXN0YW5jZXMYASADKAJSCWRpc3RhbmNlcyrr",
+            "AQoRQ2FtZXJhR2F0ZUZpdE1vZGUSHQoZQ0FNRVJBX0dBVEVfRklUX01PREVf",
+            "Tk9ORRAAEi0KIENBTUVSQV9HQVRFX0ZJVF9NT0RFX1VOU1BFQ0lGSUVEEP//",
+            "/////////wESIQodQ0FNRVJBX0dBVEVfRklUX01PREVfVkVSVElDQUwQARIj",
+            "Ch9DQU1FUkFfR0FURV9GSVRfTU9ERV9IT1JJWk9OVEFMEAISHQoZQ0FNRVJB",
+            "X0dBVEVfRklUX01PREVfRklMTBADEiEKHUNBTUVSQV9HQVRFX0ZJVF9NT0RF",
+            "X09WRVJTQ0FOEAQq9AEKGUNhbWVyYVN0ZXJlb1RhcmdldEV5ZU1hc2sSJgoi",
+            "Q0FNRVJBX1NURVJFT19UQVJHRVRfRVlFX01BU0tfTk9ORRAAEjYKKUNBTUVS",
+            "QV9TVEVSRU9fVEFSR0VUX0VZRV9NQVNLX1VOU1BFQ0lGSUVEEP//////////",
+            "/wESJgoiQ0FNRVJBX1NURVJFT19UQVJHRVRfRVlFX01BU0tfTEVGVBABEicK",
+            "I0NBTUVSQV9TVEVSRU9fVEFSR0VUX0VZRV9NQVNLX1JJR0hUEAISJgoiQ0FN",
+            "RVJBX1NURVJFT19UQVJHRVRfRVlFX01BU0tfQk9USBADQhWqAhJQTFVNRS5T",
+            "YW1wbGUuVW5pdHliBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, global::PLUME.Sample.Unity.RenderingReflection.Descriptor, global::PLUME.Sample.Common.Vector2Reflection.Descriptor, global::PLUME.Sample.Common.Vector3Reflection.Descriptor, global::PLUME.Sample.Common.Matrix4X4Reflection.Descriptor, global::PLUME.Sample.Common.ColorReflection.Descriptor, global::PLUME.Sample.Common.RectReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.CameraGateFitMode), typeof(global::PLUME.Sample.Unity.CameraStereoTargetEyeMask), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.CameraCreate), global::PLUME.Sample.Unity.CameraCreate.Parser, new[]{ "Component" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.CameraDestroy), global::PLUME.Sample.Unity.CameraDestroy.Parser, new[]{ "Component" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.CameraUpdate), global::PLUME.Sample.Unity.CameraUpdate.Parser, new[]{ "Component", "NearClipPlane", "FarClipPlane", "FieldOfView", "RenderingPath", "AllowHdr", "AllowMsaa", "AllowDynamicResolution", "ForceIntoRenderTexture", "OrthographicSize", "Orthographic", "OpaqueSortMode", "TransparencySortMode", "TransparencySortAxis", "Depth", "Aspect", "CullingMask", "EventMask", "LayerCullSpherical", "CameraType", "LayerCullDistances", "UseOcclusionCulling", "CullingMatrix", "BackgroundColor", "ClearFlags", "DepthTextureMode", "ClearStencilAfterLightingPass", "UsePhysicalProperties", "SensorSize", "LensShift", "FocalLength", "GateFit", "Rect", "PixelRect", "TargetTexture", "TargetDisplay", "WorldToCameraMatrix", "ProjectionMatrix", "NonJitteredProjectionMatrix", "UseJitteredProjectionMatrixForTransparentRendering", "StereoSeparation", "StereoConvergence", "StereoTargetEye" }, new[]{ "NearClipPlane", "FarClipPlane", "FieldOfView", "RenderingPath", "AllowHdr", "AllowMsaa", "AllowDynamicResolution", "ForceIntoRenderTexture", "OrthographicSize", "Orthographic", "OpaqueSortMode", "TransparencySortMode", "TransparencySortAxis", "Depth", "Aspect", "CullingMask", "EventMask", "LayerCullSpherical", "CameraType", "LayerCullDistances", "UseOcclusionCulling", "CullingMatrix", "BackgroundColor", "ClearFlags", "DepthTextureMode", "ClearStencilAfterLightingPass", "UsePhysicalProperties", "SensorSize", "LensShift", "FocalLength", "GateFit", "Rect", "PixelRect", "TargetTexture", "TargetDisplay", "WorldToCameraMatrix", "ProjectionMatrix", "NonJitteredProjectionMatrix", "UseJitteredProjectionMatrixForTransparentRendering", "StereoSeparation", "StereoConvergence", "StereoTargetEye" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.CameraUpdate), global::PLUME.Sample.Unity.CameraUpdate.Parser, new[]{ "Component", "Enabled", "NearClipPlane", "FarClipPlane", "FieldOfView", "RenderingPath", "AllowHdr", "AllowMsaa", "AllowDynamicResolution", "ForceIntoRenderTexture", "OrthographicSize", "Orthographic", "OpaqueSortMode", "TransparencySortMode", "TransparencySortAxis", "Depth", "Aspect", "CullingMask", "EventMask", "LayerCullSpherical", "CameraType", "LayerCullDistances", "UseOcclusionCulling", "CullingMatrix", "BackgroundColor", "ClearFlags", "DepthTextureMode", "ClearStencilAfterLightingPass", "UsePhysicalProperties", "SensorSize", "LensShift", "FocalLength", "GateFit", "Rect", "PixelRect", "TargetTexture", "TargetDisplay", "WorldToCameraMatrix", "ProjectionMatrix", "NonJitteredProjectionMatrix", "UseJitteredProjectionMatrixForTransparentRendering", "StereoSeparation", "StereoConvergence", "StereoTargetEye" }, new[]{ "Enabled", "NearClipPlane", "FarClipPlane", "FieldOfView", "RenderingPath", "AllowHdr", "AllowMsaa", "AllowDynamicResolution", "ForceIntoRenderTexture", "OrthographicSize", "Orthographic", "OpaqueSortMode", "TransparencySortMode", "TransparencySortAxis", "Depth", "Aspect", "CullingMask", "EventMask", "LayerCullSpherical", "CameraType", "LayerCullDistances", "UseOcclusionCulling", "CullingMatrix", "BackgroundColor", "ClearFlags", "DepthTextureMode", "ClearStencilAfterLightingPass", "UsePhysicalProperties", "SensorSize", "LensShift", "FocalLength", "GateFit", "Rect", "PixelRect", "TargetTexture", "TargetDisplay", "WorldToCameraMatrix", "ProjectionMatrix", "NonJitteredProjectionMatrix", "UseJitteredProjectionMatrixForTransparentRendering", "StereoSeparation", "StereoConvergence", "StereoTargetEye" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.CameraLayerCullDistances), global::PLUME.Sample.Unity.CameraLayerCullDistances.Parser, new[]{ "Distances" }, null, null, null, null)
           }));
     }
@@ -613,6 +614,7 @@ namespace PLUME.Sample.Unity {
     public CameraUpdate(CameraUpdate other) : this() {
       _hasBits0 = other._hasBits0;
       component_ = other.component_ != null ? other.component_.Clone() : null;
+      enabled_ = other.enabled_;
       nearClipPlane_ = other.nearClipPlane_;
       farClipPlane_ = other.farClipPlane_;
       fieldOfView_ = other.fieldOfView_;
@@ -674,6 +676,33 @@ namespace PLUME.Sample.Unity {
       set {
         component_ = value;
       }
+    }
+
+    /// <summary>Field number for the "enabled" field.</summary>
+    public const int EnabledFieldNumber = 44;
+    private readonly static bool EnabledDefaultValue = false;
+
+    private bool enabled_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Enabled {
+      get { if ((_hasBits0 & 1073741824) != 0) { return enabled_; } else { return EnabledDefaultValue; } }
+      set {
+        _hasBits0 |= 1073741824;
+        enabled_ = value;
+      }
+    }
+    /// <summary>Gets whether the "enabled" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasEnabled {
+      get { return (_hasBits0 & 1073741824) != 0; }
+    }
+    /// <summary>Clears the value of the "enabled" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearEnabled() {
+      _hasBits0 &= ~1073741824;
     }
 
     /// <summary>Field number for the "near_clip_plane" field.</summary>
@@ -1646,6 +1675,7 @@ namespace PLUME.Sample.Unity {
         return true;
       }
       if (!object.Equals(Component, other.Component)) return false;
+      if (Enabled != other.Enabled) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(NearClipPlane, other.NearClipPlane)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(FarClipPlane, other.FarClipPlane)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(FieldOfView, other.FieldOfView)) return false;
@@ -1696,6 +1726,7 @@ namespace PLUME.Sample.Unity {
     public override int GetHashCode() {
       int hash = 1;
       if (component_ != null) hash ^= Component.GetHashCode();
+      if (HasEnabled) hash ^= Enabled.GetHashCode();
       if (HasNearClipPlane) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(NearClipPlane);
       if (HasFarClipPlane) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(FarClipPlane);
       if (HasFieldOfView) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(FieldOfView);
@@ -1928,6 +1959,10 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(216, 2);
         output.WriteEnum((int) StereoTargetEye);
       }
+      if (HasEnabled) {
+        output.WriteRawTag(224, 2);
+        output.WriteBool(Enabled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -2110,6 +2145,10 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(216, 2);
         output.WriteEnum((int) StereoTargetEye);
       }
+      if (HasEnabled) {
+        output.WriteRawTag(224, 2);
+        output.WriteBool(Enabled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -2122,6 +2161,9 @@ namespace PLUME.Sample.Unity {
       int size = 0;
       if (component_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Component);
+      }
+      if (HasEnabled) {
+        size += 2 + 1;
       }
       if (HasNearClipPlane) {
         size += 1 + 4;
@@ -2266,6 +2308,9 @@ namespace PLUME.Sample.Unity {
           Component = new global::PLUME.Sample.Unity.ComponentIdentifier();
         }
         Component.MergeFrom(other.Component);
+      }
+      if (other.HasEnabled) {
+        Enabled = other.Enabled;
       }
       if (other.HasNearClipPlane) {
         NearClipPlane = other.NearClipPlane;
@@ -2659,6 +2704,10 @@ namespace PLUME.Sample.Unity {
             StereoTargetEye = (global::PLUME.Sample.Unity.CameraStereoTargetEyeMask) input.ReadEnum();
             break;
           }
+          case 352: {
+            Enabled = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -2887,6 +2936,10 @@ namespace PLUME.Sample.Unity {
           }
           case 344: {
             StereoTargetEye = (global::PLUME.Sample.Unity.CameraStereoTargetEyeMask) input.ReadEnum();
+            break;
+          }
+          case 352: {
+            Enabled = input.ReadBool();
             break;
           }
         }

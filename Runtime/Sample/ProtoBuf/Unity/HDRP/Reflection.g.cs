@@ -31,76 +31,78 @@ namespace PLUME.Sample.Unity.HDRP {
             "Y29tcG9uZW50GAEgASgLMicucGx1bWUuc2FtcGxlLnVuaXR5LkNvbXBvbmVu",
             "dElkZW50aWZpZXJSCWNvbXBvbmVudCJqCiFIREFkZGl0aW9uYWxSZWZsZWN0",
             "aW9uRGF0YURlc3Ryb3kSRQoJY29tcG9uZW50GAEgASgLMicucGx1bWUuc2Ft",
-            "cGxlLnVuaXR5LkNvbXBvbmVudElkZW50aWZpZXJSCWNvbXBvbmVudCLyBgog",
+            "cGxlLnVuaXR5LkNvbXBvbmVudElkZW50aWZpZXJSCWNvbXBvbmVudCKdBwog",
             "SERBZGRpdGlvbmFsUmVmbGVjdGlvbkRhdGFVcGRhdGUSRQoJY29tcG9uZW50",
             "GAEgASgLMicucGx1bWUuc2FtcGxlLnVuaXR5LkNvbXBvbmVudElkZW50aWZp",
-            "ZXJSCWNvbXBvbmVudBI7CgRtb2RlGAIgASgOMiIucGx1bWUuc2FtcGxlLnVu",
-            "aXR5LmhkcnAuUHJvYmVNb2RlSABSBG1vZGWIAQESTQoNYmFrZWRfdGV4dHVy",
-            "ZRgDIAEoCzIjLnBsdW1lLnNhbXBsZS51bml0eS5Bc3NldElkZW50aWZpZXJI",
-            "AVIMYmFrZWRUZXh0dXJliAEBEk8KDmN1c3RvbV90ZXh0dXJlGAQgASgLMiMu",
-            "cGx1bWUuc2FtcGxlLnVuaXR5LkFzc2V0SWRlbnRpZmllckgCUg1jdXN0b21U",
-            "ZXh0dXJliAEBEiMKCm11bHRpcGxpZXIYBSABKAJIA1IKbXVsdGlwbGllcogB",
-            "ARIbCgZ3ZWlnaHQYBiABKAJIBFIGd2VpZ2h0iAEBEigKDWZhZGVfZGlzdGFu",
-            "Y2UYByABKAJIBVIMZmFkZURpc3RhbmNliAEBEj0KGHJhbmdlX2NvbXByZXNz",
-            "aW9uX2ZhY3RvchgIIAEoAkgGUhZyYW5nZUNvbXByZXNzaW9uRmFjdG9yiAEB",
-            "EiYKDGxpZ2h0X2xheWVycxgJIAEoDUgHUgtsaWdodExheWVyc4gBARJPCgxw",
-            "cm94eV92b2x1bWUYCiABKAsyJy5wbHVtZS5zYW1wbGUudW5pdHkuQ29tcG9u",
-            "ZW50SWRlbnRpZmllckgIUgtwcm94eVZvbHVtZYgBARJYChBpbmZsdWVuY2Vf",
-            "dm9sdW1lGAsgASgLMigucGx1bWUuc2FtcGxlLnVuaXR5LmhkcnAuSW5mbHVl",
-            "bmNlVm9sdW1lSAlSD2luZmx1ZW5jZVZvbHVtZYgBAUIHCgVfbW9kZUIQCg5f",
-            "YmFrZWRfdGV4dHVyZUIRCg9fY3VzdG9tX3RleHR1cmVCDQoLX211bHRpcGxp",
-            "ZXJCCQoHX3dlaWdodEIQCg5fZmFkZV9kaXN0YW5jZUIbChlfcmFuZ2VfY29t",
-            "cHJlc3Npb25fZmFjdG9yQg8KDV9saWdodF9sYXllcnNCDwoNX3Byb3h5X3Zv",
-            "bHVtZUITChFfaW5mbHVlbmNlX3ZvbHVtZSLXBgoPSW5mbHVlbmNlVm9sdW1l",
-            "Ej0KBXNoYXBlGAEgASgOMicucGx1bWUuc2FtcGxlLnVuaXR5LmhkcnAuSW5m",
-            "bHVlbmNlU2hhcGVSBXNoYXBlEjcKCGJveF9zaXplGAIgASgLMhwucGx1bWUu",
-            "c2FtcGxlLmNvbW1vbi5WZWN0b3IzUgdib3hTaXplElsKG2JveF9ibGVuZF9k",
-            "aXN0YW5jZV9wb3NpdGl2ZRgDIAEoCzIcLnBsdW1lLnNhbXBsZS5jb21tb24u",
-            "VmVjdG9yM1IYYm94QmxlbmREaXN0YW5jZVBvc2l0aXZlElsKG2JveF9ibGVu",
-            "ZF9kaXN0YW5jZV9uZWdhdGl2ZRgEIAEoCzIcLnBsdW1lLnNhbXBsZS5jb21t",
-            "b24uVmVjdG9yM1IYYm94QmxlbmREaXN0YW5jZU5lZ2F0aXZlEmgKImJveF9i",
-            "bGVuZF9ub3JtYWxfZGlzdGFuY2VfcG9zaXRpdmUYBSABKAsyHC5wbHVtZS5z",
-            "YW1wbGUuY29tbW9uLlZlY3RvcjNSHmJveEJsZW5kTm9ybWFsRGlzdGFuY2VQ",
-            "b3NpdGl2ZRJoCiJib3hfYmxlbmRfbm9ybWFsX2Rpc3RhbmNlX25lZ2F0aXZl",
-            "GAYgASgLMhwucGx1bWUuc2FtcGxlLmNvbW1vbi5WZWN0b3IzUh5ib3hCbGVu",
-            "ZE5vcm1hbERpc3RhbmNlTmVnYXRpdmUSUQoWYm94X3NpZGVfZmFkZV9wb3Np",
-            "dGl2ZRgHIAEoCzIcLnBsdW1lLnNhbXBsZS5jb21tb24uVmVjdG9yM1ITYm94",
-            "U2lkZUZhZGVQb3NpdGl2ZRJRChZib3hfc2lkZV9mYWRlX25lZ2F0aXZlGAgg",
-            "ASgLMhwucGx1bWUuc2FtcGxlLmNvbW1vbi5WZWN0b3IzUhNib3hTaWRlRmFk",
-            "ZU5lZ2F0aXZlEiMKDXNwaGVyZV9yYWRpdXMYCSABKAJSDHNwaGVyZVJhZGl1",
-            "cxIyChVzcGhlcmVfYmxlbmRfZGlzdGFuY2UYCiABKAJSE3NwaGVyZUJsZW5k",
-            "RGlzdGFuY2USPwocc3BoZXJlX2JsZW5kX25vcm1hbF9kaXN0YW5jZRgLIAEo",
-            "AlIZc3BoZXJlQmxlbmROb3JtYWxEaXN0YW5jZSJkChtSZWZsZWN0aW9uUHJv",
-            "eHlWb2x1bWVDcmVhdGUSRQoJY29tcG9uZW50GAEgASgLMicucGx1bWUuc2Ft",
-            "cGxlLnVuaXR5LkNvbXBvbmVudElkZW50aWZpZXJSCWNvbXBvbmVudCJlChxS",
-            "ZWZsZWN0aW9uUHJveHlWb2x1bWVEZXN0cm95EkUKCWNvbXBvbmVudBgBIAEo",
-            "CzInLnBsdW1lLnNhbXBsZS51bml0eS5Db21wb25lbnRJZGVudGlmaWVyUglj",
-            "b21wb25lbnQitQIKG1JlZmxlY3Rpb25Qcm94eVZvbHVtZVVwZGF0ZRJFCglj",
-            "b21wb25lbnQYASABKAsyJy5wbHVtZS5zYW1wbGUudW5pdHkuQ29tcG9uZW50",
-            "SWRlbnRpZmllclIJY29tcG9uZW50Ej4KBXNoYXBlGAIgASgOMiMucGx1bWUu",
-            "c2FtcGxlLnVuaXR5LmhkcnAuUHJveHlTaGFwZUgAUgVzaGFwZYgBARI8Cghi",
-            "b3hfc2l6ZRgDIAEoCzIcLnBsdW1lLnNhbXBsZS5jb21tb24uVmVjdG9yM0gB",
-            "Ugdib3hTaXpliAEBEigKDXNwaGVyZV9yYWRpdXMYBCABKAJIAlIMc3BoZXJl",
-            "UmFkaXVziAEBQggKBl9zaGFwZUILCglfYm94X3NpemVCEAoOX3NwaGVyZV9y",
-            "YWRpdXMqdgoJUHJvYmVNb2RlEhQKEFBST0JFX01PREVfQkFLRUQQABIjChZQ",
-            "Uk9CRV9NT0RFX1VOU1BFQ0lGSUVEEP///////////wESFwoTUFJPQkVfTU9E",
-            "RV9SRUFMVElNRRABEhUKEVBST0JFX01PREVfQ1VTVE9NEAIqbwoOSW5mbHVl",
-            "bmNlU2hhcGUSFwoTSU5GTFVFTkNFX1NIQVBFX0JPWBAAEigKG0lORkxVRU5D",
-            "RV9TSEFQRV9VTlNQRUNJRklFRBD///////////8BEhoKFklORkxVRU5DRV9T",
-            "SEFQRV9TUEhFUkUQASp5CgpQcm94eVNoYXBlEhMKD1BST1hZX1NIQVBFX0JP",
-            "WBAAEiQKF1BST1hZX1NIQVBFX1VOU1BFQ0lGSUVEEP///////////wESFgoS",
-            "UFJPWFlfU0hBUEVfU1BIRVJFEAESGAoUUFJPWFlfU0hBUEVfSU5GSU5JVEUQ",
-            "AkIaqgIXUExVTUUuU2FtcGxlLlVuaXR5LkhEUlBiBnByb3RvMw=="));
+            "ZXJSCWNvbXBvbmVudBIdCgdlbmFibGVkGAwgASgISABSB2VuYWJsZWSIAQES",
+            "OwoEbW9kZRgCIAEoDjIiLnBsdW1lLnNhbXBsZS51bml0eS5oZHJwLlByb2Jl",
+            "TW9kZUgBUgRtb2RliAEBEk0KDWJha2VkX3RleHR1cmUYAyABKAsyIy5wbHVt",
+            "ZS5zYW1wbGUudW5pdHkuQXNzZXRJZGVudGlmaWVySAJSDGJha2VkVGV4dHVy",
+            "ZYgBARJPCg5jdXN0b21fdGV4dHVyZRgEIAEoCzIjLnBsdW1lLnNhbXBsZS51",
+            "bml0eS5Bc3NldElkZW50aWZpZXJIA1INY3VzdG9tVGV4dHVyZYgBARIjCgpt",
+            "dWx0aXBsaWVyGAUgASgCSARSCm11bHRpcGxpZXKIAQESGwoGd2VpZ2h0GAYg",
+            "ASgCSAVSBndlaWdodIgBARIoCg1mYWRlX2Rpc3RhbmNlGAcgASgCSAZSDGZh",
+            "ZGVEaXN0YW5jZYgBARI9ChhyYW5nZV9jb21wcmVzc2lvbl9mYWN0b3IYCCAB",
+            "KAJIB1IWcmFuZ2VDb21wcmVzc2lvbkZhY3RvcogBARImCgxsaWdodF9sYXll",
+            "cnMYCSABKA1ICFILbGlnaHRMYXllcnOIAQESTwoMcHJveHlfdm9sdW1lGAog",
+            "ASgLMicucGx1bWUuc2FtcGxlLnVuaXR5LkNvbXBvbmVudElkZW50aWZpZXJI",
+            "CVILcHJveHlWb2x1bWWIAQESWAoQaW5mbHVlbmNlX3ZvbHVtZRgLIAEoCzIo",
+            "LnBsdW1lLnNhbXBsZS51bml0eS5oZHJwLkluZmx1ZW5jZVZvbHVtZUgKUg9p",
+            "bmZsdWVuY2VWb2x1bWWIAQFCCgoIX2VuYWJsZWRCBwoFX21vZGVCEAoOX2Jh",
+            "a2VkX3RleHR1cmVCEQoPX2N1c3RvbV90ZXh0dXJlQg0KC19tdWx0aXBsaWVy",
+            "QgkKB193ZWlnaHRCEAoOX2ZhZGVfZGlzdGFuY2VCGwoZX3JhbmdlX2NvbXBy",
+            "ZXNzaW9uX2ZhY3RvckIPCg1fbGlnaHRfbGF5ZXJzQg8KDV9wcm94eV92b2x1",
+            "bWVCEwoRX2luZmx1ZW5jZV92b2x1bWUi1wYKD0luZmx1ZW5jZVZvbHVtZRI9",
+            "CgVzaGFwZRgBIAEoDjInLnBsdW1lLnNhbXBsZS51bml0eS5oZHJwLkluZmx1",
+            "ZW5jZVNoYXBlUgVzaGFwZRI3Cghib3hfc2l6ZRgCIAEoCzIcLnBsdW1lLnNh",
+            "bXBsZS5jb21tb24uVmVjdG9yM1IHYm94U2l6ZRJbChtib3hfYmxlbmRfZGlz",
+            "dGFuY2VfcG9zaXRpdmUYAyABKAsyHC5wbHVtZS5zYW1wbGUuY29tbW9uLlZl",
+            "Y3RvcjNSGGJveEJsZW5kRGlzdGFuY2VQb3NpdGl2ZRJbChtib3hfYmxlbmRf",
+            "ZGlzdGFuY2VfbmVnYXRpdmUYBCABKAsyHC5wbHVtZS5zYW1wbGUuY29tbW9u",
+            "LlZlY3RvcjNSGGJveEJsZW5kRGlzdGFuY2VOZWdhdGl2ZRJoCiJib3hfYmxl",
+            "bmRfbm9ybWFsX2Rpc3RhbmNlX3Bvc2l0aXZlGAUgASgLMhwucGx1bWUuc2Ft",
+            "cGxlLmNvbW1vbi5WZWN0b3IzUh5ib3hCbGVuZE5vcm1hbERpc3RhbmNlUG9z",
+            "aXRpdmUSaAoiYm94X2JsZW5kX25vcm1hbF9kaXN0YW5jZV9uZWdhdGl2ZRgG",
+            "IAEoCzIcLnBsdW1lLnNhbXBsZS5jb21tb24uVmVjdG9yM1IeYm94QmxlbmRO",
+            "b3JtYWxEaXN0YW5jZU5lZ2F0aXZlElEKFmJveF9zaWRlX2ZhZGVfcG9zaXRp",
+            "dmUYByABKAsyHC5wbHVtZS5zYW1wbGUuY29tbW9uLlZlY3RvcjNSE2JveFNp",
+            "ZGVGYWRlUG9zaXRpdmUSUQoWYm94X3NpZGVfZmFkZV9uZWdhdGl2ZRgIIAEo",
+            "CzIcLnBsdW1lLnNhbXBsZS5jb21tb24uVmVjdG9yM1ITYm94U2lkZUZhZGVO",
+            "ZWdhdGl2ZRIjCg1zcGhlcmVfcmFkaXVzGAkgASgCUgxzcGhlcmVSYWRpdXMS",
+            "MgoVc3BoZXJlX2JsZW5kX2Rpc3RhbmNlGAogASgCUhNzcGhlcmVCbGVuZERp",
+            "c3RhbmNlEj8KHHNwaGVyZV9ibGVuZF9ub3JtYWxfZGlzdGFuY2UYCyABKAJS",
+            "GXNwaGVyZUJsZW5kTm9ybWFsRGlzdGFuY2UiZAobUmVmbGVjdGlvblByb3h5",
+            "Vm9sdW1lQ3JlYXRlEkUKCWNvbXBvbmVudBgBIAEoCzInLnBsdW1lLnNhbXBs",
+            "ZS51bml0eS5Db21wb25lbnRJZGVudGlmaWVyUgljb21wb25lbnQiZQocUmVm",
+            "bGVjdGlvblByb3h5Vm9sdW1lRGVzdHJveRJFCgljb21wb25lbnQYASABKAsy",
+            "Jy5wbHVtZS5zYW1wbGUudW5pdHkuQ29tcG9uZW50SWRlbnRpZmllclIJY29t",
+            "cG9uZW50IuACChtSZWZsZWN0aW9uUHJveHlWb2x1bWVVcGRhdGUSRQoJY29t",
+            "cG9uZW50GAEgASgLMicucGx1bWUuc2FtcGxlLnVuaXR5LkNvbXBvbmVudElk",
+            "ZW50aWZpZXJSCWNvbXBvbmVudBIdCgdlbmFibGVkGAUgASgISABSB2VuYWJs",
+            "ZWSIAQESPgoFc2hhcGUYAiABKA4yIy5wbHVtZS5zYW1wbGUudW5pdHkuaGRy",
+            "cC5Qcm94eVNoYXBlSAFSBXNoYXBliAEBEjwKCGJveF9zaXplGAMgASgLMhwu",
+            "cGx1bWUuc2FtcGxlLmNvbW1vbi5WZWN0b3IzSAJSB2JveFNpemWIAQESKAoN",
+            "c3BoZXJlX3JhZGl1cxgEIAEoAkgDUgxzcGhlcmVSYWRpdXOIAQFCCgoIX2Vu",
+            "YWJsZWRCCAoGX3NoYXBlQgsKCV9ib3hfc2l6ZUIQCg5fc3BoZXJlX3JhZGl1",
+            "cyp2CglQcm9iZU1vZGUSFAoQUFJPQkVfTU9ERV9CQUtFRBAAEiMKFlBST0JF",
+            "X01PREVfVU5TUEVDSUZJRUQQ////////////ARIXChNQUk9CRV9NT0RFX1JF",
+            "QUxUSU1FEAESFQoRUFJPQkVfTU9ERV9DVVNUT00QAipvCg5JbmZsdWVuY2VT",
+            "aGFwZRIXChNJTkZMVUVOQ0VfU0hBUEVfQk9YEAASKAobSU5GTFVFTkNFX1NI",
+            "QVBFX1VOU1BFQ0lGSUVEEP///////////wESGgoWSU5GTFVFTkNFX1NIQVBF",
+            "X1NQSEVSRRABKnkKClByb3h5U2hhcGUSEwoPUFJPWFlfU0hBUEVfQk9YEAAS",
+            "JAoXUFJPWFlfU0hBUEVfVU5TUEVDSUZJRUQQ////////////ARIWChJQUk9Y",
+            "WV9TSEFQRV9TUEhFUkUQARIYChRQUk9YWV9TSEFQRV9JTkZJTklURRACQhqq",
+            "AhdQTFVNRS5TYW1wbGUuVW5pdHkuSERSUGIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, global::PLUME.Sample.Common.Vector3Reflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.HDRP.ProbeMode), typeof(global::PLUME.Sample.Unity.HDRP.InfluenceShape), typeof(global::PLUME.Sample.Unity.HDRP.ProxyShape), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.HDAdditionalReflectionDataCreate), global::PLUME.Sample.Unity.HDRP.HDAdditionalReflectionDataCreate.Parser, new[]{ "Component" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.HDAdditionalReflectionDataDestroy), global::PLUME.Sample.Unity.HDRP.HDAdditionalReflectionDataDestroy.Parser, new[]{ "Component" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.HDAdditionalReflectionDataUpdate), global::PLUME.Sample.Unity.HDRP.HDAdditionalReflectionDataUpdate.Parser, new[]{ "Component", "Mode", "BakedTexture", "CustomTexture", "Multiplier", "Weight", "FadeDistance", "RangeCompressionFactor", "LightLayers", "ProxyVolume", "InfluenceVolume" }, new[]{ "Mode", "BakedTexture", "CustomTexture", "Multiplier", "Weight", "FadeDistance", "RangeCompressionFactor", "LightLayers", "ProxyVolume", "InfluenceVolume" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.HDAdditionalReflectionDataUpdate), global::PLUME.Sample.Unity.HDRP.HDAdditionalReflectionDataUpdate.Parser, new[]{ "Component", "Enabled", "Mode", "BakedTexture", "CustomTexture", "Multiplier", "Weight", "FadeDistance", "RangeCompressionFactor", "LightLayers", "ProxyVolume", "InfluenceVolume" }, new[]{ "Enabled", "Mode", "BakedTexture", "CustomTexture", "Multiplier", "Weight", "FadeDistance", "RangeCompressionFactor", "LightLayers", "ProxyVolume", "InfluenceVolume" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.InfluenceVolume), global::PLUME.Sample.Unity.HDRP.InfluenceVolume.Parser, new[]{ "Shape", "BoxSize", "BoxBlendDistancePositive", "BoxBlendDistanceNegative", "BoxBlendNormalDistancePositive", "BoxBlendNormalDistanceNegative", "BoxSideFadePositive", "BoxSideFadeNegative", "SphereRadius", "SphereBlendDistance", "SphereBlendNormalDistance" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.ReflectionProxyVolumeCreate), global::PLUME.Sample.Unity.HDRP.ReflectionProxyVolumeCreate.Parser, new[]{ "Component" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.ReflectionProxyVolumeDestroy), global::PLUME.Sample.Unity.HDRP.ReflectionProxyVolumeDestroy.Parser, new[]{ "Component" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.ReflectionProxyVolumeUpdate), global::PLUME.Sample.Unity.HDRP.ReflectionProxyVolumeUpdate.Parser, new[]{ "Component", "Shape", "BoxSize", "SphereRadius" }, new[]{ "Shape", "BoxSize", "SphereRadius" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.ReflectionProxyVolumeUpdate), global::PLUME.Sample.Unity.HDRP.ReflectionProxyVolumeUpdate.Parser, new[]{ "Component", "Enabled", "Shape", "BoxSize", "SphereRadius" }, new[]{ "Enabled", "Shape", "BoxSize", "SphereRadius" }, null, null, null)
           }));
     }
     #endregion
@@ -586,6 +588,7 @@ namespace PLUME.Sample.Unity.HDRP {
     public HDAdditionalReflectionDataUpdate(HDAdditionalReflectionDataUpdate other) : this() {
       _hasBits0 = other._hasBits0;
       component_ = other.component_ != null ? other.component_.Clone() : null;
+      enabled_ = other.enabled_;
       mode_ = other.mode_;
       bakedTexture_ = other.bakedTexture_ != null ? other.bakedTexture_.Clone() : null;
       customTexture_ = other.customTexture_ != null ? other.customTexture_.Clone() : null;
@@ -615,6 +618,33 @@ namespace PLUME.Sample.Unity.HDRP {
       set {
         component_ = value;
       }
+    }
+
+    /// <summary>Field number for the "enabled" field.</summary>
+    public const int EnabledFieldNumber = 12;
+    private readonly static bool EnabledDefaultValue = false;
+
+    private bool enabled_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Enabled {
+      get { if ((_hasBits0 & 64) != 0) { return enabled_; } else { return EnabledDefaultValue; } }
+      set {
+        _hasBits0 |= 64;
+        enabled_ = value;
+      }
+    }
+    /// <summary>Gets whether the "enabled" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasEnabled {
+      get { return (_hasBits0 & 64) != 0; }
+    }
+    /// <summary>Clears the value of the "enabled" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearEnabled() {
+      _hasBits0 &= ~64;
     }
 
     /// <summary>Field number for the "mode" field.</summary>
@@ -846,6 +876,7 @@ namespace PLUME.Sample.Unity.HDRP {
         return true;
       }
       if (!object.Equals(Component, other.Component)) return false;
+      if (Enabled != other.Enabled) return false;
       if (Mode != other.Mode) return false;
       if (!object.Equals(BakedTexture, other.BakedTexture)) return false;
       if (!object.Equals(CustomTexture, other.CustomTexture)) return false;
@@ -864,6 +895,7 @@ namespace PLUME.Sample.Unity.HDRP {
     public override int GetHashCode() {
       int hash = 1;
       if (component_ != null) hash ^= Component.GetHashCode();
+      if (HasEnabled) hash ^= Enabled.GetHashCode();
       if (HasMode) hash ^= Mode.GetHashCode();
       if (bakedTexture_ != null) hash ^= BakedTexture.GetHashCode();
       if (customTexture_ != null) hash ^= CustomTexture.GetHashCode();
@@ -936,6 +968,10 @@ namespace PLUME.Sample.Unity.HDRP {
         output.WriteRawTag(90);
         output.WriteMessage(InfluenceVolume);
       }
+      if (HasEnabled) {
+        output.WriteRawTag(96);
+        output.WriteBool(Enabled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -990,6 +1026,10 @@ namespace PLUME.Sample.Unity.HDRP {
         output.WriteRawTag(90);
         output.WriteMessage(InfluenceVolume);
       }
+      if (HasEnabled) {
+        output.WriteRawTag(96);
+        output.WriteBool(Enabled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1002,6 +1042,9 @@ namespace PLUME.Sample.Unity.HDRP {
       int size = 0;
       if (component_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Component);
+      }
+      if (HasEnabled) {
+        size += 1 + 1;
       }
       if (HasMode) {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Mode);
@@ -1050,6 +1093,9 @@ namespace PLUME.Sample.Unity.HDRP {
           Component = new global::PLUME.Sample.Unity.ComponentIdentifier();
         }
         Component.MergeFrom(other.Component);
+      }
+      if (other.HasEnabled) {
+        Enabled = other.Enabled;
       }
       if (other.HasMode) {
         Mode = other.Mode;
@@ -1171,6 +1217,10 @@ namespace PLUME.Sample.Unity.HDRP {
             input.ReadMessage(InfluenceVolume);
             break;
           }
+          case 96: {
+            Enabled = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -1247,6 +1297,10 @@ namespace PLUME.Sample.Unity.HDRP {
               InfluenceVolume = new global::PLUME.Sample.Unity.HDRP.InfluenceVolume();
             }
             input.ReadMessage(InfluenceVolume);
+            break;
+          }
+          case 96: {
+            Enabled = input.ReadBool();
             break;
           }
         }
@@ -2339,6 +2393,7 @@ namespace PLUME.Sample.Unity.HDRP {
     public ReflectionProxyVolumeUpdate(ReflectionProxyVolumeUpdate other) : this() {
       _hasBits0 = other._hasBits0;
       component_ = other.component_ != null ? other.component_.Clone() : null;
+      enabled_ = other.enabled_;
       shape_ = other.shape_;
       boxSize_ = other.boxSize_ != null ? other.boxSize_.Clone() : null;
       sphereRadius_ = other.sphereRadius_;
@@ -2361,6 +2416,33 @@ namespace PLUME.Sample.Unity.HDRP {
       set {
         component_ = value;
       }
+    }
+
+    /// <summary>Field number for the "enabled" field.</summary>
+    public const int EnabledFieldNumber = 5;
+    private readonly static bool EnabledDefaultValue = false;
+
+    private bool enabled_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Enabled {
+      get { if ((_hasBits0 & 4) != 0) { return enabled_; } else { return EnabledDefaultValue; } }
+      set {
+        _hasBits0 |= 4;
+        enabled_ = value;
+      }
+    }
+    /// <summary>Gets whether the "enabled" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasEnabled {
+      get { return (_hasBits0 & 4) != 0; }
+    }
+    /// <summary>Clears the value of the "enabled" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearEnabled() {
+      _hasBits0 &= ~4;
     }
 
     /// <summary>Field number for the "shape" field.</summary>
@@ -2445,6 +2527,7 @@ namespace PLUME.Sample.Unity.HDRP {
         return true;
       }
       if (!object.Equals(Component, other.Component)) return false;
+      if (Enabled != other.Enabled) return false;
       if (Shape != other.Shape) return false;
       if (!object.Equals(BoxSize, other.BoxSize)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(SphereRadius, other.SphereRadius)) return false;
@@ -2456,6 +2539,7 @@ namespace PLUME.Sample.Unity.HDRP {
     public override int GetHashCode() {
       int hash = 1;
       if (component_ != null) hash ^= Component.GetHashCode();
+      if (HasEnabled) hash ^= Enabled.GetHashCode();
       if (HasShape) hash ^= Shape.GetHashCode();
       if (boxSize_ != null) hash ^= BoxSize.GetHashCode();
       if (HasSphereRadius) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(SphereRadius);
@@ -2493,6 +2577,10 @@ namespace PLUME.Sample.Unity.HDRP {
         output.WriteRawTag(37);
         output.WriteFloat(SphereRadius);
       }
+      if (HasEnabled) {
+        output.WriteRawTag(40);
+        output.WriteBool(Enabled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -2519,6 +2607,10 @@ namespace PLUME.Sample.Unity.HDRP {
         output.WriteRawTag(37);
         output.WriteFloat(SphereRadius);
       }
+      if (HasEnabled) {
+        output.WriteRawTag(40);
+        output.WriteBool(Enabled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -2531,6 +2623,9 @@ namespace PLUME.Sample.Unity.HDRP {
       int size = 0;
       if (component_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Component);
+      }
+      if (HasEnabled) {
+        size += 1 + 1;
       }
       if (HasShape) {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Shape);
@@ -2558,6 +2653,9 @@ namespace PLUME.Sample.Unity.HDRP {
           Component = new global::PLUME.Sample.Unity.ComponentIdentifier();
         }
         Component.MergeFrom(other.Component);
+      }
+      if (other.HasEnabled) {
+        Enabled = other.Enabled;
       }
       if (other.HasShape) {
         Shape = other.Shape;
@@ -2612,6 +2710,10 @@ namespace PLUME.Sample.Unity.HDRP {
             SphereRadius = input.ReadFloat();
             break;
           }
+          case 40: {
+            Enabled = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -2651,6 +2753,10 @@ namespace PLUME.Sample.Unity.HDRP {
           }
           case 37: {
             SphereRadius = input.ReadFloat();
+            break;
+          }
+          case 40: {
+            Enabled = input.ReadBool();
             break;
           }
         }

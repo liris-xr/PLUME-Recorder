@@ -30,23 +30,24 @@ namespace PLUME.Sample.Unity.HDRP {
             "Q3JlYXRlEkUKCWNvbXBvbmVudBgBIAEoCzInLnBsdW1lLnNhbXBsZS51bml0",
             "eS5Db21wb25lbnRJZGVudGlmaWVyUgljb21wb25lbnQiYQoYU3RhdGljTGln",
             "aHRpbmdTa3lEZXN0cm95EkUKCWNvbXBvbmVudBgBIAEoCzInLnBsdW1lLnNh",
-            "bXBsZS51bml0eS5Db21wb25lbnRJZGVudGlmaWVyUgljb21wb25lbnQiiwMK",
+            "bXBsZS51bml0eS5Db21wb25lbnRJZGVudGlmaWVyUgljb21wb25lbnQitgMK",
             "F1N0YXRpY0xpZ2h0aW5nU2t5VXBkYXRlEkUKCWNvbXBvbmVudBgBIAEoCzIn",
             "LnBsdW1lLnNhbXBsZS51bml0eS5Db21wb25lbnRJZGVudGlmaWVyUgljb21w",
-            "b25lbnQSQgoHcHJvZmlsZRgCIAEoCzIjLnBsdW1lLnNhbXBsZS51bml0eS5B",
-            "c3NldElkZW50aWZpZXJIAFIHcHJvZmlsZYgBARJFCh1zdGF0aWNfbGlnaHRp",
-            "bmdfc2t5X3VuaXF1ZV9pZBgDIAEoBUgBUhlzdGF0aWNMaWdodGluZ1NreVVu",
-            "aXF1ZUlkiAEBEksKIHN0YXRpY19saWdodGluZ19jbG91ZHNfdW5pcXVlX2lk",
-            "GAQgASgFSAJSHHN0YXRpY0xpZ2h0aW5nQ2xvdWRzVW5pcXVlSWSIAQFCCgoI",
-            "X3Byb2ZpbGVCIAoeX3N0YXRpY19saWdodGluZ19za3lfdW5pcXVlX2lkQiMK",
-            "IV9zdGF0aWNfbGlnaHRpbmdfY2xvdWRzX3VuaXF1ZV9pZEIaqgIXUExVTUUu",
-            "U2FtcGxlLlVuaXR5LkhEUlBiBnByb3RvMw=="));
+            "b25lbnQSHQoHZW5hYmxlZBgFIAEoCEgAUgdlbmFibGVkiAEBEkIKB3Byb2Zp",
+            "bGUYAiABKAsyIy5wbHVtZS5zYW1wbGUudW5pdHkuQXNzZXRJZGVudGlmaWVy",
+            "SAFSB3Byb2ZpbGWIAQESRQodc3RhdGljX2xpZ2h0aW5nX3NreV91bmlxdWVf",
+            "aWQYAyABKAVIAlIZc3RhdGljTGlnaHRpbmdTa3lVbmlxdWVJZIgBARJLCiBz",
+            "dGF0aWNfbGlnaHRpbmdfY2xvdWRzX3VuaXF1ZV9pZBgEIAEoBUgDUhxzdGF0",
+            "aWNMaWdodGluZ0Nsb3Vkc1VuaXF1ZUlkiAEBQgoKCF9lbmFibGVkQgoKCF9w",
+            "cm9maWxlQiAKHl9zdGF0aWNfbGlnaHRpbmdfc2t5X3VuaXF1ZV9pZEIjCiFf",
+            "c3RhdGljX2xpZ2h0aW5nX2Nsb3Vkc191bmlxdWVfaWRCGqoCF1BMVU1FLlNh",
+            "bXBsZS5Vbml0eS5IRFJQYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.StaticLightingSkyCreate), global::PLUME.Sample.Unity.HDRP.StaticLightingSkyCreate.Parser, new[]{ "Component" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.StaticLightingSkyDestroy), global::PLUME.Sample.Unity.HDRP.StaticLightingSkyDestroy.Parser, new[]{ "Component" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.StaticLightingSkyUpdate), global::PLUME.Sample.Unity.HDRP.StaticLightingSkyUpdate.Parser, new[]{ "Component", "Profile", "StaticLightingSkyUniqueId", "StaticLightingCloudsUniqueId" }, new[]{ "Profile", "StaticLightingSkyUniqueId", "StaticLightingCloudsUniqueId" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.StaticLightingSkyUpdate), global::PLUME.Sample.Unity.HDRP.StaticLightingSkyUpdate.Parser, new[]{ "Component", "Enabled", "Profile", "StaticLightingSkyUniqueId", "StaticLightingCloudsUniqueId" }, new[]{ "Enabled", "Profile", "StaticLightingSkyUniqueId", "StaticLightingCloudsUniqueId" }, null, null, null)
           }));
     }
     #endregion
@@ -505,6 +506,7 @@ namespace PLUME.Sample.Unity.HDRP {
     public StaticLightingSkyUpdate(StaticLightingSkyUpdate other) : this() {
       _hasBits0 = other._hasBits0;
       component_ = other.component_ != null ? other.component_.Clone() : null;
+      enabled_ = other.enabled_;
       profile_ = other.profile_ != null ? other.profile_.Clone() : null;
       staticLightingSkyUniqueId_ = other.staticLightingSkyUniqueId_;
       staticLightingCloudsUniqueId_ = other.staticLightingCloudsUniqueId_;
@@ -527,6 +529,33 @@ namespace PLUME.Sample.Unity.HDRP {
       set {
         component_ = value;
       }
+    }
+
+    /// <summary>Field number for the "enabled" field.</summary>
+    public const int EnabledFieldNumber = 5;
+    private readonly static bool EnabledDefaultValue = false;
+
+    private bool enabled_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Enabled {
+      get { if ((_hasBits0 & 4) != 0) { return enabled_; } else { return EnabledDefaultValue; } }
+      set {
+        _hasBits0 |= 4;
+        enabled_ = value;
+      }
+    }
+    /// <summary>Gets whether the "enabled" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasEnabled {
+      get { return (_hasBits0 & 4) != 0; }
+    }
+    /// <summary>Clears the value of the "enabled" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearEnabled() {
+      _hasBits0 &= ~4;
     }
 
     /// <summary>Field number for the "profile" field.</summary>
@@ -611,6 +640,7 @@ namespace PLUME.Sample.Unity.HDRP {
         return true;
       }
       if (!object.Equals(Component, other.Component)) return false;
+      if (Enabled != other.Enabled) return false;
       if (!object.Equals(Profile, other.Profile)) return false;
       if (StaticLightingSkyUniqueId != other.StaticLightingSkyUniqueId) return false;
       if (StaticLightingCloudsUniqueId != other.StaticLightingCloudsUniqueId) return false;
@@ -622,6 +652,7 @@ namespace PLUME.Sample.Unity.HDRP {
     public override int GetHashCode() {
       int hash = 1;
       if (component_ != null) hash ^= Component.GetHashCode();
+      if (HasEnabled) hash ^= Enabled.GetHashCode();
       if (profile_ != null) hash ^= Profile.GetHashCode();
       if (HasStaticLightingSkyUniqueId) hash ^= StaticLightingSkyUniqueId.GetHashCode();
       if (HasStaticLightingCloudsUniqueId) hash ^= StaticLightingCloudsUniqueId.GetHashCode();
@@ -659,6 +690,10 @@ namespace PLUME.Sample.Unity.HDRP {
         output.WriteRawTag(32);
         output.WriteInt32(StaticLightingCloudsUniqueId);
       }
+      if (HasEnabled) {
+        output.WriteRawTag(40);
+        output.WriteBool(Enabled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -685,6 +720,10 @@ namespace PLUME.Sample.Unity.HDRP {
         output.WriteRawTag(32);
         output.WriteInt32(StaticLightingCloudsUniqueId);
       }
+      if (HasEnabled) {
+        output.WriteRawTag(40);
+        output.WriteBool(Enabled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -697,6 +736,9 @@ namespace PLUME.Sample.Unity.HDRP {
       int size = 0;
       if (component_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Component);
+      }
+      if (HasEnabled) {
+        size += 1 + 1;
       }
       if (profile_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Profile);
@@ -724,6 +766,9 @@ namespace PLUME.Sample.Unity.HDRP {
           Component = new global::PLUME.Sample.Unity.ComponentIdentifier();
         }
         Component.MergeFrom(other.Component);
+      }
+      if (other.HasEnabled) {
+        Enabled = other.Enabled;
       }
       if (other.profile_ != null) {
         if (profile_ == null) {
@@ -778,6 +823,10 @@ namespace PLUME.Sample.Unity.HDRP {
             StaticLightingCloudsUniqueId = input.ReadInt32();
             break;
           }
+          case 40: {
+            Enabled = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -817,6 +866,10 @@ namespace PLUME.Sample.Unity.HDRP {
           }
           case 32: {
             StaticLightingCloudsUniqueId = input.ReadInt32();
+            break;
+          }
+          case 40: {
+            Enabled = input.ReadBool();
             break;
           }
         }

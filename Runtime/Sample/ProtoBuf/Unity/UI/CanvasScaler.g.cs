@@ -31,45 +31,46 @@ namespace PLUME.Sample.Unity.UI {
             "MicucGx1bWUuc2FtcGxlLnVuaXR5LkNvbXBvbmVudElkZW50aWZpZXJSCWNv",
             "bXBvbmVudCJcChNDYW52YXNTY2FsZXJEZXN0cm95EkUKCWNvbXBvbmVudBgB",
             "IAEoCzInLnBsdW1lLnNhbXBsZS51bml0eS5Db21wb25lbnRJZGVudGlmaWVy",
-            "Ugljb21wb25lbnQixwcKEkNhbnZhc1NjYWxlclVwZGF0ZRJFCgljb21wb25l",
+            "Ugljb21wb25lbnQi8gcKEkNhbnZhc1NjYWxlclVwZGF0ZRJFCgljb21wb25l",
             "bnQYASABKAsyJy5wbHVtZS5zYW1wbGUudW5pdHkuQ29tcG9uZW50SWRlbnRp",
-            "ZmllclIJY29tcG9uZW50EkkKDXVpX3NjYWxlX21vZGUYAiABKA4yIC5wbHVt",
-            "ZS5zYW1wbGUudW5pdHkudWkuU2NhbGVNb2RlSABSC3VpU2NhbGVNb2RliAEB",
-            "Ej4KGXJlZmVyZW5jZV9waXhlbHNfcGVyX3VuaXQYAyABKAJIAVIWcmVmZXJl",
-            "bmNlUGl4ZWxzUGVyVW5pdIgBARImCgxzY2FsZV9mYWN0b3IYBCABKAJIAlIL",
-            "c2NhbGVGYWN0b3KIAQESVAoUcmVmZXJlbmNlX3Jlc29sdXRpb24YBSABKAsy",
-            "HC5wbHVtZS5zYW1wbGUuY29tbW9uLlZlY3RvcjJIA1ITcmVmZXJlbmNlUmVz",
-            "b2x1dGlvbogBARJXChFzY3JlZW5fbWF0Y2hfbW9kZRgGIAEoDjImLnBsdW1l",
-            "LnNhbXBsZS51bml0eS51aS5TY3JlZW5NYXRjaE1vZGVIBFIPc2NyZWVuTWF0",
-            "Y2hNb2RliAEBEjYKFW1hdGNoX3dpZHRoX29yX2hlaWdodBgHIAEoAkgFUhJt",
-            "YXRjaFdpZHRoT3JIZWlnaHSIAQESRQoNcGh5c2ljYWxfdW5pdBgIIAEoDjIb",
-            "LnBsdW1lLnNhbXBsZS51bml0eS51aS5Vbml0SAZSDHBoeXNpY2FsVW5pdIgB",
-            "ARIzChNmYWxsYmFja19zY3JlZW5fZHBpGAkgASgCSAdSEWZhbGxiYWNrU2Ny",
-            "ZWVuRHBpiAEBEjEKEmRlZmF1bHRfc3ByaXRlX2RwaRgKIAEoAkgIUhBkZWZh",
-            "dWx0U3ByaXRlRHBpiAEBEjoKF2R5bmFtaWNfcGl4ZWxzX3Blcl91bml0GAsg",
-            "ASgCSAlSFGR5bmFtaWNQaXhlbHNQZXJVbml0iAEBQhAKDl91aV9zY2FsZV9t",
-            "b2RlQhwKGl9yZWZlcmVuY2VfcGl4ZWxzX3Blcl91bml0Qg8KDV9zY2FsZV9m",
-            "YWN0b3JCFwoVX3JlZmVyZW5jZV9yZXNvbHV0aW9uQhQKEl9zY3JlZW5fbWF0",
-            "Y2hfbW9kZUIYChZfbWF0Y2hfd2lkdGhfb3JfaGVpZ2h0QhAKDl9waHlzaWNh",
-            "bF91bml0QhYKFF9mYWxsYmFja19zY3JlZW5fZHBpQhUKE19kZWZhdWx0X3Nw",
-            "cml0ZV9kcGlCGgoYX2R5bmFtaWNfcGl4ZWxzX3Blcl91bml0KqIBCglTY2Fs",
-            "ZU1vZGUSIgoeU0NBTEVfTU9ERV9DT05TVEFOVF9QSVhFTF9TSVpFEAASIwoW",
-            "U0NBTEVfTU9ERV9VTlNQRUNJRklFRBD///////////8BEiUKIVNDQUxFX01P",
-            "REVfU0NBTEVfV0lUSF9TQ1JFRU5fU0laRRABEiUKIVNDQUxFX01PREVfQ09O",
-            "U1RBTlRfUEhZU0lDQUxfU0laRRACKqYBCg9TY3JlZW5NYXRjaE1vZGUSKwon",
-            "U0NSRUVOX01BVENIX01PREVfTUFUQ0hfV0lEVEhfT1JfSEVJR0hUEAASKgod",
-            "U0NSRUVOX01BVENIX01PREVfVU5TUEVDSUZJRUQQ////////////ARIcChhT",
-            "Q1JFRU5fTUFUQ0hfTU9ERV9FWFBBTkQQARIcChhTQ1JFRU5fTUFUQ0hfTU9E",
-            "RV9TSFJJTksQAiqDAQoEVW5pdBIUChBVTklUX0NFTlRJTUVURVJTEAASHQoQ",
-            "VU5JVF9VTlNQRUNJRklFRBD///////////8BEhQKEFVOSVRfTUlMTElNRVRF",
-            "UlMQARIPCgtVTklUX0lOQ0hFUxACEg8KC1VOSVRfUE9JTlRTEAMSDgoKVU5J",
-            "VF9QSUNBUxAEQhiqAhVQTFVNRS5TYW1wbGUuVW5pdHkuVUliBnByb3RvMw=="));
+            "ZmllclIJY29tcG9uZW50Eh0KB2VuYWJsZWQYDCABKAhIAFIHZW5hYmxlZIgB",
+            "ARJJCg11aV9zY2FsZV9tb2RlGAIgASgOMiAucGx1bWUuc2FtcGxlLnVuaXR5",
+            "LnVpLlNjYWxlTW9kZUgBUgt1aVNjYWxlTW9kZYgBARI+ChlyZWZlcmVuY2Vf",
+            "cGl4ZWxzX3Blcl91bml0GAMgASgCSAJSFnJlZmVyZW5jZVBpeGVsc1BlclVu",
+            "aXSIAQESJgoMc2NhbGVfZmFjdG9yGAQgASgCSANSC3NjYWxlRmFjdG9yiAEB",
+            "ElQKFHJlZmVyZW5jZV9yZXNvbHV0aW9uGAUgASgLMhwucGx1bWUuc2FtcGxl",
+            "LmNvbW1vbi5WZWN0b3IySARSE3JlZmVyZW5jZVJlc29sdXRpb26IAQESVwoR",
+            "c2NyZWVuX21hdGNoX21vZGUYBiABKA4yJi5wbHVtZS5zYW1wbGUudW5pdHku",
+            "dWkuU2NyZWVuTWF0Y2hNb2RlSAVSD3NjcmVlbk1hdGNoTW9kZYgBARI2ChVt",
+            "YXRjaF93aWR0aF9vcl9oZWlnaHQYByABKAJIBlISbWF0Y2hXaWR0aE9ySGVp",
+            "Z2h0iAEBEkUKDXBoeXNpY2FsX3VuaXQYCCABKA4yGy5wbHVtZS5zYW1wbGUu",
+            "dW5pdHkudWkuVW5pdEgHUgxwaHlzaWNhbFVuaXSIAQESMwoTZmFsbGJhY2tf",
+            "c2NyZWVuX2RwaRgJIAEoAkgIUhFmYWxsYmFja1NjcmVlbkRwaYgBARIxChJk",
+            "ZWZhdWx0X3Nwcml0ZV9kcGkYCiABKAJICVIQZGVmYXVsdFNwcml0ZURwaYgB",
+            "ARI6ChdkeW5hbWljX3BpeGVsc19wZXJfdW5pdBgLIAEoAkgKUhRkeW5hbWlj",
+            "UGl4ZWxzUGVyVW5pdIgBAUIKCghfZW5hYmxlZEIQCg5fdWlfc2NhbGVfbW9k",
+            "ZUIcChpfcmVmZXJlbmNlX3BpeGVsc19wZXJfdW5pdEIPCg1fc2NhbGVfZmFj",
+            "dG9yQhcKFV9yZWZlcmVuY2VfcmVzb2x1dGlvbkIUChJfc2NyZWVuX21hdGNo",
+            "X21vZGVCGAoWX21hdGNoX3dpZHRoX29yX2hlaWdodEIQCg5fcGh5c2ljYWxf",
+            "dW5pdEIWChRfZmFsbGJhY2tfc2NyZWVuX2RwaUIVChNfZGVmYXVsdF9zcHJp",
+            "dGVfZHBpQhoKGF9keW5hbWljX3BpeGVsc19wZXJfdW5pdCqiAQoJU2NhbGVN",
+            "b2RlEiIKHlNDQUxFX01PREVfQ09OU1RBTlRfUElYRUxfU0laRRAAEiMKFlND",
+            "QUxFX01PREVfVU5TUEVDSUZJRUQQ////////////ARIlCiFTQ0FMRV9NT0RF",
+            "X1NDQUxFX1dJVEhfU0NSRUVOX1NJWkUQARIlCiFTQ0FMRV9NT0RFX0NPTlNU",
+            "QU5UX1BIWVNJQ0FMX1NJWkUQAiqmAQoPU2NyZWVuTWF0Y2hNb2RlEisKJ1ND",
+            "UkVFTl9NQVRDSF9NT0RFX01BVENIX1dJRFRIX09SX0hFSUdIVBAAEioKHVND",
+            "UkVFTl9NQVRDSF9NT0RFX1VOU1BFQ0lGSUVEEP///////////wESHAoYU0NS",
+            "RUVOX01BVENIX01PREVfRVhQQU5EEAESHAoYU0NSRUVOX01BVENIX01PREVf",
+            "U0hSSU5LEAIqgwEKBFVuaXQSFAoQVU5JVF9DRU5USU1FVEVSUxAAEh0KEFVO",
+            "SVRfVU5TUEVDSUZJRUQQ////////////ARIUChBVTklUX01JTExJTUVURVJT",
+            "EAESDwoLVU5JVF9JTkNIRVMQAhIPCgtVTklUX1BPSU5UUxADEg4KClVOSVRf",
+            "UElDQVMQBEIYqgIVUExVTUUuU2FtcGxlLlVuaXR5LlVJYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, global::PLUME.Sample.Common.Vector2Reflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.UI.ScaleMode), typeof(global::PLUME.Sample.Unity.UI.ScreenMatchMode), typeof(global::PLUME.Sample.Unity.UI.Unit), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.UI.CanvasScalerCreate), global::PLUME.Sample.Unity.UI.CanvasScalerCreate.Parser, new[]{ "Component" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.UI.CanvasScalerDestroy), global::PLUME.Sample.Unity.UI.CanvasScalerDestroy.Parser, new[]{ "Component" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.UI.CanvasScalerUpdate), global::PLUME.Sample.Unity.UI.CanvasScalerUpdate.Parser, new[]{ "Component", "UiScaleMode", "ReferencePixelsPerUnit", "ScaleFactor", "ReferenceResolution", "ScreenMatchMode", "MatchWidthOrHeight", "PhysicalUnit", "FallbackScreenDpi", "DefaultSpriteDpi", "DynamicPixelsPerUnit" }, new[]{ "UiScaleMode", "ReferencePixelsPerUnit", "ScaleFactor", "ReferenceResolution", "ScreenMatchMode", "MatchWidthOrHeight", "PhysicalUnit", "FallbackScreenDpi", "DefaultSpriteDpi", "DynamicPixelsPerUnit" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.UI.CanvasScalerUpdate), global::PLUME.Sample.Unity.UI.CanvasScalerUpdate.Parser, new[]{ "Component", "Enabled", "UiScaleMode", "ReferencePixelsPerUnit", "ScaleFactor", "ReferenceResolution", "ScreenMatchMode", "MatchWidthOrHeight", "PhysicalUnit", "FallbackScreenDpi", "DefaultSpriteDpi", "DynamicPixelsPerUnit" }, new[]{ "Enabled", "UiScaleMode", "ReferencePixelsPerUnit", "ScaleFactor", "ReferenceResolution", "ScreenMatchMode", "MatchWidthOrHeight", "PhysicalUnit", "FallbackScreenDpi", "DefaultSpriteDpi", "DynamicPixelsPerUnit" }, null, null, null)
           }));
     }
     #endregion
@@ -554,6 +555,7 @@ namespace PLUME.Sample.Unity.UI {
     public CanvasScalerUpdate(CanvasScalerUpdate other) : this() {
       _hasBits0 = other._hasBits0;
       component_ = other.component_ != null ? other.component_.Clone() : null;
+      enabled_ = other.enabled_;
       uiScaleMode_ = other.uiScaleMode_;
       referencePixelsPerUnit_ = other.referencePixelsPerUnit_;
       scaleFactor_ = other.scaleFactor_;
@@ -583,6 +585,33 @@ namespace PLUME.Sample.Unity.UI {
       set {
         component_ = value;
       }
+    }
+
+    /// <summary>Field number for the "enabled" field.</summary>
+    public const int EnabledFieldNumber = 12;
+    private readonly static bool EnabledDefaultValue = false;
+
+    private bool enabled_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Enabled {
+      get { if ((_hasBits0 & 512) != 0) { return enabled_; } else { return EnabledDefaultValue; } }
+      set {
+        _hasBits0 |= 512;
+        enabled_ = value;
+      }
+    }
+    /// <summary>Gets whether the "enabled" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasEnabled {
+      get { return (_hasBits0 & 512) != 0; }
+    }
+    /// <summary>Clears the value of the "enabled" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearEnabled() {
+      _hasBits0 &= ~512;
     }
 
     /// <summary>Field number for the "ui_scale_mode" field.</summary>
@@ -856,6 +885,7 @@ namespace PLUME.Sample.Unity.UI {
         return true;
       }
       if (!object.Equals(Component, other.Component)) return false;
+      if (Enabled != other.Enabled) return false;
       if (UiScaleMode != other.UiScaleMode) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(ReferencePixelsPerUnit, other.ReferencePixelsPerUnit)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(ScaleFactor, other.ScaleFactor)) return false;
@@ -874,6 +904,7 @@ namespace PLUME.Sample.Unity.UI {
     public override int GetHashCode() {
       int hash = 1;
       if (component_ != null) hash ^= Component.GetHashCode();
+      if (HasEnabled) hash ^= Enabled.GetHashCode();
       if (HasUiScaleMode) hash ^= UiScaleMode.GetHashCode();
       if (HasReferencePixelsPerUnit) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(ReferencePixelsPerUnit);
       if (HasScaleFactor) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(ScaleFactor);
@@ -946,6 +977,10 @@ namespace PLUME.Sample.Unity.UI {
         output.WriteRawTag(93);
         output.WriteFloat(DynamicPixelsPerUnit);
       }
+      if (HasEnabled) {
+        output.WriteRawTag(96);
+        output.WriteBool(Enabled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1000,6 +1035,10 @@ namespace PLUME.Sample.Unity.UI {
         output.WriteRawTag(93);
         output.WriteFloat(DynamicPixelsPerUnit);
       }
+      if (HasEnabled) {
+        output.WriteRawTag(96);
+        output.WriteBool(Enabled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1012,6 +1051,9 @@ namespace PLUME.Sample.Unity.UI {
       int size = 0;
       if (component_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Component);
+      }
+      if (HasEnabled) {
+        size += 1 + 1;
       }
       if (HasUiScaleMode) {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) UiScaleMode);
@@ -1060,6 +1102,9 @@ namespace PLUME.Sample.Unity.UI {
           Component = new global::PLUME.Sample.Unity.ComponentIdentifier();
         }
         Component.MergeFrom(other.Component);
+      }
+      if (other.HasEnabled) {
+        Enabled = other.Enabled;
       }
       if (other.HasUiScaleMode) {
         UiScaleMode = other.UiScaleMode;
@@ -1163,6 +1208,10 @@ namespace PLUME.Sample.Unity.UI {
             DynamicPixelsPerUnit = input.ReadFloat();
             break;
           }
+          case 96: {
+            Enabled = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -1230,6 +1279,10 @@ namespace PLUME.Sample.Unity.UI {
           }
           case 93: {
             DynamicPixelsPerUnit = input.ReadFloat();
+            break;
+          }
+          case 96: {
+            Enabled = input.ReadBool();
             break;
           }
         }

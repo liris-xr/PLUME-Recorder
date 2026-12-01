@@ -30,36 +30,37 @@ namespace PLUME.Sample.Unity {
             "dW1lLnNhbXBsZS51bml0eS5Db21wb25lbnRJZGVudGlmaWVyUgljb21wb25l",
             "bnQiWAoPQW5pbWF0b3JEZXN0cm95EkUKCWNvbXBvbmVudBgBIAEoCzInLnBs",
             "dW1lLnNhbXBsZS51bml0eS5Db21wb25lbnRJZGVudGlmaWVyUgljb21wb25l",
-            "bnQi3AIKDkFuaW1hdG9yVXBkYXRlEkUKCWNvbXBvbmVudBgBIAEoCzInLnBs",
+            "bnQihwMKDkFuaW1hdG9yVXBkYXRlEkUKCWNvbXBvbmVudBgBIAEoCzInLnBs",
             "dW1lLnNhbXBsZS51bml0eS5Db21wb25lbnRJZGVudGlmaWVyUgljb21wb25l",
-            "bnQSSAoKY29udHJvbGxlchgCIAEoCzIjLnBsdW1lLnNhbXBsZS51bml0eS5B",
-            "c3NldElkZW50aWZpZXJIAFIKY29udHJvbGxlcogBARIZCgVzcGVlZBgDIAEo",
-            "AkgBUgVzcGVlZIgBARJFCgpwYXJhbWV0ZXJzGAQgAygLMiUucGx1bWUuc2Ft",
-            "cGxlLnVuaXR5LkFuaW1hdG9yUGFyYW1ldGVyUgpwYXJhbWV0ZXJzEj4KBmxh",
-            "eWVycxgFIAMoCzImLnBsdW1lLnNhbXBsZS51bml0eS5BbmltYXRvckxheWVy",
-            "U3RhdGVSBmxheWVyc0INCgtfY29udHJvbGxlckIICgZfc3BlZWQikwEKEUFu",
-            "aW1hdG9yUGFyYW1ldGVyEhIKBG5hbWUYASABKAlSBG5hbWUSIQoLZmxvYXRf",
-            "dmFsdWUYAiABKAJIAFIKZmxvYXRWYWx1ZRIdCglpbnRfdmFsdWUYAyABKAVI",
-            "AFIIaW50VmFsdWUSHwoKYm9vbF92YWx1ZRgEIAEoCEgAUglib29sVmFsdWVC",
-            "BwoFdmFsdWUihwEKEkFuaW1hdG9yTGF5ZXJTdGF0ZRIUCgVsYXllchgBIAEo",
-            "BVIFbGF5ZXISLwoUc3RhdGVfZnVsbF9wYXRoX2hhc2gYAiABKAVSEXN0YXRl",
-            "RnVsbFBhdGhIYXNoEhIKBGNsaXAYAyABKAlSBGNsaXASFgoGd2VpZ2h0GAQg",
-            "ASgCUgZ3ZWlnaHQihQMKE0FuaW1hdGlvbkV2ZW50RmlyZWQSRQoJY29tcG9u",
-            "ZW50GAEgASgLMicucGx1bWUuc2FtcGxlLnVuaXR5LkNvbXBvbmVudElkZW50",
-            "aWZpZXJSCWNvbXBvbmVudBIjCg1mdW5jdGlvbl9uYW1lGAIgASgJUgxmdW5j",
-            "dGlvbk5hbWUSEgoEY2xpcBgDIAEoCVIEY2xpcBISCgR0aW1lGAQgASgCUgR0",
-            "aW1lEikKEHN0cmluZ19wYXJhbWV0ZXIYBSABKAlSD3N0cmluZ1BhcmFtZXRl",
-            "chInCg9mbG9hdF9wYXJhbWV0ZXIYBiABKAJSDmZsb2F0UGFyYW1ldGVyEiMK",
-            "DWludF9wYXJhbWV0ZXIYByABKAVSDGludFBhcmFtZXRlchJhChpvYmplY3Rf",
-            "cmVmZXJlbmNlX3BhcmFtZXRlchgIIAEoCzIjLnBsdW1lLnNhbXBsZS51bml0",
-            "eS5Bc3NldElkZW50aWZpZXJSGG9iamVjdFJlZmVyZW5jZVBhcmFtZXRlckIV",
-            "qgISUExVTUUuU2FtcGxlLlVuaXR5YgZwcm90bzM="));
+            "bnQSHQoHZW5hYmxlZBgGIAEoCEgAUgdlbmFibGVkiAEBEkgKCmNvbnRyb2xs",
+            "ZXIYAiABKAsyIy5wbHVtZS5zYW1wbGUudW5pdHkuQXNzZXRJZGVudGlmaWVy",
+            "SAFSCmNvbnRyb2xsZXKIAQESGQoFc3BlZWQYAyABKAJIAlIFc3BlZWSIAQES",
+            "RQoKcGFyYW1ldGVycxgEIAMoCzIlLnBsdW1lLnNhbXBsZS51bml0eS5Bbmlt",
+            "YXRvclBhcmFtZXRlclIKcGFyYW1ldGVycxI+CgZsYXllcnMYBSADKAsyJi5w",
+            "bHVtZS5zYW1wbGUudW5pdHkuQW5pbWF0b3JMYXllclN0YXRlUgZsYXllcnNC",
+            "CgoIX2VuYWJsZWRCDQoLX2NvbnRyb2xsZXJCCAoGX3NwZWVkIpMBChFBbmlt",
+            "YXRvclBhcmFtZXRlchISCgRuYW1lGAEgASgJUgRuYW1lEiEKC2Zsb2F0X3Zh",
+            "bHVlGAIgASgCSABSCmZsb2F0VmFsdWUSHQoJaW50X3ZhbHVlGAMgASgFSABS",
+            "CGludFZhbHVlEh8KCmJvb2xfdmFsdWUYBCABKAhIAFIJYm9vbFZhbHVlQgcK",
+            "BXZhbHVlIocBChJBbmltYXRvckxheWVyU3RhdGUSFAoFbGF5ZXIYASABKAVS",
+            "BWxheWVyEi8KFHN0YXRlX2Z1bGxfcGF0aF9oYXNoGAIgASgFUhFzdGF0ZUZ1",
+            "bGxQYXRoSGFzaBISCgRjbGlwGAMgASgJUgRjbGlwEhYKBndlaWdodBgEIAEo",
+            "AlIGd2VpZ2h0IoUDChNBbmltYXRpb25FdmVudEZpcmVkEkUKCWNvbXBvbmVu",
+            "dBgBIAEoCzInLnBsdW1lLnNhbXBsZS51bml0eS5Db21wb25lbnRJZGVudGlm",
+            "aWVyUgljb21wb25lbnQSIwoNZnVuY3Rpb25fbmFtZRgCIAEoCVIMZnVuY3Rp",
+            "b25OYW1lEhIKBGNsaXAYAyABKAlSBGNsaXASEgoEdGltZRgEIAEoAlIEdGlt",
+            "ZRIpChBzdHJpbmdfcGFyYW1ldGVyGAUgASgJUg9zdHJpbmdQYXJhbWV0ZXIS",
+            "JwoPZmxvYXRfcGFyYW1ldGVyGAYgASgCUg5mbG9hdFBhcmFtZXRlchIjCg1p",
+            "bnRfcGFyYW1ldGVyGAcgASgFUgxpbnRQYXJhbWV0ZXISYQoab2JqZWN0X3Jl",
+            "ZmVyZW5jZV9wYXJhbWV0ZXIYCCABKAsyIy5wbHVtZS5zYW1wbGUudW5pdHku",
+            "QXNzZXRJZGVudGlmaWVyUhhvYmplY3RSZWZlcmVuY2VQYXJhbWV0ZXJCFaoC",
+            "ElBMVU1FLlNhbXBsZS5Vbml0eWIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AnimatorCreate), global::PLUME.Sample.Unity.AnimatorCreate.Parser, new[]{ "Component" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AnimatorDestroy), global::PLUME.Sample.Unity.AnimatorDestroy.Parser, new[]{ "Component" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AnimatorUpdate), global::PLUME.Sample.Unity.AnimatorUpdate.Parser, new[]{ "Component", "Controller", "Speed", "Parameters", "Layers" }, new[]{ "Controller", "Speed" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AnimatorUpdate), global::PLUME.Sample.Unity.AnimatorUpdate.Parser, new[]{ "Component", "Enabled", "Controller", "Speed", "Parameters", "Layers" }, new[]{ "Enabled", "Controller", "Speed" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AnimatorParameter), global::PLUME.Sample.Unity.AnimatorParameter.Parser, new[]{ "Name", "FloatValue", "IntValue", "BoolValue" }, new[]{ "Value" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AnimatorLayerState), global::PLUME.Sample.Unity.AnimatorLayerState.Parser, new[]{ "Layer", "StateFullPathHash", "Clip", "Weight" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AnimationEventFired), global::PLUME.Sample.Unity.AnimationEventFired.Parser, new[]{ "Component", "FunctionName", "Clip", "Time", "StringParameter", "FloatParameter", "IntParameter", "ObjectReferenceParameter" }, null, null, null, null)
@@ -525,6 +526,7 @@ namespace PLUME.Sample.Unity {
     public AnimatorUpdate(AnimatorUpdate other) : this() {
       _hasBits0 = other._hasBits0;
       component_ = other.component_ != null ? other.component_.Clone() : null;
+      enabled_ = other.enabled_;
       controller_ = other.controller_ != null ? other.controller_.Clone() : null;
       speed_ = other.speed_;
       parameters_ = other.parameters_.Clone();
@@ -548,6 +550,33 @@ namespace PLUME.Sample.Unity {
       set {
         component_ = value;
       }
+    }
+
+    /// <summary>Field number for the "enabled" field.</summary>
+    public const int EnabledFieldNumber = 6;
+    private readonly static bool EnabledDefaultValue = false;
+
+    private bool enabled_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Enabled {
+      get { if ((_hasBits0 & 2) != 0) { return enabled_; } else { return EnabledDefaultValue; } }
+      set {
+        _hasBits0 |= 2;
+        enabled_ = value;
+      }
+    }
+    /// <summary>Gets whether the "enabled" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasEnabled {
+      get { return (_hasBits0 & 2) != 0; }
+    }
+    /// <summary>Clears the value of the "enabled" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearEnabled() {
+      _hasBits0 &= ~2;
     }
 
     /// <summary>Field number for the "controller" field.</summary>
@@ -633,6 +662,7 @@ namespace PLUME.Sample.Unity {
         return true;
       }
       if (!object.Equals(Component, other.Component)) return false;
+      if (Enabled != other.Enabled) return false;
       if (!object.Equals(Controller, other.Controller)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Speed, other.Speed)) return false;
       if(!parameters_.Equals(other.parameters_)) return false;
@@ -645,6 +675,7 @@ namespace PLUME.Sample.Unity {
     public override int GetHashCode() {
       int hash = 1;
       if (component_ != null) hash ^= Component.GetHashCode();
+      if (HasEnabled) hash ^= Enabled.GetHashCode();
       if (controller_ != null) hash ^= Controller.GetHashCode();
       if (HasSpeed) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Speed);
       hash ^= parameters_.GetHashCode();
@@ -681,6 +712,10 @@ namespace PLUME.Sample.Unity {
       }
       parameters_.WriteTo(output, _repeated_parameters_codec);
       layers_.WriteTo(output, _repeated_layers_codec);
+      if (HasEnabled) {
+        output.WriteRawTag(48);
+        output.WriteBool(Enabled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -705,6 +740,10 @@ namespace PLUME.Sample.Unity {
       }
       parameters_.WriteTo(ref output, _repeated_parameters_codec);
       layers_.WriteTo(ref output, _repeated_layers_codec);
+      if (HasEnabled) {
+        output.WriteRawTag(48);
+        output.WriteBool(Enabled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -717,6 +756,9 @@ namespace PLUME.Sample.Unity {
       int size = 0;
       if (component_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Component);
+      }
+      if (HasEnabled) {
+        size += 1 + 1;
       }
       if (controller_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Controller);
@@ -743,6 +785,9 @@ namespace PLUME.Sample.Unity {
           Component = new global::PLUME.Sample.Unity.ComponentIdentifier();
         }
         Component.MergeFrom(other.Component);
+      }
+      if (other.HasEnabled) {
+        Enabled = other.Enabled;
       }
       if (other.controller_ != null) {
         if (controller_ == null) {
@@ -800,6 +845,10 @@ namespace PLUME.Sample.Unity {
             layers_.AddEntriesFrom(input, _repeated_layers_codec);
             break;
           }
+          case 48: {
+            Enabled = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -843,6 +892,10 @@ namespace PLUME.Sample.Unity {
           }
           case 42: {
             layers_.AddEntriesFrom(ref input, _repeated_layers_codec);
+            break;
+          }
+          case 48: {
+            Enabled = input.ReadBool();
             break;
           }
         }

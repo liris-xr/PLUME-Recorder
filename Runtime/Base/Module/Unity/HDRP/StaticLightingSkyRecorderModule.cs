@@ -17,6 +17,7 @@ namespace PLUME.Base.Module.Unity.HDRP
     {
         public struct State
         {
+            public bool Enabled;
             public VolumeProfile Profile;
             public int SkyUniqueId;
             public int CloudsUniqueId;
@@ -35,6 +36,7 @@ namespace PLUME.Base.Module.Unity.HDRP
 
         protected override State ReadState(StaticLightingSky sky) => new()
         {
+            Enabled = sky.enabled,
             Profile = sky.profile,
             SkyUniqueId = sky.staticLightingSkyUniqueID,
             CloudsUniqueId = sky.staticLightingCloudsUniqueID
@@ -42,6 +44,8 @@ namespace PLUME.Base.Module.Unity.HDRP
 
         protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
+                sample.Get().Enabled = c.Enabled;
             if (StateDiff.Take(full, ref r.Profile, c.Profile))
                 sample.Get().Profile = GetAssetIdentifierPayload(c.Profile);
             if (StateDiff.Take(full, ref r.SkyUniqueId, c.SkyUniqueId))

@@ -31,38 +31,39 @@ namespace PLUME.Sample.Unity.HDRP {
             "EkUKCWNvbXBvbmVudBgBIAEoCzInLnBsdW1lLnNhbXBsZS51bml0eS5Db21w",
             "b25lbnRJZGVudGlmaWVyUgljb21wb25lbnQiZQocSERBZGRpdGlvbmFsTGln",
             "aHREYXRhRGVzdHJveRJFCgljb21wb25lbnQYASABKAsyJy5wbHVtZS5zYW1w",
-            "bGUudW5pdHkuQ29tcG9uZW50SWRlbnRpZmllclIJY29tcG9uZW50IqgIChtI",
+            "bGUudW5pdHkuQ29tcG9uZW50SWRlbnRpZmllclIJY29tcG9uZW50ItMIChtI",
             "REFkZGl0aW9uYWxMaWdodERhdGFVcGRhdGUSRQoJY29tcG9uZW50GAEgASgL",
             "MicucGx1bWUuc2FtcGxlLnVuaXR5LkNvbXBvbmVudElkZW50aWZpZXJSCWNv",
-            "bXBvbmVudBIxChJpbnRlcmFjdHNfd2l0aF9za3kYAiABKAhIAFIQaW50ZXJh",
-            "Y3RzV2l0aFNreYgBARIqCg5hZmZlY3RfZGlmZnVzZRgDIAEoCEgBUg1hZmZl",
-            "Y3REaWZmdXNliAEBEiwKD2FmZmVjdF9zcGVjdWxhchgEIAEoCEgCUg5hZmZl",
-            "Y3RTcGVjdWxhcogBARIyChJhZmZlY3RzX3ZvbHVtZXRyaWMYBSABKAhIA1IR",
-            "YWZmZWN0c1ZvbHVtZXRyaWOIAQESJgoMbGlnaHRfZGltbWVyGAYgASgCSARS",
-            "C2xpZ2h0RGltbWVyiAEBEjAKEXZvbHVtZXRyaWNfZGltbWVyGAcgASgCSAVS",
-            "EHZvbHVtZXRyaWNEaW1tZXKIAQESKAoNc2hhZG93X2RpbW1lchgIIAEoAkgG",
-            "UgxzaGFkb3dEaW1tZXKIAQESPQoYdm9sdW1ldHJpY19zaGFkb3dfZGltbWVy",
-            "GAkgASgCSAdSFnZvbHVtZXRyaWNTaGFkb3dEaW1tZXKIAQESPQoYdm9sdW1l",
-            "dHJpY19mYWRlX2Rpc3RhbmNlGAogASgCSAhSFnZvbHVtZXRyaWNGYWRlRGlz",
-            "dGFuY2WIAQESJgoMc2hhcGVfcmFkaXVzGAsgASgCSAlSC3NoYXBlUmFkaXVz",
-            "iAEBEjsKF2FwcGx5X3JhbmdlX2F0dGVudWF0aW9uGAwgASgISApSFWFwcGx5",
-            "UmFuZ2VBdHRlbnVhdGlvbogBARJCCgxzdXJmYWNlX3RpbnQYDSABKAsyGi5w",
-            "bHVtZS5zYW1wbGUuY29tbW9uLkNvbG9ySAtSC3N1cmZhY2VUaW50iAEBEkAK",
-            "C3NoYWRvd190aW50GA4gASgLMhoucGx1bWUuc2FtcGxlLmNvbW1vbi5Db2xv",
-            "ckgMUgpzaGFkb3dUaW50iAEBQhUKE19pbnRlcmFjdHNfd2l0aF9za3lCEQoP",
-            "X2FmZmVjdF9kaWZmdXNlQhIKEF9hZmZlY3Rfc3BlY3VsYXJCFQoTX2FmZmVj",
-            "dHNfdm9sdW1ldHJpY0IPCg1fbGlnaHRfZGltbWVyQhQKEl92b2x1bWV0cmlj",
-            "X2RpbW1lckIQCg5fc2hhZG93X2RpbW1lckIbChlfdm9sdW1ldHJpY19zaGFk",
-            "b3dfZGltbWVyQhsKGV92b2x1bWV0cmljX2ZhZGVfZGlzdGFuY2VCDwoNX3No",
-            "YXBlX3JhZGl1c0IaChhfYXBwbHlfcmFuZ2VfYXR0ZW51YXRpb25CDwoNX3N1",
-            "cmZhY2VfdGludEIOCgxfc2hhZG93X3RpbnRCGqoCF1BMVU1FLlNhbXBsZS5V",
-            "bml0eS5IRFJQYgZwcm90bzM="));
+            "bXBvbmVudBIdCgdlbmFibGVkGA8gASgISABSB2VuYWJsZWSIAQESMQoSaW50",
+            "ZXJhY3RzX3dpdGhfc2t5GAIgASgISAFSEGludGVyYWN0c1dpdGhTa3mIAQES",
+            "KgoOYWZmZWN0X2RpZmZ1c2UYAyABKAhIAlINYWZmZWN0RGlmZnVzZYgBARIs",
+            "Cg9hZmZlY3Rfc3BlY3VsYXIYBCABKAhIA1IOYWZmZWN0U3BlY3VsYXKIAQES",
+            "MgoSYWZmZWN0c192b2x1bWV0cmljGAUgASgISARSEWFmZmVjdHNWb2x1bWV0",
+            "cmljiAEBEiYKDGxpZ2h0X2RpbW1lchgGIAEoAkgFUgtsaWdodERpbW1lcogB",
+            "ARIwChF2b2x1bWV0cmljX2RpbW1lchgHIAEoAkgGUhB2b2x1bWV0cmljRGlt",
+            "bWVyiAEBEigKDXNoYWRvd19kaW1tZXIYCCABKAJIB1IMc2hhZG93RGltbWVy",
+            "iAEBEj0KGHZvbHVtZXRyaWNfc2hhZG93X2RpbW1lchgJIAEoAkgIUhZ2b2x1",
+            "bWV0cmljU2hhZG93RGltbWVyiAEBEj0KGHZvbHVtZXRyaWNfZmFkZV9kaXN0",
+            "YW5jZRgKIAEoAkgJUhZ2b2x1bWV0cmljRmFkZURpc3RhbmNliAEBEiYKDHNo",
+            "YXBlX3JhZGl1cxgLIAEoAkgKUgtzaGFwZVJhZGl1c4gBARI7ChdhcHBseV9y",
+            "YW5nZV9hdHRlbnVhdGlvbhgMIAEoCEgLUhVhcHBseVJhbmdlQXR0ZW51YXRp",
+            "b26IAQESQgoMc3VyZmFjZV90aW50GA0gASgLMhoucGx1bWUuc2FtcGxlLmNv",
+            "bW1vbi5Db2xvckgMUgtzdXJmYWNlVGludIgBARJACgtzaGFkb3dfdGludBgO",
+            "IAEoCzIaLnBsdW1lLnNhbXBsZS5jb21tb24uQ29sb3JIDVIKc2hhZG93VGlu",
+            "dIgBAUIKCghfZW5hYmxlZEIVChNfaW50ZXJhY3RzX3dpdGhfc2t5QhEKD19h",
+            "ZmZlY3RfZGlmZnVzZUISChBfYWZmZWN0X3NwZWN1bGFyQhUKE19hZmZlY3Rz",
+            "X3ZvbHVtZXRyaWNCDwoNX2xpZ2h0X2RpbW1lckIUChJfdm9sdW1ldHJpY19k",
+            "aW1tZXJCEAoOX3NoYWRvd19kaW1tZXJCGwoZX3ZvbHVtZXRyaWNfc2hhZG93",
+            "X2RpbW1lckIbChlfdm9sdW1ldHJpY19mYWRlX2Rpc3RhbmNlQg8KDV9zaGFw",
+            "ZV9yYWRpdXNCGgoYX2FwcGx5X3JhbmdlX2F0dGVudWF0aW9uQg8KDV9zdXJm",
+            "YWNlX3RpbnRCDgoMX3NoYWRvd190aW50QhqqAhdQTFVNRS5TYW1wbGUuVW5p",
+            "dHkuSERSUGIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, global::PLUME.Sample.Common.ColorReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.HDAdditionalLightDataCreate), global::PLUME.Sample.Unity.HDRP.HDAdditionalLightDataCreate.Parser, new[]{ "Component" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.HDAdditionalLightDataDestroy), global::PLUME.Sample.Unity.HDRP.HDAdditionalLightDataDestroy.Parser, new[]{ "Component" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.HDAdditionalLightDataUpdate), global::PLUME.Sample.Unity.HDRP.HDAdditionalLightDataUpdate.Parser, new[]{ "Component", "InteractsWithSky", "AffectDiffuse", "AffectSpecular", "AffectsVolumetric", "LightDimmer", "VolumetricDimmer", "ShadowDimmer", "VolumetricShadowDimmer", "VolumetricFadeDistance", "ShapeRadius", "ApplyRangeAttenuation", "SurfaceTint", "ShadowTint" }, new[]{ "InteractsWithSky", "AffectDiffuse", "AffectSpecular", "AffectsVolumetric", "LightDimmer", "VolumetricDimmer", "ShadowDimmer", "VolumetricShadowDimmer", "VolumetricFadeDistance", "ShapeRadius", "ApplyRangeAttenuation", "SurfaceTint", "ShadowTint" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.HDAdditionalLightDataUpdate), global::PLUME.Sample.Unity.HDRP.HDAdditionalLightDataUpdate.Parser, new[]{ "Component", "Enabled", "InteractsWithSky", "AffectDiffuse", "AffectSpecular", "AffectsVolumetric", "LightDimmer", "VolumetricDimmer", "ShadowDimmer", "VolumetricShadowDimmer", "VolumetricFadeDistance", "ShapeRadius", "ApplyRangeAttenuation", "SurfaceTint", "ShadowTint" }, new[]{ "Enabled", "InteractsWithSky", "AffectDiffuse", "AffectSpecular", "AffectsVolumetric", "LightDimmer", "VolumetricDimmer", "ShadowDimmer", "VolumetricShadowDimmer", "VolumetricFadeDistance", "ShapeRadius", "ApplyRangeAttenuation", "SurfaceTint", "ShadowTint" }, null, null, null)
           }));
     }
     #endregion
@@ -528,6 +529,7 @@ namespace PLUME.Sample.Unity.HDRP {
     public HDAdditionalLightDataUpdate(HDAdditionalLightDataUpdate other) : this() {
       _hasBits0 = other._hasBits0;
       component_ = other.component_ != null ? other.component_.Clone() : null;
+      enabled_ = other.enabled_;
       interactsWithSky_ = other.interactsWithSky_;
       affectDiffuse_ = other.affectDiffuse_;
       affectSpecular_ = other.affectSpecular_;
@@ -560,6 +562,33 @@ namespace PLUME.Sample.Unity.HDRP {
       set {
         component_ = value;
       }
+    }
+
+    /// <summary>Field number for the "enabled" field.</summary>
+    public const int EnabledFieldNumber = 15;
+    private readonly static bool EnabledDefaultValue = false;
+
+    private bool enabled_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Enabled {
+      get { if ((_hasBits0 & 2048) != 0) { return enabled_; } else { return EnabledDefaultValue; } }
+      set {
+        _hasBits0 |= 2048;
+        enabled_ = value;
+      }
+    }
+    /// <summary>Gets whether the "enabled" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasEnabled {
+      get { return (_hasBits0 & 2048) != 0; }
+    }
+    /// <summary>Clears the value of the "enabled" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearEnabled() {
+      _hasBits0 &= ~2048;
     }
 
     /// <summary>Field number for the "interacts_with_sky" field.</summary>
@@ -902,6 +931,7 @@ namespace PLUME.Sample.Unity.HDRP {
         return true;
       }
       if (!object.Equals(Component, other.Component)) return false;
+      if (Enabled != other.Enabled) return false;
       if (InteractsWithSky != other.InteractsWithSky) return false;
       if (AffectDiffuse != other.AffectDiffuse) return false;
       if (AffectSpecular != other.AffectSpecular) return false;
@@ -923,6 +953,7 @@ namespace PLUME.Sample.Unity.HDRP {
     public override int GetHashCode() {
       int hash = 1;
       if (component_ != null) hash ^= Component.GetHashCode();
+      if (HasEnabled) hash ^= Enabled.GetHashCode();
       if (HasInteractsWithSky) hash ^= InteractsWithSky.GetHashCode();
       if (HasAffectDiffuse) hash ^= AffectDiffuse.GetHashCode();
       if (HasAffectSpecular) hash ^= AffectSpecular.GetHashCode();
@@ -1010,6 +1041,10 @@ namespace PLUME.Sample.Unity.HDRP {
         output.WriteRawTag(114);
         output.WriteMessage(ShadowTint);
       }
+      if (HasEnabled) {
+        output.WriteRawTag(120);
+        output.WriteBool(Enabled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1076,6 +1111,10 @@ namespace PLUME.Sample.Unity.HDRP {
         output.WriteRawTag(114);
         output.WriteMessage(ShadowTint);
       }
+      if (HasEnabled) {
+        output.WriteRawTag(120);
+        output.WriteBool(Enabled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1088,6 +1127,9 @@ namespace PLUME.Sample.Unity.HDRP {
       int size = 0;
       if (component_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Component);
+      }
+      if (HasEnabled) {
+        size += 1 + 1;
       }
       if (HasInteractsWithSky) {
         size += 1 + 1;
@@ -1145,6 +1187,9 @@ namespace PLUME.Sample.Unity.HDRP {
           Component = new global::PLUME.Sample.Unity.ComponentIdentifier();
         }
         Component.MergeFrom(other.Component);
+      }
+      if (other.HasEnabled) {
+        Enabled = other.Enabled;
       }
       if (other.HasInteractsWithSky) {
         InteractsWithSky = other.InteractsWithSky;
@@ -1275,6 +1320,10 @@ namespace PLUME.Sample.Unity.HDRP {
             input.ReadMessage(ShadowTint);
             break;
           }
+          case 120: {
+            Enabled = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -1357,6 +1406,10 @@ namespace PLUME.Sample.Unity.HDRP {
               ShadowTint = new global::PLUME.Sample.Common.Color();
             }
             input.ReadMessage(ShadowTint);
+            break;
+          }
+          case 120: {
+            Enabled = input.ReadBool();
             break;
           }
         }

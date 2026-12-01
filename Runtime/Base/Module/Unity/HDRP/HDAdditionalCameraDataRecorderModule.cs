@@ -17,6 +17,7 @@ namespace PLUME.Base.Module.Unity.HDRP
     {
         public struct State
         {
+            public bool Enabled;
             public HDAdditionalCameraData.ClearColorMode ClearColorMode;
             public Color BackgroundColorHdr;
             public bool ClearDepth;
@@ -63,6 +64,7 @@ namespace PLUME.Base.Module.Unity.HDRP
             var camera = cameraData.GetComponent<UnityEngine.Camera>();
             return new State
             {
+                Enabled = cameraData.enabled,
                 ClearColorMode = cameraData.clearColorMode,
                 BackgroundColorHdr = cameraData.backgroundColorHDR,
                 ClearDepth = cameraData.clearDepth,
@@ -84,6 +86,8 @@ namespace PLUME.Base.Module.Unity.HDRP
 
         protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
         {
+            if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
+                sample.Get().Enabled = c.Enabled;
             if (StateDiff.Take(full, ref r.ClearColorMode, c.ClearColorMode))
                 sample.Get().ClearColorMode = c.ClearColorMode.ToPayload();
             if (StateDiff.Take(full, ref r.BackgroundColorHdr, c.BackgroundColorHdr))

@@ -36,6 +36,10 @@ namespace PLUME.Base.Module.Unity.MeshFilter
         // The last data of the recorded meshes that are no longer readable, recorded again at keyframes.
         private readonly Dictionary<Mesh, MeshUpdate> _unreadableMeshData = new();
 
+        // Copied into canvas renderers, whose content the UI modules record: often refilled every frame (UGUI's shared
+        // mesh), their data is not recorded.
+        private readonly HashSet<Mesh> _canvasMeshes = new();
+
         private readonly List<MeshCreate> _createSamples = new();
         private readonly List<MeshDestroy> _destroySamples = new();
         private readonly List<MeshUpdate> _updateSamples = new();
@@ -59,6 +63,11 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             {
                 if (ctx.IsRecordingWith(this))
                     _changedMeshes.Add(mesh);
+            };
+            MeshHooks.OnSetToCanvasRenderer += mesh =>
+            {
+                if (ctx.IsRecordingWith(this))
+                    _canvasMeshes.Add(mesh);
             };
             MeshHooks.OnBecomingUnreadable += mesh =>
             {
@@ -86,6 +95,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
                     return;
 
                 _unreadableMeshData.Remove(mesh);
+                _canvasMeshes.Remove(mesh);
                 if (_runtimeMeshes.Remove(mesh))
                     _destroySamples.Add(new MeshDestroy { Mesh = GetAssetIdentifierPayload(mesh) });
             };
@@ -121,6 +131,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             _changedMeshes.Clear();
             _recordedMeshes.Clear();
             _unreadableMeshData.Clear();
+            _canvasMeshes.Clear();
             ClearSamples();
         }
 
@@ -129,7 +140,8 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             // Engine meshes (with hide flags, e.g. created by the render pipeline) are ignored.
             foreach (var (mesh, source) in _pendingCreations)
             {
-                if (mesh != null && mesh.hideFlags == HideFlags.None && _runtimeMeshes.TryAdd(mesh, source))
+                if (mesh != null && mesh.hideFlags == HideFlags.None && !_canvasMeshes.Contains(mesh) &&
+                    _runtimeMeshes.TryAdd(mesh, source))
                     RecordCreation(mesh, source);
             }
 
@@ -157,7 +169,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
 
         private void RecordData(Mesh mesh)
         {
-            if (mesh == null || mesh.hideFlags != HideFlags.None)
+            if (mesh == null || mesh.hideFlags != HideFlags.None || _canvasMeshes.Contains(mesh))
                 return;
 
             // Its data is only on the GPU (UploadMeshData(true)): its last recorded data stays.

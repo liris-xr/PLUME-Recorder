@@ -31,7 +31,7 @@ namespace PLUME.Sample.Unity.HDRP {
             "dGUSRQoJY29tcG9uZW50GAEgASgLMicucGx1bWUuc2FtcGxlLnVuaXR5LkNv",
             "bXBvbmVudElkZW50aWZpZXJSCWNvbXBvbmVudCJmCh1IREFkZGl0aW9uYWxD",
             "YW1lcmFEYXRhRGVzdHJveRJFCgljb21wb25lbnQYASABKAsyJy5wbHVtZS5z",
-            "YW1wbGUudW5pdHkuQ29tcG9uZW50SWRlbnRpZmllclIJY29tcG9uZW50It0K",
+            "YW1wbGUudW5pdHkuQ29tcG9uZW50SWRlbnRpZmllclIJY29tcG9uZW50Iq4L",
             "ChxIREFkZGl0aW9uYWxDYW1lcmFEYXRhVXBkYXRlEkUKCWNvbXBvbmVudBgB",
             "IAEoCzInLnBsdW1lLnNhbXBsZS51bml0eS5Db21wb25lbnRJZGVudGlmaWVy",
             "Ugljb21wb25lbnQSHQoHZW5hYmxlZBgSIAEoCEgAUgdlbmFibGVkiAEBElgK",
@@ -55,37 +55,42 @@ namespace PLUME.Sample.Unity.HDRP {
             "ZxgNIAEoCEgMUgt4clJlbmRlcmluZ4gBARIqCg5mb2N1c19kaXN0YW5jZRgO",
             "IAEoAkgNUg1mb2N1c0Rpc3RhbmNliAEBEhUKA2lzbxgPIAEoBUgOUgNpc2+I",
             "AQESKAoNc2h1dHRlcl9zcGVlZBgQIAEoAkgPUgxzaHV0dGVyU3BlZWSIAQES",
-            "HwoIYXBlcnR1cmUYESABKAJIEFIIYXBlcnR1cmWIAQFCCgoIX2VuYWJsZWRC",
-            "EwoRX2NsZWFyX2NvbG9yX21vZGVCFwoVX2JhY2tncm91bmRfY29sb3JfaGRy",
-            "Qg4KDF9jbGVhcl9kZXB0aEIUChJfdm9sdW1lX2xheWVyX21hc2tCGQoXX3Zv",
-            "bHVtZV9hbmNob3Jfb3ZlcnJpZGVCDwoNX2FudGlhbGlhc2luZ0IPCg1fc21h",
-            "YV9xdWFsaXR5Qg4KDF90YWFfcXVhbGl0eUIMCgpfZGl0aGVyaW5nQgwKCl9z",
-            "dG9wX25hbnNCHAoaX2N1c3RvbV9yZW5kZXJpbmdfc2V0dGluZ3NCDwoNX3hy",
-            "X3JlbmRlcmluZ0IRCg9fZm9jdXNfZGlzdGFuY2VCBgoEX2lzb0IQCg5fc2h1",
-            "dHRlcl9zcGVlZEILCglfYXBlcnR1cmUqmgEKEEhEQ2xlYXJDb2xvck1vZGUS",
-            "GwoXSERfQ0xFQVJfQ09MT1JfTU9ERV9TS1kQABIsCh9IRF9DTEVBUl9DT0xP",
-            "Ul9NT0RFX1VOU1BFQ0lGSUVEEP///////////wESHQoZSERfQ0xFQVJfQ09M",
-            "T1JfTU9ERV9DT0xPUhABEhwKGEhEX0NMRUFSX0NPTE9SX01PREVfTk9ORRAC",
-            "KooCChhIRENhbWVyYUFudGlhbGlhc2luZ01vZGUSJAogSERfQ0FNRVJBX0FO",
-            "VElBTElBU0lOR19NT0RFX05PTkUQABI0CidIRF9DQU1FUkFfQU5USUFMSUFT",
-            "SU5HX01PREVfVU5TUEVDSUZJRUQQ////////////ARIwCixIRF9DQU1FUkFf",
-            "QU5USUFMSUFTSU5HX01PREVfRkFTVF9BUFBST1hJTUFURRABEigKJEhEX0NB",
-            "TUVSQV9BTlRJQUxJQVNJTkdfTU9ERV9URU1QT1JBTBACEjYKMkhEX0NBTUVS",
-            "QV9BTlRJQUxJQVNJTkdfTU9ERV9TVUJQSVhFTF9NT1JQSE9MT0dJQ0FMEAMq",
-            "oQEKEkhEU01BQVF1YWxpdHlMZXZlbBIcChhIRFNNQUFfUVVBTElUWV9MRVZF",
-            "TF9MT1cQABItCiBIRFNNQUFfUVVBTElUWV9MRVZFTF9VTlNQRUNJRklFRBD/",
-            "//////////8BEh8KG0hEU01BQV9RVUFMSVRZX0xFVkVMX01FRElVTRABEh0K",
-            "GUhEU01BQV9RVUFMSVRZX0xFVkVMX0hJR0gQAiqcAQoRSERUQUFRdWFsaXR5",
-            "TGV2ZWwSGwoXSERUQUFfUVVBTElUWV9MRVZFTF9MT1cQABIsCh9IRFRBQV9R",
-            "VUFMSVRZX0xFVkVMX1VOU1BFQ0lGSUVEEP///////////wESHgoaSERUQUFf",
-            "UVVBTElUWV9MRVZFTF9NRURJVU0QARIcChhIRFRBQV9RVUFMSVRZX0xFVkVM",
-            "X0hJR0gQAkIaqgIXUExVTUUuU2FtcGxlLlVuaXR5LkhEUlBiBnByb3RvMw=="));
+            "HwoIYXBlcnR1cmUYESABKAJIEFIIYXBlcnR1cmWIAQESTwoOZnJhbWVfc2V0",
+            "dGluZ3MYEyABKAsyKC5wbHVtZS5zYW1wbGUudW5pdHkuaGRycC5IREZyYW1l",
+            "U2V0dGluZ3NSDWZyYW1lU2V0dGluZ3NCCgoIX2VuYWJsZWRCEwoRX2NsZWFy",
+            "X2NvbG9yX21vZGVCFwoVX2JhY2tncm91bmRfY29sb3JfaGRyQg4KDF9jbGVh",
+            "cl9kZXB0aEIUChJfdm9sdW1lX2xheWVyX21hc2tCGQoXX3ZvbHVtZV9hbmNo",
+            "b3Jfb3ZlcnJpZGVCDwoNX2FudGlhbGlhc2luZ0IPCg1fc21hYV9xdWFsaXR5",
+            "Qg4KDF90YWFfcXVhbGl0eUIMCgpfZGl0aGVyaW5nQgwKCl9zdG9wX25hbnNC",
+            "HAoaX2N1c3RvbV9yZW5kZXJpbmdfc2V0dGluZ3NCDwoNX3hyX3JlbmRlcmlu",
+            "Z0IRCg9fZm9jdXNfZGlzdGFuY2VCBgoEX2lzb0IQCg5fc2h1dHRlcl9zcGVl",
+            "ZEILCglfYXBlcnR1cmUiVQoPSERGcmFtZVNldHRpbmdzEh8KC2VuYWJsZWRf",
+            "bG93GAEgASgGUgplbmFibGVkTG93EiEKDGVuYWJsZWRfaGlnaBgCIAEoBlIL",
+            "ZW5hYmxlZEhpZ2gqmgEKEEhEQ2xlYXJDb2xvck1vZGUSGwoXSERfQ0xFQVJf",
+            "Q09MT1JfTU9ERV9TS1kQABIsCh9IRF9DTEVBUl9DT0xPUl9NT0RFX1VOU1BF",
+            "Q0lGSUVEEP///////////wESHQoZSERfQ0xFQVJfQ09MT1JfTU9ERV9DT0xP",
+            "UhABEhwKGEhEX0NMRUFSX0NPTE9SX01PREVfTk9ORRACKooCChhIRENhbWVy",
+            "YUFudGlhbGlhc2luZ01vZGUSJAogSERfQ0FNRVJBX0FOVElBTElBU0lOR19N",
+            "T0RFX05PTkUQABI0CidIRF9DQU1FUkFfQU5USUFMSUFTSU5HX01PREVfVU5T",
+            "UEVDSUZJRUQQ////////////ARIwCixIRF9DQU1FUkFfQU5USUFMSUFTSU5H",
+            "X01PREVfRkFTVF9BUFBST1hJTUFURRABEigKJEhEX0NBTUVSQV9BTlRJQUxJ",
+            "QVNJTkdfTU9ERV9URU1QT1JBTBACEjYKMkhEX0NBTUVSQV9BTlRJQUxJQVNJ",
+            "TkdfTU9ERV9TVUJQSVhFTF9NT1JQSE9MT0dJQ0FMEAMqoQEKEkhEU01BQVF1",
+            "YWxpdHlMZXZlbBIcChhIRFNNQUFfUVVBTElUWV9MRVZFTF9MT1cQABItCiBI",
+            "RFNNQUFfUVVBTElUWV9MRVZFTF9VTlNQRUNJRklFRBD///////////8BEh8K",
+            "G0hEU01BQV9RVUFMSVRZX0xFVkVMX01FRElVTRABEh0KGUhEU01BQV9RVUFM",
+            "SVRZX0xFVkVMX0hJR0gQAiqcAQoRSERUQUFRdWFsaXR5TGV2ZWwSGwoXSERU",
+            "QUFfUVVBTElUWV9MRVZFTF9MT1cQABIsCh9IRFRBQV9RVUFMSVRZX0xFVkVM",
+            "X1VOU1BFQ0lGSUVEEP///////////wESHgoaSERUQUFfUVVBTElUWV9MRVZF",
+            "TF9NRURJVU0QARIcChhIRFRBQV9RVUFMSVRZX0xFVkVMX0hJR0gQAkIaqgIX",
+            "UExVTUUuU2FtcGxlLlVuaXR5LkhEUlBiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, global::PLUME.Sample.Common.ColorReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.HDRP.HDClearColorMode), typeof(global::PLUME.Sample.Unity.HDRP.HDCameraAntialiasingMode), typeof(global::PLUME.Sample.Unity.HDRP.HDSMAAQualityLevel), typeof(global::PLUME.Sample.Unity.HDRP.HDTAAQualityLevel), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.HDAdditionalCameraDataCreate), global::PLUME.Sample.Unity.HDRP.HDAdditionalCameraDataCreate.Parser, new[]{ "Component" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.HDAdditionalCameraDataDestroy), global::PLUME.Sample.Unity.HDRP.HDAdditionalCameraDataDestroy.Parser, new[]{ "Component" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.HDAdditionalCameraDataUpdate), global::PLUME.Sample.Unity.HDRP.HDAdditionalCameraDataUpdate.Parser, new[]{ "Component", "Enabled", "ClearColorMode", "BackgroundColorHdr", "ClearDepth", "VolumeLayerMask", "VolumeAnchorOverride", "Antialiasing", "SmaaQuality", "TaaQuality", "Dithering", "StopNans", "CustomRenderingSettings", "XrRendering", "FocusDistance", "Iso", "ShutterSpeed", "Aperture" }, new[]{ "Enabled", "ClearColorMode", "BackgroundColorHdr", "ClearDepth", "VolumeLayerMask", "VolumeAnchorOverride", "Antialiasing", "SmaaQuality", "TaaQuality", "Dithering", "StopNans", "CustomRenderingSettings", "XrRendering", "FocusDistance", "Iso", "ShutterSpeed", "Aperture" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.HDAdditionalCameraDataUpdate), global::PLUME.Sample.Unity.HDRP.HDAdditionalCameraDataUpdate.Parser, new[]{ "Component", "Enabled", "ClearColorMode", "BackgroundColorHdr", "ClearDepth", "VolumeLayerMask", "VolumeAnchorOverride", "Antialiasing", "SmaaQuality", "TaaQuality", "Dithering", "StopNans", "CustomRenderingSettings", "XrRendering", "FocusDistance", "Iso", "ShutterSpeed", "Aperture", "FrameSettings" }, new[]{ "Enabled", "ClearColorMode", "BackgroundColorHdr", "ClearDepth", "VolumeLayerMask", "VolumeAnchorOverride", "Antialiasing", "SmaaQuality", "TaaQuality", "Dithering", "StopNans", "CustomRenderingSettings", "XrRendering", "FocusDistance", "Iso", "ShutterSpeed", "Aperture" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HDRP.HDFrameSettings), global::PLUME.Sample.Unity.HDRP.HDFrameSettings.Parser, new[]{ "EnabledLow", "EnabledHigh" }, null, null, null, null)
           }));
     }
     #endregion
@@ -596,6 +601,7 @@ namespace PLUME.Sample.Unity.HDRP {
       iso_ = other.iso_;
       shutterSpeed_ = other.shutterSpeed_;
       aperture_ = other.aperture_;
+      frameSettings_ = other.frameSettings_ != null ? other.frameSettings_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1049,6 +1055,22 @@ namespace PLUME.Sample.Unity.HDRP {
       _hasBits0 &= ~8192;
     }
 
+    /// <summary>Field number for the "frame_settings" field.</summary>
+    public const int FrameSettingsFieldNumber = 19;
+    private global::PLUME.Sample.Unity.HDRP.HDFrameSettings frameSettings_;
+    /// <summary>
+    /// The frame settings the camera rendered with: HDRP's defaults for cameras, with the camera's custom ones over
+    /// them. Unset until the camera renders.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.HDRP.HDFrameSettings FrameSettings {
+      get { return frameSettings_; }
+      set {
+        frameSettings_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1082,6 +1104,7 @@ namespace PLUME.Sample.Unity.HDRP {
       if (Iso != other.Iso) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(ShutterSpeed, other.ShutterSpeed)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Aperture, other.Aperture)) return false;
+      if (!object.Equals(FrameSettings, other.FrameSettings)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1107,6 +1130,7 @@ namespace PLUME.Sample.Unity.HDRP {
       if (HasIso) hash ^= Iso.GetHashCode();
       if (HasShutterSpeed) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(ShutterSpeed);
       if (HasAperture) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Aperture);
+      if (frameSettings_ != null) hash ^= FrameSettings.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1197,6 +1221,10 @@ namespace PLUME.Sample.Unity.HDRP {
         output.WriteRawTag(144, 1);
         output.WriteBool(Enabled);
       }
+      if (frameSettings_ != null) {
+        output.WriteRawTag(154, 1);
+        output.WriteMessage(FrameSettings);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1279,6 +1307,10 @@ namespace PLUME.Sample.Unity.HDRP {
         output.WriteRawTag(144, 1);
         output.WriteBool(Enabled);
       }
+      if (frameSettings_ != null) {
+        output.WriteRawTag(154, 1);
+        output.WriteMessage(FrameSettings);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1342,6 +1374,9 @@ namespace PLUME.Sample.Unity.HDRP {
       }
       if (HasAperture) {
         size += 2 + 4;
+      }
+      if (frameSettings_ != null) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(FrameSettings);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1417,6 +1452,12 @@ namespace PLUME.Sample.Unity.HDRP {
       }
       if (other.HasAperture) {
         Aperture = other.Aperture;
+      }
+      if (other.frameSettings_ != null) {
+        if (frameSettings_ == null) {
+          FrameSettings = new global::PLUME.Sample.Unity.HDRP.HDFrameSettings();
+        }
+        FrameSettings.MergeFrom(other.FrameSettings);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1518,6 +1559,13 @@ namespace PLUME.Sample.Unity.HDRP {
             Enabled = input.ReadBool();
             break;
           }
+          case 154: {
+            if (frameSettings_ == null) {
+              FrameSettings = new global::PLUME.Sample.Unity.HDRP.HDFrameSettings();
+            }
+            input.ReadMessage(FrameSettings);
+            break;
+          }
         }
       }
     #endif
@@ -1616,6 +1664,252 @@ namespace PLUME.Sample.Unity.HDRP {
           }
           case 144: {
             Enabled = input.ReadBool();
+            break;
+          }
+          case 154: {
+            if (frameSettings_ == null) {
+              FrameSettings = new global::PLUME.Sample.Unity.HDRP.HDFrameSettings();
+            }
+            input.ReadMessage(FrameSettings);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// Whether each HDRP frame setting is enabled: bit i is the FrameSettingsField of value i, 0-63 in the low word and
+  /// 64-127 in the high one.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class HDFrameSettings : pb::IMessage<HDFrameSettings>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<HDFrameSettings> _parser = new pb::MessageParser<HDFrameSettings>(() => new HDFrameSettings());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<HDFrameSettings> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::PLUME.Sample.Unity.HDRP.AdditionalCameraDataReflection.Descriptor.MessageTypes[3]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public HDFrameSettings() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public HDFrameSettings(HDFrameSettings other) : this() {
+      enabledLow_ = other.enabledLow_;
+      enabledHigh_ = other.enabledHigh_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public HDFrameSettings Clone() {
+      return new HDFrameSettings(this);
+    }
+
+    /// <summary>Field number for the "enabled_low" field.</summary>
+    public const int EnabledLowFieldNumber = 1;
+    private ulong enabledLow_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong EnabledLow {
+      get { return enabledLow_; }
+      set {
+        enabledLow_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "enabled_high" field.</summary>
+    public const int EnabledHighFieldNumber = 2;
+    private ulong enabledHigh_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong EnabledHigh {
+      get { return enabledHigh_; }
+      set {
+        enabledHigh_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as HDFrameSettings);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(HDFrameSettings other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (EnabledLow != other.EnabledLow) return false;
+      if (EnabledHigh != other.EnabledHigh) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (EnabledLow != 0UL) hash ^= EnabledLow.GetHashCode();
+      if (EnabledHigh != 0UL) hash ^= EnabledHigh.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (EnabledLow != 0UL) {
+        output.WriteRawTag(9);
+        output.WriteFixed64(EnabledLow);
+      }
+      if (EnabledHigh != 0UL) {
+        output.WriteRawTag(17);
+        output.WriteFixed64(EnabledHigh);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (EnabledLow != 0UL) {
+        output.WriteRawTag(9);
+        output.WriteFixed64(EnabledLow);
+      }
+      if (EnabledHigh != 0UL) {
+        output.WriteRawTag(17);
+        output.WriteFixed64(EnabledHigh);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (EnabledLow != 0UL) {
+        size += 1 + 8;
+      }
+      if (EnabledHigh != 0UL) {
+        size += 1 + 8;
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(HDFrameSettings other) {
+      if (other == null) {
+        return;
+      }
+      if (other.EnabledLow != 0UL) {
+        EnabledLow = other.EnabledLow;
+      }
+      if (other.EnabledHigh != 0UL) {
+        EnabledHigh = other.EnabledHigh;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 9: {
+            EnabledLow = input.ReadFixed64();
+            break;
+          }
+          case 17: {
+            EnabledHigh = input.ReadFixed64();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 9: {
+            EnabledLow = input.ReadFixed64();
+            break;
+          }
+          case 17: {
+            EnabledHigh = input.ReadFixed64();
             break;
           }
         }

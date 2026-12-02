@@ -1,9 +1,12 @@
 #if HDRP_ENABLED
+using System.Collections.Generic;
 using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Module.Unity.Common;
+using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.HDRP;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.HighDefinition;
 using UnityEngine.Scripting;
 using static PLUME.Core.Utils.SampleUtils;
@@ -36,9 +39,50 @@ namespace PLUME.Base.Module.Unity.HDRP
             public int Iso;
             public float ShutterSpeed;
             public float Aperture;
+
+            // Whether each FrameSettingsField is enabled, null until the camera renders.
+            public (ulong Low, ulong High)? FrameSettings;
         }
 
+        // The frame settings each camera last rendered with: HDRP only computes them when rendering the camera.
+        private readonly Dictionary<UnityEngine.Camera, (ulong Low, ulong High)> _renderedFrameSettings = new();
+
         protected override bool PollOnlyChanged => true;
+
+        protected override void OnCreate(RecorderContext ctx)
+        {
+            base.OnCreate(ctx);
+            RenderPipelineManager.endCameraRendering += (_, camera) =>
+            {
+                if (camera.cameraType == CameraType.Game && ctx.IsRecordingWith(this))
+                    _renderedFrameSettings[camera] = ReadFrameSettings(HDCamera.GetOrCreate(camera).frameSettings);
+            };
+        }
+
+        protected override void OnStopRecording(RecorderContext ctx)
+        {
+            base.OnStopRecording(ctx);
+            _renderedFrameSettings.Clear();
+        }
+
+        private static (ulong Low, ulong High) ReadFrameSettings(FrameSettings frameSettings)
+        {
+            ulong low = 0, high = 0;
+            for (var bit = 0; bit < 64; bit++)
+            {
+                if (frameSettings.IsEnabled((FrameSettingsField)bit))
+                    low |= 1UL << bit;
+                if (frameSettings.IsEnabled((FrameSettingsField)(bit + 64)))
+                    high |= 1UL << bit;
+            }
+
+            return (low, high);
+        }
+
+        private (ulong Low, ulong High)? RenderedFrameSettings(UnityEngine.Camera camera) =>
+            camera != null && _renderedFrameSettings.TryGetValue(camera, out var frameSettings)
+                ? frameSettings
+                : null;
 
         // Set on the camera, which notifies the camera rather than this component.
         protected override bool ChangedWithoutNotification(HDAdditionalCameraData cameraData, in State recorded)
@@ -47,7 +91,8 @@ namespace PLUME.Base.Module.Unity.HDRP
             return camera != null && (StateDiff.Changed(recorded.FocusDistance, camera.focusDistance) ||
                                       recorded.Iso != camera.iso ||
                                       StateDiff.Changed(recorded.ShutterSpeed, camera.shutterSpeed) ||
-                                      StateDiff.Changed(recorded.Aperture, camera.aperture));
+                                      StateDiff.Changed(recorded.Aperture, camera.aperture) ||
+                                      !Equals(recorded.FrameSettings, RenderedFrameSettings(camera)));
         }
 
         protected override HDAdditionalCameraDataCreate CreateCreateSample(ComponentIdentifier id) =>
@@ -80,7 +125,8 @@ namespace PLUME.Base.Module.Unity.HDRP
                 FocusDistance = camera.focusDistance,
                 Iso = camera.iso,
                 ShutterSpeed = camera.shutterSpeed,
-                Aperture = camera.aperture
+                Aperture = camera.aperture,
+                FrameSettings = RenderedFrameSettings(camera)
             };
         }
 
@@ -120,6 +166,9 @@ namespace PLUME.Base.Module.Unity.HDRP
                 sample.Get().ShutterSpeed = c.ShutterSpeed;
             if (StateDiff.Take(full, ref r.Aperture, c.Aperture))
                 sample.Get().Aperture = c.Aperture;
+            if (StateDiff.Take(full, ref r.FrameSettings, c.FrameSettings) && c.FrameSettings is { } frameSettings)
+                sample.Get().FrameSettings = new HDFrameSettings
+                    { EnabledLow = frameSettings.Low, EnabledHigh = frameSettings.High };
         }
     }
 }

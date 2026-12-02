@@ -12,9 +12,9 @@ namespace PLUME.Sample.ProtoBurst.Unity
 
         private static readonly uint IdentifierFieldTag = WireFormat.MakeTag(Sample.Unity.TransformCreate.ComponentFieldNumber, WireFormat.WireType.LengthDelimited);
 
-        private ComponentIdentifier _identifier;
+        private ComponentId _identifier;
 
-        public TransformCreate(ComponentIdentifier identifier)
+        public TransformCreate(ComponentId identifier)
         {
             _identifier = identifier;
         }

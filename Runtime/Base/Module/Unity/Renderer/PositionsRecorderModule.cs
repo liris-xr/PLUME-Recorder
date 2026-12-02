@@ -4,7 +4,8 @@ using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.ProtoBurst.Unity;
 using Unity.Collections;
-using UnityEngine;
+using UnityEngine;
+using static PLUME.Core.Utils.SampleUtils;
 
 namespace PLUME.Base.Module.Unity.Renderer
 {
@@ -134,7 +135,7 @@ namespace PLUME.Base.Module.Unity.Renderer
 
                     updateSamples.Add(new PositionsUpdate
                     {
-                        Component = objSafeRef.Identifier,
+                        Component = new ComponentId(GetComponentIdentifierPayload(objSafeRef).Id),
                         PositionsOffset = offset,
                         PositionsCount = count
                     });

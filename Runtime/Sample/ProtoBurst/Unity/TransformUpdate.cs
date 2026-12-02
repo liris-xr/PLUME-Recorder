@@ -36,10 +36,10 @@ namespace PLUME.Sample.ProtoBurst.Unity
         private static readonly uint LocalScaleFieldTag =
             WireFormat.MakeTag(Sample.Unity.TransformUpdate.LocalScaleFieldNumber, WireFormat.WireType.LengthDelimited);
 
-        private ComponentIdentifier _identifier;
+        private ComponentId _identifier;
 
         private bool _hasParentTransformIdField;
-        private ComponentIdentifier _parentTransformId;
+        private ComponentId _parentTransformId;
 
         private bool _hasSiblingIndexField;
         private int _siblingIndex;
@@ -53,7 +53,7 @@ namespace PLUME.Sample.ProtoBurst.Unity
         private bool _hasLocalScaleField;
         private Vector3 _localScale;
 
-        public TransformUpdate(ComponentIdentifier identifier)
+        public TransformUpdate(ComponentId identifier)
         {
             _identifier = identifier;
 
@@ -155,7 +155,7 @@ namespace PLUME.Sample.ProtoBurst.Unity
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void SetParent(ComponentIdentifier parent)
+        public void SetParent(ComponentId parent)
         {
             _hasParentTransformIdField = true;
             _parentTransformId = parent;

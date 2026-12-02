@@ -211,6 +211,9 @@ namespace PLUME.Core.Recorder
         /// </summary>
         internal static SafeRefProvider CurrentSafeRefProvider => Instance?._context.SafeRefProvider;
 
+        /// <summary>The record being recorded, if any.</summary>
+        internal static Record CurrentRecord => Instance?._context.CurrentRecord;
+
         /// <summary>
         /// Calls a lifecycle method on every module. This is the exception boundary between the recorder and its
         /// modules: a module that throws is disabled and the remaining modules are still called.

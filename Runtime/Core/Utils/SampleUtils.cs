@@ -52,8 +52,8 @@ namespace PLUME.Core.Utils
     {
         public static readonly string NullGuid = Guid.Null.ToString();
 
-        public static readonly AssetIdentifier NullAssetIdentifierPayload =
-            new() { Guid = NullGuid, AssetBundlePath = "" };
+        // Id 0 is none.
+        public static readonly AssetIdentifier NullAssetIdentifierPayload = new();
 
         public static readonly SceneIdentifier NullSceneIdentifierPayload = new()
         {
@@ -61,19 +61,17 @@ namespace PLUME.Core.Utils
             Name = ""
         };
 
-        public static readonly GameObjectIdentifier NullGameObjectIdentifierPayload = new()
-        {
-            Guid = NullGuid,
-            TransformGuid = NullGuid
-        };
+        public static readonly GameObjectIdentifier NullGameObjectIdentifierPayload = new();
 
-        public static readonly ComponentIdentifier NullComponentIdentifierPayload = new()
-        {
-            Guid = NullGuid,
-            GameObject = NullGameObjectIdentifierPayload
-        };
+        public static readonly ComponentIdentifier NullComponentIdentifierPayload = new();
 
         private static readonly SafeRefProvider FallbackSafeRefProvider = new();
+
+        // Numbers the objects outside of a recording, e.g. in tests: nothing is declared then.
+        private static readonly RecordIdentifiers UnrecordedIdentifiers = new(null);
+
+        private static RecordIdentifiers Identifiers =>
+            PlumeRecorder.CurrentRecord?.Identifiers ?? UnrecordedIdentifiers;
 
         // Identifiers must come from the recorder's provider, the single source of object identity in a record.
         private static SafeRefProvider SafeRefProvider =>
@@ -93,19 +91,20 @@ namespace PLUME.Core.Utils
                 return NullAssetIdentifierPayload;
             }
 
-            var cache = asset as IIdentifierPayloadCache<AssetIdentifier>;
-            if (cache?.Payload != null)
-                return cache.Payload;
-
-            var payload = new AssetIdentifier
+            var identifiers = Identifiers;
+            var cache = (IIdentifierPayloadCache<AssetIdentifier>)asset;
+            lock (identifiers)
             {
-                Guid = asset.Identifier.Guid.ToString(),
-                AssetBundlePath = asset.Identifier.AssetPath.ToString()
-            };
+                if (cache.Payload != null && cache.Owner == identifiers)
+                    return cache.Payload;
 
-            if (cache != null)
-                cache.Payload = payload;
-            return payload;
+                cache.Owner = identifiers;
+                return cache.Payload = new AssetIdentifier
+                {
+                    Id = identifiers.DeclareAsset(asset.Identifier.Guid.ToString(),
+                        asset.Identifier.AssetPath.ToString())
+                };
+            }
         }
 
         public static ComponentIdentifier GetComponentIdentifierPayload(Component component)
@@ -122,21 +121,21 @@ namespace PLUME.Core.Utils
                 return NullComponentIdentifierPayload;
             }
 
-            // Rebuilt only if the GameObject's identifier changed, i.e. when it moved to another scene.
-            var gameObject = GetGameObjectIdentifierPayload(component.GameObjectSafeRef);
-            var cache = component as IIdentifierPayloadCache<ComponentIdentifier>;
-            if (cache?.Payload != null && ReferenceEquals(cache.Payload.GameObject, gameObject))
-                return cache.Payload;
-
-            var payload = new ComponentIdentifier
+            var identifiers = Identifiers;
+            var cache = (IIdentifierPayloadCache<ComponentIdentifier>)component;
+            lock (identifiers)
             {
-                Guid = component.Identifier.Guid.ToString(),
-                GameObject = gameObject
-            };
+                if (cache.Payload != null && cache.Owner == identifiers)
+                    return cache.Payload;
 
-            if (cache != null)
-                cache.Payload = payload;
-            return payload;
+                // Declared before the component, which refers to it.
+                var gameObject = GetGameObjectIdentifierPayload(component.GameObjectSafeRef);
+                cache.Owner = identifiers;
+                return cache.Payload = new ComponentIdentifier
+                {
+                    Id = identifiers.DeclareComponent(component.Identifier.Guid.ToString(), gameObject)
+                };
+            }
         }
 
         public static GameObjectIdentifier GetGameObjectIdentifierPayload(GameObject go)
@@ -153,12 +152,20 @@ namespace PLUME.Core.Utils
                 return NullGameObjectIdentifierPayload;
             }
 
+            var identifiers = Identifiers;
             var cache = (IIdentifierPayloadCache<GameObjectIdentifier>)go;
-            return cache.Payload ??= new GameObjectIdentifier
+            lock (identifiers)
             {
-                Guid = go.Identifier.Guid.ToString(),
-                TransformGuid = go.Identifier.TransformGuid.ToString()
-            };
+                if (cache.Payload != null && cache.Owner == identifiers)
+                    return cache.Payload;
+
+                cache.Owner = identifiers;
+                return cache.Payload = new GameObjectIdentifier
+                {
+                    Id = identifiers.DeclareGameObject(go.Identifier.Guid.ToString(),
+                        go.Identifier.TransformGuid.ToString())
+                };
+            }
         }
 
         public static SceneIdentifier GetSceneIdentifierPayload(Scene scene)

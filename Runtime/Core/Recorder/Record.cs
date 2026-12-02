@@ -30,6 +30,9 @@ namespace PLUME.Core.Recorder
         private readonly object _timelessDataBufferLock = new();
         private readonly object _timestampedDataBufferLock = new();
 
+        /// <summary>The ids samples refer to the record's objects by.</summary>
+        internal readonly RecordIdentifiers Identifiers;
+
         // Samples recorded after disposal, e.g. by another thread when the recording stops, are dropped.
         private bool _disposed;
 
@@ -48,6 +51,7 @@ namespace PLUME.Core.Recorder
             Metadata = metadata;
             _timelessDataBuffer = new DataChunks(allocator);
             _dataChunksTimestampedDataBuffer = new DataChunksTimestamped(allocator);
+            Identifiers = new RecordIdentifiers(RecordTimelessManagedSample);
         }
 
         // ReSharper restore Unity.ExpensiveCode

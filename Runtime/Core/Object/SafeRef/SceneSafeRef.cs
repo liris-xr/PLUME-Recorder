@@ -24,6 +24,8 @@ namespace PLUME.Core.Object.SafeRef
             set => _payload = value;
         }
 
+        object IIdentifierPayloadCache<PLUME.Sample.Unity.SceneIdentifier>.Owner { get; set; }
+
         internal SceneSafeRef(Scene scene, Guid guid, string path)
         {
             Scene = scene;

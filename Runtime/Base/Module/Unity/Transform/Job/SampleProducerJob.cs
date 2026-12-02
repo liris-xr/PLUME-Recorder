@@ -9,8 +9,6 @@ namespace PLUME.Base.Module.Unity.Transform.Job
     [BurstCompile]
     internal struct SampleProducerJob : IJobParallelForBatch
     {
-        [ReadOnly] public NativeArray<ComponentIdentifier> Identifiers;
-
         public NativeArray<TransformState> AlignedStates;
 
         [WriteOnly] public NativeList<TransformUpdate>.ParallelWriter UpdateSamples;
@@ -21,8 +19,8 @@ namespace PLUME.Base.Module.Unity.Transform.Job
         {
             for (var idx = startIndex; idx < startIndex + count; ++idx)
             {
-                var identifier = Identifiers[idx];
                 var state = AlignedStates[idx];
+                var identifier = state.Id;
 
                 var createdInFrame = state.Status == TransformState.LifeStatus.AliveCreatedInFrame;
                 var destroyedInFrame = state.Status == TransformState.LifeStatus.DestroyedInFrame;

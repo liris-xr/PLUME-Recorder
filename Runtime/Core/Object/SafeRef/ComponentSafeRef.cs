@@ -39,6 +39,8 @@ namespace PLUME.Core.Object.SafeRef
             set => _payload = value;
         }
 
+        object IIdentifierPayloadCache<PLUME.Sample.Unity.ComponentIdentifier>.Owner { get; set; }
+
         internal ComponentSafeRef()
         {
             Component = null;

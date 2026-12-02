@@ -185,19 +185,19 @@ namespace Tests.Runtime
             yield return Load(LoadSceneMode.Single);
             yield return Wait(PlumeRecorder.StopRecording());
 
-            var sceneOf = new Dictionary<string, int>();
-            var live = new HashSet<string>();
+            var sceneOf = new Dictionary<uint, int>();
+            var live = new HashSet<uint>();
             var unloaded = new HashSet<int>();
             var instances = new HashSet<int>();
             foreach (var (_, payload) in Payloads(RecordPath(RecordName)))
             {
                 if (payload.Is(GameObjectCreate.Descriptor))
-                    live.Add(payload.Unpack<GameObjectCreate>().Id.Guid);
+                    live.Add(payload.Unpack<GameObjectCreate>().Id.Id);
                 else if (payload.Is(GameObjectDestroy.Descriptor))
-                    live.Remove(payload.Unpack<GameObjectDestroy>().Id.Guid);
+                    live.Remove(payload.Unpack<GameObjectDestroy>().Id.Id);
                 else if (payload.Is(GameObjectUpdate.Descriptor) &&
                          payload.Unpack<GameObjectUpdate>() is { Scene: not null } update)
-                    sceneOf[update.Id.Guid] = update.Scene.RuntimeId;
+                    sceneOf[update.Id.Id] = update.Scene.RuntimeId;
                 else if (payload.Is(LoadScene.Descriptor) &&
                          payload.Unpack<LoadScene>().Scene is { Name: "ReloadedScene" } scene)
                     instances.Add(scene.RuntimeId);
@@ -209,7 +209,7 @@ namespace Tests.Runtime
             foreach (var instance in instances)
                 Assert.That(sceneOf.Count(entry => entry.Value == instance), Is.EqualTo(4),
                     "Each instance has its own Parent, Child, Root A and Root B.");
-            Assert.That(live.Where(guid => sceneOf.TryGetValue(guid, out var scene) && unloaded.Contains(scene)),
+            Assert.That(live.Where(id => sceneOf.TryGetValue(id, out var scene) && unloaded.Contains(scene)),
                 Is.Empty, "Objects of unloaded scenes are left.");
         }
 #endif

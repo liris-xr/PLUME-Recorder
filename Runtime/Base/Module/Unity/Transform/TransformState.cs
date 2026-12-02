@@ -12,7 +12,10 @@ namespace PLUME.Base.Module.Unity.Transform
     {
         public LifeStatus Status;
         
-        public ComponentIdentifier ParentTransformId;
+        // The transform's id in the record, and its parent's.
+        public ComponentId Id;
+
+        public ComponentId ParentTransformId;
         public bool ParentTransformIdDirty;
 
         public int SiblingIndex;

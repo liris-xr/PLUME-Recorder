@@ -24,7 +24,7 @@ namespace PLUME.Sample.ProtoBurst.Unity
             WireFormat.MakeTag(Sample.Unity.LineRendererPositionsUpdate.PositionsFieldNumber,
                 WireFormat.WireType.LengthDelimited);
 
-        public ComponentIdentifier Component;
+        public ComponentId Component;
         public int PositionsOffset;
         public int PositionsCount;
 

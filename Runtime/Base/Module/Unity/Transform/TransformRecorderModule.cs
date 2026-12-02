@@ -13,6 +13,7 @@ using Unity.Collections;
 using Unity.Jobs;
 using UnityEngine;
 using UnityEngine.Scripting;
+using static PLUME.Core.Utils.SampleUtils;
 using TransformSafeRef = PLUME.Core.Object.SafeRef.IComponentSafeRef<UnityEngine.Transform>;
 
 namespace PLUME.Base.Module.Unity.Transform
@@ -211,15 +212,15 @@ namespace PLUME.Base.Module.Unity.Transform
             t.GetLocalPositionAndRotation(out var localPosition, out var localRotation);
 
             var parentSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(t.parent);
-            var parentIdentifier = parentSafeRef.Identifier;
 
             var initialState = new TransformState
             {
+                Id = new ComponentId(GetComponentIdentifierPayload(tSafeRef).Id),
                 LocalPosition = localPosition,
                 LocalRotation = localRotation,
                 LocalScale = localScale,
 
-                ParentTransformId = parentIdentifier,
+                ParentTransformId = new ComponentId(GetComponentIdentifierPayload(parentSafeRef).Id),
 
                 Status = TransformState.LifeStatus.Alive
             };
@@ -275,12 +276,12 @@ namespace PLUME.Base.Module.Unity.Transform
                 return;
 
             var parentSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(parent);
-            var parentIdentifier = parentSafeRef.Identifier;
+            var parentId = new ComponentId(GetComponentIdentifierPayload(parentSafeRef).Id);
 
             var idx = _identifierToIndex[tSafeRef.Identifier];
             var state = _alignedStates[idx];
-            state.ParentTransformIdDirty = !parentIdentifier.Equals(state.ParentTransformId);
-            state.ParentTransformId = parentIdentifier;
+            state.ParentTransformIdDirty = parentId.Id != state.ParentTransformId.Id;
+            state.ParentTransformId = parentId;
             _alignedStates[idx] = state;
             MarkMoved(t);
         }
@@ -423,7 +424,6 @@ namespace PLUME.Base.Module.Unity.Transform
 
             new SampleProducerJob
             {
-                Identifiers = _transformAccessArray.GetAlignedIdentifiers().AsArray(),
                 AlignedStates = _alignedStates.AsArray(),
                 UpdateSamples = updateSamples.AsParallelWriter(),
                 CreateSamples = createSamples.AsParallelWriter(),

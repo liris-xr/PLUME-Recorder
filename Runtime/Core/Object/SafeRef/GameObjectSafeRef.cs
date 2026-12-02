@@ -28,6 +28,8 @@ namespace PLUME.Core.Object.SafeRef
             set => _payload = value;
         }
 
+        object IIdentifierPayloadCache<PLUME.Sample.Unity.GameObjectIdentifier>.Owner { get; set; }
+
         internal GameObjectSafeRef()
         {
             Identifier = GameObjectIdentifier.Null;

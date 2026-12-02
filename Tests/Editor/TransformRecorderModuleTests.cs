@@ -9,6 +9,7 @@ using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Core.Settings;
+using PLUME.Core.Utils;
 using Unity.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -177,7 +178,7 @@ namespace Tests.Editor
             TransformHooks.SetSiblingIndexAndNotify(d, 1);
             ObjectHooks.DestroyImmediateAndNotify(a.gameObject);
 
-            var expected = new Dictionary<Guid, int> { [GuidOf(c)] = 0, [GuidOf(d)] = 1 };
+            var expected = new Dictionary<uint, int> { [IdOf(c)] = 0, [IdOf(d)] = 1 };
             CollectionAssert.AreEquivalent(expected, RunFrameSiblingIndices());
         }
 
@@ -201,8 +202,8 @@ namespace Tests.Editor
             GameObjectHooks.AddComponentAndNotify<Image>(parent);
 
             var siblingIndices = RunFrameSiblingIndices();
-            Assert.AreEqual(0, siblingIndices[GuidOf(label)]);
-            Assert.AreEqual(1, siblingIndices[GuidOf(icon)]);
+            Assert.AreEqual(0, siblingIndices[IdOf(label)]);
+            Assert.AreEqual(1, siblingIndices[IdOf(icon)]);
         }
 
         // The siblings a move shifted record their index at the next keyframe, which holds every index.
@@ -223,8 +224,8 @@ namespace Tests.Editor
             TransformHooks.SetAsFirstSiblingAndNotify(children[2]);
             RunFrame();
 
-            var expected = new Dictionary<Guid, int>
-                { [GuidOf(children[2])] = 0, [GuidOf(children[0])] = 1, [GuidOf(children[1])] = 2 };
+            var expected = new Dictionary<uint, int>
+                { [IdOf(children[2])] = 0, [IdOf(children[0])] = 1, [IdOf(children[1])] = 2 };
             CollectionAssert.AreEquivalent(expected, RunFrameSiblingIndices(keyframe: true));
         }
 
@@ -249,14 +250,15 @@ namespace Tests.Editor
             TransformHooks.SetAsFirstSiblingAndNotify(children[1].Component);
             RunFrame();
 
-            var expected = new Dictionary<Guid, int>
-                { [children[1].Identifier.Guid] = 0, [children[2].Identifier.Guid] = 2 };
+            var expected = new Dictionary<uint, int>
+                { [IdOf(children[1].Component)] = 0, [IdOf(children[2].Component)] = 2 };
             CollectionAssert.AreEquivalent(expected, RunFrameSiblingIndices(keyframe: true));
         }
 
-        private Guid GuidOf(Transform t) => _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(t).Identifier.Guid;
+        private uint IdOf(Transform t) =>
+            SampleUtils.GetComponentIdentifierPayload(_ctx.SafeRefProvider.GetOrCreateComponentSafeRef(t)).Id;
 
-        private Dictionary<Guid, int> RunFrameSiblingIndices(bool keyframe = false)
+        private Dictionary<uint, int> RunFrameSiblingIndices(bool keyframe = false)
         {
             var start = _out.Length;
             RunFrame(keyframe);
@@ -265,7 +267,7 @@ namespace Tests.Editor
                 .Where(sample => sample.Is(PLUME.Sample.Unity.TransformUpdate.Descriptor))
                 .Select(sample => sample.Unpack<PLUME.Sample.Unity.TransformUpdate>())
                 .Where(update => update.HasSiblingIdx)
-                .ToDictionary(update => Guid.FromString(update.Component.Guid), update => update.SiblingIdx);
+                .ToDictionary(update => update.Component.Id, update => update.SiblingIdx);
         }
 
         private static int CountWarnings(System.Action action)

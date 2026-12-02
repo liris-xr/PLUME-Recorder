@@ -37,6 +37,8 @@ namespace PLUME.Core.Object.SafeRef
             set => _payload = value;
         }
 
+        object IIdentifierPayloadCache<PLUME.Sample.Unity.AssetIdentifier>.Owner { get; set; }
+
         internal AssetSafeRef()
         {
             Asset = null;

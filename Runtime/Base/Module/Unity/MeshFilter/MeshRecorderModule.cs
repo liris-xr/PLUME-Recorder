@@ -107,7 +107,13 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             base.OnStartRecording(ctx);
 
             foreach (var meshFilter in Object.FindObjectsByType<UnityEngine.MeshFilter>(FindObjectsSortMode.None))
+            {
+                // A static batch's combined mesh, not readable: the original meshes are recorded instead.
+                if (meshFilter.TryGetComponent<UnityEngine.Renderer>(out var renderer) && renderer.isPartOfStaticBatch)
+                    continue;
+
                 RecordIfRuntime(meshFilter.sharedMesh, ctx);
+            }
 
             foreach (var renderer in Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None))
                 RecordIfRuntime(renderer.sharedMesh, ctx);

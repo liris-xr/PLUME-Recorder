@@ -11,7 +11,8 @@
         "PLUME.Recorder.Tests.HooksFixture",
         "UnityEngine.UI",
         "fr.liris.unity-runtime-guid",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [
         "Editor"

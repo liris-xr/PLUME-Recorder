@@ -54,9 +54,18 @@ namespace PLUME.Editor
 
         private static void BuildAssetBundleOpeningScenes()
         {
-            var scenePaths = EditorBuildSettings.scenes
-                .Where(s => s.enabled)
-                .Select(s => s.path)
+            var enabledScenePaths = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToList();
+
+            // Computing the dependencies of a scene that no longer exists crashes the editor.
+            var missingScenePaths = enabledScenePaths
+                .Where(path => string.IsNullOrEmpty(
+                    AssetDatabase.AssetPathToGUID(path, AssetPathToGUIDOptions.OnlyExistingAssets)))
+                .ToList();
+            if (missingScenePaths.Count > 0)
+                Logger.LogWarning("Skipping the scenes of the build settings that do not exist: " +
+                                  string.Join(", ", missingScenePaths));
+
+            var scenePaths = enabledScenePaths.Except(missingScenePaths)
                 .DefaultIfEmpty(SceneManager.GetActiveScene().path).ToArray();
 
             var buildSettings = new BuildSettings

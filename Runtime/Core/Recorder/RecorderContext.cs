@@ -19,6 +19,9 @@ namespace PLUME.Core.Recorder
         public Record CurrentRecord { get; internal set; }
         internal ModuleFaults Faults { get; } = new();
 
+        // Of the modules, looked through for every recorded object.
+        private readonly IObjectRecorderModule[] _objectRecorderModules;
+
         private bool _destroyedObjectsSweepRequested;
 
         /// <summary>
@@ -34,6 +37,7 @@ namespace PLUME.Core.Recorder
         public RecorderContext(ReadOnlyCollection<IRecorderModule> modules, SafeRefProvider safeRefProvider, ISettingsProvider settingsProvider)
         {
             Modules = modules;
+            _objectRecorderModules = modules.OfType<IObjectRecorderModule>().ToArray();
             SafeRefProvider = safeRefProvider;
             SettingsProvider = settingsProvider;
         }
@@ -112,16 +116,14 @@ namespace PLUME.Core.Recorder
         {
             _destroyedObjectsSweepRequested = false;
 
-            // ReSharper disable once ForCanBeConvertedToForeach
-            for (var i = 0; i < Modules.Count; i++)
+            foreach (var module in _objectRecorderModules)
             {
-                var module = Modules[i];
-                if (module is not IObjectRecorderModule objectRecorderModule || Faults.IsDisabled(module))
+                if (Faults.IsDisabled(module))
                     continue;
 
                 try
                 {
-                    objectRecorderModule.StopRecordingDestroyedObjects(this);
+                    module.StopRecordingDestroyedObjects(this);
                 }
                 catch (System.Exception e)
                 {
@@ -132,30 +134,19 @@ namespace PLUME.Core.Recorder
 
         internal void StartRecordingObjectInternal(IObjectSafeRef objectSafeRef, bool markCreated)
         {
-            // TODO: cache the module by object type Dictionary<Type, List<Module>>
-            // TODO: module should be picked from most specific to most general, with only one module per type
-            // ReSharper disable once ForCanBeConvertedToForeach
-            for (var i = 0; i < Modules.Count; i++)
+            foreach (var module in _objectRecorderModules)
             {
-                var module = Modules[i];
-                if (module is not IObjectRecorderModule objectRecorderModule || Faults.IsDisabled(module))
-                    continue;
-
-                objectRecorderModule.StartRecordingObject(objectSafeRef, markCreated, this);
+                if (!Faults.IsDisabled(module))
+                    module.StartRecordingObject(objectSafeRef, markCreated, this);
             }
         }
 
         internal void StopRecordingObjectInternal(IObjectSafeRef objectSafeRef, bool markDestroyed)
         {
-            // ReSharper disable once ForCanBeConvertedToForeach
-            for (var i = 0; i < Modules.Count; i++)
+            foreach (var module in _objectRecorderModules)
             {
-                var module = Modules[i];
-
-                if (module is not IObjectRecorderModule objectRecorderModule || Faults.IsDisabled(module))
-                    continue;
-
-                objectRecorderModule.StopRecordingObject(objectSafeRef, markDestroyed, this);
+                if (!Faults.IsDisabled(module))
+                    module.StopRecordingObject(objectSafeRef, markDestroyed, this);
             }
         }
     }

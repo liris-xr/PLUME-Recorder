@@ -47,16 +47,8 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
             updateSample.Mesh = GetAssetIdentifierPayload(meshSafeRef);
 
             updateSample.RootBone = GetComponentIdentifierPayload(rootBoneRef);
-            updateSample.Bones = new SkinnedMeshRendererUpdate.Types.Bones();
-
-            if (objSafeRef.Component.bones != null)
-            {
-                foreach (var bone in objSafeRef.Component.bones)
-                {
-                    var boneRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(bone);
-                    updateSample.Bones.Ids.Add(GetComponentIdentifierPayload(boneRef));
-                }
-            }
+            // A copy of the bones at each read.
+            updateSample.Bones = ToPayload(objSafeRef.Component.bones, ctx);
 
             _samples.Create(objSafeRef, new SkinnedMeshRendererCreate
                 { Component = GetComponentIdentifierPayload(objSafeRef) });
@@ -113,14 +105,19 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
             if (!IsRecordingObject(objSafeRef))
                 return;
 
-            var updateSample = _samples.Update(objSafeRef);
-            updateSample.Bones = new SkinnedMeshRendererUpdate.Types.Bones();
+            _samples.Update(objSafeRef).Bones = ToPayload(bones, ctx);
+        }
+
+        private static SkinnedMeshRendererUpdate.Types.Bones ToPayload(IEnumerable<UnityEngine.Transform> bones,
+            RecorderContext ctx)
+        {
+            var payload = new SkinnedMeshRendererUpdate.Types.Bones();
+            if (bones == null)
+                return payload;
 
             foreach (var bone in bones)
-            {
-                var boneSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(bone);
-                updateSample.Bones.Ids.Add(GetComponentIdentifierPayload(boneSafeRef));
-            }
+                payload.Ids.Add(GetComponentIdentifierPayload(ctx.SafeRefProvider.GetOrCreateComponentSafeRef(bone)));
+            return payload;
         }
 
 

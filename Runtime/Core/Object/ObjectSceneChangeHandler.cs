@@ -14,11 +14,14 @@ namespace PLUME.Core.Object
         private static void Initialize()
         {
             SceneManagerHooks.OnGameObjectMovedToScene += OnGameObjectMovedToScene;
+            Application.quitting += Shutdown;
+        }
 
-            Application.quitting += () =>
-            {
-                SceneManagerHooks.OnGameObjectMovedToScene -= OnGameObjectMovedToScene;
-            };
+        // Without domain reload, Initialize runs again at each play.
+        private static void Shutdown()
+        {
+            SceneManagerHooks.OnGameObjectMovedToScene -= OnGameObjectMovedToScene;
+            Application.quitting -= Shutdown;
         }
 
         private static void MoveEntry(UnityEngine.Object obj, SceneGuidRegistry from, SceneGuidRegistry to)

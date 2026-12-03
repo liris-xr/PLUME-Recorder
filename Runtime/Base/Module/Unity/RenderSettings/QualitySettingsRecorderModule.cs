@@ -17,11 +17,14 @@ namespace PLUME.Base.Module.Unity
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
-            RenderSettingsHooks.OnQualitySettingsChanged += () =>
-            {
-                if (ctx.IsRecordingWith(this))
-                    RecordLevel(ctx);
-            };
+            Subscribe<System.Action>(
+                h => RenderSettingsHooks.OnQualitySettingsChanged += h,
+                h => RenderSettingsHooks.OnQualitySettingsChanged -= h,
+                () =>
+                {
+                    if (ctx.IsRecordingWith(this))
+                        RecordLevel(ctx);
+                });
         }
 
         protected override void OnStartRecording(RecorderContext ctx)

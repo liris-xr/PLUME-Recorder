@@ -38,11 +38,13 @@ namespace PLUME.Base.Module.Unity.Audio
         {
             base.OnCreate(ctx);
             _settings = ctx.SettingsProvider.GetOrCreate<AudioRecorderModuleSettings>();
-            GameObjectHooks.OnComponentAdded += (_, component) =>
-            {
-                if (component is AudioListener listener && _audioFileWriter != null)
-                    AttachRecorderScript(listener, ctx);
-            };
+            Subscribe<GameObjectHooks.OnComponentAddedDelegate>(
+                h => GameObjectHooks.OnComponentAdded += h, h => GameObjectHooks.OnComponentAdded -= h,
+                (_, component) =>
+                {
+                    if (component is AudioListener listener && _audioFileWriter != null)
+                        AttachRecorderScript(listener, ctx);
+                });
         }
 
         protected override void OnStartRecording(RecorderContext ctx)

@@ -28,8 +28,6 @@ namespace PLUME.Base.Module.Unity.Common
         private readonly Dictionary<TAsset, (TSource Source, AssetIdentifier Id)> _runtimeAssets = new();
         private readonly List<TAsset> _destroyedWithoutHook = new();
 
-        private ObjectHooks.OnBeforeDestroyDelegate _onBeforeDestroyed;
-
         protected readonly List<TCreate> CreateSamples = new();
         protected readonly List<TDestroy> DestroySamples = new();
         protected readonly List<TUpdate> UpdateSamples = new();
@@ -52,17 +50,13 @@ namespace PLUME.Base.Module.Unity.Common
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
-            ObjectHooks.OnBeforeDestroyed += _onBeforeDestroyed = (obj, _) =>
-            {
-                if (obj is TAsset asset && ctx.IsRecordingWith(this))
-                    Forget(asset);
-            };
-        }
-
-        protected override void OnDestroy(RecorderContext ctx)
-        {
-            base.OnDestroy(ctx);
-            ObjectHooks.OnBeforeDestroyed -= _onBeforeDestroyed;
+            Subscribe<ObjectHooks.OnBeforeDestroyDelegate>(
+                h => ObjectHooks.OnBeforeDestroyed += h, h => ObjectHooks.OnBeforeDestroyed -= h,
+                (obj, _) =>
+                {
+                    if (obj is TAsset asset && ctx.IsRecordingWith(this))
+                        Forget(asset);
+                });
         }
 
         protected bool IsRuntimeAsset(TAsset asset) => _runtimeAssets.ContainsKey(asset);

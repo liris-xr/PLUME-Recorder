@@ -44,17 +44,25 @@ namespace PLUME.Base.Module.Unity.Particles
         {
             base.OnCreate(ctx);
 
-            ObjectHooks.OnInstantiated += (original, instance) => OnInstantiated(original, instance, ctx);
-            ParticleSystemHooks.OnCleared += (system, withChildren) => AddEvents(system, withChildren,
-                new ParticleSystemEvent { Clear = new ParticleSystemEvent.Types.Clear() }, ctx);
-            ParticleSystemHooks.OnEmitted += (system, count) => AddEvents(system, false,
-                new ParticleSystemEvent { Emit = new ParticleSystemEvent.Types.Emit { Count = count } }, ctx);
-            ParticleSystemHooks.OnSimulated += (system, time, withChildren, restart, fixedTimeStep) =>
-                AddEvents(system, withChildren, new ParticleSystemEvent
-                {
-                    Simulate = new ParticleSystemEvent.Types.Simulate
-                        { Time = time, Restart = restart, FixedTimeStep = fixedTimeStep }
-                }, ctx);
+            Subscribe<ObjectHooks.OnInstantiatedDelegate>(
+                h => ObjectHooks.OnInstantiated += h, h => ObjectHooks.OnInstantiated -= h,
+                (original, instance) => OnInstantiated(original, instance, ctx));
+            Subscribe<ParticleSystemHooks.OnClearedDelegate>(
+                h => ParticleSystemHooks.OnCleared += h, h => ParticleSystemHooks.OnCleared -= h,
+                (system, withChildren) => AddEvents(system, withChildren,
+                    new ParticleSystemEvent { Clear = new ParticleSystemEvent.Types.Clear() }, ctx));
+            Subscribe<ParticleSystemHooks.OnEmittedDelegate>(
+                h => ParticleSystemHooks.OnEmitted += h, h => ParticleSystemHooks.OnEmitted -= h,
+                (system, count) => AddEvents(system, false,
+                    new ParticleSystemEvent { Emit = new ParticleSystemEvent.Types.Emit { Count = count } }, ctx));
+            Subscribe<ParticleSystemHooks.OnSimulatedDelegate>(
+                h => ParticleSystemHooks.OnSimulated += h, h => ParticleSystemHooks.OnSimulated -= h,
+                (system, time, withChildren, restart, fixedTimeStep) =>
+                    AddEvents(system, withChildren, new ParticleSystemEvent
+                    {
+                        Simulate = new ParticleSystemEvent.Types.Simulate
+                            { Time = time, Restart = restart, FixedTimeStep = fixedTimeStep }
+                    }, ctx));
         }
 
         protected override void OnStopRecording(RecorderContext ctx)

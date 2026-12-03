@@ -76,10 +76,16 @@ namespace PLUME.Base.Module.Unity.VisualEffects
         {
             base.OnCreate(ctx);
 
-            VisualEffectHooks.OnPropertySet += (effect, nameId) => OnPropertySet(effect, nameId, ctx);
-            VisualEffectHooks.OnEvent += (effect, eventName) =>
-                AddEvent(effect, new VisualEffectEvent { SendEventName = eventName }, ctx);
-            VisualEffectHooks.OnReinit += effect => AddEvent(effect, new VisualEffectEvent { Reinit = true }, ctx);
+            Subscribe<VisualEffectHooks.OnPropertySetDelegate>(
+                h => VisualEffectHooks.OnPropertySet += h, h => VisualEffectHooks.OnPropertySet -= h,
+                (effect, nameId) => OnPropertySet(effect, nameId, ctx));
+            Subscribe<VisualEffectHooks.OnEventDelegate>(
+                h => VisualEffectHooks.OnEvent += h, h => VisualEffectHooks.OnEvent -= h,
+                (effect, eventName) =>
+                    AddEvent(effect, new VisualEffectEvent { SendEventName = eventName }, ctx));
+            Subscribe<VisualEffectHooks.OnReinitDelegate>(
+                h => VisualEffectHooks.OnReinit += h, h => VisualEffectHooks.OnReinit -= h,
+                effect => AddEvent(effect, new VisualEffectEvent { Reinit = true }, ctx));
         }
 
         protected override void OnStopRecording(RecorderContext ctx)

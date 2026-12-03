@@ -57,14 +57,27 @@ namespace PLUME.Base.Module.Unity.Renderer
             base.OnCreate(ctx);
 
             // These setters are redirected to hooks, so their calls are not notified as changes.
-            RendererHooks.OnEnabledChanged += (renderer, _) => ChangeHooks.NotifyChanged(renderer);
-            RendererHooks.OnMaterialsChanged += (renderer, _) => ChangeHooks.NotifyChanged(renderer);
-            RendererHooks.OnSharedMaterialsChanged += (renderer, _) => ChangeHooks.NotifyChanged(renderer);
+            Subscribe<RendererHooks.OnEnabledChangedDelegate>(
+                h => RendererHooks.OnEnabledChanged += h, h => RendererHooks.OnEnabledChanged -= h,
+                (renderer, _) => ChangeHooks.NotifyChanged(renderer));
+            Subscribe<RendererHooks.OnMaterialsChangedDelegate>(
+                h => RendererHooks.OnMaterialsChanged += h, h => RendererHooks.OnMaterialsChanged -= h,
+                (renderer, _) => ChangeHooks.NotifyChanged(renderer));
+            Subscribe<RendererHooks.OnMaterialsChangedDelegate>(
+                h => RendererHooks.OnSharedMaterialsChanged += h, h => RendererHooks.OnSharedMaterialsChanged -= h,
+                (renderer, _) => ChangeHooks.NotifyChanged(renderer));
 
             // A new mesh changes the bounds.
-            MeshFilterHooks.OnMeshChanged += (meshFilter, _) => NotifyRendererChanged(meshFilter);
-            MeshFilterHooks.OnSharedMeshChanged += (meshFilter, _) => NotifyRendererChanged(meshFilter);
-            SkinnedMeshRendererHooks.OnSharedMeshChanged += (renderer, _) => ChangeHooks.NotifyChanged(renderer);
+            Subscribe<MeshFilterHooks.OnMeshChangedDelegate>(
+                h => MeshFilterHooks.OnMeshChanged += h, h => MeshFilterHooks.OnMeshChanged -= h,
+                (meshFilter, _) => NotifyRendererChanged(meshFilter));
+            Subscribe<MeshFilterHooks.OnMeshChangedDelegate>(
+                h => MeshFilterHooks.OnSharedMeshChanged += h, h => MeshFilterHooks.OnSharedMeshChanged -= h,
+                (meshFilter, _) => NotifyRendererChanged(meshFilter));
+            Subscribe<SkinnedMeshRendererHooks.OnSharedMeshChangedDelegate>(
+                h => SkinnedMeshRendererHooks.OnSharedMeshChanged += h,
+                h => SkinnedMeshRendererHooks.OnSharedMeshChanged -= h,
+                (renderer, _) => ChangeHooks.NotifyChanged(renderer));
         }
 
         private static void NotifyRendererChanged(Component component)

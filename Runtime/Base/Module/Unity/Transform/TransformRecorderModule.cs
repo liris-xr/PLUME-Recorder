@@ -66,16 +66,27 @@ namespace PLUME.Base.Module.Unity.Transform
             _alignedStates = new NativeList<TransformState>(1000, Allocator.Persistent);
             _invalidIndices = new NativeQueue<int>(Allocator.Persistent);
 
-            TransformHooks.OnParentChanged += (t, parent) => OnParentChanged(t, parent, ctx);
-            TransformHooks.OnSiblingIndexChanged += t =>
-            {
-                if (ctx.IsRecordingWith(this))
-                    MarkMoved(t);
-            };
-            SceneManagerHooks.OnGameObjectMovedToScene += (go, oldScene, scene) =>
-                OnMovedToScene(go, oldScene, scene, ctx);
-            GameObjectHooks.OnBeforeTransformReplaced += go => OnBeforeTransformReplaced(go, ctx);
-            GameObjectHooks.OnComponentAdded += (go, _) => OnComponentAdded(go, ctx);
+            Subscribe<TransformHooks.OnParentChangedDelegate>(
+                h => TransformHooks.OnParentChanged += h, h => TransformHooks.OnParentChanged -= h,
+                (t, parent) => OnParentChanged(t, parent, ctx));
+            Subscribe<TransformHooks.OnSiblingIndexChangedDelegate>(
+                h => TransformHooks.OnSiblingIndexChanged += h, h => TransformHooks.OnSiblingIndexChanged -= h,
+                t =>
+                {
+                    if (ctx.IsRecordingWith(this))
+                        MarkMoved(t);
+                });
+            Subscribe<SceneManagerHooks.OnGameObjectMovedToSceneDelegate>(
+                h => SceneManagerHooks.OnGameObjectMovedToScene += h,
+                h => SceneManagerHooks.OnGameObjectMovedToScene -= h,
+                (go, oldScene, scene) => OnMovedToScene(go, oldScene, scene, ctx));
+            Subscribe<GameObjectHooks.OnBeforeTransformReplacedDelegate>(
+                h => GameObjectHooks.OnBeforeTransformReplaced += h,
+                h => GameObjectHooks.OnBeforeTransformReplaced -= h,
+                go => OnBeforeTransformReplaced(go, ctx));
+            Subscribe<GameObjectHooks.OnComponentAddedDelegate>(
+                h => GameObjectHooks.OnComponentAdded += h, h => GameObjectHooks.OnComponentAdded -= h,
+                (go, _) => OnComponentAdded(go, ctx));
         }
 
         private void OnBeforeTransformReplaced(UnityEngine.GameObject go, RecorderContext ctx)

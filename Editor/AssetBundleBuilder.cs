@@ -6,6 +6,8 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.Build.Content;
 using UnityEditor.Build.Pipeline;
+using UnityEditor.Build.Pipeline.Interfaces;
+using UnityEditor.Build.Pipeline.WriteTypes;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -190,6 +192,13 @@ namespace PLUME.Editor
 
             // Built for the viewer's platform without switching the editor's active build target, which would
             // reimport the project.
+            var previousPostPacking = ContentPipeline.BuildCallbacks.PostPackingCallback;
+            ContentPipeline.BuildCallbacks.PostPackingCallback = (parameters, dependencies, writeData) =>
+            {
+                AddSubAssetAddresses(writeData);
+                return previousPostPacking?.Invoke(parameters, dependencies, writeData) ?? ReturnCode.Success;
+            };
+
             try
             {
                 CompatibilityBuildPipeline.BuildAssetBundles(outputPath, builds, options,
@@ -208,6 +217,37 @@ namespace PLUME.Editor
             {
                 Logger.LogError("Failed to build asset bundle.");
                 Logger.LogException(e);
+            }
+            finally
+            {
+                ContentPipeline.BuildCallbacks.PostPackingCallback = previousPostPacking;
+            }
+        }
+
+        /// <summary>
+        /// Every asset the bundle can load, sub-assets included, also at the address "&lt;file GUID&gt;/&lt;local file
+        /// id&gt;": the record identifies its assets so, which tells apart the sub-assets of a file sharing their type
+        /// and name (e.g. the meshes of a model), and the viewer loads just that asset.
+        /// </summary>
+        private static void AddSubAssetAddresses(IWriteData writeData)
+        {
+            if (writeData is not IBundleWriteData bundleWriteData)
+                return;
+
+            foreach (var operation in bundleWriteData.WriteOperations.OfType<AssetBundleWriteOperation>())
+            {
+                var assets = operation.Info.bundleAssets;
+                foreach (var asset in assets.Where(asset => asset.includedObjects.Count > 0).ToList())
+                {
+                    var loaded = asset.includedObjects[0];
+                    assets.Add(new AssetLoadInfo
+                    {
+                        asset = asset.asset,
+                        address = $"{loaded.guid}/{loaded.localIdentifierInFile}",
+                        includedObjects = asset.includedObjects,
+                        referencedObjects = asset.referencedObjects
+                    });
+                }
             }
         }
 

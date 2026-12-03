@@ -9,17 +9,21 @@ namespace PLUME.Sample.ProtoBurst.Unity
     [BurstCompile]
     public readonly struct AssetIdentifier : IObjectIdentifier, IEquatable<AssetIdentifier>
     {
-        public static AssetIdentifier Null { get; } = new(0, Guid.Null, "");
+        public static AssetIdentifier Null { get; } = new(0, Guid.Null, "", 0);
 
         public readonly int RuntimeId;
         public readonly Guid Guid;
         public readonly FixedString512Bytes AssetPath;
 
-        public AssetIdentifier(int runtimeId, Guid guid, FixedString512Bytes assetPath)
+        // The asset within its file, the GUID being the file's: 0 if unknown.
+        public readonly long LocalFileId;
+
+        public AssetIdentifier(int runtimeId, Guid guid, FixedString512Bytes assetPath, long localFileId)
         {
             RuntimeId = runtimeId;
             Guid = guid;
             AssetPath = assetPath;
+            LocalFileId = localFileId;
         }
 
         public bool Equals(AssetIdentifier other)

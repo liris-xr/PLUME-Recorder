@@ -37,10 +37,11 @@ namespace PLUME.Core.Recorder
             return id;
         }
 
-        internal uint DeclareAsset(string guid, string assetBundlePath)
+        internal uint DeclareAsset(string guid, string assetBundlePath, long localFileId)
         {
             var id = ++_lastAssetId;
-            _declare?.Invoke(new AssetDeclaration { Id = id, Guid = guid, AssetBundlePath = assetBundlePath });
+            _declare?.Invoke(new AssetDeclaration
+                { Id = id, Guid = guid, AssetBundlePath = assetBundlePath, LocalFileId = localFileId });
             return id;
         }
     }

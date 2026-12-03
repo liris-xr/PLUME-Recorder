@@ -34,15 +34,15 @@ namespace PLUME.Sample.Unity {
             "hQEKFENvbXBvbmVudERlY2xhcmF0aW9uEg4KAmlkGAEgASgNUgJpZBISCgRn",
             "dWlkGAIgASgJUgRndWlkEkkKC2dhbWVfb2JqZWN0GAMgASgLMigucGx1bWUu",
             "c2FtcGxlLnVuaXR5LkdhbWVPYmplY3RJZGVudGlmaWVyUgpnYW1lT2JqZWN0",
-            "ImIKEEFzc2V0RGVjbGFyYXRpb24SDgoCaWQYASABKA1SAmlkEhIKBGd1aWQY",
-            "AiABKAlSBGd1aWQSKgoRYXNzZXRfYnVuZGxlX3BhdGgYAyABKAlSD2Fzc2V0",
-            "QnVuZGxlUGF0aCJjChJBc3NldERhdGFSZWZlcmVuY2USOQoFYXNzZXQYASAB",
-            "KAsyIy5wbHVtZS5zYW1wbGUudW5pdHkuQXNzZXRJZGVudGlmaWVyUgVhc3Nl",
-            "dBISCgR0aW1lGAIgASgEUgR0aW1lIoQBCg9TY2VuZUlkZW50aWZpZXISEgoE",
-            "Z3VpZBgBIAEoCVIEZ3VpZBISCgRuYW1lGAIgASgJUgRuYW1lEioKEWFzc2V0",
-            "X2J1bmRsZV9wYXRoGAMgASgJUg9hc3NldEJ1bmRsZVBhdGgSHQoKcnVudGlt",
-            "ZV9pZBgEIAEoBVIJcnVudGltZUlkQhWqAhJQTFVNRS5TYW1wbGUuVW5pdHli",
-            "BnByb3RvMw=="));
+            "IoYBChBBc3NldERlY2xhcmF0aW9uEg4KAmlkGAEgASgNUgJpZBISCgRndWlk",
+            "GAIgASgJUgRndWlkEioKEWFzc2V0X2J1bmRsZV9wYXRoGAMgASgJUg9hc3Nl",
+            "dEJ1bmRsZVBhdGgSIgoNbG9jYWxfZmlsZV9pZBgEIAEoA1ILbG9jYWxGaWxl",
+            "SWQiYwoSQXNzZXREYXRhUmVmZXJlbmNlEjkKBWFzc2V0GAEgASgLMiMucGx1",
+            "bWUuc2FtcGxlLnVuaXR5LkFzc2V0SWRlbnRpZmllclIFYXNzZXQSEgoEdGlt",
+            "ZRgCIAEoBFIEdGltZSKEAQoPU2NlbmVJZGVudGlmaWVyEhIKBGd1aWQYASAB",
+            "KAlSBGd1aWQSEgoEbmFtZRgCIAEoCVIEbmFtZRIqChFhc3NldF9idW5kbGVf",
+            "cGF0aBgDIAEoCVIPYXNzZXRCdW5kbGVQYXRoEh0KCnJ1bnRpbWVfaWQYBCAB",
+            "KAVSCXJ1bnRpbWVJZEIVqgISUExVTUUuU2FtcGxlLlVuaXR5YgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -51,7 +51,7 @@ namespace PLUME.Sample.Unity {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AssetIdentifier), global::PLUME.Sample.Unity.AssetIdentifier.Parser, new[]{ "Id" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.GameObjectDeclaration), global::PLUME.Sample.Unity.GameObjectDeclaration.Parser, new[]{ "Id", "Guid", "TransformGuid" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.ComponentDeclaration), global::PLUME.Sample.Unity.ComponentDeclaration.Parser, new[]{ "Id", "Guid", "GameObject" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AssetDeclaration), global::PLUME.Sample.Unity.AssetDeclaration.Parser, new[]{ "Id", "Guid", "AssetBundlePath" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AssetDeclaration), global::PLUME.Sample.Unity.AssetDeclaration.Parser, new[]{ "Id", "Guid", "AssetBundlePath", "LocalFileId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AssetDataReference), global::PLUME.Sample.Unity.AssetDataReference.Parser, new[]{ "Asset", "Time" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.SceneIdentifier), global::PLUME.Sample.Unity.SceneIdentifier.Parser, new[]{ "Guid", "Name", "AssetBundlePath", "RuntimeId" }, null, null, null, null)
           }));
@@ -1254,6 +1254,7 @@ namespace PLUME.Sample.Unity {
       id_ = other.id_;
       guid_ = other.guid_;
       assetBundlePath_ = other.assetBundlePath_;
+      localFileId_ = other.localFileId_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1278,6 +1279,9 @@ namespace PLUME.Sample.Unity {
     /// <summary>Field number for the "guid" field.</summary>
     public const int GuidFieldNumber = 2;
     private string guid_ = "";
+    /// <summary>
+    /// The asset's file, shared by its sub-assets (e.g. the meshes of a model)
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Guid {
@@ -1299,6 +1303,21 @@ namespace PLUME.Sample.Unity {
       }
     }
 
+    /// <summary>Field number for the "local_file_id" field.</summary>
+    public const int LocalFileIdFieldNumber = 4;
+    private long localFileId_;
+    /// <summary>
+    /// The asset within its file (Unity's local file id), 0 if unknown: with the GUID, its address in the bundle
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long LocalFileId {
+      get { return localFileId_; }
+      set {
+        localFileId_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1317,6 +1336,7 @@ namespace PLUME.Sample.Unity {
       if (Id != other.Id) return false;
       if (Guid != other.Guid) return false;
       if (AssetBundlePath != other.AssetBundlePath) return false;
+      if (LocalFileId != other.LocalFileId) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1327,6 +1347,7 @@ namespace PLUME.Sample.Unity {
       if (Id != 0) hash ^= Id.GetHashCode();
       if (Guid.Length != 0) hash ^= Guid.GetHashCode();
       if (AssetBundlePath.Length != 0) hash ^= AssetBundlePath.GetHashCode();
+      if (LocalFileId != 0L) hash ^= LocalFileId.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1357,6 +1378,10 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(26);
         output.WriteString(AssetBundlePath);
       }
+      if (LocalFileId != 0L) {
+        output.WriteRawTag(32);
+        output.WriteInt64(LocalFileId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1379,6 +1404,10 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(26);
         output.WriteString(AssetBundlePath);
       }
+      if (LocalFileId != 0L) {
+        output.WriteRawTag(32);
+        output.WriteInt64(LocalFileId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1397,6 +1426,9 @@ namespace PLUME.Sample.Unity {
       }
       if (AssetBundlePath.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(AssetBundlePath);
+      }
+      if (LocalFileId != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(LocalFileId);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1418,6 +1450,9 @@ namespace PLUME.Sample.Unity {
       }
       if (other.AssetBundlePath.Length != 0) {
         AssetBundlePath = other.AssetBundlePath;
+      }
+      if (other.LocalFileId != 0L) {
+        LocalFileId = other.LocalFileId;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1450,6 +1485,10 @@ namespace PLUME.Sample.Unity {
             AssetBundlePath = input.ReadString();
             break;
           }
+          case 32: {
+            LocalFileId = input.ReadInt64();
+            break;
+          }
         }
       }
     #endif
@@ -1479,6 +1518,10 @@ namespace PLUME.Sample.Unity {
           }
           case 26: {
             AssetBundlePath = input.ReadString();
+            break;
+          }
+          case 32: {
+            LocalFileId = input.ReadInt64();
             break;
           }
         }

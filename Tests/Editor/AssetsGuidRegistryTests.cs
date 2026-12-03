@@ -1,4 +1,6 @@
+using System.Linq;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 using UnityRuntimeGuid;
 
@@ -22,6 +24,38 @@ namespace Tests.Editor
             finally
             {
                 Object.DestroyImmediate(mesh);
+            }
+        }
+
+        // Sub-assets of a file share its GUID, and can share their type and name: their local file ids tell them apart.
+        [Test]
+        public void SubAssetsSharingTheirName_AreToldApartByTheirLocalFileId()
+        {
+            const string path = "Assets/PLUME_RegistryTest.asset";
+            AssetDatabase.CreateAsset(new Mesh { name = "Main" }, path);
+            try
+            {
+                AssetDatabase.AddObjectToAsset(new Mesh { name = "Part" }, path);
+                AssetDatabase.AddObjectToAsset(new Mesh { name = "Part" }, path);
+                AssetDatabase.SaveAssets();
+
+                var registry = AssetsGuidRegistry.GetOrCreate();
+                var parts = AssetDatabase.LoadAllAssetsAtPath(path).Where(asset => asset.name == "Part")
+                    .Select(registry.GetOrCreateEntry).ToArray();
+
+                Assert.AreEqual(2, parts.Length);
+                Assert.AreEqual(parts[0].guid, parts[1].guid);
+                Assert.AreEqual(parts[0].assetBundlePath, parts[1].assetBundlePath);
+                Assert.AreNotEqual(parts[0].localFileId, parts[1].localFileId);
+                foreach (var part in parts)
+                {
+                    AssetDatabase.TryGetGUIDAndLocalFileIdentifier(part.@object, out _, out long localFileId);
+                    Assert.AreEqual(localFileId, part.localFileId);
+                }
+            }
+            finally
+            {
+                AssetDatabase.DeleteAsset(path);
             }
         }
     }

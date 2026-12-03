@@ -31,7 +31,7 @@ namespace PLUME.Sample.Unity {
             "ZGVudGlmaWVyUgRtZXNoEkAKBnNvdXJjZRgCIAEoCzIjLnBsdW1lLnNhbXBs",
             "ZS51bml0eS5Bc3NldElkZW50aWZpZXJIAFIGc291cmNliAEBQgkKB19zb3Vy",
             "Y2UiRgoLTWVzaERlc3Ryb3kSNwoEbWVzaBgBIAEoCzIjLnBsdW1lLnNhbXBs",
-            "ZS51bml0eS5Bc3NldElkZW50aWZpZXJSBG1lc2gihQQKCk1lc2hVcGRhdGUS",
+            "ZS51bml0eS5Bc3NldElkZW50aWZpZXJSBG1lc2gi/QcKCk1lc2hVcGRhdGUS",
             "NwoEbWVzaBgBIAEoCzIjLnBsdW1lLnNhbXBsZS51bml0eS5Bc3NldElkZW50",
             "aWZpZXJSBG1lc2gSGgoIdmVydGljZXMYAiADKAJSCHZlcnRpY2VzEhgKB25v",
             "cm1hbHMYAyADKAJSB25vcm1hbHMSGgoIdGFuZ2VudHMYBCADKAJSCHRhbmdl",
@@ -39,18 +39,31 @@ namespace PLUME.Sample.Unity {
             "dW1lLnNhbXBsZS51bml0eS5NZXNoVXBkYXRlLlVWQ2hhbm5lbFIDdXZzEkUK",
             "CnN1Yl9tZXNoZXMYByADKAsyJi5wbHVtZS5zYW1wbGUudW5pdHkuTWVzaFVw",
             "ZGF0ZS5TdWJNZXNoUglzdWJNZXNoZXMSMwoGYm91bmRzGAggASgLMhsucGx1",
-            "bWUuc2FtcGxlLmNvbW1vbi5Cb3VuZHNSBmJvdW5kcxpbCglVVkNoYW5uZWwS",
-            "GAoHY2hhbm5lbBgBIAEoBVIHY2hhbm5lbBIcCglkaW1lbnNpb24YAiABKAVS",
-            "CWRpbWVuc2lvbhIWCgZ2YWx1ZXMYAyADKAJSBnZhbHVlcxo/CgdTdWJNZXNo",
-            "EhoKCHRvcG9sb2d5GAEgASgFUgh0b3BvbG9neRIYCgdpbmRpY2VzGAIgAygN",
-            "UgdpbmRpY2VzQhWqAhJQTFVNRS5TYW1wbGUuVW5pdHliBnByb3RvMw=="));
+            "bWUuc2FtcGxlLmNvbW1vbi5Cb3VuZHNSBmJvdW5kcxIoChBib25lc19wZXJf",
+            "dmVydGV4GAkgAygNUg5ib25lc1BlclZlcnRleBIhCgxib25lX2luZGljZXMY",
+            "CiADKA1SC2JvbmVJbmRpY2VzEiEKDGJvbmVfd2VpZ2h0cxgLIAMoAlILYm9u",
+            "ZVdlaWdodHMSHQoKYmluZF9wb3NlcxgMIAMoAlIJYmluZFBvc2VzEkwKDGJs",
+            "ZW5kX3NoYXBlcxgNIAMoCzIpLnBsdW1lLnNhbXBsZS51bml0eS5NZXNoVXBk",
+            "YXRlLkJsZW5kU2hhcGVSC2JsZW5kU2hhcGVzGlsKCVVWQ2hhbm5lbBIYCgdj",
+            "aGFubmVsGAEgASgFUgdjaGFubmVsEhwKCWRpbWVuc2lvbhgCIAEoBVIJZGlt",
+            "ZW5zaW9uEhYKBnZhbHVlcxgDIAMoAlIGdmFsdWVzGj8KB1N1Yk1lc2gSGgoI",
+            "dG9wb2xvZ3kYASABKAVSCHRvcG9sb2d5EhgKB2luZGljZXMYAiADKA1SB2lu",
+            "ZGljZXMamAIKCkJsZW5kU2hhcGUSEgoEbmFtZRgBIAEoCVIEbmFtZRJHCgZm",
+            "cmFtZXMYAiADKAsyLy5wbHVtZS5zYW1wbGUudW5pdHkuTWVzaFVwZGF0ZS5C",
+            "bGVuZFNoYXBlLkZyYW1lUgZmcmFtZXMarAEKBUZyYW1lEhYKBndlaWdodBgB",
+            "IAEoAlIGd2VpZ2h0EhgKB2luZGljZXMYAiADKA1SB2luZGljZXMSJQoOZGVs",
+            "dGFfdmVydGljZXMYAyADKAJSDWRlbHRhVmVydGljZXMSIwoNZGVsdGFfbm9y",
+            "bWFscxgEIAMoAlIMZGVsdGFOb3JtYWxzEiUKDmRlbHRhX3RhbmdlbnRzGAUg",
+            "AygCUg1kZWx0YVRhbmdlbnRzQhWqAhJQTFVNRS5TYW1wbGUuVW5pdHliBnBy",
+            "b3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, global::PLUME.Sample.Common.BoundsReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.MeshCreate), global::PLUME.Sample.Unity.MeshCreate.Parser, new[]{ "Mesh", "Source" }, new[]{ "Source" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.MeshDestroy), global::PLUME.Sample.Unity.MeshDestroy.Parser, new[]{ "Mesh" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.MeshUpdate), global::PLUME.Sample.Unity.MeshUpdate.Parser, new[]{ "Mesh", "Vertices", "Normals", "Tangents", "Colors", "Uvs", "SubMeshes", "Bounds" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.MeshUpdate.Types.UVChannel), global::PLUME.Sample.Unity.MeshUpdate.Types.UVChannel.Parser, new[]{ "Channel", "Dimension", "Values" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.MeshUpdate.Types.SubMesh), global::PLUME.Sample.Unity.MeshUpdate.Types.SubMesh.Parser, new[]{ "Topology", "Indices" }, null, null, null, null)})
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.MeshUpdate), global::PLUME.Sample.Unity.MeshUpdate.Parser, new[]{ "Mesh", "Vertices", "Normals", "Tangents", "Colors", "Uvs", "SubMeshes", "Bounds", "BonesPerVertex", "BoneIndices", "BoneWeights", "BindPoses", "BlendShapes" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.MeshUpdate.Types.UVChannel), global::PLUME.Sample.Unity.MeshUpdate.Types.UVChannel.Parser, new[]{ "Channel", "Dimension", "Values" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.MeshUpdate.Types.SubMesh), global::PLUME.Sample.Unity.MeshUpdate.Types.SubMesh.Parser, new[]{ "Topology", "Indices" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.MeshUpdate.Types.BlendShape), global::PLUME.Sample.Unity.MeshUpdate.Types.BlendShape.Parser, new[]{ "Name", "Frames" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.MeshUpdate.Types.BlendShape.Types.Frame), global::PLUME.Sample.Unity.MeshUpdate.Types.BlendShape.Types.Frame.Parser, new[]{ "Weight", "Indices", "DeltaVertices", "DeltaNormals", "DeltaTangents" }, null, null, null, null)})})
           }));
     }
     #endregion
@@ -572,6 +585,11 @@ namespace PLUME.Sample.Unity {
       uvs_ = other.uvs_.Clone();
       subMeshes_ = other.subMeshes_.Clone();
       bounds_ = other.bounds_ != null ? other.bounds_.Clone() : null;
+      bonesPerVertex_ = other.bonesPerVertex_.Clone();
+      boneIndices_ = other.boneIndices_.Clone();
+      boneWeights_ = other.boneWeights_.Clone();
+      bindPoses_ = other.bindPoses_.Clone();
+      blendShapes_ = other.blendShapes_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -683,6 +701,70 @@ namespace PLUME.Sample.Unity {
       }
     }
 
+    /// <summary>Field number for the "bones_per_vertex" field.</summary>
+    public const int BonesPerVertexFieldNumber = 9;
+    private static readonly pb::FieldCodec<uint> _repeated_bonesPerVertex_codec
+        = pb::FieldCodec.ForUInt32(74);
+    private readonly pbc::RepeatedField<uint> bonesPerVertex_ = new pbc::RepeatedField<uint>();
+    /// <summary>
+    /// Per vertex, the number of its bone weights, empty if none
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<uint> BonesPerVertex {
+      get { return bonesPerVertex_; }
+    }
+
+    /// <summary>Field number for the "bone_indices" field.</summary>
+    public const int BoneIndicesFieldNumber = 10;
+    private static readonly pb::FieldCodec<uint> _repeated_boneIndices_codec
+        = pb::FieldCodec.ForUInt32(82);
+    private readonly pbc::RepeatedField<uint> boneIndices_ = new pbc::RepeatedField<uint>();
+    /// <summary>
+    /// The bone weights of each vertex in turn
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<uint> BoneIndices {
+      get { return boneIndices_; }
+    }
+
+    /// <summary>Field number for the "bone_weights" field.</summary>
+    public const int BoneWeightsFieldNumber = 11;
+    private static readonly pb::FieldCodec<float> _repeated_boneWeights_codec
+        = pb::FieldCodec.ForFloat(90);
+    private readonly pbc::RepeatedField<float> boneWeights_ = new pbc::RepeatedField<float>();
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<float> BoneWeights {
+      get { return boneWeights_; }
+    }
+
+    /// <summary>Field number for the "bind_poses" field.</summary>
+    public const int BindPosesFieldNumber = 12;
+    private static readonly pb::FieldCodec<float> _repeated_bindPoses_codec
+        = pb::FieldCodec.ForFloat(98);
+    private readonly pbc::RepeatedField<float> bindPoses_ = new pbc::RepeatedField<float>();
+    /// <summary>
+    /// Interleaved 4x4 matrices, column-major, one per bone
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<float> BindPoses {
+      get { return bindPoses_; }
+    }
+
+    /// <summary>Field number for the "blend_shapes" field.</summary>
+    public const int BlendShapesFieldNumber = 13;
+    private static readonly pb::FieldCodec<global::PLUME.Sample.Unity.MeshUpdate.Types.BlendShape> _repeated_blendShapes_codec
+        = pb::FieldCodec.ForMessage(106, global::PLUME.Sample.Unity.MeshUpdate.Types.BlendShape.Parser);
+    private readonly pbc::RepeatedField<global::PLUME.Sample.Unity.MeshUpdate.Types.BlendShape> blendShapes_ = new pbc::RepeatedField<global::PLUME.Sample.Unity.MeshUpdate.Types.BlendShape>();
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::PLUME.Sample.Unity.MeshUpdate.Types.BlendShape> BlendShapes {
+      get { return blendShapes_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -706,6 +788,11 @@ namespace PLUME.Sample.Unity {
       if(!uvs_.Equals(other.uvs_)) return false;
       if(!subMeshes_.Equals(other.subMeshes_)) return false;
       if (!object.Equals(Bounds, other.Bounds)) return false;
+      if(!bonesPerVertex_.Equals(other.bonesPerVertex_)) return false;
+      if(!boneIndices_.Equals(other.boneIndices_)) return false;
+      if(!boneWeights_.Equals(other.boneWeights_)) return false;
+      if(!bindPoses_.Equals(other.bindPoses_)) return false;
+      if(!blendShapes_.Equals(other.blendShapes_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -721,6 +808,11 @@ namespace PLUME.Sample.Unity {
       hash ^= uvs_.GetHashCode();
       hash ^= subMeshes_.GetHashCode();
       if (bounds_ != null) hash ^= Bounds.GetHashCode();
+      hash ^= bonesPerVertex_.GetHashCode();
+      hash ^= boneIndices_.GetHashCode();
+      hash ^= boneWeights_.GetHashCode();
+      hash ^= bindPoses_.GetHashCode();
+      hash ^= blendShapes_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -753,6 +845,11 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(66);
         output.WriteMessage(Bounds);
       }
+      bonesPerVertex_.WriteTo(output, _repeated_bonesPerVertex_codec);
+      boneIndices_.WriteTo(output, _repeated_boneIndices_codec);
+      boneWeights_.WriteTo(output, _repeated_boneWeights_codec);
+      bindPoses_.WriteTo(output, _repeated_bindPoses_codec);
+      blendShapes_.WriteTo(output, _repeated_blendShapes_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -777,6 +874,11 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(66);
         output.WriteMessage(Bounds);
       }
+      bonesPerVertex_.WriteTo(ref output, _repeated_bonesPerVertex_codec);
+      boneIndices_.WriteTo(ref output, _repeated_boneIndices_codec);
+      boneWeights_.WriteTo(ref output, _repeated_boneWeights_codec);
+      bindPoses_.WriteTo(ref output, _repeated_bindPoses_codec);
+      blendShapes_.WriteTo(ref output, _repeated_blendShapes_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -799,6 +901,11 @@ namespace PLUME.Sample.Unity {
       if (bounds_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Bounds);
       }
+      size += bonesPerVertex_.CalculateSize(_repeated_bonesPerVertex_codec);
+      size += boneIndices_.CalculateSize(_repeated_boneIndices_codec);
+      size += boneWeights_.CalculateSize(_repeated_boneWeights_codec);
+      size += bindPoses_.CalculateSize(_repeated_bindPoses_codec);
+      size += blendShapes_.CalculateSize(_repeated_blendShapes_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -829,6 +936,11 @@ namespace PLUME.Sample.Unity {
         }
         Bounds.MergeFrom(other.Bounds);
       }
+      bonesPerVertex_.Add(other.bonesPerVertex_);
+      boneIndices_.Add(other.boneIndices_);
+      boneWeights_.Add(other.boneWeights_);
+      bindPoses_.Add(other.bindPoses_);
+      blendShapes_.Add(other.blendShapes_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -890,6 +1002,30 @@ namespace PLUME.Sample.Unity {
             input.ReadMessage(Bounds);
             break;
           }
+          case 74:
+          case 72: {
+            bonesPerVertex_.AddEntriesFrom(input, _repeated_bonesPerVertex_codec);
+            break;
+          }
+          case 82:
+          case 80: {
+            boneIndices_.AddEntriesFrom(input, _repeated_boneIndices_codec);
+            break;
+          }
+          case 90:
+          case 93: {
+            boneWeights_.AddEntriesFrom(input, _repeated_boneWeights_codec);
+            break;
+          }
+          case 98:
+          case 101: {
+            bindPoses_.AddEntriesFrom(input, _repeated_bindPoses_codec);
+            break;
+          }
+          case 106: {
+            blendShapes_.AddEntriesFrom(input, _repeated_blendShapes_codec);
+            break;
+          }
         }
       }
     #endif
@@ -949,6 +1085,30 @@ namespace PLUME.Sample.Unity {
               Bounds = new global::PLUME.Sample.Common.Bounds();
             }
             input.ReadMessage(Bounds);
+            break;
+          }
+          case 74:
+          case 72: {
+            bonesPerVertex_.AddEntriesFrom(ref input, _repeated_bonesPerVertex_codec);
+            break;
+          }
+          case 82:
+          case 80: {
+            boneIndices_.AddEntriesFrom(ref input, _repeated_boneIndices_codec);
+            break;
+          }
+          case 90:
+          case 93: {
+            boneWeights_.AddEntriesFrom(ref input, _repeated_boneWeights_codec);
+            break;
+          }
+          case 98:
+          case 101: {
+            bindPoses_.AddEntriesFrom(ref input, _repeated_bindPoses_codec);
+            break;
+          }
+          case 106: {
+            blendShapes_.AddEntriesFrom(ref input, _repeated_blendShapes_codec);
             break;
           }
         }
@@ -1453,6 +1613,554 @@ namespace PLUME.Sample.Unity {
           }
         }
         #endif
+
+      }
+
+      [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+      public sealed partial class BlendShape : pb::IMessage<BlendShape>
+      #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          , pb::IBufferMessage
+      #endif
+      {
+        private static readonly pb::MessageParser<BlendShape> _parser = new pb::MessageParser<BlendShape>(() => new BlendShape());
+        private pb::UnknownFieldSet _unknownFields;
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static pb::MessageParser<BlendShape> Parser { get { return _parser; } }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static pbr::MessageDescriptor Descriptor {
+          get { return global::PLUME.Sample.Unity.MeshUpdate.Descriptor.NestedTypes[2]; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        pbr::MessageDescriptor pb::IMessage.Descriptor {
+          get { return Descriptor; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public BlendShape() {
+          OnConstruction();
+        }
+
+        partial void OnConstruction();
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public BlendShape(BlendShape other) : this() {
+          name_ = other.name_;
+          frames_ = other.frames_.Clone();
+          _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public BlendShape Clone() {
+          return new BlendShape(this);
+        }
+
+        /// <summary>Field number for the "name" field.</summary>
+        public const int NameFieldNumber = 1;
+        private string name_ = "";
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public string Name {
+          get { return name_; }
+          set {
+            name_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+          }
+        }
+
+        /// <summary>Field number for the "frames" field.</summary>
+        public const int FramesFieldNumber = 2;
+        private static readonly pb::FieldCodec<global::PLUME.Sample.Unity.MeshUpdate.Types.BlendShape.Types.Frame> _repeated_frames_codec
+            = pb::FieldCodec.ForMessage(18, global::PLUME.Sample.Unity.MeshUpdate.Types.BlendShape.Types.Frame.Parser);
+        private readonly pbc::RepeatedField<global::PLUME.Sample.Unity.MeshUpdate.Types.BlendShape.Types.Frame> frames_ = new pbc::RepeatedField<global::PLUME.Sample.Unity.MeshUpdate.Types.BlendShape.Types.Frame>();
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public pbc::RepeatedField<global::PLUME.Sample.Unity.MeshUpdate.Types.BlendShape.Types.Frame> Frames {
+          get { return frames_; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override bool Equals(object other) {
+          return Equals(other as BlendShape);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public bool Equals(BlendShape other) {
+          if (ReferenceEquals(other, null)) {
+            return false;
+          }
+          if (ReferenceEquals(other, this)) {
+            return true;
+          }
+          if (Name != other.Name) return false;
+          if(!frames_.Equals(other.frames_)) return false;
+          return Equals(_unknownFields, other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override int GetHashCode() {
+          int hash = 1;
+          if (Name.Length != 0) hash ^= Name.GetHashCode();
+          hash ^= frames_.GetHashCode();
+          if (_unknownFields != null) {
+            hash ^= _unknownFields.GetHashCode();
+          }
+          return hash;
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override string ToString() {
+          return pb::JsonFormatter.ToDiagnosticString(this);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void WriteTo(pb::CodedOutputStream output) {
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          output.WriteRawMessage(this);
+        #else
+          if (Name.Length != 0) {
+            output.WriteRawTag(10);
+            output.WriteString(Name);
+          }
+          frames_.WriteTo(output, _repeated_frames_codec);
+          if (_unknownFields != null) {
+            _unknownFields.WriteTo(output);
+          }
+        #endif
+        }
+
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+          if (Name.Length != 0) {
+            output.WriteRawTag(10);
+            output.WriteString(Name);
+          }
+          frames_.WriteTo(ref output, _repeated_frames_codec);
+          if (_unknownFields != null) {
+            _unknownFields.WriteTo(ref output);
+          }
+        }
+        #endif
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize() {
+          int size = 0;
+          if (Name.Length != 0) {
+            size += 1 + pb::CodedOutputStream.ComputeStringSize(Name);
+          }
+          size += frames_.CalculateSize(_repeated_frames_codec);
+          if (_unknownFields != null) {
+            size += _unknownFields.CalculateSize();
+          }
+          return size;
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void MergeFrom(BlendShape other) {
+          if (other == null) {
+            return;
+          }
+          if (other.Name.Length != 0) {
+            Name = other.Name;
+          }
+          frames_.Add(other.frames_);
+          _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void MergeFrom(pb::CodedInputStream input) {
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          input.ReadRawMessage(this);
+        #else
+          uint tag;
+          while ((tag = input.ReadTag()) != 0) {
+          if ((tag & 7) == 4) {
+            // Abort on any end group tag.
+            return;
+          }
+          switch(tag) {
+              default:
+                _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+                break;
+              case 10: {
+                Name = input.ReadString();
+                break;
+              }
+              case 18: {
+                frames_.AddEntriesFrom(input, _repeated_frames_codec);
+                break;
+              }
+            }
+          }
+        #endif
+        }
+
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+          uint tag;
+          while ((tag = input.ReadTag()) != 0) {
+          if ((tag & 7) == 4) {
+            // Abort on any end group tag.
+            return;
+          }
+          switch(tag) {
+              default:
+                _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+                break;
+              case 10: {
+                Name = input.ReadString();
+                break;
+              }
+              case 18: {
+                frames_.AddEntriesFrom(ref input, _repeated_frames_codec);
+                break;
+              }
+            }
+          }
+        }
+        #endif
+
+        #region Nested types
+        /// <summary>Container for nested types declared in the BlendShape message type.</summary>
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static partial class Types {
+          [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+          public sealed partial class Frame : pb::IMessage<Frame>
+          #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+              , pb::IBufferMessage
+          #endif
+          {
+            private static readonly pb::MessageParser<Frame> _parser = new pb::MessageParser<Frame>(() => new Frame());
+            private pb::UnknownFieldSet _unknownFields;
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+            [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+            public static pb::MessageParser<Frame> Parser { get { return _parser; } }
+
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+            [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+            public static pbr::MessageDescriptor Descriptor {
+              get { return global::PLUME.Sample.Unity.MeshUpdate.Types.BlendShape.Descriptor.NestedTypes[0]; }
+            }
+
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+            [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+            pbr::MessageDescriptor pb::IMessage.Descriptor {
+              get { return Descriptor; }
+            }
+
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+            [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+            public Frame() {
+              OnConstruction();
+            }
+
+            partial void OnConstruction();
+
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+            [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+            public Frame(Frame other) : this() {
+              weight_ = other.weight_;
+              indices_ = other.indices_.Clone();
+              deltaVertices_ = other.deltaVertices_.Clone();
+              deltaNormals_ = other.deltaNormals_.Clone();
+              deltaTangents_ = other.deltaTangents_.Clone();
+              _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+            }
+
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+            [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+            public Frame Clone() {
+              return new Frame(this);
+            }
+
+            /// <summary>Field number for the "weight" field.</summary>
+            public const int WeightFieldNumber = 1;
+            private float weight_;
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+            [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+            public float Weight {
+              get { return weight_; }
+              set {
+                weight_ = value;
+              }
+            }
+
+            /// <summary>Field number for the "indices" field.</summary>
+            public const int IndicesFieldNumber = 2;
+            private static readonly pb::FieldCodec<uint> _repeated_indices_codec
+                = pb::FieldCodec.ForUInt32(18);
+            private readonly pbc::RepeatedField<uint> indices_ = new pbc::RepeatedField<uint>();
+            /// <summary>
+            /// The vertices the frame moves, the others having zero deltas
+            /// </summary>
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+            [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+            public pbc::RepeatedField<uint> Indices {
+              get { return indices_; }
+            }
+
+            /// <summary>Field number for the "delta_vertices" field.</summary>
+            public const int DeltaVerticesFieldNumber = 3;
+            private static readonly pb::FieldCodec<float> _repeated_deltaVertices_codec
+                = pb::FieldCodec.ForFloat(26);
+            private readonly pbc::RepeatedField<float> deltaVertices_ = new pbc::RepeatedField<float>();
+            /// <summary>
+            /// Per vertex moved, interleaved x, y, z, each empty if all zero
+            /// </summary>
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+            [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+            public pbc::RepeatedField<float> DeltaVertices {
+              get { return deltaVertices_; }
+            }
+
+            /// <summary>Field number for the "delta_normals" field.</summary>
+            public const int DeltaNormalsFieldNumber = 4;
+            private static readonly pb::FieldCodec<float> _repeated_deltaNormals_codec
+                = pb::FieldCodec.ForFloat(34);
+            private readonly pbc::RepeatedField<float> deltaNormals_ = new pbc::RepeatedField<float>();
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+            [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+            public pbc::RepeatedField<float> DeltaNormals {
+              get { return deltaNormals_; }
+            }
+
+            /// <summary>Field number for the "delta_tangents" field.</summary>
+            public const int DeltaTangentsFieldNumber = 5;
+            private static readonly pb::FieldCodec<float> _repeated_deltaTangents_codec
+                = pb::FieldCodec.ForFloat(42);
+            private readonly pbc::RepeatedField<float> deltaTangents_ = new pbc::RepeatedField<float>();
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+            [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+            public pbc::RepeatedField<float> DeltaTangents {
+              get { return deltaTangents_; }
+            }
+
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+            [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+            public override bool Equals(object other) {
+              return Equals(other as Frame);
+            }
+
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+            [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+            public bool Equals(Frame other) {
+              if (ReferenceEquals(other, null)) {
+                return false;
+              }
+              if (ReferenceEquals(other, this)) {
+                return true;
+              }
+              if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Weight, other.Weight)) return false;
+              if(!indices_.Equals(other.indices_)) return false;
+              if(!deltaVertices_.Equals(other.deltaVertices_)) return false;
+              if(!deltaNormals_.Equals(other.deltaNormals_)) return false;
+              if(!deltaTangents_.Equals(other.deltaTangents_)) return false;
+              return Equals(_unknownFields, other._unknownFields);
+            }
+
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+            [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+            public override int GetHashCode() {
+              int hash = 1;
+              if (Weight != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Weight);
+              hash ^= indices_.GetHashCode();
+              hash ^= deltaVertices_.GetHashCode();
+              hash ^= deltaNormals_.GetHashCode();
+              hash ^= deltaTangents_.GetHashCode();
+              if (_unknownFields != null) {
+                hash ^= _unknownFields.GetHashCode();
+              }
+              return hash;
+            }
+
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+            [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+            public override string ToString() {
+              return pb::JsonFormatter.ToDiagnosticString(this);
+            }
+
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+            [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+            public void WriteTo(pb::CodedOutputStream output) {
+            #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+              output.WriteRawMessage(this);
+            #else
+              if (Weight != 0F) {
+                output.WriteRawTag(13);
+                output.WriteFloat(Weight);
+              }
+              indices_.WriteTo(output, _repeated_indices_codec);
+              deltaVertices_.WriteTo(output, _repeated_deltaVertices_codec);
+              deltaNormals_.WriteTo(output, _repeated_deltaNormals_codec);
+              deltaTangents_.WriteTo(output, _repeated_deltaTangents_codec);
+              if (_unknownFields != null) {
+                _unknownFields.WriteTo(output);
+              }
+            #endif
+            }
+
+            #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+            [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+            void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+              if (Weight != 0F) {
+                output.WriteRawTag(13);
+                output.WriteFloat(Weight);
+              }
+              indices_.WriteTo(ref output, _repeated_indices_codec);
+              deltaVertices_.WriteTo(ref output, _repeated_deltaVertices_codec);
+              deltaNormals_.WriteTo(ref output, _repeated_deltaNormals_codec);
+              deltaTangents_.WriteTo(ref output, _repeated_deltaTangents_codec);
+              if (_unknownFields != null) {
+                _unknownFields.WriteTo(ref output);
+              }
+            }
+            #endif
+
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+            [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+            public int CalculateSize() {
+              int size = 0;
+              if (Weight != 0F) {
+                size += 1 + 4;
+              }
+              size += indices_.CalculateSize(_repeated_indices_codec);
+              size += deltaVertices_.CalculateSize(_repeated_deltaVertices_codec);
+              size += deltaNormals_.CalculateSize(_repeated_deltaNormals_codec);
+              size += deltaTangents_.CalculateSize(_repeated_deltaTangents_codec);
+              if (_unknownFields != null) {
+                size += _unknownFields.CalculateSize();
+              }
+              return size;
+            }
+
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+            [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+            public void MergeFrom(Frame other) {
+              if (other == null) {
+                return;
+              }
+              if (other.Weight != 0F) {
+                Weight = other.Weight;
+              }
+              indices_.Add(other.indices_);
+              deltaVertices_.Add(other.deltaVertices_);
+              deltaNormals_.Add(other.deltaNormals_);
+              deltaTangents_.Add(other.deltaTangents_);
+              _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+            }
+
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+            [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+            public void MergeFrom(pb::CodedInputStream input) {
+            #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+              input.ReadRawMessage(this);
+            #else
+              uint tag;
+              while ((tag = input.ReadTag()) != 0) {
+              if ((tag & 7) == 4) {
+                // Abort on any end group tag.
+                return;
+              }
+              switch(tag) {
+                  default:
+                    _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+                    break;
+                  case 13: {
+                    Weight = input.ReadFloat();
+                    break;
+                  }
+                  case 18:
+                  case 16: {
+                    indices_.AddEntriesFrom(input, _repeated_indices_codec);
+                    break;
+                  }
+                  case 26:
+                  case 29: {
+                    deltaVertices_.AddEntriesFrom(input, _repeated_deltaVertices_codec);
+                    break;
+                  }
+                  case 34:
+                  case 37: {
+                    deltaNormals_.AddEntriesFrom(input, _repeated_deltaNormals_codec);
+                    break;
+                  }
+                  case 42:
+                  case 45: {
+                    deltaTangents_.AddEntriesFrom(input, _repeated_deltaTangents_codec);
+                    break;
+                  }
+                }
+              }
+            #endif
+            }
+
+            #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+            [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+            void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+              uint tag;
+              while ((tag = input.ReadTag()) != 0) {
+              if ((tag & 7) == 4) {
+                // Abort on any end group tag.
+                return;
+              }
+              switch(tag) {
+                  default:
+                    _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+                    break;
+                  case 13: {
+                    Weight = input.ReadFloat();
+                    break;
+                  }
+                  case 18:
+                  case 16: {
+                    indices_.AddEntriesFrom(ref input, _repeated_indices_codec);
+                    break;
+                  }
+                  case 26:
+                  case 29: {
+                    deltaVertices_.AddEntriesFrom(ref input, _repeated_deltaVertices_codec);
+                    break;
+                  }
+                  case 34:
+                  case 37: {
+                    deltaNormals_.AddEntriesFrom(ref input, _repeated_deltaNormals_codec);
+                    break;
+                  }
+                  case 42:
+                  case 45: {
+                    deltaTangents_.AddEntriesFrom(ref input, _repeated_deltaTangents_codec);
+                    break;
+                  }
+                }
+              }
+            }
+            #endif
+
+          }
+
+        }
+        #endregion
 
       }
 

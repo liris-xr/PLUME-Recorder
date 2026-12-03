@@ -103,6 +103,21 @@ namespace Tests.Runtime
                 Assert.That(frames.Any(f => f.Keyframe && f.FrameNumber == keyframe.FrameNumber),
                     $"The segment at {keyframe.Offset} does not hold keyframe {keyframe.FrameNumber}.");
             }
+
+            // Keyframes refer to the mesh data written before rather than repeating it.
+            var allFrames = ReadSamples(path, 0).Where(s => s.Payload.Is(Frame.Descriptor))
+                .Select(s => (s.Timestamp, Frame: s.Payload.Unpack<Frame>())).ToList();
+            var references = allFrames.Where(f => f.Frame.Keyframe).SelectMany(f => f.Frame.Data)
+                .Where(data => data.Is(PLUME.Sample.Unity.AssetDataReference.Descriptor))
+                .Select(data => data.Unpack<PLUME.Sample.Unity.AssetDataReference>()).ToList();
+            Assert.That(references, Is.Not.Empty);
+            foreach (var reference in references)
+            {
+                var data = allFrames.First(f => f.Timestamp == reference.Time).Frame.Data;
+                Assert.That(data.Any(d => d.Is(PLUME.Sample.Unity.MeshUpdate.Descriptor) &&
+                                          d.Unpack<PLUME.Sample.Unity.MeshUpdate>().Mesh.Id == reference.Asset.Id),
+                    $"No data of mesh {reference.Asset.Id} at {reference.Time}.");
+            }
         }
 
         // An experiment: consecutive trials, each spawning and destroying many objects while a pooled list is
@@ -363,6 +378,54 @@ namespace Tests.Runtime
             var generated = used.Where(id => id != 0).Distinct().ToList();
             Assert.That(generated, Has.Count.EqualTo(2));
             Assert.That(generated.Select(id => vertexCounts.GetValueOrDefault(id)), Is.All.EqualTo(3));
+        }
+
+        // A generated skinned mesh is recorded with what deforms it: bone weights, bind poses and blend shapes, whose
+        // frames hold only the vertices they move.
+        [UnityTest]
+        public IEnumerator GeneratedSkinnedMesh_IsRecordedWithItsSkinning()
+        {
+            var mesh = new Mesh { name = "Skinned" };
+            mesh.vertices = new[] { Vector3.zero, Vector3.up, Vector3.right };
+            mesh.triangles = new[] { 0, 1, 2 };
+            mesh.boneWeights = new[]
+            {
+                new BoneWeight { boneIndex0 = 0, weight0 = 1 },
+                new BoneWeight { boneIndex0 = 0, weight0 = 0.75f, boneIndex1 = 1, weight1 = 0.25f },
+                new BoneWeight { boneIndex0 = 1, weight0 = 1 }
+            };
+            mesh.bindposes = new[] { Matrix4x4.identity, Matrix4x4.Translate(Vector3.up) };
+            mesh.AddBlendShapeFrame("Raise", 100, new[] { Vector3.zero, Vector3.up * 0.5f, Vector3.zero }, null, null);
+            _created.Add(mesh);
+
+            PlumeRecorder.StartRecording(RecordName);
+            yield return WaitForRecordedFrame();
+            var root = Track(new GameObject("Rig")).transform;
+            var renderer = new GameObject("Skin", typeof(SkinnedMeshRenderer)).GetComponent<SkinnedMeshRenderer>();
+            renderer.transform.SetParent(root);
+            var bone = new GameObject("Bone").transform;
+            bone.SetParent(root);
+            renderer.bones = new[] { root, bone };
+            renderer.sharedMesh = mesh;
+            yield return WaitForRecordedFrame();
+            yield return Wait(PlumeRecorder.StopRecording());
+
+            Assert.That(_errors, Is.Empty, "Errors were logged while recording.");
+
+            var update = Payloads(RecordPath(RecordName)).Select(p => p.Payload)
+                .Where(p => p.Is(PLUME.Sample.Unity.MeshUpdate.Descriptor))
+                .Select(p => p.Unpack<PLUME.Sample.Unity.MeshUpdate>()).First();
+            Assert.That(update.BonesPerVertex, Is.EqualTo(new uint[] { 1, 2, 1 }));
+            Assert.That(update.BoneIndices, Is.EqualTo(new uint[] { 0, 0, 1, 1 }));
+            Assert.That(update.BoneWeights, Is.EqualTo(new[] { 1, 0.75f, 0.25f, 1 }));
+            Assert.That(update.BindPoses, Has.Count.EqualTo(32));
+            Assert.That(update.BindPoses[29], Is.EqualTo(1), "The second bind pose translates up (m13).");
+
+            var frame = update.BlendShapes.Single(shape => shape.Name == "Raise").Frames.Single();
+            Assert.That(frame.Weight, Is.EqualTo(100));
+            Assert.That(frame.Indices, Is.EqualTo(new uint[] { 1 }));
+            Assert.That(frame.DeltaVertices, Is.EqualTo(new[] { 0, 0.5f, 0 }));
+            Assert.That(frame.DeltaNormals, Is.Empty);
         }
 
         private IEnumerator PlayScenario(float duration)

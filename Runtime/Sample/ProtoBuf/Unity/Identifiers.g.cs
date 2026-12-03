@@ -36,10 +36,13 @@ namespace PLUME.Sample.Unity {
             "c2FtcGxlLnVuaXR5LkdhbWVPYmplY3RJZGVudGlmaWVyUgpnYW1lT2JqZWN0",
             "ImIKEEFzc2V0RGVjbGFyYXRpb24SDgoCaWQYASABKA1SAmlkEhIKBGd1aWQY",
             "AiABKAlSBGd1aWQSKgoRYXNzZXRfYnVuZGxlX3BhdGgYAyABKAlSD2Fzc2V0",
-            "QnVuZGxlUGF0aCKEAQoPU2NlbmVJZGVudGlmaWVyEhIKBGd1aWQYASABKAlS",
-            "BGd1aWQSEgoEbmFtZRgCIAEoCVIEbmFtZRIqChFhc3NldF9idW5kbGVfcGF0",
-            "aBgDIAEoCVIPYXNzZXRCdW5kbGVQYXRoEh0KCnJ1bnRpbWVfaWQYBCABKAVS",
-            "CXJ1bnRpbWVJZEIVqgISUExVTUUuU2FtcGxlLlVuaXR5YgZwcm90bzM="));
+            "QnVuZGxlUGF0aCJjChJBc3NldERhdGFSZWZlcmVuY2USOQoFYXNzZXQYASAB",
+            "KAsyIy5wbHVtZS5zYW1wbGUudW5pdHkuQXNzZXRJZGVudGlmaWVyUgVhc3Nl",
+            "dBISCgR0aW1lGAIgASgEUgR0aW1lIoQBCg9TY2VuZUlkZW50aWZpZXISEgoE",
+            "Z3VpZBgBIAEoCVIEZ3VpZBISCgRuYW1lGAIgASgJUgRuYW1lEioKEWFzc2V0",
+            "X2J1bmRsZV9wYXRoGAMgASgJUg9hc3NldEJ1bmRsZVBhdGgSHQoKcnVudGlt",
+            "ZV9pZBgEIAEoBVIJcnVudGltZUlkQhWqAhJQTFVNRS5TYW1wbGUuVW5pdHli",
+            "BnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -49,6 +52,7 @@ namespace PLUME.Sample.Unity {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.GameObjectDeclaration), global::PLUME.Sample.Unity.GameObjectDeclaration.Parser, new[]{ "Id", "Guid", "TransformGuid" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.ComponentDeclaration), global::PLUME.Sample.Unity.ComponentDeclaration.Parser, new[]{ "Id", "Guid", "GameObject" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AssetDeclaration), global::PLUME.Sample.Unity.AssetDeclaration.Parser, new[]{ "Id", "Guid", "AssetBundlePath" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AssetDataReference), global::PLUME.Sample.Unity.AssetDataReference.Parser, new[]{ "Asset", "Time" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.SceneIdentifier), global::PLUME.Sample.Unity.SceneIdentifier.Parser, new[]{ "Guid", "Name", "AssetBundlePath", "RuntimeId" }, null, null, null, null)
           }));
     }
@@ -1484,6 +1488,254 @@ namespace PLUME.Sample.Unity {
 
   }
 
+  /// <summary>
+  /// In a keyframe: an asset's data, written once in the frame at the given time rather than repeated in every keyframe.
+  /// That frame's samples whose first field is the asset (e.g. MeshUpdate) hold it.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class AssetDataReference : pb::IMessage<AssetDataReference>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<AssetDataReference> _parser = new pb::MessageParser<AssetDataReference>(() => new AssetDataReference());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<AssetDataReference> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor.MessageTypes[6]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public AssetDataReference() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public AssetDataReference(AssetDataReference other) : this() {
+      asset_ = other.asset_ != null ? other.asset_.Clone() : null;
+      time_ = other.time_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public AssetDataReference Clone() {
+      return new AssetDataReference(this);
+    }
+
+    /// <summary>Field number for the "asset" field.</summary>
+    public const int AssetFieldNumber = 1;
+    private global::PLUME.Sample.Unity.AssetIdentifier asset_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.AssetIdentifier Asset {
+      get { return asset_; }
+      set {
+        asset_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "time" field.</summary>
+    public const int TimeFieldNumber = 2;
+    private ulong time_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong Time {
+      get { return time_; }
+      set {
+        time_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as AssetDataReference);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(AssetDataReference other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (!object.Equals(Asset, other.Asset)) return false;
+      if (Time != other.Time) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (asset_ != null) hash ^= Asset.GetHashCode();
+      if (Time != 0UL) hash ^= Time.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (asset_ != null) {
+        output.WriteRawTag(10);
+        output.WriteMessage(Asset);
+      }
+      if (Time != 0UL) {
+        output.WriteRawTag(16);
+        output.WriteUInt64(Time);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (asset_ != null) {
+        output.WriteRawTag(10);
+        output.WriteMessage(Asset);
+      }
+      if (Time != 0UL) {
+        output.WriteRawTag(16);
+        output.WriteUInt64(Time);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (asset_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Asset);
+      }
+      if (Time != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(Time);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(AssetDataReference other) {
+      if (other == null) {
+        return;
+      }
+      if (other.asset_ != null) {
+        if (asset_ == null) {
+          Asset = new global::PLUME.Sample.Unity.AssetIdentifier();
+        }
+        Asset.MergeFrom(other.Asset);
+      }
+      if (other.Time != 0UL) {
+        Time = other.Time;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            if (asset_ == null) {
+              Asset = new global::PLUME.Sample.Unity.AssetIdentifier();
+            }
+            input.ReadMessage(Asset);
+            break;
+          }
+          case 16: {
+            Time = input.ReadUInt64();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            if (asset_ == null) {
+              Asset = new global::PLUME.Sample.Unity.AssetIdentifier();
+            }
+            input.ReadMessage(Asset);
+            break;
+          }
+          case 16: {
+            Time = input.ReadUInt64();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class SceneIdentifier : pb::IMessage<SceneIdentifier>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1499,7 +1751,7 @@ namespace PLUME.Sample.Unity {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor.MessageTypes[6]; }
+      get { return global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor.MessageTypes[7]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using PLUME.Base.Module.Unity.Common;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.UI;

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using PLUME.Base.Settings;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;

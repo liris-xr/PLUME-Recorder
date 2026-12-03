@@ -11,24 +11,9 @@ namespace PLUME.Core.Recorder
             _clock.Start();
         }
 
-        public void Restart()
-        {
-            _clock.Restart();
-        }
-
         public void Stop()
         {
             _clock.Stop();
-        }
-
-        public void Reset()
-        {
-            _clock.Reset();
-        }
-
-        public bool IsRunning()
-        {
-            return _clock.IsRunning;
         }
 
         // In floating point: a tick frequency that does not divide 1e9 would truncate the factor and slow the clock.

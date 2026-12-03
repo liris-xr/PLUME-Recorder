@@ -33,6 +33,10 @@ namespace PLUME.Core.Recorder.Writer
         {
         }
 
+        public void WriteDeclarations(DataChunks dataChunks)
+        {
+        }
+
         public void WriteTimestampedData(DataChunksTimestamped dataChunks)
         {
             var data = dataChunks.GetDataSpan();

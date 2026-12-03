@@ -24,7 +24,8 @@ namespace PLUME.Core.Recorder.Writer
         private Stream _stream;
         private readonly Stream _metaStream;
 
-        // Written again at the start of each segment: metadata and definitions needed to read from any keyframe.
+        // Written again at the start of each segment: metadata and settings needed to read from any keyframe. Declarations
+        // are not, thousands in large scenes: the bulk of a keyframe.
         private readonly MemoryStream _timelessData = new();
         private readonly CodedOutputStream _metaCodedOutputStream;
         
@@ -71,6 +72,14 @@ namespace PLUME.Core.Recorder.Writer
             };
             
             UpdateMetaFile();
+        }
+
+        // Not repeated at each segment: readers read every declaration of the record first.
+        public void WriteDeclarations(DataChunks dataChunks)
+        {
+            if (dataChunks.IsEmpty()) return;
+            _stream.Write(dataChunks.GetDataSpan());
+            UpdateMetaFileEverySecond();
         }
 
         public void WriteTimelessData(DataChunks dataChunks)

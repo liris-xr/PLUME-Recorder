@@ -30,11 +30,17 @@ namespace Tests.Editor
         }
 
         [Test]
-        public void Keyframes_StartLZ4FramesDecodableFromTheirOffsets_WithTheTimelessSamples()
+        public void Keyframes_StartLZ4FramesDecodableFromTheirOffsets_WithTheTimelessSamplesButNotTheDeclarations()
         {
             using var record = new Record(new Clock(), new RecordMetadata(_name, "", DateTime.UtcNow),
                 Allocator.Persistent);
             var writer = new FileDataWriter(record);
+
+            using (var declarations = new DataChunks(Allocator.Persistent))
+            {
+                declarations.Add(Encoding.ASCII.GetBytes("x"));
+                writer.WriteDeclarations(declarations);
+            }
 
             using (var timeless = new DataChunks(Allocator.Persistent))
             {
@@ -60,7 +66,7 @@ namespace Tests.Editor
                 Is.EqualTo(new[] { (0UL, 1), (100UL, 2) }));
             Assert.AreEqual(0, metrics.Keyframes[0].Offset);
 
-            Assert.AreEqual("habhcd", Decode(path, 0));
+            Assert.AreEqual("xhabhcd", Decode(path, 0));
             Assert.AreEqual("hcd", Decode(path, (long)metrics.Keyframes[1].Offset));
         }
 

@@ -47,6 +47,7 @@ namespace PLUME.Core.Recorder.Writer
         {
             Profiler.BeginThreadProfiling("PLUME", "DataDispatcher");
 
+            DataChunks tmpDeclarations = new(Allocator.Persistent);
             DataChunks tmpTimelessDataChunks = new(Allocator.Persistent);
             DataChunksTimestamped tmpDataChunksTimestamped = new(Allocator.Persistent);
 
@@ -57,7 +58,7 @@ namespace PLUME.Core.Recorder.Writer
                     // Data that fails to be written is lost, but the thread must survive to write the rest.
                     try
                     {
-                        DispatchData(record, tmpTimelessDataChunks, tmpDataChunksTimestamped,
+                        DispatchData(record, tmpDeclarations, tmpTimelessDataChunks, tmpDataChunksTimestamped,
                             Math.Max(record.Time, WriteDelayNanoseconds) - WriteDelayNanoseconds);
                     }
                     catch (Exception e)
@@ -70,7 +71,7 @@ namespace PLUME.Core.Recorder.Writer
                         Thread.Sleep(1);
                 }
 
-                DispatchData(record, tmpTimelessDataChunks, tmpDataChunksTimestamped, null);
+                DispatchData(record, tmpDeclarations, tmpTimelessDataChunks, tmpDataChunksTimestamped, null);
             }
             catch (Exception e)
             {
@@ -79,24 +80,42 @@ namespace PLUME.Core.Recorder.Writer
             }
             finally
             {
+                tmpDeclarations.Dispose();
                 tmpTimelessDataChunks.Dispose();
                 tmpDataChunksTimestamped.Dispose();
                 Profiler.EndThreadProfiling();
             }
         }
 
-        private void DispatchData(Record record, DataChunks timeless, DataChunksTimestamped timestamped,
-            ulong? maxTimestamp)
+        private void DispatchData(Record record, DataChunks declarations, DataChunks timeless,
+            DataChunksTimestamped timestamped, ulong? maxTimestamp)
         {
             lock (_dispatchLock)
             {
-                record.RemoveSamplesToWrite(timeless, timestamped, maxTimestamp);
+                record.RemoveSamplesToWrite(declarations, timeless, timestamped, maxTimestamp);
+
+                if (!declarations.IsEmpty())
+                    DispatchDeclarations(declarations);
 
                 if (!timeless.IsEmpty())
                     DispatchTimelessDataChunks(timeless);
 
                 if (!timestamped.IsEmpty())
                     DispatchTimestampedDataChunks(timestamped);
+            }
+        }
+
+        private void DispatchDeclarations(DataChunks dataChunks)
+        {
+            if (_outputs == null)
+                return;
+
+            lock (_outputsLock)
+            {
+                foreach (var output in _outputs)
+                {
+                    output.WriteDeclarations(dataChunks);
+                }
             }
         }
 
@@ -182,9 +201,10 @@ namespace PLUME.Core.Recorder.Writer
 
             // Synchronous on purpose: the application may be suspended as soon as this callback returns. Everything
             // recorded is written first: the application may be killed while paused.
+            using (var declarations = new DataChunks(Allocator.Temp))
             using (var timeless = new DataChunks(Allocator.Temp))
             using (var timestamped = new DataChunksTimestamped(Allocator.Temp))
-                DispatchData(_record, timeless, timestamped, null);
+                DispatchData(_record, declarations, timeless, timestamped, null);
 
             lock (_outputsLock)
             {

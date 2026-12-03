@@ -32,6 +32,9 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
         // Last recorded weights per renderer, reused every frame: no managed allocation in steady state.
         private readonly RecordedObjectStates<float[]> _previousWeights;
 
+        // The weights of the renderer being polled, each read once.
+        private float[] _weights = Array.Empty<float>();
+
         public SkinnedMeshRendererBlendShapeRecorderModule()
         {
             _previousWeights = CreateObjectStates<float[]>();
@@ -89,6 +92,11 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
                         continue;
 
                     // Newly recorded, or its mesh swapped: recorded in full.
+                    if (_weights.Length < count)
+                        _weights = new float[count];
+                    for (var i = 0; i < count; i++)
+                        _weights[i] = skinnedMeshRenderer.GetBlendShapeWeight(i);
+
                     var hasPrevious = _previousWeights.TryGet(r, out var previous);
                     var changed = !hasPrevious || previous.Length != count;
 
@@ -103,7 +111,7 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
                     {
                         for (var i = 0; i < count; i++)
                         {
-                            if (Math.Abs(skinnedMeshRenderer.GetBlendShapeWeight(i) - previous[i]) > _weightThreshold)
+                            if (Math.Abs(_weights[i] - previous[i]) > _weightThreshold)
                             {
                                 changed = true;
                                 break;
@@ -125,9 +133,8 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
                     var offset = weights.Length;
                     for (var i = 0; i < count; i++)
                     {
-                        var weight = skinnedMeshRenderer.GetBlendShapeWeight(i);
-                        previous[i] = weight;
-                        weights.Add(weight);
+                        previous[i] = _weights[i];
+                        weights.Add(_weights[i]);
                     }
 
                     updateSamples.Add(new SkinnedMeshRendererBlendShapeUpdate

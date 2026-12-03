@@ -104,19 +104,22 @@ namespace Tests.Runtime
                     $"The segment at {keyframe.Offset} does not hold keyframe {keyframe.FrameNumber}.");
             }
 
-            // Keyframes refer to the mesh data written before rather than repeating it.
+            // Keyframes hold whole mesh data, or refer to whole data written before rather than repeating it.
             var allFrames = ReadSamples(path, 0).Where(s => s.Payload.Is(Frame.Descriptor))
                 .Select(s => (s.Timestamp, Frame: s.Payload.Unpack<Frame>())).ToList();
-            var references = allFrames.Where(f => f.Frame.Keyframe).SelectMany(f => f.Frame.Data)
+            static IEnumerable<PLUME.Sample.Unity.MeshUpdate> MeshUpdates(Frame frame) => frame.Data
+                .Where(data => data.Is(PLUME.Sample.Unity.MeshUpdate.Descriptor))
+                .Select(data => data.Unpack<PLUME.Sample.Unity.MeshUpdate>());
+            var keyframeFrames = allFrames.Where(f => f.Frame.Keyframe).Select(f => f.Frame).ToList();
+            Assert.That(keyframeFrames.SelectMany(MeshUpdates).All(update => update.UnchangedFields.Count == 0));
+            var references = keyframeFrames.SelectMany(f => f.Data)
                 .Where(data => data.Is(PLUME.Sample.Unity.AssetDataReference.Descriptor))
-                .Select(data => data.Unpack<PLUME.Sample.Unity.AssetDataReference>()).ToList();
-            Assert.That(references, Is.Not.Empty);
+                .Select(data => data.Unpack<PLUME.Sample.Unity.AssetDataReference>());
             foreach (var reference in references)
             {
-                var data = allFrames.First(f => f.Timestamp == reference.Time).Frame.Data;
-                Assert.That(data.Any(d => d.Is(PLUME.Sample.Unity.MeshUpdate.Descriptor) &&
-                                          d.Unpack<PLUME.Sample.Unity.MeshUpdate>().Mesh.Id == reference.Asset.Id),
-                    $"No data of mesh {reference.Asset.Id} at {reference.Time}.");
+                var data = MeshUpdates(allFrames.First(f => f.Timestamp == reference.Time).Frame);
+                Assert.That(data.Any(update => update.Mesh.Id == reference.Asset.Id && update.UnchangedFields.Count == 0),
+                    $"No whole data of mesh {reference.Asset.Id} at {reference.Time}.");
             }
         }
 
@@ -479,6 +482,55 @@ namespace Tests.Runtime
 
             Assert.That(used, Has.Count.EqualTo(1));
             Assert.That(colored, Is.SupersetOf(used), "The material was created without its color.");
+        }
+
+        // A mesh deformed every frame records, after its whole data, only what changes: here its vertices.
+        [UnityTest]
+        public IEnumerator DeformedMesh_RecordsOnlyWhatChanges()
+        {
+            var mesh = new Mesh { name = "Deformed" };
+            var vertices = new[] { Vector3.zero, Vector3.up, Vector3.right };
+            mesh.vertices = vertices;
+            mesh.uv = new[] { Vector2.zero, Vector2.up, Vector2.right };
+            mesh.triangles = new[] { 0, 1, 2 };
+            mesh.RecalculateNormals();
+            _created.Add(mesh);
+
+            PlumeRecorder.StartRecording(RecordName);
+            Track(new GameObject("Deformed", typeof(MeshFilter), typeof(MeshRenderer))).GetComponent<MeshFilter>()
+                .sharedMesh = mesh;
+            for (var frame = 1; frame <= 10; frame++)
+            {
+                vertices[1] = Vector3.up * (1 + frame);
+                mesh.vertices = vertices;
+                yield return WaitForRecordedFrame();
+            }
+
+            yield return Wait(PlumeRecorder.StopRecording());
+
+            Assert.That(_errors, Is.Empty, "Errors were logged while recording.");
+
+            var updates = Payloads(RecordPath(RecordName)).Select(p => p.Payload)
+                .Where(p => p.Is(PLUME.Sample.Unity.MeshUpdate.Descriptor))
+                .Select(p => p.Unpack<PLUME.Sample.Unity.MeshUpdate>()).ToList();
+            Assert.That(updates[0].UnchangedFields, Is.Empty, "The first update holds the whole data.");
+            Assert.That(updates[0].Normals, Is.Not.Empty);
+
+            var changes = updates.Skip(1).ToList();
+            Assert.That(changes, Has.Count.GreaterThanOrEqualTo(5));
+            foreach (var update in changes)
+            {
+                Assert.That(update.Vertices, Has.Count.EqualTo(9));
+                Assert.That(update.Normals, Is.Empty);
+                Assert.That(update.Uvs, Is.Empty);
+                Assert.That(update.SubMeshes, Is.Empty);
+                Assert.That(update.UnchangedFields, Is.SupersetOf(new[]
+                {
+                    PLUME.Sample.Unity.MeshUpdate.NormalsFieldNumber, PLUME.Sample.Unity.MeshUpdate.UvsFieldNumber,
+                    PLUME.Sample.Unity.MeshUpdate.SubMeshesFieldNumber
+                }));
+                Assert.That(update.UnchangedFields, Has.No.Member(PLUME.Sample.Unity.MeshUpdate.VerticesFieldNumber));
+            }
         }
 
         private IEnumerator PlayScenario(float duration)

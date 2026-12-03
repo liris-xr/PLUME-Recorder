@@ -35,10 +35,18 @@ namespace PLUME.Base.Module.Unity.MeshFilter
         private readonly List<(Mesh Mesh, Mesh Source)> _pendingCreations = new();
         private readonly HashSet<Mesh> _changedMeshes = new();
 
-        // The time of the frame holding the last data recorded of each mesh, asset meshes changed at runtime too:
-        // keyframes refer to it rather than repeating it. Read once per change, also before a mesh becomes unreadable.
+        // The data last read of each recorded mesh, asset meshes changed at runtime too: a change records only what
+        // differs from it. Read once per change, also before a mesh becomes unreadable.
+        private readonly Dictionary<Mesh, MeshUpdate> _recordedData = new();
+
+        // The time of the frame holding the last whole data of each mesh, which keyframes refer to rather than repeating
+        // it, unless only changes were recorded since: then keyframes record it whole.
         private readonly Dictionary<Mesh, ulong> _dataTimes = new();
-        private readonly List<Mesh> _readMeshes = new();
+        private readonly HashSet<Mesh> _changedSinceWhole = new();
+        private readonly List<Mesh> _wholeRecorded = new();
+
+        // Keyframes record whole data.
+        private bool _keyframe;
 
         // Copied into canvas renderers, whose content the UI modules record: often refilled every frame (UGUI's shared
         // mesh), their data is not recorded.
@@ -96,7 +104,9 @@ namespace PLUME.Base.Module.Unity.MeshFilter
                 if (obj is not Mesh mesh || !ctx.IsRecordingWith(this))
                     return;
 
+                _recordedData.Remove(mesh);
                 _dataTimes.Remove(mesh);
+                _changedSinceWhole.Remove(mesh);
                 _canvasMeshes.Remove(mesh);
                 if (_runtimeMeshes.Remove(mesh))
                     _destroySamples.Add(new MeshDestroy { Mesh = GetAssetIdentifierPayload(mesh) });
@@ -129,8 +139,10 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             _runtimeMeshes.Clear();
             _pendingCreations.Clear();
             _changedMeshes.Clear();
+            _recordedData.Clear();
             _dataTimes.Clear();
-            _readMeshes.Clear();
+            _changedSinceWhole.Clear();
+            _wholeRecorded.Clear();
             _buffers.Clear();
             _canvasMeshes.Clear();
             ClearSamples();
@@ -161,9 +173,9 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             _pendingCreations.Clear();
             _changedMeshes.Clear();
 
-            foreach (var mesh in _readMeshes)
+            foreach (var mesh in _wholeRecorded)
                 _dataTimes[mesh] = frameInfo.Timestamp;
-            _readMeshes.Clear();
+            _wholeRecorded.Clear();
 
             var frameData = MeshFrameData.Pool.Get();
             frameData.AddCreateSamples(_createSamples);
@@ -186,8 +198,83 @@ namespace PLUME.Base.Module.Unity.MeshFilter
                 return;
             }
 
-            _updateSamples.Add(ReadMesh(mesh));
-            _readMeshes.Add(mesh);
+            var data = ReadMesh(mesh);
+            var changes = !_keyframe && _recordedData.TryGetValue(mesh, out var previous) ? Changes(previous, data) : null;
+            _recordedData[mesh] = data;
+
+            if (changes == null)
+            {
+                _updateSamples.Add(data);
+                _wholeRecorded.Add(mesh);
+                _changedSinceWhole.Remove(mesh);
+            }
+            else if (changes.UnchangedFields.Count < AllFieldsUnchanged)
+            {
+                _updateSamples.Add(changes);
+                _changedSinceWhole.Add(mesh);
+            }
+        }
+
+        // The fields Changes compares, all left out when nothing changed.
+        private const int AllFieldsUnchanged = 12;
+
+        /// <summary>
+        /// What changed since the previous data, the rest left out: null to record the whole data when the layout
+        /// changed (vertex count, attributes present, UV channels), as the viewer does not remove what is left out.
+        /// </summary>
+        private static MeshUpdate Changes(MeshUpdate previous, MeshUpdate data)
+        {
+            static bool Present<T>(RepeatedField<T> values) => values.Count > 0;
+
+            if (previous.Vertices.Count != data.Vertices.Count ||
+                Present(previous.Normals) != Present(data.Normals) ||
+                Present(previous.Tangents) != Present(data.Tangents) ||
+                Present(previous.Colors) != Present(data.Colors) ||
+                Present(previous.BonesPerVertex) != Present(data.BonesPerVertex) ||
+                !previous.Uvs.Select(uv => (uv.Channel, uv.Dimension))
+                    .SequenceEqual(data.Uvs.Select(uv => (uv.Channel, uv.Dimension))))
+                return null;
+
+            var changes = new MeshUpdate { Mesh = data.Mesh };
+
+            void Take<T>(int field, RepeatedField<T> before, RepeatedField<T> now, RepeatedField<T> target)
+            {
+                if (before.Equals(now))
+                    changes.UnchangedFields.Add(field);
+                else
+                    target.AddRange(now);
+            }
+
+            Take(MeshUpdate.VerticesFieldNumber, previous.Vertices, data.Vertices, changes.Vertices);
+            Take(MeshUpdate.NormalsFieldNumber, previous.Normals, data.Normals, changes.Normals);
+            Take(MeshUpdate.TangentsFieldNumber, previous.Tangents, data.Tangents, changes.Tangents);
+            Take(MeshUpdate.ColorsFieldNumber, previous.Colors, data.Colors, changes.Colors);
+            Take(MeshUpdate.UvsFieldNumber, previous.Uvs, data.Uvs, changes.Uvs);
+            Take(MeshUpdate.SubMeshesFieldNumber, previous.SubMeshes, data.SubMeshes, changes.SubMeshes);
+            Take(MeshUpdate.BindPosesFieldNumber, previous.BindPoses, data.BindPoses, changes.BindPoses);
+            Take(MeshUpdate.BlendShapesFieldNumber, previous.BlendShapes, data.BlendShapes, changes.BlendShapes);
+
+            if (Equals(previous.Bounds, data.Bounds))
+                changes.UnchangedFields.Add(MeshUpdate.BoundsFieldNumber);
+            else
+                changes.Bounds = data.Bounds;
+
+            // The skinning fields go together.
+            if (previous.BonesPerVertex.Equals(data.BonesPerVertex) && previous.BoneIndices.Equals(data.BoneIndices) &&
+                previous.BoneWeights.Equals(data.BoneWeights))
+            {
+                changes.UnchangedFields.Add(MeshUpdate.BonesPerVertexFieldNumber);
+                changes.UnchangedFields.Add(MeshUpdate.BoneIndicesFieldNumber);
+                changes.UnchangedFields.Add(MeshUpdate.BoneWeightsFieldNumber);
+            }
+            else
+            {
+                changes.BonesPerVertex.AddRange(data.BonesPerVertex);
+                changes.BoneIndices.AddRange(data.BoneIndices);
+                changes.BoneWeights.AddRange(data.BoneWeights);
+            }
+
+            return changes;
         }
 
         private void RecordCreation(Mesh mesh, Mesh source)
@@ -198,10 +285,12 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             _createSamples.Add(sample);
         }
 
-        // The runtime meshes are created again, referring to their data.
+        // The runtime meshes are created again, referring to their whole data, or recording it whole if only changes were
+        // recorded since.
         protected override void OnKeyframe(RecorderContext ctx)
         {
             base.OnKeyframe(ctx);
+            _keyframe = true;
 
             foreach (var (mesh, source) in _runtimeMeshes)
             {
@@ -210,20 +299,34 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             }
 
             // Destroyed without the hook, e.g. with their scene.
-            foreach (var mesh in _dataTimes.Keys.Where(mesh => mesh == null).ToList())
-                _dataTimes.Remove(mesh);
-
-            // Those changed in the frame are read again.
-            foreach (var (mesh, time) in _dataTimes)
+            foreach (var mesh in _recordedData.Keys.Where(mesh => mesh == null).ToList())
             {
-                if (!_changedMeshes.Contains(mesh))
-                    _dataReferences.Add(new AssetDataReference { Asset = GetAssetIdentifierPayload(mesh), Time = time });
+                _recordedData.Remove(mesh);
+                _dataTimes.Remove(mesh);
+                _changedSinceWhole.Remove(mesh);
+            }
+
+            // Those changed in the frame are read again, whole, as those already read whole in it.
+            foreach (var (mesh, data) in _recordedData)
+            {
+                if (_changedMeshes.Contains(mesh) || _wholeRecorded.Contains(mesh))
+                    continue;
+
+                if (_changedSinceWhole.Remove(mesh))
+                {
+                    _updateSamples.Add(data);
+                    _wholeRecorded.Add(mesh);
+                }
+                else
+                    _dataReferences.Add(new AssetDataReference
+                        { Asset = GetAssetIdentifierPayload(mesh), Time = _dataTimes[mesh] });
             }
         }
 
         protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             base.AfterCollectFrameData(frameInfo, ctx);
+            _keyframe = false;
             ClearSamples();
         }
 

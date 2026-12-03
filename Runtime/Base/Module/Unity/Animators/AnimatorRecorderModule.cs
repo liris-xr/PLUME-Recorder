@@ -135,17 +135,24 @@ namespace PLUME.Base.Module.Unity.Animators
                 if (animator == null || IsStoppingRecordingObject(recorded[i].Identifier))
                     continue;
 
-                var values = _values[i] ??= new AnimatorValues();
-
-                // Recorded while disabled too, unlike the rest of its state, which then stops changing.
-                if (values.Enabled != animator.enabled)
+                try
                 {
-                    values.Enabled = animator.enabled;
-                    _samples.Update(recorded[i]).Enabled = animator.enabled;
-                }
+                    var values = _values[i] ??= new AnimatorValues();
 
-                if (animator.isActiveAndEnabled && animator.isInitialized)
-                    Poll(recorded[i], animator, values);
+                    // Recorded while disabled too, unlike the rest of its state, which then stops changing.
+                    if (values.Enabled != animator.enabled)
+                    {
+                        values.Enabled = animator.enabled;
+                        _samples.Update(recorded[i]).Enabled = animator.enabled;
+                    }
+
+                    if (animator.isActiveAndEnabled && animator.isInitialized)
+                        Poll(recorded[i], animator, values);
+                }
+                catch (System.Exception e)
+                {
+                    StopRecordingFailedObject(recorded[i], nameof(Poll), e, ctx);
+                }
             }
 
             var frameData =

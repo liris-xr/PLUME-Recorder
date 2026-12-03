@@ -371,10 +371,19 @@ namespace PLUME.Core.Recorder.Module.Frame
                 }
             }
 
-            frameDataWriter.CopyTo(frameDataRawBytes);
+            RecordFrame(record, frame, frameDataWriter, frameSampleTypeUrl, ref frameDataRawBytes);
+        }
+
+        /// <summary>Records the frame sample holding the data the modules wrote.</summary>
+        /// <param name="buffer">Reused from frame to frame.</param>
+        internal static void RecordFrame(Record record, FrameInfo frame, FrameDataWriter frameDataWriter,
+            SampleTypeUrl frameSampleTypeUrl, ref NativeList<byte> buffer)
+        {
+            buffer.Clear();
+            frameDataWriter.CopyTo(buffer);
 
             using var frameSample = Sample.ProtoBurst.Unity.Frame.Pack(frame.FrameNumber, frame.IsKeyframe,
-                frame.IsSnapshot, ref frameDataRawBytes, Allocator.Persistent);
+                frame.IsSnapshot, ref buffer, Allocator.Persistent);
             using var frameSampleBytes = frameSample.ToBytes(Allocator.Persistent);
             record.RecordTimestampedSample(frameSampleBytes, frameSampleTypeUrl, frame.Timestamp);
         }

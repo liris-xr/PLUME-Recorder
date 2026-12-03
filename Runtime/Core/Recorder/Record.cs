@@ -27,6 +27,7 @@ namespace PLUME.Core.Recorder
         internal readonly Clock InternalClock;
 
         private DataChunks _timelessDataBuffer;
+        private DataChunks _declarationsBuffer;
         private DataChunksTimestamped _dataChunksTimestampedDataBuffer;
         private readonly object _timelessDataBufferLock = new();
         private readonly object _timestampedDataBufferLock = new();
@@ -68,13 +69,22 @@ namespace PLUME.Core.Recorder
             InternalClock = clock;
             Metadata = metadata;
             _timelessDataBuffer = new DataChunks(allocator);
+            _declarationsBuffer = new DataChunks(allocator);
             _dataChunksTimestampedDataBuffer = new DataChunksTimestamped(allocator);
-            Identifiers = new RecordIdentifiers(RecordTimelessManagedSample);
+            Identifiers = new RecordIdentifiers(RecordDeclaration);
         }
 
         // ReSharper restore Unity.ExpensiveCode
 
-        public void RecordTimelessManagedSample(IMessage msg)
+        public void RecordTimelessManagedSample(IMessage msg) => RecordTimelessManagedSample(msg, _timelessDataBuffer);
+
+        /// <summary>
+        /// Records a declaration: timeless, but written once, unlike the other timeless samples repeated at each
+        /// keyframe segment. Readers read the declarations of the whole record before replaying from a keyframe.
+        /// </summary>
+        internal void RecordDeclaration(IMessage msg) => RecordTimelessManagedSample(msg, _declarationsBuffer);
+
+        private void RecordTimelessManagedSample(IMessage msg, DataChunks target)
         {
             var typeUrl = SampleTypeUrl.Alloc(msg.Descriptor, Allocator.Persistent);
             var sampleSize = msg.CalculateSize();
@@ -89,7 +99,7 @@ namespace PLUME.Core.Recorder
                 }
             }
 
-            RecordTimelessSample(sampleBytes, typeUrl);
+            RecordTimelessSample(sampleBytes, typeUrl, target);
             typeUrl.Dispose();
             sampleBytes.Dispose();
         }
@@ -177,7 +187,10 @@ namespace PLUME.Core.Recorder
             sampleBytes.Dispose();
         }
 
-        public void RecordTimelessSample(NativeList<byte> sampleBytes, SampleTypeUrl typeUrl)
+        public void RecordTimelessSample(NativeList<byte> sampleBytes, SampleTypeUrl typeUrl) =>
+            RecordTimelessSample(sampleBytes, typeUrl, _timelessDataBuffer);
+
+        private void RecordTimelessSample(NativeList<byte> sampleBytes, SampleTypeUrl typeUrl, DataChunks target)
         {
             var typeUrlBytes = typeUrl.AsList();
             var packedSample = PackedSample.Pack(ref sampleBytes, ref typeUrlBytes, Allocator.Persistent);
@@ -194,7 +207,7 @@ namespace PLUME.Core.Recorder
             lock (_timelessDataBufferLock)
             {
                 if (!_disposed)
-                    _timelessDataBuffer.Add(bytes.AsArray().AsReadOnlySpan());
+                    target.Add(bytes.AsArray().AsReadOnlySpan());
             }
 
             packedSample.Dispose();
@@ -232,11 +245,13 @@ namespace PLUME.Core.Recorder
 
         /// <summary>
         /// Moves the samples to write into the given buffers: the timestamped samples up to
-        /// <paramref name="maxTimestamp"/> (all of them if null), then the timeless samples. In this order, a timeless
-        /// sample recorded before a timestamped one is moved with it or earlier, so writing the timeless samples first
-        /// writes, for instance, a type definition before the samples that use it, whatever their timestamps.
+        /// <paramref name="maxTimestamp"/> (all of them if null), then the declarations and the other timeless samples.
+        /// In this order, a timeless sample recorded before a timestamped one is moved with it or earlier, so writing the
+        /// declarations, then the timeless samples first writes, for instance, a declaration before the samples that
+        /// use it, whatever their timestamps.
         /// </summary>
-        internal void RemoveSamplesToWrite(DataChunks timeless, DataChunksTimestamped timestamped, ulong? maxTimestamp)
+        internal void RemoveSamplesToWrite(DataChunks declarations, DataChunks timeless,
+            DataChunksTimestamped timestamped, ulong? maxTimestamp)
         {
             lock (_timestampedDataBufferLock)
             {
@@ -248,6 +263,7 @@ namespace PLUME.Core.Recorder
 
             lock (_timelessDataBufferLock)
             {
+                _declarationsBuffer.TryRemoveAll(declarations);
                 _timelessDataBuffer.TryRemoveAll(timeless);
             }
         }
@@ -262,6 +278,7 @@ namespace PLUME.Core.Recorder
 
                 _disposed = true;
                 _timelessDataBuffer.Dispose();
+                _declarationsBuffer.Dispose();
                 _dataChunksTimestampedDataBuffer.Dispose();
             }
         }

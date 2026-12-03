@@ -6,8 +6,8 @@ namespace PLUME.Core.Recorder
 {
     /// <summary>
     /// The ids of a record's game objects, components and assets, numbered per kind from 1 (0 is none), which samples
-    /// refer to them by instead of their GUIDs. Each is declared once, before its first use, as a timeless sample:
-    /// written again at the start of every keyframe segment, it lets a reader starting at any keyframe resolve every id.
+    /// refer to them by instead of their GUIDs. Each is declared once, before its first use, as a timeless sample written
+    /// once: a reader starting at a keyframe reads the record's declarations first.
     /// </summary>
     internal sealed class RecordIdentifiers
     {

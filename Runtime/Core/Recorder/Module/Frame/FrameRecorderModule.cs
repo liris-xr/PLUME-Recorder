@@ -33,6 +33,7 @@ namespace PLUME.Core.Recorder.Module.Frame
 
         private ulong _updateInterval; // in nanoseconds, 0 to record every frame
         private ulong _keyframeInterval; // in nanoseconds, 0 for no keyframe
+        private float _maxKeyframeShare;
         private ulong _nextKeyframeTime; // in nanoseconds
         private ulong _nextUpdateTime; // in nanoseconds
         private int _lastPushedFrame;
@@ -50,6 +51,7 @@ namespace PLUME.Core.Recorder.Module.Frame
             var settings = ctx.SettingsProvider.GetOrCreate<FrameRecorderModuleSettings>();
             _updateInterval = settings.UpdateRate > 0 ? (ulong)(1_000_000_000 / settings.UpdateRate) : 0;
             _keyframeInterval = (ulong)(settings.KeyframeInterval * 1_000_000_000);
+            _maxKeyframeShare = settings.MaxKeyframeShare;
 
             PlayerLoopUtils.InjectEarlyUpdate<RecorderEarlyUpdate>(() => EarlyUpdate(ctx));
             PlayerLoopUtils.InjectPreUpdate<RecorderPreUpdate>(() => PreUpdate(ctx));
@@ -303,8 +305,10 @@ namespace PLUME.Core.Recorder.Module.Frame
         {
             _lastPushedFrame = frameNumber;
 
-            // The first frame is a keyframe: every object is created in it.
-            var isKeyframe = _keyframeInterval > 0 && timestamp >= _nextKeyframeTime;
+            // The first frame is a keyframe: every object is created in it. A later one waits past the interval until
+            // keyframes take at most their share of the record.
+            var isKeyframe = _keyframeInterval > 0 && timestamp >= _nextKeyframeTime &&
+                             ctx.CurrentRecord.CanStartKeyframe(_maxKeyframeShare);
             if (isKeyframe)
                 _nextKeyframeTime = timestamp + _keyframeInterval;
 

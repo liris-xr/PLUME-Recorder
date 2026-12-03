@@ -64,6 +64,38 @@ namespace Tests.Editor
             Assert.AreEqual("hcd", Decode(path, (long)metrics.Keyframes[1].Offset));
         }
 
+        [Test]
+        public void Keyframes_WaitUntilTheyTakeAtMostTheirShareOfTheSegment()
+        {
+            using var record = new Record(new Clock(), new RecordMetadata(_name, "", DateTime.UtcNow),
+                Allocator.Persistent);
+            var writer = new FileDataWriter(record);
+            var random = new System.Random(0);
+
+            // Random bytes do not compress: the sizes in the file are those written.
+            void WriteNoise(ulong timestamp, int length)
+            {
+                var bytes = new byte[length];
+                random.NextBytes(bytes);
+                using var dataChunks = new DataChunksTimestamped(Allocator.Persistent);
+                dataChunks.Add(bytes, timestamp);
+                writer.WriteTimestampedData(dataChunks);
+            }
+
+            Assert.IsTrue(record.CanStartKeyframe(0.1f));
+            record.AddKeyframe(new FrameInfo(0, 1, true));
+            WriteNoise(0, 100_000);
+            WriteNoise(10, 400_000);
+            Assert.IsFalse(record.CanStartKeyframe(0.1f));
+
+            WriteNoise(20, 700_000);
+            Assert.IsTrue(record.CanStartKeyframe(0.1f));
+
+            record.AddKeyframe(new FrameInfo(30, 2, true));
+            Assert.IsFalse(record.CanStartKeyframe(1), "a keyframe already waits for its segment");
+            writer.Close();
+        }
+
         // A reader decodes every LZ4 frame from the offset on, a decoder possibly ending with its frame.
         private static string Decode(string path, long offset)
         {

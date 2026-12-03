@@ -25,14 +25,15 @@ namespace PLUME.Sample.Unity {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Ch5wbHVtZS9zYW1wbGUvdW5pdHkvZnJhbWUucHJvdG8SEnBsdW1lLnNhbXBs",
-            "ZS51bml0eRoZZ29vZ2xlL3Byb3RvYnVmL2FueS5wcm90byJwCgVGcmFtZRIh",
-            "CgxmcmFtZV9udW1iZXIYASABKAVSC2ZyYW1lTnVtYmVyEigKBGRhdGEYAiAD",
-            "KAsyFC5nb29nbGUucHJvdG9idWYuQW55UgRkYXRhEhoKCGtleWZyYW1lGAMg",
-            "ASgIUghrZXlmcmFtZUIVqgISUExVTUUuU2FtcGxlLlVuaXR5YgZwcm90bzM="));
+            "ZS51bml0eRoZZ29vZ2xlL3Byb3RvYnVmL2FueS5wcm90byKMAQoFRnJhbWUS",
+            "IQoMZnJhbWVfbnVtYmVyGAEgASgFUgtmcmFtZU51bWJlchIoCgRkYXRhGAIg",
+            "AygLMhQuZ29vZ2xlLnByb3RvYnVmLkFueVIEZGF0YRIaCghrZXlmcmFtZRgD",
+            "IAEoCFIIa2V5ZnJhbWUSGgoIc25hcHNob3QYBCABKAhSCHNuYXBzaG90QhWq",
+            "AhJQTFVNRS5TYW1wbGUuVW5pdHliBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.AnyReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.Frame), global::PLUME.Sample.Unity.Frame.Parser, new[]{ "FrameNumber", "Data", "Keyframe" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.Frame), global::PLUME.Sample.Unity.Frame.Parser, new[]{ "FrameNumber", "Data", "Keyframe", "Snapshot" }, null, null, null, null)
           }));
     }
     #endregion
@@ -77,6 +78,7 @@ namespace PLUME.Sample.Unity {
       frameNumber_ = other.frameNumber_;
       data_ = other.data_.Clone();
       keyframe_ = other.keyframe_;
+      snapshot_ = other.snapshot_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -124,6 +126,22 @@ namespace PLUME.Sample.Unity {
       }
     }
 
+    /// <summary>Field number for the "snapshot" field.</summary>
+    public const int SnapshotFieldNumber = 4;
+    private bool snapshot_;
+    /// <summary>
+    /// A keyframe holding nothing but that state, just after the frame of the same number holding its changes: a reader
+    /// playing the record through skips it, a reader starting from it plays it.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Snapshot {
+      get { return snapshot_; }
+      set {
+        snapshot_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -142,6 +160,7 @@ namespace PLUME.Sample.Unity {
       if (FrameNumber != other.FrameNumber) return false;
       if(!data_.Equals(other.data_)) return false;
       if (Keyframe != other.Keyframe) return false;
+      if (Snapshot != other.Snapshot) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -152,6 +171,7 @@ namespace PLUME.Sample.Unity {
       if (FrameNumber != 0) hash ^= FrameNumber.GetHashCode();
       hash ^= data_.GetHashCode();
       if (Keyframe != false) hash ^= Keyframe.GetHashCode();
+      if (Snapshot != false) hash ^= Snapshot.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -179,6 +199,10 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(24);
         output.WriteBool(Keyframe);
       }
+      if (Snapshot != false) {
+        output.WriteRawTag(32);
+        output.WriteBool(Snapshot);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -198,6 +222,10 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(24);
         output.WriteBool(Keyframe);
       }
+      if (Snapshot != false) {
+        output.WriteRawTag(32);
+        output.WriteBool(Snapshot);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -213,6 +241,9 @@ namespace PLUME.Sample.Unity {
       }
       size += data_.CalculateSize(_repeated_data_codec);
       if (Keyframe != false) {
+        size += 1 + 1;
+      }
+      if (Snapshot != false) {
         size += 1 + 1;
       }
       if (_unknownFields != null) {
@@ -233,6 +264,9 @@ namespace PLUME.Sample.Unity {
       data_.Add(other.data_);
       if (other.Keyframe != false) {
         Keyframe = other.Keyframe;
+      }
+      if (other.Snapshot != false) {
+        Snapshot = other.Snapshot;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -265,6 +299,10 @@ namespace PLUME.Sample.Unity {
             Keyframe = input.ReadBool();
             break;
           }
+          case 32: {
+            Snapshot = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -294,6 +332,10 @@ namespace PLUME.Sample.Unity {
           }
           case 24: {
             Keyframe = input.ReadBool();
+            break;
+          }
+          case 32: {
+            Snapshot = input.ReadBool();
             break;
           }
         }

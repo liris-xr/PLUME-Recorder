@@ -303,26 +303,39 @@ namespace PLUME.Core.Recorder.Module.Frame
 
         private void PushFrame(ulong timestamp, int frameNumber, RecorderContext ctx)
         {
+            var isFirstFrame = _lastPushedFrame < 0;
             _lastPushedFrame = frameNumber;
 
-            // The first frame is a keyframe: every object is created in it. A later one waits past the interval until
-            // keyframes take at most their share of the record.
+            // A keyframe waits past the interval until keyframes take at most their share of the record.
             var isKeyframe = _keyframeInterval > 0 && timestamp >= _nextKeyframeTime &&
                              ctx.CurrentRecord.CanStartKeyframe(_maxKeyframeShare);
             if (isKeyframe)
                 _nextKeyframeTime = timestamp + _keyframeInterval;
 
-            var frame = new FrameInfo(timestamp, frameNumber, isKeyframe);
+            // The first frame is a keyframe: every object is created in it. A later keyframe is a snapshot just after
+            // the frame of its changes, which a reader playing the record through skips: a nanosecond after, so that
+            // its segment starts with it.
+            if (isFirstFrame || !isKeyframe)
+            {
+                Push(new FrameInfo(timestamp, frameNumber, isKeyframe), isKeyframe, ctx);
+                return;
+            }
 
+            Push(new FrameInfo(timestamp, frameNumber), true, ctx);
+            Push(new FrameInfo(timestamp + 1, frameNumber, true, true), false, ctx);
+        }
+
+        // Objects found destroyed before collection are recorded destroyed in this very frame: all of them are checked
+        // before a keyframe, which recreates every recorded object.
+        private void Push(FrameInfo frame, bool checkDestroyedObjects, RecorderContext ctx)
+        {
             // Announced at once: samples recorded from now on, possibly before the frame is serialized, belong to the
             // keyframe's segment.
-            if (isKeyframe)
+            if (frame.IsKeyframe)
                 ctx.CurrentRecord.AddKeyframe(frame);
 
             RunPhase(Phase.BeforeEnqueueFrameData, 0, frame, ctx);
-            // Objects found destroyed before collection are recorded destroyed in this very frame. A keyframe
-            // recreates every recorded object: all of them are checked.
-            if (isKeyframe)
+            if (checkDestroyedObjects)
                 ctx.RequestDestroyedObjectsSweep();
             ctx.StopRecordingDestroyedObjectsIfRequested();
             RunPhase(Phase.EnqueueFrameData, 0, frame, ctx);
@@ -394,7 +407,7 @@ namespace PLUME.Core.Recorder.Module.Frame
             frameDataWriter.CopyTo(frameDataRawBytes);
 
             using var frameSample = Sample.ProtoBurst.Unity.Frame.Pack(frame.FrameNumber, frame.IsKeyframe,
-                ref frameDataRawBytes, Allocator.Persistent);
+                frame.IsSnapshot, ref frameDataRawBytes, Allocator.Persistent);
             using var frameSampleBytes = frameSample.ToBytes(Allocator.Persistent);
             record.RecordTimestampedSample(frameSampleBytes, frameSampleTypeUrl, frame.Timestamp);
         }

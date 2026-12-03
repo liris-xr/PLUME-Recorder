@@ -20,23 +20,28 @@ namespace PLUME.Sample.ProtoBurst.Unity
         public static readonly uint KeyframeFieldTag =
             WireFormat.MakeTag(Sample.Unity.Frame.KeyframeFieldNumber, WireFormat.WireType.VarInt);
 
+        public static readonly uint SnapshotFieldTag =
+            WireFormat.MakeTag(Sample.Unity.Frame.SnapshotFieldNumber, WireFormat.WireType.VarInt);
+
         private readonly int _frameNumber;
         private readonly bool _keyframe;
+        private readonly bool _snapshot;
         private NativeList<byte> _frameDataRawBytes;
 
-        private Frame(int frameNumber, bool keyframe, NativeList<byte> frameDataRawBytes)
+        private Frame(int frameNumber, bool keyframe, bool snapshot, NativeList<byte> frameDataRawBytes)
         {
             _frameNumber = frameNumber;
             _keyframe = keyframe;
+            _snapshot = snapshot;
             _frameDataRawBytes = frameDataRawBytes;
         }
 
-        public static Frame Pack(int frameNumber, bool keyframe, ref NativeList<byte> frameDataRawBytes,
+        public static Frame Pack(int frameNumber, bool keyframe, bool snapshot, ref NativeList<byte> frameDataRawBytes,
             Allocator allocator)
         {
             var frameDataRawBytesCopy = new NativeList<byte>(frameDataRawBytes.Length, allocator);
             frameDataRawBytesCopy.AddRange(frameDataRawBytes.AsArray());
-            return new Frame(frameNumber, keyframe, frameDataRawBytesCopy);
+            return new Frame(frameNumber, keyframe, snapshot, frameDataRawBytesCopy);
         }
 
         public void WriteTo(ref BufferWriter bufferWriter)
@@ -46,10 +51,17 @@ namespace PLUME.Sample.ProtoBurst.Unity
             bufferWriter.WriteBytes(ref _frameDataRawBytes);
 
             // A bool is encoded as the varint 1, and omitted when false.
-            if (!_keyframe)
-                return;
-            bufferWriter.WriteTag(KeyframeFieldTag);
-            bufferWriter.WriteInt32(1);
+            if (_keyframe)
+            {
+                bufferWriter.WriteTag(KeyframeFieldTag);
+                bufferWriter.WriteInt32(1);
+            }
+
+            if (_snapshot)
+            {
+                bufferWriter.WriteTag(SnapshotFieldTag);
+                bufferWriter.WriteInt32(1);
+            }
         }
 
         public int ComputeSize()
@@ -60,6 +72,8 @@ namespace PLUME.Sample.ProtoBurst.Unity
 
             if (_keyframe)
                 size += BufferWriterExtensions.ComputeTagSize(KeyframeFieldTag) + 1;
+            if (_snapshot)
+                size += BufferWriterExtensions.ComputeTagSize(SnapshotFieldTag) + 1;
 
             return size;
         }

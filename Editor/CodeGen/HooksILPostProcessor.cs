@@ -21,7 +21,10 @@ namespace PLUME.Editor.CodeGen
     /// </summary>
     internal sealed class HooksILPostProcessor : ILPostProcessor
     {
-        private const string HooksSettingsAssetPath = "Assets/Resources/Settings/PLUME/HooksSettings.asset";
+        private const string HooksSettingsAssetPath = "Assets/PLUME/Resources/Settings/HooksSettings.asset";
+
+        // Until moved by LegacyFilesMigration.
+        private const string LegacyHooksSettingsAssetPath = "Assets/Resources/Settings/PLUME/HooksSettings.asset";
 
         private static readonly HashSet<string> BaseBlacklistedAssemblyNames = new()
         {
@@ -164,11 +167,12 @@ namespace PLUME.Editor.CodeGen
         {
             var names = new HashSet<string>();
 
-            if (!File.Exists(HooksSettingsAssetPath))
+            var path = File.Exists(HooksSettingsAssetPath) ? HooksSettingsAssetPath : LegacyHooksSettingsAssetPath;
+            if (!File.Exists(path))
                 return names;
 
             var inList = false;
-            foreach (var line in File.ReadLines(HooksSettingsAssetPath))
+            foreach (var line in File.ReadLines(path))
             {
                 if (line.TrimStart().StartsWith("blacklistedAssemblyNames:", StringComparison.Ordinal))
                 {

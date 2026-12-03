@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -426,6 +426,59 @@ namespace Tests.Runtime
             Assert.That(frame.Indices, Is.EqualTo(new uint[] { 1 }));
             Assert.That(frame.DeltaVertices, Is.EqualTo(new[] { 0, 0.5f, 0 }));
             Assert.That(frame.DeltaNormals, Is.Empty);
+        }
+
+        // A material not in the bundle, e.g. embedded in a scene, is recorded with its state when the record starts using
+        // it, before what refers to it. Hidden, as a scene's material, it is not among those created at runtime that the
+        // recording records from its start.
+        [UnityTest]
+        public IEnumerator UnbundledMaterialUsedWhileRecording_IsRecordedBeforeItsUsers()
+        {
+            var material = new Material(Shader.Find("Hidden/Internal-Colored")) { hideFlags = HideFlags.HideInHierarchy };
+            material.color = Color.red;
+            _created.Add(material);
+
+            PlumeRecorder.StartRecording(RecordName);
+            yield return WaitForRecordedFrame();
+            Track(GameObject.CreatePrimitive(PrimitiveType.Cube)).GetComponent<Renderer>().sharedMaterial = material;
+            yield return WaitForRecordedFrame();
+            yield return Wait(PlumeRecorder.StopRecording());
+
+            Assert.That(_errors, Is.Empty, "Errors were logged while recording.");
+
+            var unbundled = new HashSet<uint>();
+            var created = new HashSet<uint>();
+            var colored = new HashSet<uint>();
+            var used = new HashSet<uint>();
+            foreach (var (_, payload) in Payloads(RecordPath(RecordName)))
+            {
+                if (payload.Is(PLUME.Sample.Unity.AssetDeclaration.Descriptor))
+                {
+                    var declaration = payload.Unpack<PLUME.Sample.Unity.AssetDeclaration>();
+                    if (declaration.AssetBundlePath == "")
+                        unbundled.Add(declaration.Id);
+                }
+                else if (payload.Is(PLUME.Sample.Unity.MaterialCreate.Descriptor))
+                    created.Add(payload.Unpack<PLUME.Sample.Unity.MaterialCreate>().Material.Id);
+                else if (payload.Is(PLUME.Sample.Unity.MaterialUpdate.Descriptor))
+                {
+                    var update = payload.Unpack<PLUME.Sample.Unity.MaterialUpdate>();
+                    if (update.Properties.Any(property => property.Name == "_Color" && property.ColorValue?.R == 1))
+                        colored.Add(update.Material.Id);
+                }
+                else if (payload.Is(PLUME.Sample.Unity.RendererUpdate.Descriptor) &&
+                         payload.Unpack<PLUME.Sample.Unity.RendererUpdate>().Materials is { } materials)
+                {
+                    foreach (var id in materials.Ids.Select(id => id.Id).Where(unbundled.Contains))
+                    {
+                        Assert.That(created, Does.Contain(id), "A material is used before its creation.");
+                        used.Add(id);
+                    }
+                }
+            }
+
+            Assert.That(used, Has.Count.EqualTo(1));
+            Assert.That(colored, Is.SupersetOf(used), "The material was created without its color.");
         }
 
         private IEnumerator PlayScenario(float duration)

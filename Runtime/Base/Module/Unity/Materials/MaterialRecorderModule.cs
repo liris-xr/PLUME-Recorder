@@ -18,16 +18,17 @@ using Object = UnityEngine.Object;
 namespace PLUME.Base.Module.Unity.Materials
 {
     /// <summary>
-    /// Records the materials created at runtime (not in the bundle: renderer material instances, new materials), the
-    /// material property changes and the renderer property blocks (e.g. XR Interaction Toolkit hover affordances).
+    /// Records the materials not in the bundle with their state: created at runtime (renderer material instances, new
+    /// materials) or embedded in a scene, recorded once the record refers to them. Also records the material property
+    /// changes and the renderer property blocks (e.g. XR Interaction Toolkit hover affordances).
     /// <para>
     /// Built for materials animated every frame: hooks only mark what changed, values are read once per recorded
     /// frame, only for the changed properties, and a value equal to the last recorded one is not recorded again.
-    /// Engine materials (with hide flags, e.g. created by the render pipeline) are ignored.
+    /// Engine materials (with hide flags, e.g. created by the render pipeline) are ignored unless the record uses them.
     /// </para>
     /// </summary>
     [Preserve]
-    public class MaterialRecorderModule : FrameDataRecorderModule<MaterialFrameData>
+    public class MaterialRecorderModule : FrameDataRecorderModule<MaterialFrameData>, IUnbundledAssetRecorderModule
     {
         private class PendingChanges
         {
@@ -53,6 +54,7 @@ namespace PLUME.Base.Module.Unity.Materials
         private readonly HashSet<Material> _runtimeMaterials = new();
         private readonly List<(Material, Object)> _pendingCreations = new();
         private readonly Dictionary<Material, PendingChanges> _pendingChanges = new();
+        private readonly List<(Material, PendingChanges)> _changesToRecord = new();
         private readonly Stack<PendingChanges> _freePendingChanges = new();
         // Properties of each pending renderer block, null when unknown (block filled outside the hooks).
         private readonly Dictionary<(UnityEngine.Renderer, int), HashSet<int>> _pendingPropertyBlocks = new();
@@ -79,6 +81,13 @@ namespace PLUME.Base.Module.Unity.Materials
             MaterialHooks.OnShaderOrRenderQueueChanged += material => OnAllPropertiesChanged(material, ctx);
             MaterialHooks.OnAllPropertiesChanged += material => OnAllPropertiesChanged(material, ctx);
             ObjectHooks.OnInstantiated += (original, instance) => OnInstantiated(original, instance, ctx);
+            UnbundledAssetDeclared += asset =>
+            {
+                // Created at once, whatever its hide flags since the record uses it: a copy's source, declared by the
+                // copy's creation, is then created before the copy.
+                if (asset is Material material && ctx.IsRecordingWith(this) && !_runtimeMaterials.Contains(material))
+                    RecordCreation(material, _pendingCreations.Find(creation => creation.Item1 == material).Item2);
+            };
             ObjectHooks.OnBeforeDestroyed += (obj, _) => OnBeforeDestroyed(obj, ctx);
             RendererHooks.OnPropertyBlockChanged += (renderer, block) =>
                 OnPropertyBlockChanged(renderer, block, -1, ctx);
@@ -137,20 +146,20 @@ namespace PLUME.Base.Module.Unity.Materials
 
         private void OnPropertyChanged(Material material, int nameId, RecorderContext ctx)
         {
-            if (ctx.IsRecordingWith(this) && material.hideFlags == HideFlags.None)
+            if (ctx.IsRecordingWith(this) && !IsEngineMaterial(material))
                 GetPendingChanges(material).Properties.Add(nameId);
         }
 
         private void OnKeywordChanged(Material material, string keyword, bool enabled, RecorderContext ctx)
         {
-            if (ctx.IsRecordingWith(this) && material.hideFlags == HideFlags.None)
+            if (ctx.IsRecordingWith(this) && !IsEngineMaterial(material))
                 GetPendingChanges(material).Keywords[keyword] = enabled;
         }
 
         // A new shader also changes the properties and keywords the material has.
         private void OnAllPropertiesChanged(Material material, RecorderContext ctx)
         {
-            if (ctx.IsRecordingWith(this) && material.hideFlags == HideFlags.None)
+            if (ctx.IsRecordingWith(this) && !IsEngineMaterial(material))
                 GetPendingChanges(material).AllProperties = true;
         }
 
@@ -229,26 +238,36 @@ namespace PLUME.Base.Module.Unity.Materials
         protected override MaterialFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             foreach (var (material, source) in _pendingCreations)
-                RecordCreation(material, source);
+            {
+                if (material != null && material.hideFlags == HideFlags.None)
+                    RecordCreation(material, source);
+            }
 
             _pendingCreations.Clear();
 
-            foreach (var (material, pending) in _pendingChanges)
+            // Until none is left: recording a material's changes can declare another, created with its changes.
+            while (_pendingChanges.Count > 0)
             {
-                try
-                {
-                    if (material != null)
-                        RecordChanges(material, pending);
-                }
-                catch (Exception e)
-                {
-                    ModuleFaults.ReportObjectFailure(this, nameof(RecordChanges), e);
-                }
+                _changesToRecord.Clear();
+                foreach (var (material, pending) in _pendingChanges)
+                    _changesToRecord.Add((material, pending));
+                _pendingChanges.Clear();
 
-                ReleasePendingChanges(pending);
+                foreach (var (material, pending) in _changesToRecord)
+                {
+                    try
+                    {
+                        if (material != null)
+                            RecordChanges(material, pending);
+                    }
+                    catch (Exception e)
+                    {
+                        ModuleFaults.ReportObjectFailure(this, nameof(RecordChanges), e);
+                    }
+
+                    ReleasePendingChanges(pending);
+                }
             }
-
-            _pendingChanges.Clear();
 
             foreach (var ((renderer, index), nameIds) in _pendingPropertyBlocks)
             {
@@ -288,9 +307,13 @@ namespace PLUME.Base.Module.Unity.Materials
             _propertyBlockSamples.Clear();
         }
 
+        // Created by the engine (with hide flags, e.g. by the render pipeline) and unused by the record.
+        private bool IsEngineMaterial(Material material) =>
+            material.hideFlags != HideFlags.None && !_runtimeMaterials.Contains(material);
+
         private void RecordCreation(Material material, Object source)
         {
-            if (material == null || material.hideFlags != HideFlags.None || !_runtimeMaterials.Add(material))
+            if (!_runtimeMaterials.Add(material))
                 return;
 
             var sample = new MaterialCreate { Material = GetAssetIdentifierPayload(material) };

@@ -51,8 +51,14 @@ namespace PLUME.Base.Module.Unity.HDRP
                 return null;
 
 #if UNITY_6000_0_OR_NEWER
-            // Set once HDRP initialized its volumes: unset (e.g. in batch mode), the replay uses its own profile.
-            return VolumeManager.instance.globalDefaultProfile;
+            // The one HDRP applies, unset until it initializes its volumes (e.g. right after the play mode starts or
+            // ends, or in batch mode): the project's then.
+            if (VolumeManager.instance.globalDefaultProfile != null)
+                return VolumeManager.instance.globalDefaultProfile;
+            return UnityEngine.Rendering.GraphicsSettings.TryGetRenderPipelineSettings<HDRPDefaultVolumeProfileSettings>(
+                out var settings)
+                ? settings.volumeProfile
+                : null;
 #else
             if (VolumeProfileProperty == null)
             {

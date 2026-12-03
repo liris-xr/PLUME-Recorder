@@ -44,7 +44,9 @@ namespace PLUME.Base.Module.Unity.Events
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
-            UnityEventHooks.OnAllListenersRemoved += unityEvent => OnAllListenersRemoved(unityEvent, ctx);
+            Subscribe<UnityEventHooks.OnAllListenersRemovedDelegate>(
+                h => UnityEventHooks.OnAllListenersRemoved += h, h => UnityEventHooks.OnAllListenersRemoved -= h,
+                unityEvent => OnAllListenersRemoved(unityEvent, ctx));
         }
 
         protected override void OnStartRecordingObject(IComponentSafeRef<MonoBehaviour> objSafeRef,

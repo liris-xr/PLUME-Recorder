@@ -52,11 +52,13 @@ namespace PLUME.Base.Module.Unity.HDRP
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
-            RenderPipelineManager.endCameraRendering += (_, camera) =>
-            {
-                if (camera.cameraType == CameraType.Game && ctx.IsRecordingWith(this))
-                    _renderedFrameSettings[camera] = ReadFrameSettings(HDCamera.GetOrCreate(camera).frameSettings);
-            };
+            Subscribe<System.Action<ScriptableRenderContext, UnityEngine.Camera>>(
+                h => RenderPipelineManager.endCameraRendering += h, h => RenderPipelineManager.endCameraRendering -= h,
+                (_, camera) =>
+                {
+                    if (camera.cameraType == CameraType.Game && ctx.IsRecordingWith(this))
+                        _renderedFrameSettings[camera] = ReadFrameSettings(HDCamera.GetOrCreate(camera).frameSettings);
+                });
         }
 
         protected override void OnStopRecording(RecorderContext ctx)

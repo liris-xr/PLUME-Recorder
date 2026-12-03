@@ -47,9 +47,16 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
             base.OnCreate(ctx);
 
             // These setters are redirected to hooks, so their calls are not notified as changes.
-            LineRendererHooks.OnColorChanged += (line, _) => ChangeHooks.NotifyChanged(line);
-            LineRendererHooks.OnWidthCurveChanged += (line, _) => ChangeHooks.NotifyChanged(line);
-            LineRendererHooks.OnWidthMultiplierChanged += (line, _) => ChangeHooks.NotifyChanged(line);
+            Subscribe<LineRendererHooks.OnColorChangedDelegate>(
+                h => LineRendererHooks.OnColorChanged += h, h => LineRendererHooks.OnColorChanged -= h,
+                (line, _) => ChangeHooks.NotifyChanged(line));
+            Subscribe<LineRendererHooks.OnWidthCurveChangedDelegate>(
+                h => LineRendererHooks.OnWidthCurveChanged += h, h => LineRendererHooks.OnWidthCurveChanged -= h,
+                (line, _) => ChangeHooks.NotifyChanged(line));
+            Subscribe<LineRendererHooks.OnWidthMultiplierChangedDelegate>(
+                h => LineRendererHooks.OnWidthMultiplierChanged += h,
+                h => LineRendererHooks.OnWidthMultiplierChanged -= h,
+                (line, _) => ChangeHooks.NotifyChanged(line));
         }
 
         protected override LineRendererCreate CreateCreateSample(ComponentIdentifier id) => new() { Component = id };

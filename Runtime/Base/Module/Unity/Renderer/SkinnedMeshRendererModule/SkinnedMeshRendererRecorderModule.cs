@@ -29,9 +29,17 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
         {
             base.OnCreate(ctx);
 
-            SkinnedMeshRendererHooks.OnRootBoneChanged += (mr, rootBone) => OnRootBoneChanged(mr, rootBone, ctx);
-            SkinnedMeshRendererHooks.OnBonesChanged += (mr, bones) => OnBonesChanged(mr, bones, ctx);
-            SkinnedMeshRendererHooks.OnSharedMeshChanged += (mr, mesh) => OnSharedMeshChanged(mr, mesh, ctx);
+            Subscribe<SkinnedMeshRendererHooks.OnRootBoneChangedDelegate>(
+                h => SkinnedMeshRendererHooks.OnRootBoneChanged += h,
+                h => SkinnedMeshRendererHooks.OnRootBoneChanged -= h,
+                (mr, rootBone) => OnRootBoneChanged(mr, rootBone, ctx));
+            Subscribe<SkinnedMeshRendererHooks.OnBonesChangedDelegate>(
+                h => SkinnedMeshRendererHooks.OnBonesChanged += h, h => SkinnedMeshRendererHooks.OnBonesChanged -= h,
+                (mr, bones) => OnBonesChanged(mr, bones, ctx));
+            Subscribe<SkinnedMeshRendererHooks.OnSharedMeshChangedDelegate>(
+                h => SkinnedMeshRendererHooks.OnSharedMeshChanged += h,
+                h => SkinnedMeshRendererHooks.OnSharedMeshChanged -= h,
+                (mr, mesh) => OnSharedMeshChanged(mr, mesh, ctx));
             // Blend shape weights are recorded on a dedicated allocation-free stream by
             // SkinnedMeshRendererBlendShapeRecorderModule.
         }

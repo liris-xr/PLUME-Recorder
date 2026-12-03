@@ -33,7 +33,9 @@ namespace PLUME.Base.Module.Unity.LODGroups
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
-            LODGroupHooks.OnLODsChanged += group => OnLODsChanged(group, ctx);
+            Subscribe<LODGroupHooks.OnLODsChangedDelegate>(
+                h => LODGroupHooks.OnLODsChanged += h, h => LODGroupHooks.OnLODsChanged -= h,
+                group => OnLODsChanged(group, ctx));
         }
 
         private void OnLODsChanged(UnityEngine.LODGroup group, RecorderContext ctx)

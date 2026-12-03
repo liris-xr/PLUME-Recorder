@@ -63,37 +63,49 @@ namespace PLUME.Base.Module.Unity.MeshFilter
         {
             base.OnCreate(ctx);
 
-            MeshHooks.OnCreated += (mesh, source) =>
-            {
-                if (ctx.IsRecordingWith(this))
-                    _pendingCreations.Add((mesh, source));
-            };
-            MeshHooks.OnChanged += mesh =>
-            {
-                if (ctx.IsRecordingWith(this))
-                    _changedMeshes.Add(mesh);
-            };
-            MeshHooks.OnSetToCanvasRenderer += mesh =>
-            {
-                if (ctx.IsRecordingWith(this))
-                    _canvasMeshes.Add(mesh);
-            };
-            MeshHooks.OnBecomingUnreadable += mesh =>
-            {
-                // Its change is read while it still can be.
-                if (ctx.IsRecordingWith(this) && !IsEngineAsset(mesh) && _changedMeshes.Remove(mesh))
-                    RecordData(mesh);
-            };
-            UnbundledAssetDeclared += asset =>
-            {
-                if (asset is Mesh mesh && ctx.IsRecordingWith(this))
-                    RecordUnbundled(mesh);
-            };
-            ObjectHooks.OnInstantiated += (original, instance) =>
-            {
-                if (instance is Mesh mesh && ctx.IsRecordingWith(this))
-                    _pendingCreations.Add((mesh, (Mesh)original));
-            };
+            Subscribe<MeshHooks.OnCreatedDelegate>(
+                h => MeshHooks.OnCreated += h, h => MeshHooks.OnCreated -= h,
+                (mesh, source) =>
+                {
+                    if (ctx.IsRecordingWith(this))
+                        _pendingCreations.Add((mesh, source));
+                });
+            Subscribe<MeshHooks.OnChangedDelegate>(
+                h => MeshHooks.OnChanged += h, h => MeshHooks.OnChanged -= h,
+                mesh =>
+                {
+                    if (ctx.IsRecordingWith(this))
+                        _changedMeshes.Add(mesh);
+                });
+            Subscribe<MeshHooks.OnChangedDelegate>(
+                h => MeshHooks.OnSetToCanvasRenderer += h, h => MeshHooks.OnSetToCanvasRenderer -= h,
+                mesh =>
+                {
+                    if (ctx.IsRecordingWith(this))
+                        _canvasMeshes.Add(mesh);
+                });
+            Subscribe<MeshHooks.OnChangedDelegate>(
+                h => MeshHooks.OnBecomingUnreadable += h, h => MeshHooks.OnBecomingUnreadable -= h,
+                mesh =>
+                {
+                    // Its change is read while it still can be.
+                    if (ctx.IsRecordingWith(this) && !IsEngineAsset(mesh) && _changedMeshes.Remove(mesh))
+                        RecordData(mesh);
+                });
+            Subscribe<System.Action<UnityEngine.Object>>(
+                h => UnbundledAssetDeclared += h, h => UnbundledAssetDeclared -= h,
+                asset =>
+                {
+                    if (asset is Mesh mesh && ctx.IsRecordingWith(this))
+                        RecordUnbundled(mesh);
+                });
+            Subscribe<ObjectHooks.OnInstantiatedDelegate>(
+                h => ObjectHooks.OnInstantiated += h, h => ObjectHooks.OnInstantiated -= h,
+                (original, instance) =>
+                {
+                    if (instance is Mesh mesh && ctx.IsRecordingWith(this))
+                        _pendingCreations.Add((mesh, (Mesh)original));
+                });
         }
 
         protected override void OnForget(Mesh mesh)

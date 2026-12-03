@@ -67,31 +67,51 @@ namespace PLUME.Base.Module.Unity.Materials
         {
             base.OnCreate(ctx);
 
-            MaterialHooks.OnCreated += (material, source) => OnMaterialCreated(material, source, ctx);
-            MaterialHooks.OnPropertyChanged += (material, nameId) => OnPropertyChanged(material, nameId, ctx);
-            MaterialHooks.OnKeywordChanged += (material, keyword, enabled) =>
-                OnKeywordChanged(material, keyword, enabled, ctx);
-            MaterialHooks.OnShaderOrRenderQueueChanged += material => OnAllPropertiesChanged(material, ctx);
-            MaterialHooks.OnAllPropertiesChanged += material => OnAllPropertiesChanged(material, ctx);
-            ObjectHooks.OnInstantiated += (original, instance) => OnInstantiated(original, instance, ctx);
-            UnbundledAssetDeclared += asset =>
-            {
-                // Created at once, whatever its hide flags since the record uses it: a copy's source, declared by the
-                // copy's creation, is then created before the copy.
-                if (asset is Material material && ctx.IsRecordingWith(this) && !IsRuntimeAsset(material))
-                    RecordCreation(material, _pendingCreations.Find(creation => creation.Item1 == material).Item2);
-            };
-            RendererHooks.OnPropertyBlockChanged += (renderer, block) =>
-                OnPropertyBlockChanged(renderer, block, -1, ctx);
-            RendererHooks.OnPropertyBlockMaterialIndexChanged += (renderer, block, index) =>
-                OnPropertyBlockChanged(renderer, block, index, ctx);
-            MaterialPropertyBlockHooks.OnPropertySet += (block, nameId) =>
-                _blockProperties.GetValue(block, _ => new HashSet<int>()).Add(nameId);
-            MaterialPropertyBlockHooks.OnCleared += block =>
-            {
-                if (_blockProperties.TryGetValue(block, out var nameIds))
-                    nameIds.Clear();
-            };
+            Subscribe<MaterialHooks.OnCreatedDelegate>(
+                h => MaterialHooks.OnCreated += h, h => MaterialHooks.OnCreated -= h,
+                (material, source) => OnMaterialCreated(material, source, ctx));
+            Subscribe<MaterialHooks.OnPropertyChangedDelegate>(
+                h => MaterialHooks.OnPropertyChanged += h, h => MaterialHooks.OnPropertyChanged -= h,
+                (material, nameId) => OnPropertyChanged(material, nameId, ctx));
+            Subscribe<MaterialHooks.OnKeywordChangedDelegate>(
+                h => MaterialHooks.OnKeywordChanged += h, h => MaterialHooks.OnKeywordChanged -= h,
+                (material, keyword, enabled) => OnKeywordChanged(material, keyword, enabled, ctx));
+            Subscribe<MaterialHooks.OnShaderOrRenderQueueChangedDelegate>(
+                h => MaterialHooks.OnShaderOrRenderQueueChanged += h,
+                h => MaterialHooks.OnShaderOrRenderQueueChanged -= h,
+                material => OnAllPropertiesChanged(material, ctx));
+            Subscribe<MaterialHooks.OnAllPropertiesChangedDelegate>(
+                h => MaterialHooks.OnAllPropertiesChanged += h, h => MaterialHooks.OnAllPropertiesChanged -= h,
+                material => OnAllPropertiesChanged(material, ctx));
+            Subscribe<ObjectHooks.OnInstantiatedDelegate>(
+                h => ObjectHooks.OnInstantiated += h, h => ObjectHooks.OnInstantiated -= h,
+                (original, instance) => OnInstantiated(original, instance, ctx));
+            Subscribe<System.Action<UnityEngine.Object>>(
+                h => UnbundledAssetDeclared += h, h => UnbundledAssetDeclared -= h,
+                asset =>
+                {
+                    // Created at once, whatever its hide flags since the record uses it: a copy's source, declared by
+                    // the copy's creation, is then created before the copy.
+                    if (asset is Material material && ctx.IsRecordingWith(this) && !IsRuntimeAsset(material))
+                        RecordCreation(material, _pendingCreations.Find(creation => creation.Item1 == material).Item2);
+                });
+            Subscribe<RendererHooks.OnPropertyBlockChangedDelegate>(
+                h => RendererHooks.OnPropertyBlockChanged += h, h => RendererHooks.OnPropertyBlockChanged -= h,
+                (renderer, block) => OnPropertyBlockChanged(renderer, block, -1, ctx));
+            Subscribe<RendererHooks.OnPropertyBlockMaterialIndexChangedDelegate>(
+                h => RendererHooks.OnPropertyBlockMaterialIndexChanged += h,
+                h => RendererHooks.OnPropertyBlockMaterialIndexChanged -= h,
+                (renderer, block, index) => OnPropertyBlockChanged(renderer, block, index, ctx));
+            Subscribe<MaterialPropertyBlockHooks.OnPropertySetDelegate>(
+                h => MaterialPropertyBlockHooks.OnPropertySet += h, h => MaterialPropertyBlockHooks.OnPropertySet -= h,
+                (block, nameId) => _blockProperties.GetValue(block, _ => new HashSet<int>()).Add(nameId));
+            Subscribe<MaterialPropertyBlockHooks.OnClearedDelegate>(
+                h => MaterialPropertyBlockHooks.OnCleared += h, h => MaterialPropertyBlockHooks.OnCleared -= h,
+                block =>
+                {
+                    if (_blockProperties.TryGetValue(block, out var nameIds))
+                        nameIds.Clear();
+                });
         }
 
         protected override void OnStartRecording(RecorderContext ctx)

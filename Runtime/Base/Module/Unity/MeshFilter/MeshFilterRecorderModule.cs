@@ -23,11 +23,17 @@ namespace PLUME.Base.Module.Unity.MeshFilter
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
-            MeshFilterHooks.OnMeshChanged += (mf, mesh) => OnMeshChanged(mf, mesh, ctx);
-            MeshFilterHooks.OnSharedMeshChanged += (mf, mesh) => OnMeshChanged(mf, mesh, ctx);
+            Subscribe<MeshFilterHooks.OnMeshChangedDelegate>(
+                h => MeshFilterHooks.OnMeshChanged += h, h => MeshFilterHooks.OnMeshChanged -= h,
+                (mf, mesh) => OnMeshChanged(mf, mesh, ctx));
+            Subscribe<MeshFilterHooks.OnMeshChangedDelegate>(
+                h => MeshFilterHooks.OnSharedMeshChanged += h, h => MeshFilterHooks.OnSharedMeshChanged -= h,
+                (mf, mesh) => OnMeshChanged(mf, mesh, ctx));
 
             // Saved even when not recording, as the meshes may be recorded later.
-            StaticBatchingHooks.OnCombining += StaticBatchedMeshes.Capture;
+            Subscribe<StaticBatchingHooks.OnCombiningDelegate>(
+                h => StaticBatchingHooks.OnCombining += h, h => StaticBatchingHooks.OnCombining -= h,
+                StaticBatchedMeshes.Capture);
         }
 
         protected override void OnObjectMarkedCreated(MeshFilterSafeRef objSafeRef, RecorderContext ctx)

@@ -70,7 +70,9 @@ namespace PLUME.Base.Module.Unity.Animators
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
-            AnimatorHooks.OnTriggerSet += (animator, nameHash) => OnTriggerSet(animator, nameHash, ctx);
+            Subscribe<AnimatorHooks.OnTriggerSetDelegate>(
+                h => AnimatorHooks.OnTriggerSet += h, h => AnimatorHooks.OnTriggerSet -= h,
+                (animator, nameHash) => OnTriggerSet(animator, nameHash, ctx));
         }
 
         protected override void OnStopRecording(RecorderContext ctx)

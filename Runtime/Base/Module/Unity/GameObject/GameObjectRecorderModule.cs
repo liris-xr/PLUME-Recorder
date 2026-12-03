@@ -43,18 +43,35 @@ namespace PLUME.Base.Module.Unity.GameObject
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
-            GameObjectHooks.OnCreated += go => OnCreated(go, ctx);
-            GameObjectHooks.OnComponentAdded += (_, component) =>
-            {
-                if (ctx.IsRecordingWith(this))
-                    AnimatedComponents.AssignAddedAnimator(component, RecordedObjects, _animators);
-            };
-            TransformHooks.OnParentChanged += (t, _) => OnParentChanged(t, ctx);
-            GameObjectHooks.OnActiveChanged += (go, _) => OnActiveChanged(go, ctx);
-            GameObjectHooks.OnTagChanged += (go, tag) => OnTagChanged(go, tag, ctx);
-            ObjectHooks.OnNameChanged += (obj, name) => OnNameChanged(obj, name, ctx);
-            ObjectHooks.OnBeforeDestroyed += (obj, _) => OnBeforeDestroyed(obj, ctx);
-            SceneManagerHooks.OnGameObjectMovedToScene += (go, _, scene) => OnMoveGameObjectToScene(go, scene, ctx);
+            Subscribe<GameObjectHooks.OnCreatedDelegate>(
+                h => GameObjectHooks.OnCreated += h, h => GameObjectHooks.OnCreated -= h,
+                go => OnCreated(go, ctx));
+            Subscribe<GameObjectHooks.OnComponentAddedDelegate>(
+                h => GameObjectHooks.OnComponentAdded += h, h => GameObjectHooks.OnComponentAdded -= h,
+                (_, component) =>
+                {
+                    if (ctx.IsRecordingWith(this))
+                        AnimatedComponents.AssignAddedAnimator(component, RecordedObjects, _animators);
+                });
+            Subscribe<TransformHooks.OnParentChangedDelegate>(
+                h => TransformHooks.OnParentChanged += h, h => TransformHooks.OnParentChanged -= h,
+                (t, _) => OnParentChanged(t, ctx));
+            Subscribe<GameObjectHooks.OnActiveChangedDelegate>(
+                h => GameObjectHooks.OnActiveChanged += h, h => GameObjectHooks.OnActiveChanged -= h,
+                (go, _) => OnActiveChanged(go, ctx));
+            Subscribe<GameObjectHooks.OnTagChangedDelegate>(
+                h => GameObjectHooks.OnTagChanged += h, h => GameObjectHooks.OnTagChanged -= h,
+                (go, tag) => OnTagChanged(go, tag, ctx));
+            Subscribe<ObjectHooks.OnNameChangedDelegate>(
+                h => ObjectHooks.OnNameChanged += h, h => ObjectHooks.OnNameChanged -= h,
+                (obj, name) => OnNameChanged(obj, name, ctx));
+            Subscribe<ObjectHooks.OnBeforeDestroyDelegate>(
+                h => ObjectHooks.OnBeforeDestroyed += h, h => ObjectHooks.OnBeforeDestroyed -= h,
+                (obj, _) => OnBeforeDestroyed(obj, ctx));
+            Subscribe<SceneManagerHooks.OnGameObjectMovedToSceneDelegate>(
+                h => SceneManagerHooks.OnGameObjectMovedToScene += h,
+                h => SceneManagerHooks.OnGameObjectMovedToScene -= h,
+                (go, _, scene) => OnMoveGameObjectToScene(go, scene, ctx));
         }
 
         protected override void OnObjectMarkedCreated(GameObjectSafeRef objSafeRef, RecorderContext ctx)

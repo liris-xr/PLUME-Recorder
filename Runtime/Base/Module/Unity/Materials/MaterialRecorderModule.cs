@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using PLUME.Base.Hooks;
+using PLUME.Base.Module.Unity.Common;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
 using PLUME.Core.Recorder.Module.Frame;
@@ -10,9 +11,6 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Scripting;
 using static PLUME.Core.Utils.SampleUtils;
-using MaterialFrameData = PLUME.Base.Module.Unity.Common.ComponentFrameData<PLUME.Sample.Unity.MaterialCreate,
-    PLUME.Sample.Unity.MaterialDestroy, PLUME.Sample.Unity.MaterialUpdate,
-    PLUME.Sample.Unity.RendererPropertyBlockUpdate>;
 using Object = UnityEngine.Object;
 
 namespace PLUME.Base.Module.Unity.Materials
@@ -28,7 +26,8 @@ namespace PLUME.Base.Module.Unity.Materials
     /// </para>
     /// </summary>
     [Preserve]
-    public class MaterialRecorderModule : FrameDataRecorderModule<MaterialFrameData>, IUnbundledAssetRecorderModule
+    public class MaterialRecorderModule : UnbundledAssetRecorderModule<Material, Object, MaterialCreate,
+        MaterialDestroy, MaterialUpdate, RendererPropertyBlockUpdate>
     {
         private class PendingChanges
         {
@@ -51,9 +50,6 @@ namespace PLUME.Base.Module.Unity.Materials
             public Texture Texture;
         }
 
-        // The identifier of each runtime material, which a destroyed material no longer gives.
-        private readonly Dictionary<Material, AssetIdentifier> _runtimeMaterials = new();
-        private readonly List<Material> _destroyedWithoutHook = new();
         private readonly List<(Material, Object)> _pendingCreations = new();
         private readonly Dictionary<Material, PendingChanges> _pendingChanges = new();
         private readonly List<(Material, PendingChanges)> _changesToRecord = new();
@@ -66,11 +62,6 @@ namespace PLUME.Base.Module.Unity.Materials
         private readonly HashSet<(UnityEngine.Renderer, int)> _recordedBlocks = new();
         private readonly Dictionary<Material, Dictionary<int, RecordedValue>> _recordedValues = new();
         private readonly PropertyBlockReader _propertyBlocks = new();
-
-        private readonly List<MaterialCreate> _createSamples = new();
-        private readonly List<MaterialDestroy> _destroySamples = new();
-        private readonly List<MaterialUpdate> _updateSamples = new();
-        private readonly List<RendererPropertyBlockUpdate> _propertyBlockSamples = new();
 
         protected override void OnCreate(RecorderContext ctx)
         {
@@ -87,10 +78,9 @@ namespace PLUME.Base.Module.Unity.Materials
             {
                 // Created at once, whatever its hide flags since the record uses it: a copy's source, declared by the
                 // copy's creation, is then created before the copy.
-                if (asset is Material material && ctx.IsRecordingWith(this) && !_runtimeMaterials.ContainsKey(material))
+                if (asset is Material material && ctx.IsRecordingWith(this) && !IsRuntimeAsset(material))
                     RecordCreation(material, _pendingCreations.Find(creation => creation.Item1 == material).Item2);
             };
-            ObjectHooks.OnBeforeDestroyed += (obj, _) => OnBeforeDestroyed(obj, ctx);
             RendererHooks.OnPropertyBlockChanged += (renderer, block) =>
                 OnPropertyBlockChanged(renderer, block, -1, ctx);
             RendererHooks.OnPropertyBlockMaterialIndexChanged += (renderer, block, index) =>
@@ -119,18 +109,12 @@ namespace PLUME.Base.Module.Unity.Materials
         protected override void OnStopRecording(RecorderContext ctx)
         {
             base.OnStopRecording(ctx);
-            _runtimeMaterials.Clear();
-            _destroyedWithoutHook.Clear();
             _pendingCreations.Clear();
             _pendingChanges.Clear();
             _pendingPropertyBlocks.Clear();
             _recordedBlocks.Clear();
             _recordedValues.Clear();
             _propertyBlocks.Clear();
-            _createSamples.Clear();
-            _destroySamples.Clear();
-            _updateSamples.Clear();
-            _propertyBlockSamples.Clear();
         }
 
         // Hide flags are set after the creation (e.g. CoreUtils.CreateEngineMaterial): checked when the frame is
@@ -149,20 +133,20 @@ namespace PLUME.Base.Module.Unity.Materials
 
         private void OnPropertyChanged(Material material, int nameId, RecorderContext ctx)
         {
-            if (ctx.IsRecordingWith(this) && !IsEngineMaterial(material))
+            if (ctx.IsRecordingWith(this) && !IsEngineAsset(material))
                 GetPendingChanges(material).Properties.Add(nameId);
         }
 
         private void OnKeywordChanged(Material material, string keyword, bool enabled, RecorderContext ctx)
         {
-            if (ctx.IsRecordingWith(this) && !IsEngineMaterial(material))
+            if (ctx.IsRecordingWith(this) && !IsEngineAsset(material))
                 GetPendingChanges(material).Keywords[keyword] = enabled;
         }
 
         // A new shader also changes the properties and keywords the material has.
         private void OnAllPropertiesChanged(Material material, RecorderContext ctx)
         {
-            if (ctx.IsRecordingWith(this) && !IsEngineMaterial(material))
+            if (ctx.IsRecordingWith(this) && !IsEngineAsset(material))
                 GetPendingChanges(material).AllProperties = true;
         }
 
@@ -197,39 +181,13 @@ namespace PLUME.Base.Module.Unity.Materials
             _freePropertySets.Push(nameIds);
         }
 
-        private void OnBeforeDestroyed(Object obj, RecorderContext ctx)
+        protected override void OnForget(Material material)
         {
-            if (obj is Material material && ctx.IsRecordingWith(this))
-                Forget(material);
-        }
-
-        // Recorded destroyed if it is a runtime material.
-        private void Forget(Material material)
-        {
+            base.OnForget(material);
             _recordedValues.Remove(material);
 
             if (_pendingChanges.Remove(material, out var pending))
                 ReleasePendingChanges(pending);
-
-            if (_runtimeMaterials.Remove(material, out var id))
-                _destroySamples.Add(new MaterialDestroy { Material = id });
-        }
-
-        // Runtime materials destroyed without the hook (e.g. by the engine or unhooked code) are recorded destroyed in
-        // the frame that finds them.
-        protected override void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
-        {
-            base.BeforeCollectFrameData(frameInfo, ctx);
-
-            foreach (var material in _runtimeMaterials.Keys)
-            {
-                if (material == null)
-                    _destroyedWithoutHook.Add(material);
-            }
-
-            foreach (var material in _destroyedWithoutHook)
-                Forget(material);
-            _destroyedWithoutHook.Clear();
         }
 
         // The runtime materials are created again with their full state, and the blocks recorded again.
@@ -237,9 +195,9 @@ namespace PLUME.Base.Module.Unity.Materials
         {
             base.OnKeyframe(ctx);
 
-            foreach (var material in _runtimeMaterials.Keys)
+            foreach (var material in RuntimeAssets.Keys)
             {
-                _createSamples.Add(new MaterialCreate
+                CreateSamples.Add(new MaterialCreate
                     { Material = GetAssetIdentifierPayload(material), Shader = GetAssetIdentifierPayload(material.shader) });
                 GetPendingChanges(material).AllProperties = true;
             }
@@ -258,7 +216,7 @@ namespace PLUME.Base.Module.Unity.Materials
                 _pendingPropertyBlocks.TryAdd(block, null);
         }
 
-        protected override MaterialFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
+        protected override void CollectSamples(FrameInfo frameInfo, RecorderContext ctx)
         {
             foreach (var (material, source) in _pendingCreations)
             {
@@ -312,48 +270,27 @@ namespace PLUME.Base.Module.Unity.Materials
             }
 
             _pendingPropertyBlocks.Clear();
-
-            var frameData = MaterialFrameData.Pool.Get();
-            frameData.AddCreateSamples(_createSamples);
-            frameData.AddDestroySamples(_destroySamples);
-            frameData.AddUpdateSamples(_updateSamples);
-            frameData.AddEventSamples(_propertyBlockSamples);
-            return frameData;
         }
-
-        protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
-        {
-            base.AfterCollectFrameData(frameInfo, ctx);
-            _createSamples.Clear();
-            _destroySamples.Clear();
-            _updateSamples.Clear();
-            _propertyBlockSamples.Clear();
-        }
-
-        // Created by the engine (with hide flags, e.g. by the render pipeline) and unused by the record.
-        private bool IsEngineMaterial(Material material) =>
-            material.hideFlags != HideFlags.None && !_runtimeMaterials.ContainsKey(material);
 
         private void RecordCreation(Material material, Object source)
         {
-            // Added before its creation is recorded, which declares it: its declaration then finds it recorded.
-            if (!_runtimeMaterials.TryAdd(material, null))
-                return;
+            // Its values may already differ from its source's: recorded with the changes of the frame, played after.
+            if (TryAddRuntimeAsset(material, source))
+                GetPendingChanges(material).AllProperties = true;
+        }
 
-            var id = GetAssetIdentifierPayload(material);
-            _runtimeMaterials[material] = id;
+        protected override MaterialCreate CreateCreateSample(AssetIdentifier id, Material material, Object source)
+        {
             var sample = new MaterialCreate { Material = id };
 
             if (source is Material sourceMaterial)
                 sample.SourceMaterial = GetAssetIdentifierPayload(sourceMaterial);
             else
                 sample.Shader = GetAssetIdentifierPayload(source is Shader shader ? shader : material.shader);
-
-            _createSamples.Add(sample);
-
-            // Its values may already differ from its source's: recorded with the changes of the frame, played after.
-            GetPendingChanges(material).AllProperties = true;
+            return sample;
         }
+
+        protected override MaterialDestroy CreateDestroySample(AssetIdentifier id) => new() { Material = id };
 
         private void RecordChanges(Material material, PendingChanges pending)
         {
@@ -399,7 +336,7 @@ namespace PLUME.Base.Module.Unity.Materials
             }
 
             if (sample != null)
-                _updateSamples.Add(sample);
+                UpdateSamples.Add(sample);
         }
 
         private static MaterialUpdate GetOrCreateUpdate(Material material, ref MaterialUpdate sample) =>
@@ -470,7 +407,7 @@ namespace PLUME.Base.Module.Unity.Materials
 
         // Read once per frame with the block the renderer ended up with.
         private void RecordPropertyBlock(UnityEngine.Renderer renderer, int index, HashSet<int> nameIds) =>
-            _propertyBlockSamples.Add(_propertyBlocks.Read(renderer, index, nameIds));
+            EventSamples.Add(_propertyBlocks.Read(renderer, index, nameIds));
 
         private PendingChanges GetPendingChanges(Material material)
         {

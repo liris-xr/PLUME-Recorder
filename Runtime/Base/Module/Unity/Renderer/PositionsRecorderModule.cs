@@ -25,8 +25,7 @@ namespace PLUME.Base.Module.Unity.Renderer
         /// <summary>Per-axis change, in the positions' space units (usually meters), below which a move is ignored.</summary>
         public const float PositionThreshold = 1e-4f;
 
-        // Last recorded positions per component. Allocated when the component is first polled and only reallocated
-        // when its position count changes, so a component moving every frame with a fixed count allocates nothing.
+        // Last recorded positions per component, reused while their count stays: no managed allocation per frame.
         private readonly RecordedObjectStates<Vector3[]> _previousPositions;
 
         // Scratch buffer receiving the positions, grown to the largest position count seen.
@@ -64,8 +63,7 @@ namespace PLUME.Base.Module.Unity.Renderer
         {
             var recorded = RecordedComponents;
 
-            // Allocated lazily on the first changed component so that a frame in which nothing moves does no
-            // allocation at all. Left un-created otherwise; the frame data handles un-created lists.
+            // Created on the first change: a frame where nothing moves allocates nothing.
             var updateSamples = default(NativeList<PositionsUpdate>);
             var positions = default(NativeList<Vector3>);
 
@@ -92,8 +90,7 @@ namespace PLUME.Base.Module.Unity.Renderer
                     var hasPrevious = _previousPositions.TryGet(r, out var previous);
                     var changed = !hasPrevious || previous.Length != count;
 
-                    // Compare against the last recorded positions without touching the baseline, so a slow drift still
-                    // accumulates past the threshold and is eventually recorded.
+                    // Compared with the last recorded positions: a drift slower than the threshold still gets recorded.
                     if (!changed)
                     {
                         for (var i = 0; i < count; i++)
@@ -122,12 +119,10 @@ namespace PLUME.Base.Module.Unity.Renderer
 
                     if (!positions.IsCreated)
                     {
-                        // First change this frame: allocate the shared buffers now (and only now).
                         updateSamples = new NativeList<PositionsUpdate>(recorded.Count - r, Allocator.Persistent);
                         positions = new NativeList<Vector3>(count, Allocator.Persistent);
                     }
 
-                    // Record the current positions and advance the baseline to them.
                     var offset = positions.Length;
 
                     if (count > 0)

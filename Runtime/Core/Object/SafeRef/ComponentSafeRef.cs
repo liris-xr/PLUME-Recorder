@@ -15,7 +15,6 @@ namespace PLUME.Core.Object.SafeRef
         public new TC Component { get; }
     }
 
-    // TODO: make this alloc free
     public class ComponentSafeRef<TC> : IComponentSafeRef<TC>,
         IIdentifierPayloadCache<PLUME.Sample.Unity.ComponentIdentifier> where TC : Component
     {

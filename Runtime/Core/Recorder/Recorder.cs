@@ -107,7 +107,7 @@ namespace PLUME.Core.Recorder
 
         /// <summary>
         /// Stops the recording process. If the recorder is not recording, throw a <see cref="InvalidOperationException"/> exception.
-        /// This method calls the <see cref="IRecorderModule.StopRecording"/> method on all the recorder modules and stops the <see cref="FrameRecorder"/>.
+        /// This method calls the <see cref="IRecorderModule.StopRecording"/> method on all the recorder modules, once the <see cref="FrameRecorderModule"/> serialized its frames.
         /// This method also stops the clock without resetting it.
         /// </summary>
         /// <exception cref="InvalidOperationException">Thrown if called when the recorder is not recording.</exception>

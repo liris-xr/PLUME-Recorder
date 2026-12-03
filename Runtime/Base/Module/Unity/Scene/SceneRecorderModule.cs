@@ -44,7 +44,6 @@ namespace PLUME.Base.Module.Unity.Scene
             Object.DontDestroyOnLoad(_dontDestroyOnLoadHandle);
             OnLoadScene(_dontDestroyOnLoadHandle.scene, LoadSceneMode.Additive, ctx);
             
-            // TODO: create a function StartRecordingScene which takes a bool param to record the loading sample or not for pre-serialization
             for (var sceneIdx = 0; sceneIdx < SceneManager.sceneCount; ++sceneIdx)
             {
                 var scene = SceneManager.GetSceneAt(sceneIdx);

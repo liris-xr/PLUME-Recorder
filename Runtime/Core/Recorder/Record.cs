@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Threading;
 using Google.Protobuf;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.ProtoBurst;
@@ -44,6 +45,23 @@ namespace PLUME.Core.Recorder
         internal bool TryPeekKeyframe(out FrameInfo frame) => _keyframes.TryPeek(out frame);
 
         internal void RemoveKeyframe() => _keyframes.TryDequeue(out _);
+
+        // Sizes in the file of the current keyframe segment and of its keyframe, with the timeless samples written again
+        // before it: measured by the file writer, long.MaxValue for a keyframe not written yet.
+        private long _segmentSize;
+        private long _keyframeSize;
+
+        internal void SetSegmentSize(long size) => Interlocked.Exchange(ref _segmentSize, size);
+
+        internal void SetKeyframeSize(long size) => Interlocked.Exchange(ref _keyframeSize, size);
+
+        /// <summary>
+        /// Whether a keyframe can start: none waits for its segment, and the current keyframe takes at most the share
+        /// of its segment. Not limited without a file writer, which measures them.
+        /// </summary>
+        internal bool CanStartKeyframe(float maxShare) => _keyframes.IsEmpty &&
+                                                          Interlocked.Read(ref _keyframeSize) <=
+                                                          maxShare * (double)Interlocked.Read(ref _segmentSize);
 
         internal Record(Clock clock, RecordMetadata metadata, Allocator allocator)
         {

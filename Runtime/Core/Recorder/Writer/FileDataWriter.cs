@@ -31,6 +31,11 @@ namespace PLUME.Core.Recorder.Writer
         private readonly Sample.RecordMetadata _metadata;
         private readonly RecordMetrics _metrics;
         private readonly System.Diagnostics.Stopwatch _metaUpdateStopwatch = System.Diagnostics.Stopwatch.StartNew();
+
+        // The current keyframe segment, whose sizes are measured to space keyframes.
+        private long _segmentOffset;
+        private ulong _keyframeTimestamp;
+        private bool _keyframeMeasured = true;
         
         public FileDataWriter(Record record)
         {
@@ -107,8 +112,23 @@ namespace PLUME.Core.Recorder.Writer
 
         private void Write(DataChunksTimestamped dataChunks, int start, int end)
         {
-            if (end > start)
-                _stream.Write(dataChunks.GetDataSpan(start, end - start));
+            if (end <= start)
+                return;
+
+            _stream.Write(dataChunks.GetDataSpan(start, end - start));
+
+            // Sizes without the data the LZ4 frame still buffers: less than a block. The keyframe is measured once its
+            // frame is written, which can come after samples of later frames, slower to serialize.
+            for (var i = start; i < end && !_keyframeMeasured; i++)
+            {
+                if (dataChunks.Timestamps[i] != _keyframeTimestamp)
+                    continue;
+
+                _record.SetKeyframeSize(_file.Position - _segmentOffset);
+                _keyframeMeasured = true;
+            }
+
+            _record.SetSegmentSize(_file.Position - _segmentOffset);
         }
 
         // The first keyframe starts at the beginning of the file, with the samples recorded before any frame.
@@ -128,6 +148,11 @@ namespace PLUME.Core.Recorder.Writer
 
             _metrics.Keyframes.Add(new Sample.Keyframe
                 { Timestamp = keyframe.Timestamp, FrameNumber = keyframe.FrameNumber, Offset = offset });
+
+            _segmentOffset = (long)offset;
+            _keyframeTimestamp = keyframe.Timestamp;
+            _keyframeMeasured = false;
+            _record.SetKeyframeSize(long.MaxValue);
         }
 
         private void UpdateMetaFileEverySecond()

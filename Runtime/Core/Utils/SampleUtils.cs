@@ -84,6 +84,13 @@ namespace PLUME.Core.Utils
                 : GetAssetIdentifierPayload(SafeRefProvider.GetOrCreateAssetSafeRef(obj));
         }
 
+        /// <summary>
+        /// Raised when the record declares an asset the viewer cannot load from the bundle: created at runtime,
+        /// embedded in a scene or generated (e.g. by a package, in the editor or at build time). Its data is recorded
+        /// by an <see cref="Recorder.Module.Frame.IUnbundledAssetRecorderModule"/>.
+        /// </summary>
+        public static event Action<UnityEngine.Object> UnbundledAssetDeclared;
+
         public static AssetIdentifier GetAssetIdentifierPayload(IAssetSafeRef asset)
         {
             if (asset.IsNull)
@@ -93,18 +100,23 @@ namespace PLUME.Core.Utils
 
             var identifiers = Identifiers;
             var cache = (IIdentifierPayloadCache<AssetIdentifier>)asset;
+            AssetIdentifier payload;
             lock (identifiers)
             {
                 if (cache.Payload != null && cache.Owner == identifiers)
                     return cache.Payload;
 
                 cache.Owner = identifiers;
-                return cache.Payload = new AssetIdentifier
+                payload = cache.Payload = new AssetIdentifier
                 {
                     Id = identifiers.DeclareAsset(asset.Identifier.Guid.ToString(),
                         asset.Identifier.AssetPath.ToString())
                 };
             }
+
+            if (asset.Identifier.AssetPath.IsEmpty)
+                UnbundledAssetDeclared?.Invoke(asset.Asset);
+            return payload;
         }
 
         public static ComponentIdentifier GetComponentIdentifierPayload(Component component)
@@ -1024,4 +1036,4 @@ namespace PLUME.Core.Utils
         }
 #endif
     }
-}
+}

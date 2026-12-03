@@ -46,7 +46,8 @@ namespace PLUME.Core.Recorder.Module.Frame
         void IRecorderModule.Create(RecorderContext ctx)
         {
             _frameQueue = new BlockingCollection<FrameInfo>(new ConcurrentQueue<FrameInfo>(), MaxQueuedFrames);
-            _frameDataRecorderModules = ctx.Modules.OfType<IFrameDataRecorderModule>().ToArray();
+            _frameDataRecorderModules = ctx.Modules.OfType<IFrameDataRecorderModule>()
+                .OrderBy(module => module is IUnbundledAssetRecorderModule).ToArray();
 
             var settings = ctx.SettingsProvider.GetOrCreate<FrameRecorderModuleSettings>();
             _updateInterval = settings.UpdateRate > 0 ? (ulong)(1_000_000_000 / settings.UpdateRate) : 0;

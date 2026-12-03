@@ -169,7 +169,7 @@ namespace PLUME.Core.Hooks
             // If targetMethod.ReturnType is a generic type, check that it is the same generic type as hookMethod.ReturnType
             if (hookMethod.ReturnType.IsGenericParameter != targetReturnType.IsGenericParameter)
                 throw new InvalidHookMethodException(hookMethod, targetMethod,
-                    "Expected return type {targetMethod.ReturnType}, got {hookMethod.ReturnType}.");
+                    $"Expected return type {targetReturnType}, got {hookMethod.ReturnType}.");
 
             if (targetReturnType.IsGenericParameter)
             {

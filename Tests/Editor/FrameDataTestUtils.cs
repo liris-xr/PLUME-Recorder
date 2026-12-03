@@ -9,7 +9,7 @@ namespace Tests.Editor
         public static void SerializeFrameDataTo(this IFrameDataRecorderModule module, FrameInfo frameInfo,
             NativeList<byte> output)
         {
-            using var writer = new FrameDataWriter(Allocator.Temp);
+            using var writer = new FrameDataWriter(Allocator.Persistent);
             module.SerializeFrameData(frameInfo, writer);
             writer.CopyTo(output);
         }

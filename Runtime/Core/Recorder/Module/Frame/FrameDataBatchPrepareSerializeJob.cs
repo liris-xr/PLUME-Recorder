@@ -31,10 +31,7 @@ namespace PLUME.Core.Recorder.Module.Frame
             {
                 var sample = Samples[i];
                 var sampleSize = sample.ComputeSize();
-                var packedSampleSize = Any.ComputeSize(SampleTypeUrlBytes.Length, sampleSize);
-                var serializedSampleSize = BufferWriterExtensions.ComputeTagSize(Sample.ProtoBurst.Unity.Frame.DataFieldTag) +
-                                           BufferWriterExtensions.ComputeLengthPrefixSize(packedSampleSize) +
-                                           packedSampleSize;
+                var serializedSampleSize = FrameDataSection.SerializedSampleSize(SampleTypeUrlBytes.Length, sampleSize);
                 
                 SampleSizes[i] = sampleSize;
                 SerializedSampleSizes[i] = serializedSampleSize;

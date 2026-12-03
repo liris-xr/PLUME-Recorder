@@ -374,18 +374,30 @@ namespace PLUME.Core.Recorder.Module.Frame
             RecordFrame(record, frame, frameDataWriter, frameSampleTypeUrl, ref frameDataRawBytes);
         }
 
-        /// <summary>Records the frame sample holding the data the modules wrote.</summary>
+        /// <summary>
+        /// Records the frame sample holding the data the modules wrote, written whole, as the record stores it, into the
+        /// buffer: the data is copied once, from the sections.
+        /// </summary>
         /// <param name="buffer">Reused from frame to frame.</param>
         internal static void RecordFrame(Record record, FrameInfo frame, FrameDataWriter frameDataWriter,
             SampleTypeUrl frameSampleTypeUrl, ref NativeList<byte> buffer)
         {
-            buffer.Clear();
-            frameDataWriter.CopyTo(buffer);
+            var typeUrlBytes = frameSampleTypeUrl.AsArray();
+            var frameSize = Sample.ProtoBurst.Unity.Frame.ComputeSize(frame.FrameNumber, frameDataWriter.Length,
+                frame.IsKeyframe, frame.IsSnapshot);
+            var size = Record.SampleSize(frame.Timestamp, typeUrlBytes.Length, frameSize);
 
-            using var frameSample = Sample.ProtoBurst.Unity.Frame.Pack(frame.FrameNumber, frame.IsKeyframe,
-                frame.IsSnapshot, ref buffer, Allocator.Persistent);
-            using var frameSampleBytes = frameSample.ToBytes(Allocator.Persistent);
-            record.RecordTimestampedSample(frameSampleBytes, frameSampleTypeUrl, frame.Timestamp);
+            buffer.Clear();
+            if (buffer.Capacity < size)
+                buffer.SetCapacity(size);
+
+            var writer = new BufferWriter(buffer);
+            Record.WriteSampleHeader(ref writer, frame.Timestamp, ref typeUrlBytes, frameSize);
+            Sample.ProtoBurst.Unity.Frame.WriteHeader(ref writer, frame.FrameNumber);
+            frameDataWriter.WriteTo(ref writer);
+            Sample.ProtoBurst.Unity.Frame.WriteTrailer(ref writer, frame.IsKeyframe, frame.IsSnapshot);
+
+            record.RecordTimestampedSampleBytes(buffer.AsArray().AsReadOnlySpan(), frame.Timestamp);
         }
     }
 }

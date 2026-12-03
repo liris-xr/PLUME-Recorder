@@ -21,6 +21,21 @@
             "define": "PLUME_INSTANTIATE_ASYNC"
         },
         {
+            "name": "Unity",
+            "expression": "[2022.3.62f1,2023.1)",
+            "define": "PLUME_INSTANTIATE_PARAMETERS"
+        },
+        {
+            "name": "Unity",
+            "expression": "6000.0.33f1",
+            "define": "PLUME_INSTANTIATE_PARAMETERS"
+        },
+        {
+            "name": "Unity",
+            "expression": "6000.0",
+            "define": "PLUME_INSTANTIATE_ASYNC_CANCELLATION"
+        },
+        {
             "name": "com.unity.modules.particlesystem",
             "expression": "0",
             "define": "PARTICLE_SYSTEM_ENABLED"

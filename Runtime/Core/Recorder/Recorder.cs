@@ -75,7 +75,6 @@ namespace PLUME.Core.Recorder
             {
                 // No module is recording yet: roll back to a clean stopped state and let the caller know.
                 _dataDispatcher.Stop();
-                ApplicationPauseDetector.Destroy();
                 EndRecording();
                 throw;
             }
@@ -162,7 +161,6 @@ namespace PLUME.Core.Recorder
                         }
                     }
 
-                    ApplicationPauseDetector.Destroy();
                     EndRecording();
                 }
             }
@@ -204,6 +202,7 @@ namespace PLUME.Core.Recorder
             _context.CurrentRecord?.Dispose();
             _context.CurrentRecord = null;
             _context.SafeRefProvider.Clear();
+            ApplicationPauseDetector.Destroy();
         }
 
         /// <summary>

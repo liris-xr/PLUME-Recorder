@@ -51,7 +51,9 @@ namespace PLUME.Base.Module.Unity.Materials
             public Texture Texture;
         }
 
-        private readonly HashSet<Material> _runtimeMaterials = new();
+        // The identifier of each runtime material, which a destroyed material no longer gives.
+        private readonly Dictionary<Material, AssetIdentifier> _runtimeMaterials = new();
+        private readonly List<Material> _destroyedWithoutHook = new();
         private readonly List<(Material, Object)> _pendingCreations = new();
         private readonly Dictionary<Material, PendingChanges> _pendingChanges = new();
         private readonly List<(Material, PendingChanges)> _changesToRecord = new();
@@ -85,7 +87,7 @@ namespace PLUME.Base.Module.Unity.Materials
             {
                 // Created at once, whatever its hide flags since the record uses it: a copy's source, declared by the
                 // copy's creation, is then created before the copy.
-                if (asset is Material material && ctx.IsRecordingWith(this) && !_runtimeMaterials.Contains(material))
+                if (asset is Material material && ctx.IsRecordingWith(this) && !_runtimeMaterials.ContainsKey(material))
                     RecordCreation(material, _pendingCreations.Find(creation => creation.Item1 == material).Item2);
             };
             ObjectHooks.OnBeforeDestroyed += (obj, _) => OnBeforeDestroyed(obj, ctx);
@@ -118,6 +120,7 @@ namespace PLUME.Base.Module.Unity.Materials
         {
             base.OnStopRecording(ctx);
             _runtimeMaterials.Clear();
+            _destroyedWithoutHook.Clear();
             _pendingCreations.Clear();
             _pendingChanges.Clear();
             _pendingPropertyBlocks.Clear();
@@ -196,16 +199,37 @@ namespace PLUME.Base.Module.Unity.Materials
 
         private void OnBeforeDestroyed(Object obj, RecorderContext ctx)
         {
-            if (obj is not Material material || !ctx.IsRecordingWith(this))
-                return;
+            if (obj is Material material && ctx.IsRecordingWith(this))
+                Forget(material);
+        }
 
+        // Recorded destroyed if it is a runtime material.
+        private void Forget(Material material)
+        {
             _recordedValues.Remove(material);
 
             if (_pendingChanges.Remove(material, out var pending))
                 ReleasePendingChanges(pending);
 
-            if (_runtimeMaterials.Remove(material))
-                _destroySamples.Add(new MaterialDestroy { Material = GetAssetIdentifierPayload(material) });
+            if (_runtimeMaterials.Remove(material, out var id))
+                _destroySamples.Add(new MaterialDestroy { Material = id });
+        }
+
+        // Runtime materials destroyed without the hook (e.g. by the engine or unhooked code) are recorded destroyed in
+        // the frame that finds them.
+        protected override void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
+        {
+            base.BeforeCollectFrameData(frameInfo, ctx);
+
+            foreach (var material in _runtimeMaterials.Keys)
+            {
+                if (material == null)
+                    _destroyedWithoutHook.Add(material);
+            }
+
+            foreach (var material in _destroyedWithoutHook)
+                Forget(material);
+            _destroyedWithoutHook.Clear();
         }
 
         // The runtime materials are created again with their full state, and the blocks recorded again.
@@ -213,8 +237,7 @@ namespace PLUME.Base.Module.Unity.Materials
         {
             base.OnKeyframe(ctx);
 
-            _runtimeMaterials.RemoveWhere(material => material == null);
-            foreach (var material in _runtimeMaterials)
+            foreach (var material in _runtimeMaterials.Keys)
             {
                 _createSamples.Add(new MaterialCreate
                     { Material = GetAssetIdentifierPayload(material), Shader = GetAssetIdentifierPayload(material.shader) });
@@ -309,14 +332,17 @@ namespace PLUME.Base.Module.Unity.Materials
 
         // Created by the engine (with hide flags, e.g. by the render pipeline) and unused by the record.
         private bool IsEngineMaterial(Material material) =>
-            material.hideFlags != HideFlags.None && !_runtimeMaterials.Contains(material);
+            material.hideFlags != HideFlags.None && !_runtimeMaterials.ContainsKey(material);
 
         private void RecordCreation(Material material, Object source)
         {
-            if (!_runtimeMaterials.Add(material))
+            // Added before its creation is recorded, which declares it: its declaration then finds it recorded.
+            if (!_runtimeMaterials.TryAdd(material, null))
                 return;
 
-            var sample = new MaterialCreate { Material = GetAssetIdentifierPayload(material) };
+            var id = GetAssetIdentifierPayload(material);
+            _runtimeMaterials[material] = id;
+            var sample = new MaterialCreate { Material = id };
 
             if (source is Material sourceMaterial)
                 sample.SourceMaterial = GetAssetIdentifierPayload(sourceMaterial);

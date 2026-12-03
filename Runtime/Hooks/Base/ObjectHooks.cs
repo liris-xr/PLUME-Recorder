@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Threading;
 using PLUME.Core.Hooks;
 using UnityEngine;
 using UnityEngine.Pool;
@@ -304,7 +305,9 @@ namespace PLUME.Base.Hooks
 
 #if PLUME_INSTANTIATE_ASYNC
         // Overloads of Unity 2022.3.62 and Unity 6 (PLUME_INSTANTIATE_ASYNC): earlier 2022.3 versions only have some
-        // of them.
+        // of them. InstantiateParameters came with Unity 6000.0.33 (PLUME_INSTANTIATE_PARAMETERS), and Unity 6 takes a
+        // CancellationToken in some InstantiateAsync overloads (PLUME_INSTANTIATE_ASYNC_CANCELLATION), the ones with
+        // parameters included.
 
         public static Object InstantiateAndNotify(Object original, Scene scene)
         {
@@ -313,6 +316,7 @@ namespace PLUME.Base.Hooks
             return instance;
         }
 
+#if PLUME_INSTANTIATE_PARAMETERS
         public static T InstantiateAndNotify<T>(T original, InstantiateParameters parameters) where T : Object
         {
             var instance = Object.Instantiate(original, parameters);
@@ -327,6 +331,7 @@ namespace PLUME.Base.Hooks
             NotifyInstantiated(original, instance);
             return instance;
         }
+#endif
 
         public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original) where T : Object =>
             NotifyWhenInstantiated(original, Object.InstantiateAsync(original));
@@ -367,6 +372,47 @@ namespace PLUME.Base.Hooks
             Transform parent, ReadOnlySpan<Vector3> positions, ReadOnlySpan<Quaternion> rotations) where T : Object =>
             NotifyWhenInstantiated(original, Object.InstantiateAsync(original, count, parent, positions, rotations));
 
+#if PLUME_INSTANTIATE_ASYNC_CANCELLATION
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count,
+            Transform parent, Vector3 position, Quaternion rotation, CancellationToken cancellationToken)
+            where T : Object =>
+            NotifyWhenInstantiated(original,
+                Object.InstantiateAsync(original, count, parent, position, rotation, cancellationToken));
+
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count,
+            Transform parent, ReadOnlySpan<Vector3> positions, ReadOnlySpan<Quaternion> rotations,
+            CancellationToken cancellationToken) where T : Object =>
+            NotifyWhenInstantiated(original,
+                Object.InstantiateAsync(original, count, parent, positions, rotations, cancellationToken));
+#endif
+
+#if PLUME_INSTANTIATE_PARAMETERS && PLUME_INSTANTIATE_ASYNC_CANCELLATION
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original,
+            InstantiateParameters parameters, CancellationToken cancellationToken) where T : Object =>
+            NotifyWhenInstantiated(original, Object.InstantiateAsync(original, parameters, cancellationToken));
+
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count,
+            InstantiateParameters parameters, CancellationToken cancellationToken) where T : Object =>
+            NotifyWhenInstantiated(original, Object.InstantiateAsync(original, count, parameters, cancellationToken));
+
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, Vector3 position,
+            Quaternion rotation, InstantiateParameters parameters, CancellationToken cancellationToken)
+            where T : Object =>
+            NotifyWhenInstantiated(original,
+                Object.InstantiateAsync(original, position, rotation, parameters, cancellationToken));
+
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count,
+            Vector3 position, Quaternion rotation, InstantiateParameters parameters,
+            CancellationToken cancellationToken) where T : Object =>
+            NotifyWhenInstantiated(original,
+                Object.InstantiateAsync(original, count, position, rotation, parameters, cancellationToken));
+
+        public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original, int count,
+            ReadOnlySpan<Vector3> positions, ReadOnlySpan<Quaternion> rotations, InstantiateParameters parameters,
+            CancellationToken cancellationToken) where T : Object =>
+            NotifyWhenInstantiated(original,
+                Object.InstantiateAsync(original, count, positions, rotations, parameters, cancellationToken));
+#elif PLUME_INSTANTIATE_PARAMETERS
         public static AsyncInstantiateOperation<T> InstantiateAsyncAndNotify<T>(T original,
             InstantiateParameters parameters) where T : Object =>
             NotifyWhenInstantiated(original, Object.InstantiateAsync(original, parameters));
@@ -388,6 +434,7 @@ namespace PLUME.Base.Hooks
             where T : Object =>
             NotifyWhenInstantiated(original,
                 Object.InstantiateAsync(original, count, positions, rotations, parameters));
+#endif
 
         // The instances exist once the operation completes, over the next frames. A handler added after completion
         // is called right away.

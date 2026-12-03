@@ -44,7 +44,7 @@ namespace Tests.Editor
             CollectionAssert.IsSubsetOf(_created, notified);
         }
 
-#if PLUME_INSTANTIATE_ASYNC
+#if PLUME_INSTANTIATE_PARAMETERS
         [Test]
         public void InstantiatingWithSceneOrParameters_InAnotherAssembly_NotifiesEveryCreation()
         {
@@ -68,27 +68,54 @@ namespace Tests.Editor
         }
 
         [Test]
+        public void InstantiatingAsynchronouslyWithParameters_InAnotherAssembly_NotifiesTheInstancesOnCompletion()
+        {
+            var original = new GameObject("original");
+            _created.Add(original);
+            AssertNotifiesAsyncInstances(() => Fixture.InstantiateAsyncWithParameters(original, original.scene));
+        }
+#endif
+
+#if PLUME_INSTANTIATE_ASYNC
+        [Test]
         public void InstantiatingAsynchronously_InAnotherAssembly_NotifiesTheInstancesOnCompletion()
         {
             var original = new GameObject("original");
             _created.Add(original);
+            AssertNotifiesAsyncInstances(() => Fixture.InstantiateAsync(original, 2));
+        }
+
+        // Instantiates two objects asynchronously, whose creations are notified once the operation completes.
+        private void AssertNotifiesAsyncInstances(System.Func<AsyncInstantiateOperation<GameObject>> instantiate)
+        {
             var notified = new HashSet<GameObject>();
             void OnCreated(GameObject go) => notified.Add(go);
 
             GameObjectHooks.OnCreated += OnCreated;
+            AsyncInstantiateOperation<GameObject> operation;
             try
             {
-                var operation = Fixture.InstantiateAsync(original, 2);
+                operation = instantiate();
                 operation.WaitForCompletion();
-                _created.AddRange(operation.Result);
             }
             finally
             {
                 GameObjectHooks.OnCreated -= OnCreated;
             }
 
-            Assert.AreEqual(3, _created.Count);
-            CollectionAssert.IsSubsetOf(_created.GetRange(1, 2), notified);
+            _created.AddRange(operation.Result);
+            Assert.AreEqual(2, operation.Result.Length);
+            CollectionAssert.IsSubsetOf(operation.Result, notified);
+        }
+#endif
+
+#if PLUME_INSTANTIATE_ASYNC_CANCELLATION
+        [Test]
+        public void InstantiatingAsynchronouslyWithACancellationToken_InAnotherAssembly_NotifiesTheInstances()
+        {
+            var original = new GameObject("original");
+            _created.Add(original);
+            AssertNotifiesAsyncInstances(() => Fixture.InstantiateAsyncCancellable(original, null));
         }
 #endif
 

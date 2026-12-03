@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Reflection;
+using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -92,7 +93,7 @@ namespace Tests.HooksFixture
             }
         }
 
-#if PLUME_INSTANTIATE_ASYNC
+#if PLUME_INSTANTIATE_PARAMETERS
         /// <summary>Instantiates <paramref name="original"/> once with each of the scene and parameters overloads.</summary>
         public static List<GameObject> InstantiateWithParameters(GameObject original, Scene scene)
         {
@@ -105,8 +106,23 @@ namespace Tests.HooksFixture
             };
         }
 
+        /// <summary>
+        /// Instantiates <paramref name="original"/> asynchronously with parameters, which takes a cancellation token on
+        /// Unity 6.
+        /// </summary>
+        public static AsyncInstantiateOperation<GameObject> InstantiateAsyncWithParameters(GameObject original,
+            Scene scene) => Object.InstantiateAsync(original, 2, new InstantiateParameters { scene = scene });
+#endif
+
+#if PLUME_INSTANTIATE_ASYNC
         public static AsyncInstantiateOperation<GameObject> InstantiateAsync(GameObject original, int count) =>
             Object.InstantiateAsync(original, count);
+#endif
+
+#if PLUME_INSTANTIATE_ASYNC_CANCELLATION
+        public static AsyncInstantiateOperation<GameObject> InstantiateAsyncCancellable(GameObject original,
+            Transform parent) =>
+            Object.InstantiateAsync(original, 2, parent, Vector3.zero, Quaternion.identity, CancellationToken.None);
 #endif
 
         public static void MoveToScene(GameObject go, Scene scene) => SceneManager.MoveGameObjectToScene(go, scene);

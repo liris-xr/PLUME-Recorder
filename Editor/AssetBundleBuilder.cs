@@ -26,23 +26,26 @@ namespace PLUME.Editor
         /// Computing the scenes' dependencies and building their bundle open each scene: unsaved changes are saved
         /// first, with the user's consent, and the editor's scenes are restored afterwards.
         /// </summary>
-        public static void BuildAssetBundle()
+        /// <returns>Whether the bundle was built.</returns>
+        public static bool BuildAssetBundle()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
                 Logger.LogWarning("Asset bundle not built: the modified scenes were not saved.");
-                return;
+                return false;
             }
 
             var sceneSetup = EditorSceneManager.GetSceneManagerSetup();
             try
             {
                 BuildAssetBundleOpeningScenes();
+                return true;
             }
             catch (Exception e)
             {
                 Logger.LogError("Failed to build asset bundle.");
                 Logger.LogException(e);
+                return false;
             }
             finally
             {
@@ -201,8 +204,10 @@ namespace PLUME.Editor
 
             try
             {
-                CompatibilityBuildPipeline.BuildAssetBundles(outputPath, builds, options,
-                    BuildTarget.StandaloneWindows64);
+                // Fails without throwing, logging why: the bundles of a previous build would be zipped.
+                if (CompatibilityBuildPipeline.BuildAssetBundles(outputPath, builds, options,
+                        BuildTarget.StandaloneWindows64) == null)
+                    throw new InvalidOperationException("The scriptable build pipeline failed to build the bundles.");
 
                 WriteDiffusionProfileHashManifest(outputPath, diffusionProfilePaths);
 
@@ -212,11 +217,6 @@ namespace PLUME.Editor
                 ZipFile.CreateFromDirectory(outputPath, zipOutputPath, CompressionLevel.Fastest, false);
                 Logger.Log(
                     $"Asset bundle built at {zipOutputPath}.\n\nIncluded assets:\n{string.Join("\n", assetsPaths)}\n\nIncluded scenes:\n{string.Join("\n ", scenePaths)}");
-            }
-            catch (Exception e)
-            {
-                Logger.LogError("Failed to build asset bundle.");
-                Logger.LogException(e);
             }
             finally
             {

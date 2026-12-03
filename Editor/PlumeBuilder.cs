@@ -1,3 +1,4 @@
+using System.Linq;
 using PLUME.Core.Settings;
 using UnityEditor;
 using UnityEditor.Build;
@@ -19,19 +20,24 @@ namespace PLUME.Editor
             {
                 if (state != PlayModeStateChange.ExitingEditMode) return;
 
+                // Updating the scenes' registries opens them, discarding the active scene's unsaved changes. An
+                // untitled scene would ask where to save it at every play.
                 var activeScene = SceneManager.GetActiveScene();
-                EditorSceneManager.MarkSceneDirty(activeScene);
-                EditorSceneManager.SaveScene(activeScene);
+                if (activeScene.isDirty && !string.IsNullOrEmpty(activeScene.path))
+                    EditorSceneManager.SaveScene(activeScene);
 
                 // Update the registries when entering play mode in the Editor
-                GuidRegistryUpdater.UpdateAssetsGuidRegistry(GuidRegistryUpdater.GetAllScenePaths(true));
-                GuidRegistryUpdater.UpdateScenesGuidRegistry(GuidRegistryUpdater.GetAllScenePaths(true));
+                var scenePaths = GuidRegistryUpdater.GetAllScenePaths(true).ToList();
+                GuidRegistryUpdater.UpdateAssetsGuidRegistry(scenePaths);
+                GuidRegistryUpdater.UpdateScenesGuidRegistry(scenePaths);
             };
 
-            // The bundle cannot be built during the player's build.
+            // The bundle cannot be built during the player's build. A player without its bundle cannot be replayed.
             BuildPlayerWindow.RegisterBuildPlayerHandler(buildPlayerOptions =>
             {
-                AssetBundleBuilder.BuildAssetBundle();
+                if (!AssetBundleBuilder.BuildAssetBundle())
+                    throw new BuildPlayerWindow.BuildMethodException(
+                        "PLUME's asset bundle failed to build, see the console. The player is not built.");
                 BuildPlayerWindow.DefaultBuildMethods.BuildPlayer(buildPlayerOptions);
             });
         }
@@ -52,8 +58,9 @@ namespace PLUME.Editor
                 settings.OnValidate();
             }
 
-            GuidRegistryUpdater.UpdateAssetsGuidRegistry(GuidRegistryUpdater.GetAllScenePaths(false));
-            GuidRegistryUpdater.UpdateScenesGuidRegistry(GuidRegistryUpdater.GetAllScenePaths(false));
+            var scenePaths = GuidRegistryUpdater.GetAllScenePaths(false).ToList();
+            GuidRegistryUpdater.UpdateAssetsGuidRegistry(scenePaths);
+            GuidRegistryUpdater.UpdateScenesGuidRegistry(scenePaths);
             AssetDatabase.SaveAssets();
 
             if (report.summary.platform == BuildTarget.Android)

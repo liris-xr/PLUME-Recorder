@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using Google.Protobuf;
+using Google.Protobuf.Collections;
 using PLUME.Base.Settings;
 using PLUME.Core;
 using PLUME.Core.Recorder;
@@ -11,7 +12,6 @@ using PLUME.Core.Recorder.Module;
 using PLUME.Sample.LSL;
 using ProtoBurst.Packages.ProtoBurst.Runtime;
 using Unity.Collections;
-using UnityEngine.Pool;
 using UnityEngine.Profiling;
 using UnityEngine.Scripting;
 using Logger = PLUME.Core.Logger;
@@ -22,15 +22,6 @@ namespace PLUME.Base.Module.LSL
     public class LslRecorderModule : RecorderModule
     {
         private LslRecorderModuleSettings _settings;
-
-        private ObjectPool<StreamSample> _streamSamplePool;
-        private ObjectPool<StreamSample.Types.RepeatedInt8> _repeatedInt8Pool;
-        private ObjectPool<StreamSample.Types.RepeatedInt16> _repeatedInt16Pool;
-        private ObjectPool<StreamSample.Types.RepeatedInt32> _repeatedInt32Pool;
-        private ObjectPool<StreamSample.Types.RepeatedInt64> _repeatedInt64Pool;
-        private ObjectPool<StreamSample.Types.RepeatedFloat> _repeatedFloatPool;
-        private ObjectPool<StreamSample.Types.RepeatedDouble> _repeatedDoublePool;
-        private ObjectPool<StreamSample.Types.RepeatedString> _repeatedStringPool;
 
         private SampleTypeUrl _streamSampleType;
 
@@ -44,7 +35,7 @@ namespace PLUME.Base.Module.LSL
         private Thread _streamResolverThread;
         private Thread _streamRecorderThread;
 
-        private const int SerializationBufferSize = 1024;
+        // Reused for every sample, by the recorder thread only.
         private MemoryStream _tmpMemoryStream;
         private CodedOutputStream _tmpCodedOutputStream;
 
@@ -55,32 +46,8 @@ namespace PLUME.Base.Module.LSL
         {
             base.OnCreate(ctx);
             _settings = ctx.SettingsProvider.GetOrCreate<LslRecorderModuleSettings>();
-
-            _streamSamplePool = new ObjectPool<StreamSample>(() => new StreamSample());
-            _repeatedInt8Pool =
-                new ObjectPool<StreamSample.Types.RepeatedInt8>(() => new StreamSample.Types.RepeatedInt8(),
-                    s => s.Value.Clear());
-            _repeatedInt16Pool =
-                new ObjectPool<StreamSample.Types.RepeatedInt16>(() => new StreamSample.Types.RepeatedInt16(),
-                    s => s.Value.Clear());
-            _repeatedInt32Pool =
-                new ObjectPool<StreamSample.Types.RepeatedInt32>(() => new StreamSample.Types.RepeatedInt32(),
-                    s => s.Value.Clear());
-            _repeatedInt64Pool =
-                new ObjectPool<StreamSample.Types.RepeatedInt64>(() => new StreamSample.Types.RepeatedInt64(),
-                    s => s.Value.Clear());
-            _repeatedFloatPool =
-                new ObjectPool<StreamSample.Types.RepeatedFloat>(() => new StreamSample.Types.RepeatedFloat(),
-                    s => s.Value.Clear());
-            _repeatedDoublePool =
-                new ObjectPool<StreamSample.Types.RepeatedDouble>(() => new StreamSample.Types.RepeatedDouble(),
-                    s => s.Value.Clear());
-            _repeatedStringPool =
-                new ObjectPool<StreamSample.Types.RepeatedString>(() => new StreamSample.Types.RepeatedString(),
-                    s => s.Value.Clear());
-
             _streamSampleType = SampleTypeUrl.Alloc(StreamSample.Descriptor, Allocator.Persistent);
-            _tmpMemoryStream = new MemoryStream(SerializationBufferSize);
+            _tmpMemoryStream = new MemoryStream();
             _tmpCodedOutputStream = new CodedOutputStream(_tmpMemoryStream);
         }
 
@@ -338,10 +305,8 @@ namespace PLUME.Base.Module.LSL
             ctx.CurrentRecord.RecordTimestampedManagedSample(streamClose, ctx.CurrentRecord.Time);
         }
 
-        // TODO: refactor this method
         internal void RecordStreamSampleChunk(BufferedInlet inlet, int nSamples, Array channelValues,
-            double[] sampleTimestamps,
-            RecorderContext ctx)
+            double[] sampleTimestamps, RecorderContext ctx)
         {
             var timeCorrection = inlet.TimeCorrection(out var timeCorrectionChanged);
 
@@ -357,11 +322,9 @@ namespace PLUME.Base.Module.LSL
 
             for (var i = 0; i < nSamples; i++)
             {
-                var sampleTimestamp = sampleTimestamps[i];
-
                 // LSL timestamp corrected using the NTP protocol. Precision of these estimates should be below 1 ms.
                 // Change the time referential so t=0 corresponds to the start of the recording.
-                var lslCorrectedTimestamp = sampleTimestamp + timeCorrection;
+                var lslCorrectedTimestamp = sampleTimestamps[i] + timeCorrection;
 
                 // If the sample was emitted before starting the record, we discard it.
                 if (lslCorrectedTimestamp - _lslRecordingStartTime < 0)
@@ -370,119 +333,64 @@ namespace PLUME.Base.Module.LSL
                 // Convert the timestamp to nanoseconds
                 var correctedTimestamp = (ulong)((lslCorrectedTimestamp - _lslRecordingStartTime) * 1_000_000_000);
 
-                var streamSample = _streamSamplePool.Get();
-                streamSample.StreamId = inlet.StreamId;
-                
-                switch (inlet.ChannelFormat)
-                {
-                    case channel_format_t.cf_float32:
-                        streamSample.FloatValues = _repeatedFloatPool.Get();
-                        for (var channelIdx = 0; channelIdx < inlet.ChannelCount; channelIdx++)
-                        {
-                            streamSample.FloatValues.Value.Add(
-                                ((float[])channelValues)[i * inlet.ChannelCount + channelIdx]);
-                        }
-                        break;
-                    case channel_format_t.cf_double64:
-                        streamSample.DoubleValues = _repeatedDoublePool.Get();
-                        for (var channelIdx = 0; channelIdx < inlet.ChannelCount; channelIdx++)
-                        {
-                            streamSample.DoubleValues.Value.Add(
-                                ((double[])channelValues)[i * inlet.ChannelCount + channelIdx]);
-                        }
-                        break;
-                    case channel_format_t.cf_string:
-                        streamSample.StringValues = _repeatedStringPool.Get();
-                        for (var channelIdx = 0; channelIdx < inlet.ChannelCount; channelIdx++)
-                        {
-                            streamSample.StringValues.Value.Add(
-                                ((string[])channelValues)[i * inlet.ChannelCount + channelIdx]);
-                        }
-                        break;
-                    case channel_format_t.cf_int8:
-                        streamSample.Int8Values = _repeatedInt8Pool.Get();
-                        for (var channelIdx = 0; channelIdx < inlet.ChannelCount; channelIdx++)
-                        {
-                            streamSample.Int8Values.Value.Add(
-                                ((sbyte[])channelValues)[i * inlet.ChannelCount + channelIdx]);
-                        }
-                        break;
-                    case channel_format_t.cf_int16:
-                        streamSample.Int16Values = _repeatedInt16Pool.Get();
-                        for (var channelIdx = 0; channelIdx < inlet.ChannelCount; channelIdx++)
-                        {
-                            streamSample.Int16Values.Value.Add(
-                                ((short[])channelValues)[i * inlet.ChannelCount + channelIdx]);
-                        }
-                        break;
-                    case channel_format_t.cf_int32:
-                        streamSample.Int32Values = _repeatedInt32Pool.Get();
-                        for (var channelIdx = 0; channelIdx < inlet.ChannelCount; channelIdx++)
-                        {
-                            streamSample.Int32Values.Value.Add(
-                                ((int[])channelValues)[i * inlet.ChannelCount + channelIdx]);
-                        }
-                        break;
-                    case channel_format_t.cf_int64:
-                        streamSample.Int64Values = _repeatedInt64Pool.Get();
-                        for (var channelIdx = 0; channelIdx < inlet.ChannelCount; channelIdx++)
-                        {
-                            streamSample.Int64Values.Value.Add(
-                                ((long[])channelValues)[i * inlet.ChannelCount + channelIdx]);
-                        }
-                        break;
-                    case channel_format_t.cf_undefined:
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException();
-                }
-                
-                if (streamSample.CalculateSize() < SerializationBufferSize)
-                {
-                    _tmpMemoryStream.Position = 0;
-                    _tmpMemoryStream.SetLength(0);
-                    streamSample.WriteTo(_tmpCodedOutputStream);
-                    _tmpCodedOutputStream.Flush();
-                    var bytes = _tmpMemoryStream.GetBuffer().AsSpan(0, (int)_tmpMemoryStream.Length);
-                    ctx.CurrentRecord.RecordTimestampedSample(bytes, _streamSampleType, correctedTimestamp);
-                }
-                else
-                {
-                    var bytes = streamSample.ToByteArray();
-                    ctx.CurrentRecord.RecordTimestampedSample(bytes, _streamSampleType, correctedTimestamp);
-                }
+                SetValues(inlet.Sample, inlet.ChannelFormat, channelValues, i * inlet.ChannelCount, inlet.ChannelCount);
 
-                switch (inlet.ChannelFormat)
-                {
-                    case channel_format_t.cf_float32:
-                        _repeatedFloatPool.Release(streamSample.FloatValues);
-                        break;
-                    case channel_format_t.cf_double64:
-                        _repeatedDoublePool.Release(streamSample.DoubleValues);
-                        break;
-                    case channel_format_t.cf_string:
-                        _repeatedStringPool.Release(streamSample.StringValues);
-                        break;
-                    case channel_format_t.cf_int8:
-                        _repeatedInt8Pool.Release(streamSample.Int8Values);
-                        break;
-                    case channel_format_t.cf_int16:
-                        _repeatedInt16Pool.Release(streamSample.Int16Values);
-                        break;
-                    case channel_format_t.cf_int32:
-                        _repeatedInt32Pool.Release(streamSample.Int32Values);
-                        break;
-                    case channel_format_t.cf_int64:
-                        _repeatedInt64Pool.Release(streamSample.Int64Values);
-                        break;
-                    case channel_format_t.cf_undefined:
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException();
-                }
-
-                _streamSamplePool.Release(streamSample);
+                _tmpMemoryStream.Position = 0;
+                _tmpMemoryStream.SetLength(0);
+                inlet.Sample.WriteTo(_tmpCodedOutputStream);
+                _tmpCodedOutputStream.Flush();
+                var bytes = _tmpMemoryStream.GetBuffer().AsSpan(0, (int)_tmpMemoryStream.Length);
+                ctx.CurrentRecord.RecordTimestampedSample(bytes, _streamSampleType, correctedTimestamp);
             }
+        }
+
+        // The channels of one pulled sample, in the values of the stream's format.
+        private static void SetValues(StreamSample sample, channel_format_t format, Array channelValues, int offset,
+            int count)
+        {
+            switch (format)
+            {
+                case channel_format_t.cf_float32:
+                    Set((sample.FloatValues ??= new StreamSample.Types.RepeatedFloat()).Value,
+                        (float[])channelValues, offset, count, value => value);
+                    break;
+                case channel_format_t.cf_double64:
+                    Set((sample.DoubleValues ??= new StreamSample.Types.RepeatedDouble()).Value,
+                        (double[])channelValues, offset, count, value => value);
+                    break;
+                case channel_format_t.cf_string:
+                    Set((sample.StringValues ??= new StreamSample.Types.RepeatedString()).Value,
+                        (string[])channelValues, offset, count, value => value);
+                    break;
+                case channel_format_t.cf_int8:
+                    Set((sample.Int8Values ??= new StreamSample.Types.RepeatedInt8()).Value,
+                        (sbyte[])channelValues, offset, count, value => value);
+                    break;
+                case channel_format_t.cf_int16:
+                    Set((sample.Int16Values ??= new StreamSample.Types.RepeatedInt16()).Value,
+                        (short[])channelValues, offset, count, value => value);
+                    break;
+                case channel_format_t.cf_int32:
+                    Set((sample.Int32Values ??= new StreamSample.Types.RepeatedInt32()).Value,
+                        (int[])channelValues, offset, count, value => value);
+                    break;
+                case channel_format_t.cf_int64:
+                    Set((sample.Int64Values ??= new StreamSample.Types.RepeatedInt64()).Value,
+                        (long[])channelValues, offset, count, value => value);
+                    break;
+                case channel_format_t.cf_undefined:
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
+        }
+
+        private static void Set<TChannel, TValue>(RepeatedField<TValue> values, TChannel[] channelValues, int offset,
+            int count, Func<TChannel, TValue> convert)
+        {
+            values.Clear();
+            for (var i = offset; i < offset + count; i++)
+                values.Add(convert(channelValues[i]));
         }
     }
 }

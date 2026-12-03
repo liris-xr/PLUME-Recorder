@@ -1,5 +1,4 @@
 ﻿using PLUME.Base.Hooks;
-using PLUME.Core;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.Unity.Settings;
@@ -17,7 +16,6 @@ namespace PLUME.Base.Module.Unity
 
         // HDRP sets the ambient settings at each sky update: only differing snapshots are recorded.
         private RenderSettingsUpdate _recorded;
-        private RecorderContext _ctx;
         private bool _changed;
 
         protected override void OnCreate(RecorderContext ctx)
@@ -29,7 +27,6 @@ namespace PLUME.Base.Module.Unity
         protected override void OnStartRecording(RecorderContext ctx)
         {
             base.OnStartRecording(ctx);
-            _ctx = ctx;
 
             SceneManager.sceneLoaded += OnLoadScene;
             SceneManager.sceneUnloaded += OnUnloadScene;
@@ -85,32 +82,9 @@ namespace PLUME.Base.Module.Unity
             _renderSettingsUpdateSample = s;
         }
         
-        private void OnLoadScene(UnityEngine.SceneManagement.Scene scene, LoadSceneMode mode)
-        {
-            OnSceneChanged();
-        }
+        private void OnLoadScene(UnityEngine.SceneManagement.Scene scene, LoadSceneMode mode) => _changed = true;
 
-        private void OnUnloadScene(UnityEngine.SceneManagement.Scene scene)
-        {
-            OnSceneChanged();
-        }
-
-        // Called from SceneManager events: an exception escaping it would skip the application's own subscribers.
-        private void OnSceneChanged()
-        {
-            if (!_ctx.IsRecordingWith(this))
-                return;
-
-            try
-            {
-                RecordRenderSettingsUpdate(_ctx);
-            }
-            catch (System.Exception e)
-            {
-                ErrorReporter.Report($"{nameof(RenderSettingsRecorderModule)}.{nameof(OnSceneChanged)}",
-                    "Failed to record the render settings after a scene change. They may be outdated in the record.", e);
-            }
-        }
+        private void OnUnloadScene(UnityEngine.SceneManagement.Scene scene) => _changed = true;
         
         protected override void OnKeyframe(RecorderContext ctx)
         {

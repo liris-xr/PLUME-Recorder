@@ -1,7 +1,6 @@
 using System;
 using PLUME.Base.Module.Unity.Common;
 using Google.Protobuf.WellKnownTypes;
-using System.Collections.Generic;
 using PLUME.Base.Hooks;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;

@@ -14,7 +14,6 @@ namespace PLUME.Core.Object.SafeRef
         public new TA Asset { get; }
     }
 
-    // TODO: make this alloc free
     public class AssetSafeRef<TA> : IAssetSafeRef<TA>, IIdentifierPayloadCache<PLUME.Sample.Unity.AssetIdentifier>
         where TA : UnityObject
     {

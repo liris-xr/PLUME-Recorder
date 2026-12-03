@@ -113,42 +113,25 @@ namespace PLUME.Core.Recorder.Module.Frame
             OnStopRecording(ctx);
         }
         
-        // ReSharper restore Unity.PerformanceCriticalContext
-
-        void IFrameDataRecorderModule.FixedUpdate(ulong fixedDeltaTime, RecorderContext context)
-        {
-            OnFixedUpdate(fixedDeltaTime, context);
-        }
-
-        // ReSharper restore Unity.PerformanceCriticalContext
-
         void IFrameDataRecorderModule.EarlyUpdate(ulong deltaTime, RecorderContext ctx)
         {
             OnEarlyUpdate(deltaTime, ctx);
         }
-
-        // ReSharper restore Unity.PerformanceCriticalContext
 
         void IFrameDataRecorderModule.PreUpdate(ulong deltaTime, RecorderContext ctx)
         {
             OnPreUpdate(deltaTime, ctx);
         }
 
-        // ReSharper restore Unity.PerformanceCriticalContext
-
         void IFrameDataRecorderModule.Update(ulong deltaTime, RecorderContext ctx)
         {
             OnUpdate(deltaTime, ctx);
         }
 
-        // ReSharper restore Unity.PerformanceCriticalContext
-
         void IFrameDataRecorderModule.PreLateUpdate(ulong deltaTime, RecorderContext ctx)
         {
             OnPreLateUpdate(deltaTime, ctx);
         }
-
-        // ReSharper restore Unity.PerformanceCriticalContext
 
         void IFrameDataRecorderModule.PostLateUpdate(ulong deltaTime, RecorderContext ctx)
         {
@@ -175,37 +158,21 @@ namespace PLUME.Core.Recorder.Module.Frame
         {
         }
 
-        // ReSharper restore Unity.PerformanceCriticalContext
-
-        protected virtual void OnFixedUpdate(ulong fixedDeltaTime, RecorderContext ctx)
-        {
-        }
-
-        // ReSharper restore Unity.PerformanceCriticalContext
-
         protected virtual void OnEarlyUpdate(ulong deltaTime, RecorderContext ctx)
         {
         }
-
-        // ReSharper restore Unity.PerformanceCriticalContext
 
         protected virtual void OnPreUpdate(ulong deltaTime, RecorderContext ctx)
         {
         }
 
-        // ReSharper restore Unity.PerformanceCriticalContext
-
         protected virtual void OnUpdate(ulong deltaTime, RecorderContext ctx)
         {
         }
 
-        // ReSharper restore Unity.PerformanceCriticalContext
-
         protected virtual void OnPreLateUpdate(ulong deltaTime, RecorderContext ctx)
         {
         }
-
-        // ReSharper restore Unity.PerformanceCriticalContext
 
         protected virtual void OnPostLateUpdate(ulong deltaTime, RecorderContext ctx)
         {

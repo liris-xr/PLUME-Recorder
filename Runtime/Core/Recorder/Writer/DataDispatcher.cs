@@ -1,5 +1,4 @@
 using System;
-using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
 using Unity.Collections;
@@ -22,16 +21,12 @@ namespace PLUME.Core.Recorder.Writer
         private readonly object _outputsLock = new();
         // Held around each removal and write of a batch, so that batches are written in the order they are removed.
         private readonly object _dispatchLock = new();
-        private NetworkStream _networkStream;
         private Record _record;
 
         internal void Start(Record record)
         {
             _record = record;
             var fileDataWriter = new FileDataWriter(record);
-            
-            // var networkDataWriter = new NetworkDataWriter(recordIdentifier);
-            // _outputs = new IDataWriter[] { networkDataWriter };
 
             var thread = new Thread(() => DispatchLoop(record))
             {

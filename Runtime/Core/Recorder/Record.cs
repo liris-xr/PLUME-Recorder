@@ -19,11 +19,6 @@ namespace PLUME.Core.Recorder
         /// </summary>
         public ulong Time => InternalClock.ElapsedNanoseconds;
 
-        /// <summary>
-        /// Relative time since the recording started. This is the time that should be used for timestamping samples inside fixed updates.
-        /// </summary>
-        public ulong FixedTime { get; internal set; }
-
         internal readonly Clock InternalClock;
 
         private DataChunks _timelessDataBuffer;
@@ -74,8 +69,6 @@ namespace PLUME.Core.Recorder
             Identifiers = new RecordIdentifiers(RecordDeclaration);
         }
 
-        // ReSharper restore Unity.ExpensiveCode
-
         public void RecordTimelessManagedSample(IMessage msg) => RecordTimelessManagedSample(msg, _timelessDataBuffer);
 
         /// <summary>
@@ -104,14 +97,10 @@ namespace PLUME.Core.Recorder
             sampleBytes.Dispose();
         }
 
-        // ReSharper restore Unity.ExpensiveCode
-
         public void RecordTimestampedManagedSample(IMessage msg)
         {
             RecordTimestampedManagedSample(msg, Time);
         }
-
-        // ReSharper restore Unity.ExpensiveCode
 
         public void RecordTimestampedManagedSample(IMessage msg, ulong timestamp)
         {

@@ -6,11 +6,6 @@ namespace PLUME.Core.Utils
 {
     public static class PlayerLoopUtils
     {
-        public static void InjectFixedUpdate<T>(PlayerLoopSystem.UpdateFunction fixedUpdate)
-        {
-            InjectAfterUpdateInCurrentLoop<T, FixedUpdate>(fixedUpdate);
-        }
-
         public static void InjectPreUpdate<T>(PlayerLoopSystem.UpdateFunction preUpdate)
         {
             InjectAfterUpdateInCurrentLoop<T, PreUpdate>(preUpdate);

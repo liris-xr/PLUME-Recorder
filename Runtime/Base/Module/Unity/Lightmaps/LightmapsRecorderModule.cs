@@ -1,5 +1,4 @@
 ﻿using PLUME.Base.Hooks;
-using PLUME.Core;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.Unity;
@@ -15,7 +14,6 @@ namespace PLUME.Base.Module.Unity.Lightmaps
     public class LightmapsRecorderModule : FrameDataRecorderModule<LightmapsFrameData>
     {
         private LightmapsUpdate _lightmapsUpdateSample;
-        private RecorderContext _ctx;
         private bool _changed;
 
         protected override void OnCreate(RecorderContext ctx)
@@ -27,7 +25,6 @@ namespace PLUME.Base.Module.Unity.Lightmaps
         protected override void OnStartRecording(RecorderContext ctx)
         {
             base.OnStartRecording(ctx);
-            _ctx = ctx;
             SceneManager.sceneLoaded += OnLoadScene;
             SceneManager.sceneUnloaded += OnUnloadScene;
             RecordLightmapsUpdate(ctx);
@@ -41,30 +38,12 @@ namespace PLUME.Base.Module.Unity.Lightmaps
         }
 
         private void OnLoadScene(UnityEngine.SceneManagement.Scene scene,
-            UnityEngine.SceneManagement.LoadSceneMode mode) => OnSceneChanged();
+            UnityEngine.SceneManagement.LoadSceneMode mode) => _changed = true;
 
-        private void OnUnloadScene(UnityEngine.SceneManagement.Scene scene) => OnSceneChanged();
-
-        // Called from SceneManager events: an exception escaping it would skip the application's own subscribers.
-        private void OnSceneChanged()
-        {
-            if (!_ctx.IsRecordingWith(this))
-                return;
-
-            try
-            {
-                RecordLightmapsUpdate(_ctx);
-            }
-            catch (System.Exception e)
-            {
-                ErrorReporter.Report($"{nameof(LightmapsRecorderModule)}.{nameof(OnSceneChanged)}",
-                    "Failed to record the lightmaps after a scene change. They may be outdated in the record.", e);
-            }
-        }
+        private void OnUnloadScene(UnityEngine.SceneManagement.Scene scene) => _changed = true;
 
         private void RecordLightmapsUpdate(RecorderContext ctx)
         {
-            // TODO: only record the diff instead of the whole Lightmaps
             var safeRefProvider = ctx.SafeRefProvider;
             var s = new LightmapsUpdate();
 

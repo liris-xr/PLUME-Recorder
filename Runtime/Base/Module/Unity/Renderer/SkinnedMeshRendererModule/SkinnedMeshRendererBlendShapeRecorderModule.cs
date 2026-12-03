@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using PLUME.Base.Settings;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
@@ -30,9 +29,7 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
     public class SkinnedMeshRendererBlendShapeRecorderModule :
         ComponentRecorderModule<SkinnedMeshRenderer, SkinnedMeshRendererBlendShapeFrameData>
     {
-        // Last recorded weights per recorded renderer. Each buffer is allocated once when the renderer starts
-        // being recorded (or reallocated when its blend shape count changes) and reused every frame, so no managed
-        // allocation happens in steady state.
+        // Last recorded weights per renderer, reused every frame: no managed allocation in steady state.
         private readonly RecordedObjectStates<float[]> _previousWeights;
 
         public SkinnedMeshRendererBlendShapeRecorderModule()
@@ -62,9 +59,7 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
         {
             var recorded = RecordedComponents;
 
-            // Allocated lazily on the first changed renderer so that a frame in which nothing moves (the common
-            // case for an idle avatar) does no allocation at all — native or managed. Left as default/un-created
-            // when nothing changes; the frame data handles un-created lists in Serialize/Dispose.
+            // Created on the first change: a frame where nothing moves, as an idle avatar, allocates nothing.
             var updateSamples = default(NativeList<SkinnedMeshRendererBlendShapeUpdate>);
             var weights = default(NativeList<float>);
 
@@ -93,8 +88,7 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
                     if (count <= 0)
                         continue;
 
-                    // Fetch/allocate this renderer's previous-weights buffer. A missing buffer means the renderer is
-                    // newly recorded; a size mismatch means its mesh was swapped. Either way, force an update.
+                    // Newly recorded, or its mesh swapped: recorded in full.
                     var hasPrevious = _previousWeights.TryGet(r, out var previous);
                     var changed = !hasPrevious || previous.Length != count;
 
@@ -104,9 +98,7 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
                         _previousWeights.Set(r, previous);
                     }
 
-                    // Compare against the last recorded weights without touching the baseline, so a weight drifting
-                    // slower than the threshold per frame still accumulates and is eventually recorded instead of being
-                    // dropped frame after frame.
+                    // Compared with the last recorded weights: a drift slower than the threshold still gets recorded.
                     if (!changed)
                     {
                         for (var i = 0; i < count; i++)
@@ -124,16 +116,12 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
 
                     if (!weights.IsCreated)
                     {
-                        // First change this frame: allocate the shared buffers now (and only now).
                         updateSamples =
                             new NativeList<SkinnedMeshRendererBlendShapeUpdate>(recorded.Count - r, Allocator.Persistent);
-                        // Shared buffer holding every changed renderer's weights back to back; samples index into it by
-                        // offset/count.
+                        // The weights of every changed renderer back to back, which the samples index.
                         weights = new NativeList<float>(Allocator.Persistent);
                     }
 
-                    // Record current weights and advance the baseline to them, so the next comparison is against the
-                    // last recorded value.
                     var offset = weights.Length;
                     for (var i = 0; i < count; i++)
                     {

@@ -71,6 +71,10 @@ namespace PLUME.Base.Module.Unity.Renderer
 
             for (var r = 0; r < recorded.Count; r++)
             {
+                // Recorded destroyed in this frame: no update after its destruction.
+                if (IsStoppingRecordingObject(recorded[r].Identifier))
+                    continue;
+
                 try
                 {
                     var objSafeRef = recorded[r];

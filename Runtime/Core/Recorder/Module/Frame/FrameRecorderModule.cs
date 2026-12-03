@@ -39,7 +39,6 @@ namespace PLUME.Core.Recorder.Module.Frame
         private int _lastPushedFrame;
 
         private ulong _lastUpdateTime; // in nanoseconds
-        private ulong _lastFixedUpdateTime; // in nanoseconds
         private ulong _deltaTime; // in nanoseconds
         private bool _shouldRunUpdate;
 
@@ -73,9 +72,8 @@ namespace PLUME.Core.Recorder.Module.Frame
         void IRecorderModule.StartRecording(RecorderContext ctx)
         {
             // Each record has its own clock starting at 0: times left over from a previous recording would make
-            // the elapsed time underflow and schedule billions of fixed updates.
+            // the elapsed time underflow.
             _lastUpdateTime = 0;
-            _lastFixedUpdateTime = 0;
             _nextUpdateTime = 0;
             _nextKeyframeTime = 0;
             _lastPushedFrame = -1;
@@ -132,7 +130,6 @@ namespace PLUME.Core.Recorder.Module.Frame
 
         private enum Phase
         {
-            FixedUpdate,
             EarlyUpdate,
             PreUpdate,
             Update,
@@ -161,9 +158,6 @@ namespace PLUME.Core.Recorder.Module.Frame
                 {
                     switch (phase)
                     {
-                        case Phase.FixedUpdate:
-                            module.FixedUpdate(deltaTime, ctx);
-                            break;
                         case Phase.EarlyUpdate:
                             module.EarlyUpdate(deltaTime, ctx);
                             break;
@@ -200,39 +194,11 @@ namespace PLUME.Core.Recorder.Module.Frame
         private void EarlyUpdate(RecorderContext ctx)
         {
             UpdateShouldRunUpdateFlag(ctx);
-            RunFixedUpdate(ctx);
 
             if (!_shouldRunUpdate || !ctx.IsRecording)
                 return;
 
             RunPhase(Phase.EarlyUpdate, _deltaTime, default, ctx);
-        }
-
-        private void RunFixedUpdate(RecorderContext ctx)
-        {
-            if (_updateInterval == 0 || !ctx.IsRecording)
-                return;
-            
-            var time = ctx.CurrentRecord.Time;
-            var fixedUpdateDt = time - _lastFixedUpdateTime;
-            
-            if (fixedUpdateDt < _updateInterval)
-                return;
-            
-            var nFixedUpdates = (int) (fixedUpdateDt / _updateInterval);
-            var fixedTime = _lastFixedUpdateTime;
-
-            ctx.CurrentRecord.FixedTime = fixedTime;
-
-            for (var i = 0; i < nFixedUpdates; i++)
-            {
-                RunPhase(Phase.FixedUpdate, _updateInterval, default, ctx);
-
-                fixedTime += _updateInterval;
-                ctx.CurrentRecord.FixedTime = fixedTime;
-            }
-
-            _lastFixedUpdateTime = fixedTime;
         }
 
         // Records a frame per update interval, keeping the remainder so that the recorded rate converges to the update

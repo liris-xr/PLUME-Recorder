@@ -27,8 +27,6 @@ namespace PLUME.Core.Recorder.Module.Frame
         /// serialization thread failed. Called once serialization is complete.
         /// </summary>
         internal void DisposePendingFrameData();
-        
-        internal void FixedUpdate(ulong fixedDeltaTime, RecorderContext ctx);
 
         internal void EarlyUpdate(ulong deltaTime, RecorderContext ctx);
 

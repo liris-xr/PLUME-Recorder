@@ -3,11 +3,6 @@ using UnityEngine.Scripting;
 namespace PLUME.Core.Recorder
 {
     [Preserve]
-    public struct RecorderFixedUpdate
-    {
-    }
-
-    [Preserve]
     public struct RecorderPreUpdate
     {
     }

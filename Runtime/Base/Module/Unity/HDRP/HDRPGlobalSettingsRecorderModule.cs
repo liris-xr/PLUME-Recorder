@@ -17,32 +17,19 @@ namespace PLUME.Base.Module.Unity.HDRP
     [Preserve]
     public class HDRPGlobalSettingsRecorderModule : FrameDataRecorderModule<HDRPGlobalSettingsFrameData>
     {
-        private HDRPGlobalSettingsUpdate _hdrpGlobalSettingsUpdateSample;
+        private UnityEngine.Object _recordedProfile;
+        private bool _profileRecorded;
 
         protected override void OnStartRecording(RecorderContext ctx)
         {
             base.OnStartRecording(ctx);
-            RecordHDRPGlobalSettingsUpdate(ctx);
+            _profileRecorded = false;
         }
 
         protected override void OnKeyframe(RecorderContext ctx)
         {
             base.OnKeyframe(ctx);
-            RecordHDRPGlobalSettingsUpdate(ctx);
-        }
-
-        private void RecordHDRPGlobalSettingsUpdate(RecorderContext ctx)
-        {
-            var sample = new HDRPGlobalSettingsUpdate();
-            var defaultVolumeProfile = GetDefaultVolumeProfile();
-
-            if (defaultVolumeProfile != null)
-            {
-                var defaultVolumeProfileSafeRef = ctx.SafeRefProvider.GetOrCreateAssetSafeRef(defaultVolumeProfile);
-                sample.DefaultVolumeProfile = GetAssetIdentifierPayload(defaultVolumeProfileSafeRef);
-            }
-
-            _hdrpGlobalSettingsUpdateSample = sample;
+            _profileRecorded = false;
         }
 
 #if !UNITY_6000_0_OR_NEWER
@@ -80,17 +67,22 @@ namespace PLUME.Base.Module.Unity.HDRP
 #endif
         }
 
+        // Read every frame: HDRP sets it once its volumes are initialized, after a recording started with the play mode,
+        // and it can be changed.
         protected override HDRPGlobalSettingsFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             var frameData = HDRPGlobalSettingsFrameData.Pool.Get();
-            frameData.SetHDRPGlobalSettingsUpdateSample(_hdrpGlobalSettingsUpdateSample);
-            return frameData;
-        }
+            var profile = GetDefaultVolumeProfile();
+            if (_profileRecorded && profile == _recordedProfile)
+                return frameData;
 
-        protected override void AfterCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
-        {
-            base.AfterCollectFrameData(frameInfo, ctx);
-            _hdrpGlobalSettingsUpdateSample = null;
+            var sample = new HDRPGlobalSettingsUpdate();
+            if (profile != null)
+                sample.DefaultVolumeProfile = GetAssetIdentifierPayload(ctx.SafeRefProvider.GetOrCreateAssetSafeRef(profile));
+            frameData.SetHDRPGlobalSettingsUpdateSample(sample);
+            _recordedProfile = profile;
+            _profileRecorded = true;
+            return frameData;
         }
     }
 }

@@ -115,8 +115,7 @@ namespace PLUME.Base.Module.Unity.VisualEffects
 
         private void AddEvent(VisualEffect effect, VisualEffectEvent sample, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this) ||
-                !IsRecordingObject(ctx.SafeRefProvider.GetOrCreateComponentSafeRef(effect)))
+            if (!TryGetRecorded(effect, ctx, out _))
                 return;
 
             sample.Component = GetComponentIdentifierPayload(effect);

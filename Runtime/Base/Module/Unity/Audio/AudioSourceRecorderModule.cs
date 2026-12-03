@@ -88,8 +88,7 @@ namespace PLUME.Base.Module.Unity.Audio
 
         private void AddEvent(AudioSource source, AudioSourceEvent sample, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this) ||
-                !IsRecordingObject(ctx.SafeRefProvider.GetOrCreateComponentSafeRef(source)))
+            if (!TryGetRecorded(source, ctx, out _))
                 return;
 
             sample.Component = GetComponentIdentifierPayload(source);

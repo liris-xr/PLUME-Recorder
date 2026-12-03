@@ -59,12 +59,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
         /// </summary>
         private void OnMeshChanged(UnityEngine.MeshFilter meshFilter, Mesh mesh, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
-                return;
-
-            var objSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(meshFilter);
-
-            if (!IsRecordingObject(objSafeRef))
+            if (!TryGetRecorded(meshFilter, ctx, out var objSafeRef))
                 return;
             
             var meshAssetSafeRef = ctx.SafeRefProvider.GetOrCreateAssetSafeRef(mesh);

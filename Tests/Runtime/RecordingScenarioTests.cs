@@ -237,6 +237,14 @@ namespace Tests.Runtime
         [UnityTest]
         public IEnumerator AShortPress_KeepsItsDuration()
         {
+            // Without focus (e.g. in batch mode), keyboard input goes to the editor, not to the game's actions.
+            var settings = InputSystem.settings;
+            var backgroundBehavior = settings.backgroundBehavior;
+            var editorInputBehavior = settings.editorInputBehaviorInPlayMode;
+            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            settings.editorInputBehaviorInPlayMode =
+                InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+
             var keyboard = InputSystem.AddDevice<Keyboard>();
             var jump = new InputAction("PlumeTestJump", binding: "<Keyboard>/space");
             try
@@ -257,6 +265,8 @@ namespace Tests.Runtime
             {
                 jump.Disable();
                 InputSystem.RemoveDevice(keyboard);
+                settings.backgroundBehavior = backgroundBehavior;
+                settings.editorInputBehaviorInPlayMode = editorInputBehavior;
             }
 
             var phases = Payloads(RecordPath(RecordName)).Where(p => p.Payload.Is(InputActionSample.Descriptor))

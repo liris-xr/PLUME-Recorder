@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -44,7 +45,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
         // it, unless only changes were recorded since: then keyframes record it whole.
         private readonly Dictionary<Mesh, ulong> _dataTimes = new();
         private readonly HashSet<Mesh> _changedSinceWhole = new();
-        private readonly List<Mesh> _wholeRecorded = new();
+        private readonly HashSet<Mesh> _wholeRecorded = new();
 
         // Keyframes record whole data.
         private bool _keyframe;
@@ -59,7 +60,8 @@ namespace PLUME.Base.Module.Unity.MeshFilter
         private readonly List<AssetDataReference> _dataReferences = new();
 
         private readonly List<Matrix4x4> _bindPoses = new();
-        private readonly Dictionary<(Type, int), Array> _buffers = new();
+        // One per element type.
+        private readonly Dictionary<Type, object> _buffers = new();
         private Vector3[] _deltaVertices = Array.Empty<Vector3>();
         private Vector3[] _deltaNormals = Array.Empty<Vector3>();
         private Vector3[] _deltaTangents = Array.Empty<Vector3>();
@@ -261,9 +263,14 @@ namespace PLUME.Base.Module.Unity.MeshFilter
                 Present(previous.Tangents) != Present(data.Tangents) ||
                 Present(previous.Colors) != Present(data.Colors) ||
                 Present(previous.BonesPerVertex) != Present(data.BonesPerVertex) ||
-                !previous.Uvs.Select(uv => (uv.Channel, uv.Dimension))
-                    .SequenceEqual(data.Uvs.Select(uv => (uv.Channel, uv.Dimension))))
+                previous.Uvs.Count != data.Uvs.Count)
                 return null;
+
+            for (var i = 0; i < data.Uvs.Count; i++)
+            {
+                if (previous.Uvs[i].Channel != data.Uvs[i].Channel || previous.Uvs[i].Dimension != data.Uvs[i].Dimension)
+                    return null;
+            }
 
             var changes = new MeshUpdate { Mesh = data.Mesh };
 
@@ -447,22 +454,22 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             {
                 // Split from managed copies: indexing native arrays one by one is slow.
                 var counts = Buffer<byte>(bonesPerVertex.Length);
-                bonesPerVertex.CopyTo(counts);
+                NativeArray<byte>.Copy(bonesPerVertex, counts.Values, counts.Count);
                 var allWeights = mesh.GetAllBoneWeights();
                 var weights = Buffer<BoneWeight1>(allWeights.Length);
-                allWeights.CopyTo(weights);
+                NativeArray<BoneWeight1>.Copy(allWeights, weights.Values, weights.Count);
 
-                var countValues = Buffer<uint>(counts.Length);
-                for (var i = 0; i < counts.Length; i++)
-                    countValues[i] = counts[i];
+                var countValues = Buffer<uint>(counts.Count);
+                for (var i = 0; i < counts.Count; i++)
+                    countValues.Values[i] = counts.Values[i];
                 sample.BonesPerVertex.AddRange(countValues);
 
-                var boneIndices = Buffer<uint>(weights.Length);
-                var boneWeights = Buffer<float>(weights.Length);
-                for (var i = 0; i < weights.Length; i++)
+                var boneIndices = Buffer<uint>(weights.Count);
+                var boneWeights = Buffer<float>(weights.Count);
+                for (var i = 0; i < weights.Count; i++)
                 {
-                    boneIndices[i] = (uint)weights[i].boneIndex;
-                    boneWeights[i] = weights[i].weight;
+                    boneIndices.Values[i] = (uint)weights.Values[i].boneIndex;
+                    boneWeights.Values[i] = weights.Values[i].weight;
                 }
 
                 sample.BoneIndices.AddRange(boneIndices);
@@ -513,12 +520,10 @@ namespace PLUME.Base.Module.Unity.MeshFilter
                         _moved.Add((uint)vertex);
                 }
 
-                var indices = Buffer<uint>(_moved.Count);
-                _moved.CopyTo(indices);
-                frameSample.Indices.AddRange(indices);
-                AddDeltas(frameSample.DeltaVertices, _deltaVertices, indices);
-                AddDeltas(frameSample.DeltaNormals, _deltaNormals, indices);
-                AddDeltas(frameSample.DeltaTangents, _deltaTangents, indices);
+                frameSample.Indices.AddRange(_moved);
+                AddDeltas(frameSample.DeltaVertices, _deltaVertices, _moved);
+                AddDeltas(frameSample.DeltaNormals, _deltaNormals, _moved);
+                AddDeltas(frameSample.DeltaTangents, _deltaTangents, _moved);
                 sample.Frames.Add(frameSample);
             }
 
@@ -526,16 +531,16 @@ namespace PLUME.Base.Module.Unity.MeshFilter
         }
 
         // The deltas of the moved vertices, none if they are all zero.
-        private void AddDeltas(RepeatedField<float> values, Vector3[] deltas, uint[] moved)
+        private void AddDeltas(RepeatedField<float> values, Vector3[] deltas, List<uint> moved)
         {
-            var buffer = Buffer<float>(moved.Length * 3);
+            var buffer = Buffer<float>(moved.Count * 3);
             var nonZero = false;
-            for (var i = 0; i < moved.Length; i++)
+            for (var i = 0; i < moved.Count; i++)
             {
                 var delta = deltas[moved[i]];
-                buffer[3 * i] = delta.x;
-                buffer[3 * i + 1] = delta.y;
-                buffer[3 * i + 2] = delta.z;
+                buffer.Values[3 * i] = delta.x;
+                buffer.Values[3 * i + 1] = delta.y;
+                buffer.Values[3 * i + 2] = delta.z;
                 nonZero |= delta.x != 0 || delta.y != 0 || delta.z != 0;
             }
 
@@ -543,21 +548,54 @@ namespace PLUME.Base.Module.Unity.MeshFilter
                 values.AddRange(buffer);
         }
 
-        // Copied in one go rather than value by value: a mesh can have 100k+ vertices. The buffers, per length, are
-        // reused from read to read.
+        // Copied in one go rather than value by value: a mesh can have 100k+ vertices.
         private void AddAll<T>(RepeatedField<T> values, NativeArray<T> source) where T : struct
         {
             var buffer = Buffer<T>(source.Length);
-            source.CopyTo(buffer);
+            NativeArray<T>.Copy(source, buffer.Values, buffer.Count);
             values.AddRange(buffer);
         }
 
-        // Its content is overwritten by the next read of the type and length.
-        private T[] Buffer<T>(int length)
+        // Its content is overwritten by the next use of the type.
+        private ReusedBuffer<T> Buffer<T>(int count)
         {
-            if (!_buffers.TryGetValue((typeof(T), length), out var buffer))
-                _buffers[(typeof(T), length)] = buffer = new T[length];
-            return (T[])buffer;
+            if (!_buffers.TryGetValue(typeof(T), out var buffer))
+                _buffers[typeof(T)] = buffer = new ReusedBuffer<T>();
+
+            var reused = (ReusedBuffer<T>)buffer;
+            reused.Resize(count);
+            return reused;
+        }
+
+        /// <summary>
+        /// The first <see cref="Count"/> values of an array reused whatever the number of values, which
+        /// <see cref="RepeatedField{T}.AddRange"/> copies at once, as a collection, rather than value by value.
+        /// </summary>
+        private sealed class ReusedBuffer<T> : ICollection, IEnumerable<T>
+        {
+            public T[] Values = Array.Empty<T>();
+            public int Count { get; private set; }
+
+            public void Resize(int count)
+            {
+                if (Values.Length < count)
+                    Values = new T[Math.Max(count, 2 * Values.Length)];
+                Count = count;
+            }
+
+            public void CopyTo(Array array, int index) => Array.Copy(Values, 0, array, index, Count);
+
+            public bool IsSynchronized => false;
+
+            public object SyncRoot => this;
+
+            public IEnumerator<T> GetEnumerator()
+            {
+                for (var i = 0; i < Count; i++)
+                    yield return Values[i];
+            }
+
+            IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
         }
     }
 }

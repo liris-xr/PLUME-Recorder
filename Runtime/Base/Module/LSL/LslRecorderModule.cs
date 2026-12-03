@@ -304,7 +304,7 @@ namespace PLUME.Base.Module.LSL
             }
         }
 
-        private static BufferedInlet CreateBufferedInlet(channel_format_t channelFormat, StreamInfo streamInfo, uint id)
+        internal static BufferedInlet CreateBufferedInlet(channel_format_t channelFormat, StreamInfo streamInfo, uint id)
         {
             BufferedInlet bufferedInlet = channelFormat switch
             {
@@ -339,7 +339,7 @@ namespace PLUME.Base.Module.LSL
         }
 
         // TODO: refactor this method
-        private void RecordStreamSampleChunk(BufferedInlet inlet, int nSamples, Array channelValues,
+        internal void RecordStreamSampleChunk(BufferedInlet inlet, int nSamples, Array channelValues,
             double[] sampleTimestamps,
             RecorderContext ctx)
         {

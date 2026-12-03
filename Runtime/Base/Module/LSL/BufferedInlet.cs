@@ -1,4 +1,5 @@
 ﻿using System;
+using PLUME.Sample.LSL;
 
 namespace PLUME.Base.Module.LSL
 {
@@ -13,6 +14,9 @@ namespace PLUME.Base.Module.LSL
         public readonly string SourceId;
         public readonly string InfoXml;
         protected readonly StreamInlet Inlet;
+
+        // Reused for each of its samples, by the recorder thread only.
+        internal readonly StreamSample Sample;
 
         // liblsl blocks until its first estimate, which a remote host can take seconds to give: waited for once,
         // then the last estimate is reused while a new one is not available.
@@ -32,6 +36,7 @@ namespace PLUME.Base.Module.LSL
             Uid = info.uid();
             SourceId = info.source_id();
             InfoXml = info.as_xml();
+            Sample = new StreamSample { StreamId = StreamId };
         }
 
         public abstract int PullChunk();

@@ -131,12 +131,8 @@ namespace PLUME.Base.Module.Unity.GameObject
 
         private void OnActiveChanged(UnityEngine.GameObject go, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
-                return;
-
-            var objSafeRef = ctx.SafeRefProvider.GetOrCreateGameObjectSafeRef(go);
-
-            if (!IsRecordingObject(objSafeRef) || !TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
+            if (!TryGetRecorded(go, ctx, out var objSafeRef) ||
+                !TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
                 return;
 
             // The animator poll compares with it: recorded once, whoever changed it.
@@ -160,49 +156,27 @@ namespace PLUME.Base.Module.Unity.GameObject
 
         private void OnTagChanged(UnityEngine.GameObject go, string tag, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
-                return;
-
-            var objSafeRef = ctx.SafeRefProvider.GetOrCreateGameObjectSafeRef(go);
-
-            if (!IsRecordingObject(objSafeRef))
-                return;
-
-            var updateSample = _samples.Update(objSafeRef);
-            updateSample.Tag = tag;
+            if (TryGetRecorded(go, ctx, out var objSafeRef))
+                _samples.Update(objSafeRef).Tag = tag;
         }
 
         private void OnNameChanged(Object obj, string name, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
-                return;
-
-            if (obj is not UnityEngine.GameObject go)
-                return;
-
-            var objSafeRef = ctx.SafeRefProvider.GetOrCreateGameObjectSafeRef(go);
-
-            if (!IsRecordingObject(objSafeRef))
-                return;
-
-            var updateSample = _samples.Update(objSafeRef);
-            updateSample.Name = name;
+            if (obj is UnityEngine.GameObject go && TryGetRecorded(go, ctx, out var objSafeRef))
+                _samples.Update(objSafeRef).Name = name;
         }
 
         private void OnBeforeDestroyed(Object obj, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
-                return;
+            if (obj is UnityEngine.GameObject go && TryGetRecorded(go, ctx, out var objSafeRef))
+                StopRecordingObject(objSafeRef, true, ctx);
+        }
 
-            if (obj is not UnityEngine.GameObject go)
-                return;
-
-            var objSafeRef = ctx.SafeRefProvider.GetOrCreateGameObjectSafeRef(go);
-
-            if (!IsRecordingObject(objSafeRef))
-                return;
-
-            StopRecordingObject(objSafeRef, true, ctx);
+        // For event handlers: whether this module records the game object, and its safe ref.
+        private bool TryGetRecorded(UnityEngine.GameObject go, RecorderContext ctx, out GameObjectSafeRef objSafeRef)
+        {
+            objSafeRef = ctx.IsRecordingWith(this) ? ctx.SafeRefProvider.GetOrCreateGameObjectSafeRef(go) : null;
+            return objSafeRef != null && IsRecordingObject(objSafeRef);
         }
 
         protected override GameObjectFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)

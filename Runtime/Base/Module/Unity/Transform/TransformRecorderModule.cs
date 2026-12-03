@@ -267,12 +267,7 @@ namespace PLUME.Base.Module.Unity.Transform
 
         private void OnParentChanged(UnityEngine.Transform t, UnityEngine.Transform parent, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
-                return;
-
-            var tSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(t);
-
-            if (!IsRecordingObject(tSafeRef))
+            if (!TryGetRecorded(t, ctx, out var tSafeRef))
                 return;
 
             var parentSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(parent);

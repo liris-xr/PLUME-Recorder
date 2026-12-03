@@ -65,12 +65,7 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
         private void OnRootBoneChanged(SkinnedMeshRenderer skinnedMeshRenderer, UnityEngine.Transform rootBone,
             RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
-                return;
-
-            var objSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(skinnedMeshRenderer);
-
-            if (!IsRecordingObject(objSafeRef))
+            if (!TryGetRecorded(skinnedMeshRenderer, ctx, out var objSafeRef))
                 return;
 
             var rootBoneSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(rootBone);
@@ -81,12 +76,7 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
 
         private void OnSharedMeshChanged(SkinnedMeshRenderer skinnedMeshRenderer, Mesh mesh, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
-                return;
-
-            var objSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(skinnedMeshRenderer);
-
-            if (!IsRecordingObject(objSafeRef))
+            if (!TryGetRecorded(skinnedMeshRenderer, ctx, out var objSafeRef))
                 return;
 
             _samples.Update(objSafeRef).Mesh =
@@ -97,12 +87,7 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
             IEnumerable<UnityEngine.Transform> bones,
             RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
-                return;
-
-            var objSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(skinnedMeshRenderer);
-
-            if (!IsRecordingObject(objSafeRef))
+            if (!TryGetRecorded(skinnedMeshRenderer, ctx, out var objSafeRef))
                 return;
 
             _samples.Update(objSafeRef).Bones = ToPayload(bones, ctx);

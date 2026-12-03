@@ -51,18 +51,15 @@ namespace PLUME.Core.Recorder.Module.Frame
 
         private void OnBeforeDestroyed(UnityEngine.Object obj, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
-                return;
+            if (obj is TC c && TryGetRecorded(c, ctx, out var objSafeRef))
+                StopRecordingObject(objSafeRef, true, ctx);
+        }
 
-            if (obj is not TC c)
-                return;
-
-            var objSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(c);
-
-            if (!IsRecordingObject(objSafeRef))
-                return;
-
-            StopRecordingObject(objSafeRef, true, ctx);
+        /// <summary>For event handlers: whether this module records the component, and its safe ref.</summary>
+        protected bool TryGetRecorded(TC component, RecorderContext ctx, out IComponentSafeRef<TC> objSafeRef)
+        {
+            objSafeRef = ctx.IsRecordingWith(this) ? ctx.SafeRefProvider.GetOrCreateComponentSafeRef(component) : null;
+            return objSafeRef != null && IsRecordingObject(objSafeRef);
         }
     }
 }

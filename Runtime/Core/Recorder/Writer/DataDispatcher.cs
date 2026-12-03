@@ -17,10 +17,9 @@ namespace PLUME.Core.Recorder.Writer
         private Thread _dispatcherThread;
 
         private IDataWriter[] _outputs;
-        // Held around every write batch, flush and close: outputs are not thread-safe and flush runs on the main thread.
-        private readonly object _outputsLock = new();
-        // Held around each removal and write of a batch, so that batches are written in the order they are removed.
-        private readonly object _dispatchLock = new();
+        // Held around each removal and write of a batch, so that batches are written in the order they are removed, and
+        // around flush and close: outputs are not thread-safe and flush runs on the main thread.
+        private readonly object _lock = new();
         private Record _record;
 
         internal void Start(Record record)
@@ -34,7 +33,7 @@ namespace PLUME.Core.Recorder.Writer
                 IsBackground = false
             };
 
-            lock (_outputsLock)
+            lock (_lock)
             {
                 _outputs = new IDataWriter[] { fileDataWriter };
                 _dispatcherThread = thread;
@@ -91,60 +90,21 @@ namespace PLUME.Core.Recorder.Writer
         private void DispatchData(Record record, DataChunks declarations, DataChunks timeless,
             DataChunksTimestamped timestamped, ulong? maxTimestamp)
         {
-            lock (_dispatchLock)
+            lock (_lock)
             {
                 record.RemoveSamplesToWrite(declarations, timeless, timestamped, maxTimestamp);
 
-                if (!declarations.IsEmpty())
-                    DispatchDeclarations(declarations);
+                if (_outputs == null)
+                    return;
 
-                if (!timeless.IsEmpty())
-                    DispatchTimelessDataChunks(timeless);
-
-                if (!timestamped.IsEmpty())
-                    DispatchTimestampedDataChunks(timestamped);
-            }
-        }
-
-        private void DispatchDeclarations(DataChunks dataChunks)
-        {
-            if (_outputs == null)
-                return;
-
-            lock (_outputsLock)
-            {
                 foreach (var output in _outputs)
                 {
-                    output.WriteDeclarations(dataChunks);
-                }
-            }
-        }
-
-        private void DispatchTimelessDataChunks(DataChunks dataChunks)
-        {
-            if (_outputs == null)
-                return;
-
-            lock (_outputsLock)
-            {
-                foreach (var output in _outputs)
-                {
-                    output.WriteTimelessData(dataChunks);
-                }
-            }
-        }
-
-        private void DispatchTimestampedDataChunks(DataChunksTimestamped dataChunks)
-        {
-            if (_outputs == null)
-                return;
-            
-            // TODO: Dispatcher shouldn't wait for the writers to finish. Instead they should copy the data and handle it themselves. 
-            lock (_outputsLock)
-            {
-                foreach (var output in _outputs)
-                {
-                    output.WriteTimestampedData(dataChunks);
+                    if (!declarations.IsEmpty())
+                        output.WriteDeclarations(declarations);
+                    if (!timeless.IsEmpty())
+                        output.WriteTimelessData(timeless);
+                    if (!timestamped.IsEmpty())
+                        output.WriteTimestampedData(timestamped);
                 }
             }
         }
@@ -174,7 +134,7 @@ namespace PLUME.Core.Recorder.Writer
         // and a new recording start.
         private void CloseOutputs(Thread thread, IDataWriter[] outputs)
         {
-            lock (_outputsLock)
+            lock (_lock)
             {
                 if (_dispatcherThread == thread)
                     _dispatcherThread = null;
@@ -213,7 +173,7 @@ namespace PLUME.Core.Recorder.Writer
             using (var timestamped = new DataChunksTimestamped(Allocator.Temp))
                 DispatchData(_record, declarations, timeless, timestamped, null);
 
-            lock (_outputsLock)
+            lock (_lock)
             {
                 if (_outputs == null)
                     return;

@@ -27,33 +27,36 @@ namespace PLUME.Sample.LSL {
             "CiFwbHVtZS9zYW1wbGUvbHNsL2xzbF9zdHJlYW0ucHJvdG8SEHBsdW1lLnNh",
             "bXBsZS5sc2wiSAoKU3RyZWFtT3BlbhIbCglzdHJlYW1faWQYASABKAlSCHN0",
             "cmVhbUlkEh0KCnhtbF9oZWFkZXIYAiABKAlSCXhtbEhlYWRlciIqCgtTdHJl",
-            "YW1DbG9zZRIbCglzdHJlYW1faWQYASABKAlSCHN0cmVhbUlkIo8HCgxTdHJl",
-            "YW1TYW1wbGUSGwoJc3RyZWFtX2lkGAEgASgJUghzdHJlYW1JZBJRCgxmbG9h",
-            "dF92YWx1ZXMYAiABKAsyLC5wbHVtZS5zYW1wbGUubHNsLlN0cmVhbVNhbXBs",
-            "ZS5SZXBlYXRlZEZsb2F0SABSC2Zsb2F0VmFsdWVzElQKDWRvdWJsZV92YWx1",
-            "ZXMYAyABKAsyLS5wbHVtZS5zYW1wbGUubHNsLlN0cmVhbVNhbXBsZS5SZXBl",
-            "YXRlZERvdWJsZUgAUgxkb3VibGVWYWx1ZXMSVAoNc3RyaW5nX3ZhbHVlcxgE",
-            "IAEoCzItLnBsdW1lLnNhbXBsZS5sc2wuU3RyZWFtU2FtcGxlLlJlcGVhdGVk",
-            "U3RyaW5nSABSDHN0cmluZ1ZhbHVlcxJOCgtpbnQ4X3ZhbHVlcxgFIAEoCzIr",
-            "LnBsdW1lLnNhbXBsZS5sc2wuU3RyZWFtU2FtcGxlLlJlcGVhdGVkSW50OEgA",
-            "UgppbnQ4VmFsdWVzElEKDGludDE2X3ZhbHVlcxgGIAEoCzIsLnBsdW1lLnNh",
-            "bXBsZS5sc2wuU3RyZWFtU2FtcGxlLlJlcGVhdGVkSW50MTZIAFILaW50MTZW",
-            "YWx1ZXMSUQoMaW50MzJfdmFsdWVzGAcgASgLMiwucGx1bWUuc2FtcGxlLmxz",
-            "bC5TdHJlYW1TYW1wbGUuUmVwZWF0ZWRJbnQzMkgAUgtpbnQzMlZhbHVlcxJR",
-            "CgxpbnQ2NF92YWx1ZXMYCCABKAsyLC5wbHVtZS5zYW1wbGUubHNsLlN0cmVh",
-            "bVNhbXBsZS5SZXBlYXRlZEludDY0SABSC2ludDY0VmFsdWVzGiUKDVJlcGVh",
-            "dGVkRmxvYXQSFAoFdmFsdWUYASADKAJSBXZhbHVlGiYKDlJlcGVhdGVkRG91",
-            "YmxlEhQKBXZhbHVlGAEgAygBUgV2YWx1ZRomCg5SZXBlYXRlZFN0cmluZxIU",
-            "CgV2YWx1ZRgBIAMoCVIFdmFsdWUaJAoMUmVwZWF0ZWRJbnQ4EhQKBXZhbHVl",
-            "GAEgAygFUgV2YWx1ZRolCg1SZXBlYXRlZEludDE2EhQKBXZhbHVlGAEgAygF",
-            "UgV2YWx1ZRolCg1SZXBlYXRlZEludDMyEhQKBXZhbHVlGAEgAygFUgV2YWx1",
-            "ZRolCg1SZXBlYXRlZEludDY0EhQKBXZhbHVlGAEgAygDUgV2YWx1ZUIICgZ2",
-            "YWx1ZXNCE6oCEFBMVU1FLlNhbXBsZS5MU0xiBnByb3RvMw=="));
+            "YW1DbG9zZRIbCglzdHJlYW1faWQYASABKAlSCHN0cmVhbUlkIkgKEVN0cmVh",
+            "bUNsb2NrT2Zmc2V0EhsKCXN0cmVhbV9pZBgBIAEoCVIIc3RyZWFtSWQSFgoG",
+            "b2Zmc2V0GAIgASgBUgZvZmZzZXQijwcKDFN0cmVhbVNhbXBsZRIbCglzdHJl",
+            "YW1faWQYASABKAlSCHN0cmVhbUlkElEKDGZsb2F0X3ZhbHVlcxgCIAEoCzIs",
+            "LnBsdW1lLnNhbXBsZS5sc2wuU3RyZWFtU2FtcGxlLlJlcGVhdGVkRmxvYXRI",
+            "AFILZmxvYXRWYWx1ZXMSVAoNZG91YmxlX3ZhbHVlcxgDIAEoCzItLnBsdW1l",
+            "LnNhbXBsZS5sc2wuU3RyZWFtU2FtcGxlLlJlcGVhdGVkRG91YmxlSABSDGRv",
+            "dWJsZVZhbHVlcxJUCg1zdHJpbmdfdmFsdWVzGAQgASgLMi0ucGx1bWUuc2Ft",
+            "cGxlLmxzbC5TdHJlYW1TYW1wbGUuUmVwZWF0ZWRTdHJpbmdIAFIMc3RyaW5n",
+            "VmFsdWVzEk4KC2ludDhfdmFsdWVzGAUgASgLMisucGx1bWUuc2FtcGxlLmxz",
+            "bC5TdHJlYW1TYW1wbGUuUmVwZWF0ZWRJbnQ4SABSCmludDhWYWx1ZXMSUQoM",
+            "aW50MTZfdmFsdWVzGAYgASgLMiwucGx1bWUuc2FtcGxlLmxzbC5TdHJlYW1T",
+            "YW1wbGUuUmVwZWF0ZWRJbnQxNkgAUgtpbnQxNlZhbHVlcxJRCgxpbnQzMl92",
+            "YWx1ZXMYByABKAsyLC5wbHVtZS5zYW1wbGUubHNsLlN0cmVhbVNhbXBsZS5S",
+            "ZXBlYXRlZEludDMySABSC2ludDMyVmFsdWVzElEKDGludDY0X3ZhbHVlcxgI",
+            "IAEoCzIsLnBsdW1lLnNhbXBsZS5sc2wuU3RyZWFtU2FtcGxlLlJlcGVhdGVk",
+            "SW50NjRIAFILaW50NjRWYWx1ZXMaJQoNUmVwZWF0ZWRGbG9hdBIUCgV2YWx1",
+            "ZRgBIAMoAlIFdmFsdWUaJgoOUmVwZWF0ZWREb3VibGUSFAoFdmFsdWUYASAD",
+            "KAFSBXZhbHVlGiYKDlJlcGVhdGVkU3RyaW5nEhQKBXZhbHVlGAEgAygJUgV2",
+            "YWx1ZRokCgxSZXBlYXRlZEludDgSFAoFdmFsdWUYASADKAVSBXZhbHVlGiUK",
+            "DVJlcGVhdGVkSW50MTYSFAoFdmFsdWUYASADKAVSBXZhbHVlGiUKDVJlcGVh",
+            "dGVkSW50MzISFAoFdmFsdWUYASADKAVSBXZhbHVlGiUKDVJlcGVhdGVkSW50",
+            "NjQSFAoFdmFsdWUYASADKANSBXZhbHVlQggKBnZhbHVlc0ITqgIQUExVTUUu",
+            "U2FtcGxlLkxTTGIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.LSL.StreamOpen), global::PLUME.Sample.LSL.StreamOpen.Parser, new[]{ "StreamId", "XmlHeader" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.LSL.StreamClose), global::PLUME.Sample.LSL.StreamClose.Parser, new[]{ "StreamId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.LSL.StreamClockOffset), global::PLUME.Sample.LSL.StreamClockOffset.Parser, new[]{ "StreamId", "Offset" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.LSL.StreamSample), global::PLUME.Sample.LSL.StreamSample.Parser, new[]{ "StreamId", "FloatValues", "DoubleValues", "StringValues", "Int8Values", "Int16Values", "Int32Values", "Int64Values" }, new[]{ "Values" }, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.LSL.StreamSample.Types.RepeatedFloat), global::PLUME.Sample.LSL.StreamSample.Types.RepeatedFloat.Parser, new[]{ "Value" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.LSL.StreamSample.Types.RepeatedDouble), global::PLUME.Sample.LSL.StreamSample.Types.RepeatedDouble.Parser, new[]{ "Value" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.LSL.StreamSample.Types.RepeatedString), global::PLUME.Sample.LSL.StreamSample.Types.RepeatedString.Parser, new[]{ "Value" }, null, null, null, null),
@@ -513,6 +516,254 @@ namespace PLUME.Sample.LSL {
 
   }
 
+  /// <summary>
+  /// Clock offset applied to the timestamps of a stream's samples, recorded when it changes (liblsl's time correction,
+  /// re-estimated over time). Timestamped as the first sample using it: the samples of the stream from this timestamp
+  /// on, until its next offset, were timestamped with it. Subtracted from their timestamps (in seconds), it gives back
+  /// the stream's own LSL timestamps minus the recorder's LSL time at the start of the record, e.g. for XDF ClockOffset
+  /// chunks.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class StreamClockOffset : pb::IMessage<StreamClockOffset>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<StreamClockOffset> _parser = new pb::MessageParser<StreamClockOffset>(() => new StreamClockOffset());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<StreamClockOffset> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::PLUME.Sample.LSL.LslStreamReflection.Descriptor.MessageTypes[2]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public StreamClockOffset() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public StreamClockOffset(StreamClockOffset other) : this() {
+      streamId_ = other.streamId_;
+      offset_ = other.offset_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public StreamClockOffset Clone() {
+      return new StreamClockOffset(this);
+    }
+
+    /// <summary>Field number for the "stream_id" field.</summary>
+    public const int StreamIdFieldNumber = 1;
+    private string streamId_ = "";
+    /// <summary>
+    /// Unique identifier of the stream used by the recorder
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string StreamId {
+      get { return streamId_; }
+      set {
+        streamId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "offset" field.</summary>
+    public const int OffsetFieldNumber = 2;
+    private double offset_;
+    /// <summary>
+    /// Offset, in seconds, added to the stream's LSL timestamps to map them to the recorder's LSL clock.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public double Offset {
+      get { return offset_; }
+      set {
+        offset_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as StreamClockOffset);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(StreamClockOffset other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (StreamId != other.StreamId) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.Equals(Offset, other.Offset)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (StreamId.Length != 0) hash ^= StreamId.GetHashCode();
+      if (Offset != 0D) hash ^= pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.GetHashCode(Offset);
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (StreamId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(StreamId);
+      }
+      if (Offset != 0D) {
+        output.WriteRawTag(17);
+        output.WriteDouble(Offset);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (StreamId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(StreamId);
+      }
+      if (Offset != 0D) {
+        output.WriteRawTag(17);
+        output.WriteDouble(Offset);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (StreamId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(StreamId);
+      }
+      if (Offset != 0D) {
+        size += 1 + 8;
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(StreamClockOffset other) {
+      if (other == null) {
+        return;
+      }
+      if (other.StreamId.Length != 0) {
+        StreamId = other.StreamId;
+      }
+      if (other.Offset != 0D) {
+        Offset = other.Offset;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            StreamId = input.ReadString();
+            break;
+          }
+          case 17: {
+            Offset = input.ReadDouble();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            StreamId = input.ReadString();
+            break;
+          }
+          case 17: {
+            Offset = input.ReadDouble();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class StreamSample : pb::IMessage<StreamSample>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -528,7 +779,7 @@ namespace PLUME.Sample.LSL {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::PLUME.Sample.LSL.LslStreamReflection.Descriptor.MessageTypes[2]; }
+      get { return global::PLUME.Sample.LSL.LslStreamReflection.Descriptor.MessageTypes[3]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

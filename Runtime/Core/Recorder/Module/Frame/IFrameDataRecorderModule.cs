@@ -40,4 +40,13 @@ namespace PLUME.Core.Recorder.Module.Frame
 
         internal void PostLateUpdate(ulong deltaTime, RecorderContext ctx);
     }
+
+    /// <summary>
+    /// Records the data of the assets the record declares without a bundle path (see
+    /// <see cref="Utils.SampleUtils.UnbundledAssetDeclared"/>): its frame data is collected after the other modules',
+    /// so that the assets they declare in a frame are recorded in that frame.
+    /// </summary>
+    public interface IUnbundledAssetRecorderModule
+    {
+    }
 }

@@ -12,16 +12,17 @@ using UnityEngine.Scripting;
 using static PLUME.Core.Utils.SampleUtils;
 using MeshFrameData = PLUME.Base.Module.Unity.Common.ComponentFrameData<PLUME.Sample.Unity.MeshCreate,
     PLUME.Sample.Unity.MeshDestroy, PLUME.Sample.Unity.MeshUpdate, Google.Protobuf.WellKnownTypes.Empty>;
-using Object = UnityEngine.Object;
 
 namespace PLUME.Base.Module.Unity.MeshFilter
 {
     /// <summary>
-    /// Records the meshes created at runtime (not in the bundle: mesh filter instances, new meshes, copies) and the
-    /// data of the meshes changed at runtime, read once per frame whatever the number of changes.
+    /// Records the meshes not in the bundle, with their data: created at runtime (mesh filter instances, new meshes,
+    /// copies), embedded in a scene or generated (e.g. by a package, in the editor or at build time), recorded once
+    /// the record refers to them. Also records the data of the meshes changed at runtime, read once per frame whatever
+    /// the number of changes.
     /// </summary>
     [Preserve]
-    public class MeshRecorderModule : FrameDataRecorderModule<MeshFrameData>
+    public class MeshRecorderModule : FrameDataRecorderModule<MeshFrameData>, IUnbundledAssetRecorderModule
     {
         private const int UVChannelCount = 8;
 
@@ -71,7 +72,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             };
             MeshHooks.OnBecomingUnreadable += mesh =>
             {
-                if (!ctx.IsRecordingWith(this) || mesh.hideFlags != HideFlags.None)
+                if (!ctx.IsRecordingWith(this) || IsEngineMesh(mesh))
                     return;
 
                 var changed = _changedMeshes.Remove(mesh);
@@ -83,6 +84,11 @@ namespace PLUME.Base.Module.Unity.MeshFilter
                 _recordedMeshes.Add(mesh);
                 if (changed)
                     _updateSamples.Add(data);
+            };
+            UnbundledAssetDeclared += asset =>
+            {
+                if (asset is Mesh mesh && ctx.IsRecordingWith(this))
+                    RecordUnbundled(mesh);
             };
             ObjectHooks.OnInstantiated += (original, instance) =>
             {
@@ -101,33 +107,25 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             };
         }
 
-        // The runtime meshes created before the recording, with their data.
-        protected override void OnStartRecording(RecorderContext ctx)
+        // Created at once, whatever its hide flags since the record uses it: a copy's source, declared by the copy's
+        // creation, is then created before the copy.
+        private void RecordUnbundled(Mesh mesh)
         {
-            base.OnStartRecording(ctx);
+            if (_runtimeMeshes.ContainsKey(mesh) || _canvasMeshes.Contains(mesh))
+                return;
 
-            foreach (var meshFilter in Object.FindObjectsByType<UnityEngine.MeshFilter>(FindObjectsSortMode.None))
-            {
-                // A static batch's combined mesh, not readable: the original meshes are recorded instead.
-                if (meshFilter.TryGetComponent<UnityEngine.Renderer>(out var renderer) && renderer.isPartOfStaticBatch)
-                    continue;
-
-                RecordIfRuntime(meshFilter.sharedMesh, ctx);
-            }
-
-            foreach (var renderer in Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None))
-                RecordIfRuntime(renderer.sharedMesh, ctx);
-        }
-
-        private void RecordIfRuntime(Mesh mesh, RecorderContext ctx)
-        {
-            if (mesh != null && !_runtimeMeshes.ContainsKey(mesh) &&
-                ctx.SafeRefProvider.GetOrCreateAssetSafeRef(mesh).Identifier.AssetPath.IsEmpty)
-            {
-                _pendingCreations.Add((mesh, null));
+            // A mesh created during the frame is created from its source; any other, e.g. a scene's, with its data.
+            var pending = _pendingCreations.FindIndex(creation => creation.Mesh == mesh);
+            var source = pending >= 0 ? _pendingCreations[pending].Source : null;
+            if (pending < 0)
                 _changedMeshes.Add(mesh);
-            }
+
+            _runtimeMeshes.Add(mesh, source);
+            RecordCreation(mesh, source);
         }
+
+        // Created by the engine (with hide flags, e.g. by the render pipeline) and unused by the record.
+        private bool IsEngineMesh(Mesh mesh) => mesh.hideFlags != HideFlags.None && !_runtimeMeshes.ContainsKey(mesh);
 
         protected override void OnStopRecording(RecorderContext ctx)
         {
@@ -175,7 +173,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
 
         private void RecordData(Mesh mesh)
         {
-            if (mesh == null || mesh.hideFlags != HideFlags.None || _canvasMeshes.Contains(mesh))
+            if (mesh == null || IsEngineMesh(mesh) || _canvasMeshes.Contains(mesh))
                 return;
 
             // Its data is only on the GPU (UploadMeshData(true)): its last recorded data stays.

@@ -10,7 +10,12 @@ namespace PLUME.Core.Settings
 {
     public class FileSettingsProvider : ISettingsProvider
     {
-        public const string BasePath = "Settings/PLUME";
+        // Relative to a Resources folder: PLUME's, in its folder of the project.
+        public const string BasePath = "Settings";
+        public const string Folder = "Assets/PLUME/Resources/" + BasePath;
+
+        // Where earlier versions created them, in Assets/Resources: read until moved (see LegacyFilesMigration).
+        internal const string LegacyBasePath = "Settings/PLUME";
 
         private static readonly Dictionary<Type, Settings> LoadedSettings = new();
 
@@ -30,7 +35,8 @@ namespace PLUME.Core.Settings
             var resourcePath = BasePath + "/" + instance.GetSettingsFileName();
 
             // ReSharper disable once Unity.UnknownResource
-            var loadedSettings = Resources.Load<T>(resourcePath);
+            var loadedSettings = Resources.Load<T>(resourcePath) ??
+                                 Resources.Load<T>(LegacyBasePath + "/" + instance.GetSettingsFileName());
 
             if (loadedSettings != null)
             {
@@ -82,19 +88,13 @@ namespace PLUME.Core.Settings
                 if (settings == null)
                     return;
 
-                var assetPath = "Assets/Resources/" + BasePath + "/" +
-                                settings.GetSettingsFileName() + ".asset";
+                var assetPath = Folder + "/" + settings.GetSettingsFileName() + ".asset";
 
                 // A previous session or import may already have created the asset.
                 if (AssetDatabase.LoadAssetAtPath<T>(assetPath) != null)
                     return;
 
-                var absoluteAssetPath = Path.Combine(
-                    Application.dataPath, "Resources", BasePath,
-                    settings.GetSettingsFileName() + ".asset");
-                var directory = Path.GetDirectoryName(absoluteAssetPath);
-                if (directory != null && !Directory.Exists(directory))
-                    Directory.CreateDirectory(directory);
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(assetPath))!);
 
                 AssetDatabase.CreateAsset(settings, assetPath);
                 AssetDatabase.SaveAssets();

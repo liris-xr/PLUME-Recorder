@@ -5,6 +5,7 @@ using Google.Protobuf;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.ProtoBurst;
 using ProtoBurst;
+using ProtoBurst.Message;
 using ProtoBurst.Packages.ProtoBurst.Runtime;
 using Unity.Collections;
 
@@ -69,167 +70,149 @@ namespace PLUME.Core.Recorder
             Identifiers = new RecordIdentifiers(RecordDeclaration);
         }
 
-        public void RecordTimelessManagedSample(IMessage msg) => RecordTimelessManagedSample(msg, _timelessDataBuffer);
+        public void RecordTimelessManagedSample(IMessage msg) => RecordManagedSample(msg, null, _timelessDataBuffer);
 
         /// <summary>
         /// Records a declaration: timeless, but written once, unlike the other timeless samples repeated at each
         /// keyframe segment. Readers read the declarations of the whole record before replaying from a keyframe.
         /// </summary>
-        internal void RecordDeclaration(IMessage msg) => RecordTimelessManagedSample(msg, _declarationsBuffer);
+        internal void RecordDeclaration(IMessage msg) => RecordManagedSample(msg, null, _declarationsBuffer);
 
-        private void RecordTimelessManagedSample(IMessage msg, DataChunks target)
-        {
-            var typeUrl = SampleTypeUrl.Alloc(msg.Descriptor, Allocator.Persistent);
-            var sampleSize = msg.CalculateSize();
-            var sampleBytes = new NativeList<byte>(sampleSize, Allocator.Persistent);
-            var bytes = msg.ToByteArray();
+        public void RecordTimestampedManagedSample(IMessage msg) => RecordTimestampedManagedSample(msg, Time);
 
-            unsafe
-            {
-                fixed (byte* bytesPtr = bytes)
-                {
-                    sampleBytes.AddRange(bytesPtr, sampleSize);
-                }
-            }
+        public void RecordTimestampedManagedSample(IMessage msg, ulong timestamp) =>
+            RecordManagedSample(msg, timestamp, default);
 
-            RecordTimelessSample(sampleBytes, typeUrl, target);
-            typeUrl.Dispose();
-            sampleBytes.Dispose();
-        }
+        public void RecordTimestampedSample(ReadOnlySpan<byte> bytes, SampleTypeUrl typeUrl, ulong timestamp) =>
+            RecordSample(bytes, typeUrl, timestamp, default);
 
-        public void RecordTimestampedManagedSample(IMessage msg)
-        {
-            RecordTimestampedManagedSample(msg, Time);
-        }
+        public void RecordTimelessSample<T>(T msg) where T : unmanaged, IProtoBurstMessage =>
+            RecordSample(msg, null, _timelessDataBuffer);
 
-        public void RecordTimestampedManagedSample(IMessage msg, ulong timestamp)
-        {
-            var typeUrl = SampleTypeUrl.Alloc(msg.Descriptor, Allocator.Persistent);
-            var bytes = msg.ToByteArray();
-            var sampleBytes = new NativeList<byte>(bytes.Length, Allocator.Persistent);
-
-            unsafe
-            {
-                fixed (byte* bytesPtr = bytes)
-                {
-                    sampleBytes.AddRange(bytesPtr, bytes.Length);
-                }
-            }
-
-            RecordTimestampedSample(sampleBytes, typeUrl, timestamp);
-            typeUrl.Dispose();
-            sampleBytes.Dispose();
-        }
-        
-        public void RecordTimestampedSample(byte[] bytes, SampleTypeUrl typeUrl, ulong timestamp)
-        {
-            var sampleBytes = new NativeList<byte>(bytes.Length, Allocator.Persistent);
-
-            unsafe
-            {
-                fixed (byte* bytesPtr = bytes)
-                {
-                    sampleBytes.AddRange(bytesPtr, bytes.Length);
-                }
-            }
-
-            RecordTimestampedSample(sampleBytes, typeUrl, timestamp);
-            sampleBytes.Dispose();
-        }
-        
-        public void RecordTimestampedSample(Span<byte> bytes, SampleTypeUrl typeUrl, ulong timestamp)
-        {
-            var sampleBytes = new NativeList<byte>(bytes.Length, Allocator.Persistent);
-
-            unsafe
-            {
-                fixed (byte* bytesPtr = bytes)
-                {
-                    sampleBytes.AddRange(bytesPtr, bytes.Length);
-                }
-            }
-
-            RecordTimestampedSample(sampleBytes, typeUrl, timestamp);
-            sampleBytes.Dispose();
-        }
-
-        public void RecordTimelessSample<T>(T msg) where T : unmanaged, IProtoBurstMessage
-        {
-            var typeUrl = msg.GetTypeUrl(Allocator.Persistent);
-            var sampleBytes = msg.ToBytes(Allocator.Persistent);
-            RecordTimelessSample(sampleBytes, typeUrl);
-            typeUrl.Dispose();
-            sampleBytes.Dispose();
-        }
-
-        public void RecordTimestampedSample<T>(T msg) where T : unmanaged, IProtoBurstMessage
-        {
+        public void RecordTimestampedSample<T>(T msg) where T : unmanaged, IProtoBurstMessage =>
             RecordTimestampedSample(msg, Time);
-        }
 
-        public void RecordTimestampedSample<T>(T msg, ulong timestamp) where T : unmanaged, IProtoBurstMessage
-        {
-            var typeUrl = msg.GetTypeUrl(Allocator.Persistent);
-            var sampleBytes = msg.ToBytes(Allocator.Persistent);
-            RecordTimestampedSample(sampleBytes, typeUrl, timestamp);
-            typeUrl.Dispose();
-            sampleBytes.Dispose();
-        }
+        public void RecordTimestampedSample<T>(T msg, ulong timestamp) where T : unmanaged, IProtoBurstMessage =>
+            RecordSample(msg, timestamp, default);
 
         public void RecordTimelessSample(NativeList<byte> sampleBytes, SampleTypeUrl typeUrl) =>
-            RecordTimelessSample(sampleBytes, typeUrl, _timelessDataBuffer);
+            RecordSample(sampleBytes.AsArray().AsReadOnlySpan(), typeUrl, null, _timelessDataBuffer);
 
-        private void RecordTimelessSample(NativeList<byte> sampleBytes, SampleTypeUrl typeUrl, DataChunks target)
+        public void RecordTimestampedSample(NativeList<byte> sampleBytes, SampleTypeUrl typeUrl) =>
+            RecordTimestampedSample(sampleBytes, typeUrl, Time);
+
+        public void RecordTimestampedSample(NativeList<byte> sampleBytes, SampleTypeUrl typeUrl, ulong timestamp) =>
+            RecordSample(sampleBytes.AsArray().AsReadOnlySpan(), typeUrl, timestamp, default);
+
+        // Each sample is written once, whole, into a buffer of its size: its value straight after its header. Timeless
+        // samples are added to the given target.
+        private void RecordManagedSample(IMessage msg, ulong? timestamp, DataChunks timelessTarget)
         {
-            var typeUrlBytes = typeUrl.AsList();
-            var packedSample = PackedSample.Pack(ref sampleBytes, ref typeUrlBytes, Allocator.Persistent);
+            var typeUrl = SampleTypeUrl.Alloc(msg.Descriptor, Allocator.Persistent);
+            var valueSize = msg.CalculateSize();
+            var bytes = BeginSample(timestamp, typeUrl, valueSize, out _);
+            var valueStart = bytes.Length;
+            bytes.ResizeUninitialized(valueStart + valueSize);
+            msg.WriteTo(bytes.AsArray().AsSpan().Slice(valueStart, valueSize));
+            EndSample(bytes, timestamp, timelessTarget);
+            typeUrl.Dispose();
+        }
 
-            var size = packedSample.ComputeSize();
-            var packedSize = size + BufferWriterExtensions.ComputeLengthPrefixSize(size);
+        private void RecordSample<T>(T msg, ulong? timestamp, DataChunks timelessTarget)
+            where T : unmanaged, IProtoBurstMessage
+        {
+            var typeUrl = msg.GetTypeUrl(Allocator.Persistent);
+            var bytes = BeginSample(timestamp, typeUrl, msg.ComputeSize(), out var writer);
+            msg.WriteTo(ref writer);
+            EndSample(bytes, timestamp, timelessTarget);
+            typeUrl.Dispose();
+        }
 
-            var bytes = new NativeList<byte>(packedSize, Allocator.Persistent);
-            var buffer = new BufferWriter(bytes);
+        private unsafe void RecordSample(ReadOnlySpan<byte> value, SampleTypeUrl typeUrl, ulong? timestamp,
+            DataChunks timelessTarget)
+        {
+            var bytes = BeginSample(timestamp, typeUrl, value.Length, out var writer);
+            fixed (byte* valuePtr = value)
+                writer.WriteBytes(valuePtr, value.Length);
+            EndSample(bytes, timestamp, timelessTarget);
+        }
 
-            buffer.WriteLength(size);
-            packedSample.WriteTo(ref buffer);
+        private static NativeList<byte> BeginSample(ulong? timestamp, SampleTypeUrl typeUrl, int valueSize,
+            out BufferWriter writer)
+        {
+            var typeUrlBytes = typeUrl.AsArray();
+            var bytes = new NativeList<byte>(SampleSize(timestamp, typeUrlBytes.Length, valueSize), Allocator.Persistent);
+            writer = new BufferWriter(bytes);
+            WriteSampleHeader(ref writer, timestamp, ref typeUrlBytes, valueSize);
+            return bytes;
+        }
 
-            lock (_timelessDataBufferLock)
+        private void EndSample(NativeList<byte> bytes, ulong? timestamp, DataChunks timelessTarget)
+        {
+            if (timestamp is { } time)
+                RecordTimestampedSampleBytes(bytes.AsArray().AsReadOnlySpan(), time);
+            else
             {
-                if (!_disposed)
-                    target.Add(bytes.AsArray().AsReadOnlySpan());
+                lock (_timelessDataBufferLock)
+                {
+                    if (!_disposed)
+                        timelessTarget.Add(bytes.AsArray().AsReadOnlySpan());
+                }
             }
 
-            packedSample.Dispose();
             bytes.Dispose();
         }
 
-        public void RecordTimestampedSample(NativeList<byte> sampleBytes, SampleTypeUrl typeUrl)
+        /// <summary>Records a timestamped sample written as the record stores it (see <see cref="SampleSize"/>).</summary>
+        internal void RecordTimestampedSampleBytes(ReadOnlySpan<byte> bytes, ulong timestamp)
         {
-            RecordTimestampedSample(sampleBytes, typeUrl, Time);
-        }
-
-        public void RecordTimestampedSample(NativeList<byte> sampleBytes, SampleTypeUrl typeUrl, ulong timestamp)
-        {
-            var typeUrlBytes = typeUrl.AsList();
-            var packedSample = PackedSample.Pack(timestamp, ref sampleBytes, ref typeUrlBytes, Allocator.Persistent);
-
-            var size = packedSample.ComputeSize();
-            var packedSize = size + BufferWriterExtensions.ComputeLengthPrefixSize(size);
-
-            var bytes = new NativeList<byte>(packedSize, Allocator.Persistent);
-            var buffer = new BufferWriter(bytes);
-
-            buffer.WriteLength(size);
-            packedSample.WriteTo(ref buffer);
-
             lock (_timestampedDataBufferLock)
             {
                 if (!_disposed)
-                    _dataChunksTimestampedDataBuffer.Add(bytes.AsArray().AsReadOnlySpan(), timestamp);
+                    _dataChunksTimestampedDataBuffer.Add(bytes, timestamp);
+            }
+        }
+
+        /// <summary>
+        /// Size of a sample as the record stores it: length prefixed, packed with its timestamp if it has one, its value
+        /// in an Any.
+        /// </summary>
+        internal static int SampleSize(ulong? timestamp, int typeUrlLength, int valueSize)
+        {
+            var packedSize = PackedSampleSize(timestamp, typeUrlLength, valueSize);
+            return BufferWriterExtensions.ComputeLengthPrefixSize(packedSize) + packedSize;
+        }
+
+        private static int PackedSampleSize(ulong? timestamp, int typeUrlLength, int valueSize)
+        {
+            var anySize = Any.ComputeSize(typeUrlLength, valueSize);
+            var size = BufferWriterExtensions.ComputeTagSize(PackedSample.PayloadFieldTag) +
+                       BufferWriterExtensions.ComputeLengthPrefixSize(anySize) + anySize;
+
+            if (timestamp is { } time)
+                size += BufferWriterExtensions.ComputeTagSize(PackedSample.TimestampFieldTag) +
+                        BufferWriterExtensions.ComputeUInt64Size(time);
+            return size;
+        }
+
+        /// <summary>Writes a sample as the record stores it (see <see cref="SampleSize"/>) up to its value.</summary>
+        internal static void WriteSampleHeader(ref BufferWriter writer, ulong? timestamp,
+            ref NativeArray<byte> typeUrlBytes, int valueSize)
+        {
+            writer.WriteLength(PackedSampleSize(timestamp, typeUrlBytes.Length, valueSize));
+
+            if (timestamp is { } time)
+            {
+                writer.WriteTag(PackedSample.TimestampFieldTag);
+                writer.WriteUInt64(time);
             }
 
-            packedSample.Dispose();
-            bytes.Dispose();
+            writer.WriteTag(PackedSample.PayloadFieldTag);
+            writer.WriteLength(Any.ComputeSize(typeUrlBytes.Length, valueSize));
+            writer.WriteTag(Any.TypeUrlTag);
+            writer.WriteLengthPrefixedBytes(ref typeUrlBytes);
+            writer.WriteTag(Any.ValueTag);
+            writer.WriteLength(valueSize);
         }
 
         /// <summary>

@@ -37,15 +37,10 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
             // First pass: exact serialized size (BufferWriter writes without resizing and throws on overflow).
             var totalSize = 0;
             for (var i = 0; i < _updateSamples.Length; i++)
-            {
-                var messageSize = _updateSamples[i].ComputeMessageSize();
-                var anySize = Any.ComputeSize(typeUrlBytes.Length, messageSize);
-                totalSize += BufferWriterExtensions.ComputeTagSize(Frame.DataFieldTag) +
-                             BufferWriterExtensions.ComputeLengthPrefixSize(anySize) + anySize;
-            }
+                totalSize += FrameDataSection.SerializedSampleSize(typeUrlBytes.Length,
+                    _updateSamples[i].ComputeMessageSize());
 
-            var rawBytes = new NativeList<byte>(totalSize, Allocator.Persistent);
-            var bufferWriter = new BufferWriter(rawBytes);
+            var bufferWriter = frameDataWriter.Updates.Reserve(totalSize);
 
             // Second pass: write each sample as a Frame "data" entry wrapping an Any(SkinnedMeshRendererBlendShapeUpdate).
             for (var i = 0; i < _updateSamples.Length; i++)
@@ -63,9 +58,6 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
                 update.WriteMessageTo(ref bufferWriter, weights);
             }
 
-            frameDataWriter.Updates.WriteRaw(rawBytes);
-
-            rawBytes.Dispose();
             typeUrl.Dispose();
         }
 

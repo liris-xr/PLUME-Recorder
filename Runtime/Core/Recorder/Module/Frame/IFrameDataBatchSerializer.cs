@@ -5,7 +5,7 @@ namespace PLUME.Core.Recorder.Module.Frame
 {
     public interface IFrameDataBatchSerializer<TU> where TU : unmanaged, IProtoBurstMessage
     {
-        public NativeList<byte> SerializeFrameDataBatch(NativeArray<TU> samples, Allocator allocator,
-            int batchSize = 128);
+        /// <summary>Appends the samples to <paramref name="output"/>, each as an entry of a frame's data.</summary>
+        public void SerializeFrameDataBatch(NativeArray<TU> samples, NativeList<byte> output, int batchSize = 128);
     }
 }

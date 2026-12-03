@@ -17,18 +17,16 @@ namespace PLUME.Core.Recorder.Module.Frame
             _serializeBatchJob = serializeBatchJob;
         }
         
-        public NativeList<byte> SerializeFrameDataBatch(NativeArray<TU> samples, Allocator allocator, int batchSize = 128)
+        public void SerializeFrameDataBatch(NativeArray<TU> samples, NativeList<byte> output, int batchSize = 128)
         {
-            var frameDataRawBytes = new NativeList<byte>(allocator);
-            
             if (samples.Length == 0)
-                return frameDataRawBytes;
+                return;
 
-            var sampleTypeUrl = samples[0].GetTypeUrl(allocator);
+            var sampleTypeUrl = samples[0].GetTypeUrl(Allocator.Persistent);
 
-            var totalSize = new NativeArray<int>(1, allocator);
-            var serializedSampleSizes = new NativeArray<int>(samples.Length, allocator);
-            var sampleSizes = new NativeArray<int>(samples.Length, allocator);
+            var totalSize = new NativeArray<int>(1, Allocator.Persistent);
+            var serializedSampleSizes = new NativeArray<int>(samples.Length, Allocator.Persistent);
+            var sampleSizes = new NativeArray<int>(samples.Length, Allocator.Persistent);
 
             totalSize[0] = 0;
 
@@ -39,10 +37,11 @@ namespace PLUME.Core.Recorder.Module.Frame
             _prepareBatchJob.SerializedSampleSizes = serializedSampleSizes;
             _prepareBatchJob.Run(samples.Length, batchSize);
 
-            frameDataRawBytes.SetCapacity(totalSize[0]);
+            if (output.Capacity < output.Length + totalSize[0])
+                output.SetCapacity(output.Length + totalSize[0]);
             totalSize.Dispose();
 
-            _serializeBatchJob.SerializedData = frameDataRawBytes.AsParallelWriter();
+            _serializeBatchJob.SerializedData = output.AsParallelWriter();
             _serializeBatchJob.Samples = samples;
             _serializeBatchJob.SampleTypeUrlBytes = sampleTypeUrl.AsArray();
             _serializeBatchJob.SampleSizes = sampleSizes;
@@ -52,8 +51,6 @@ namespace PLUME.Core.Recorder.Module.Frame
             serializedSampleSizes.Dispose();
             sampleSizes.Dispose();
             sampleTypeUrl.Dispose();
-            
-            return frameDataRawBytes;
         }
     }
 }

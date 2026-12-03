@@ -130,22 +130,35 @@ namespace PLUME.Base.Module.Unity.Common
             _changed[index] = true;
         }
 
+        // Unsubscribed when the module is destroyed, as in ComponentRecorderModule.
+        private ChangeHooks.OnChangedDelegate _onChanged;
+        private GameObjectHooks.OnComponentAddedDelegate _onComponentAdded;
+        private TransformHooks.OnParentChangedDelegate _onParentChanged;
+
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
 
             if (PollOnlyChanged)
-                ChangeHooks.OnChanged += obj => OnChanged(obj, ctx);
+                ChangeHooks.OnChanged += _onChanged = obj => OnChanged(obj, ctx);
 
             if (!TracksAnimators)
                 return;
 
-            GameObjectHooks.OnComponentAdded += (_, component) =>
+            GameObjectHooks.OnComponentAdded += _onComponentAdded = (_, component) =>
             {
                 if (ctx.IsRecordingWith(this))
                     AnimatedComponents.AssignAddedAnimator(component, RecordedComponents, _animators);
             };
-            TransformHooks.OnParentChanged += (t, _) => OnParentChanged(t, ctx);
+            TransformHooks.OnParentChanged += _onParentChanged = (t, _) => OnParentChanged(t, ctx);
+        }
+
+        protected override void OnDestroy(RecorderContext ctx)
+        {
+            base.OnDestroy(ctx);
+            ChangeHooks.OnChanged -= _onChanged;
+            GameObjectHooks.OnComponentAdded -= _onComponentAdded;
+            TransformHooks.OnParentChanged -= _onParentChanged;
         }
 
         // Moved under another hierarchy: the animator above the moved components may have changed.

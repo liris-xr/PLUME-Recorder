@@ -13,11 +13,24 @@ namespace PLUME.Core.Recorder.Module.Frame
     {
         protected IReadOnlyList<IComponentSafeRef<TC>> RecordedComponents => RecordedObjects;
 
+        // Unsubscribed when the module is destroyed: without domain reload, the modules of every previous play would
+        // still be called.
+        private ObjectHooks.OnBeforeDestroyDelegate _onBeforeDestroyed;
+        private GameObjectHooks.OnComponentAddedDelegate _onComponentAdded;
+
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
-            ObjectHooks.OnBeforeDestroyed += (obj, _) => OnBeforeDestroyed(obj, ctx);
-            GameObjectHooks.OnComponentAdded += (go, component) => OnComponentAdded(go, component, ctx);
+            ObjectHooks.OnBeforeDestroyed += _onBeforeDestroyed = (obj, _) => OnBeforeDestroyed(obj, ctx);
+            GameObjectHooks.OnComponentAdded += _onComponentAdded =
+                (go, component) => OnComponentAdded(go, component, ctx);
+        }
+
+        protected override void OnDestroy(RecorderContext ctx)
+        {
+            base.OnDestroy(ctx);
+            ObjectHooks.OnBeforeDestroyed -= _onBeforeDestroyed;
+            GameObjectHooks.OnComponentAdded -= _onComponentAdded;
         }
 
         private void OnComponentAdded(GameObject go, Component component, RecorderContext ctx)

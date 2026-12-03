@@ -58,6 +58,16 @@ namespace PLUME.Core.Utils
 
             if (playerLoop.type == playerLoopSystemType)
             {
+                // Replaced rather than added again: without domain reload, the systems are injected again at each play.
+                var existing = playerLoop.subSystemList == null
+                    ? -1
+                    : Array.FindIndex(playerLoop.subSystemList, system => system.type == updateType);
+                if (existing >= 0)
+                {
+                    playerLoop.subSystemList[existing].updateDelegate = updateFunction;
+                    return true;
+                }
+
                 var oldListLength = playerLoop.subSystemList?.Length ?? 0;
                 var newSubsystemList = new PlayerLoopSystem[oldListLength + 1];
 

@@ -1,17 +1,21 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices;
+using Google.Protobuf.Collections;
 using PLUME.Base.Hooks;
 using PLUME.Core;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.Unity;
+using Unity.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Scripting;
 using static PLUME.Core.Utils.SampleUtils;
 using MeshFrameData = PLUME.Base.Module.Unity.Common.ComponentFrameData<PLUME.Sample.Unity.MeshCreate,
-    PLUME.Sample.Unity.MeshDestroy, PLUME.Sample.Unity.MeshUpdate, Google.Protobuf.WellKnownTypes.Empty>;
+    PLUME.Sample.Unity.MeshDestroy, PLUME.Sample.Unity.MeshUpdate, PLUME.Sample.Unity.AssetDataReference>;
 
 namespace PLUME.Base.Module.Unity.MeshFilter
 {
@@ -31,11 +35,10 @@ namespace PLUME.Base.Module.Unity.MeshFilter
         private readonly List<(Mesh Mesh, Mesh Source)> _pendingCreations = new();
         private readonly HashSet<Mesh> _changedMeshes = new();
 
-        // Meshes whose data was recorded, read again at keyframes: asset meshes changed at runtime too.
-        private readonly HashSet<Mesh> _recordedMeshes = new();
-
-        // The last data of the recorded meshes that are no longer readable, recorded again at keyframes.
-        private readonly Dictionary<Mesh, MeshUpdate> _unreadableMeshData = new();
+        // The time of the frame holding the last data recorded of each mesh, asset meshes changed at runtime too:
+        // keyframes refer to it rather than repeating it. Read once per change, also before a mesh becomes unreadable.
+        private readonly Dictionary<Mesh, ulong> _dataTimes = new();
+        private readonly List<Mesh> _readMeshes = new();
 
         // Copied into canvas renderers, whose content the UI modules record: often refilled every frame (UGUI's shared
         // mesh), their data is not recorded.
@@ -44,12 +47,14 @@ namespace PLUME.Base.Module.Unity.MeshFilter
         private readonly List<MeshCreate> _createSamples = new();
         private readonly List<MeshDestroy> _destroySamples = new();
         private readonly List<MeshUpdate> _updateSamples = new();
+        private readonly List<AssetDataReference> _dataReferences = new();
 
-        private readonly List<Vector2> _vector2s = new();
-        private readonly List<Vector3> _vector3s = new();
-        private readonly List<Vector4> _vector4s = new();
-        private readonly List<Color> _colors = new();
-        private readonly List<int> _indices = new();
+        private readonly List<Matrix4x4> _bindPoses = new();
+        private readonly Dictionary<(Type, int), Array> _buffers = new();
+        private Vector3[] _deltaVertices = Array.Empty<Vector3>();
+        private Vector3[] _deltaNormals = Array.Empty<Vector3>();
+        private Vector3[] _deltaTangents = Array.Empty<Vector3>();
+        private readonly List<uint> _moved = new();
 
         protected override void OnCreate(RecorderContext ctx)
         {
@@ -72,18 +77,9 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             };
             MeshHooks.OnBecomingUnreadable += mesh =>
             {
-                if (!ctx.IsRecordingWith(this) || IsEngineMesh(mesh))
-                    return;
-
-                var changed = _changedMeshes.Remove(mesh);
-                if (!changed && !_recordedMeshes.Contains(mesh))
-                    return;
-
-                var data = ReadMesh(mesh);
-                _unreadableMeshData[mesh] = data;
-                _recordedMeshes.Add(mesh);
-                if (changed)
-                    _updateSamples.Add(data);
+                // Its change is read while it still can be.
+                if (ctx.IsRecordingWith(this) && !IsEngineMesh(mesh) && _changedMeshes.Remove(mesh))
+                    RecordData(mesh);
             };
             UnbundledAssetDeclared += asset =>
             {
@@ -100,7 +96,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
                 if (obj is not Mesh mesh || !ctx.IsRecordingWith(this))
                     return;
 
-                _unreadableMeshData.Remove(mesh);
+                _dataTimes.Remove(mesh);
                 _canvasMeshes.Remove(mesh);
                 if (_runtimeMeshes.Remove(mesh))
                     _destroySamples.Add(new MeshDestroy { Mesh = GetAssetIdentifierPayload(mesh) });
@@ -133,8 +129,9 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             _runtimeMeshes.Clear();
             _pendingCreations.Clear();
             _changedMeshes.Clear();
-            _recordedMeshes.Clear();
-            _unreadableMeshData.Clear();
+            _dataTimes.Clear();
+            _readMeshes.Clear();
+            _buffers.Clear();
             _canvasMeshes.Clear();
             ClearSamples();
         }
@@ -164,10 +161,15 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             _pendingCreations.Clear();
             _changedMeshes.Clear();
 
+            foreach (var mesh in _readMeshes)
+                _dataTimes[mesh] = frameInfo.Timestamp;
+            _readMeshes.Clear();
+
             var frameData = MeshFrameData.Pool.Get();
             frameData.AddCreateSamples(_createSamples);
             frameData.AddDestroySamples(_destroySamples);
             frameData.AddUpdateSamples(_updateSamples);
+            frameData.AddEventSamples(_dataReferences);
             return frameData;
         }
 
@@ -185,7 +187,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             }
 
             _updateSamples.Add(ReadMesh(mesh));
-            _recordedMeshes.Add(mesh);
+            _readMeshes.Add(mesh);
         }
 
         private void RecordCreation(Mesh mesh, Mesh source)
@@ -196,7 +198,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             _createSamples.Add(sample);
         }
 
-        // The runtime meshes are created again with their data.
+        // The runtime meshes are created again, referring to their data.
         protected override void OnKeyframe(RecorderContext ctx)
         {
             base.OnKeyframe(ctx);
@@ -207,13 +209,15 @@ namespace PLUME.Base.Module.Unity.MeshFilter
                     RecordCreation(mesh, source);
             }
 
-            _recordedMeshes.RemoveWhere(mesh => mesh == null);
-            foreach (var mesh in _recordedMeshes)
+            // Destroyed without the hook, e.g. with their scene.
+            foreach (var mesh in _dataTimes.Keys.Where(mesh => mesh == null).ToList())
+                _dataTimes.Remove(mesh);
+
+            // Those changed in the frame are read again.
+            foreach (var (mesh, time) in _dataTimes)
             {
-                if (_unreadableMeshData.TryGetValue(mesh, out var data))
-                    _updateSamples.Add(data);
-                else
-                    _changedMeshes.Add(mesh);
+                if (!_changedMeshes.Contains(mesh))
+                    _dataReferences.Add(new AssetDataReference { Asset = GetAssetIdentifierPayload(mesh), Time = time });
             }
         }
 
@@ -228,92 +232,197 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             _createSamples.Clear();
             _destroySamples.Clear();
             _updateSamples.Clear();
+            _dataReferences.Clear();
         }
 
         private MeshUpdate ReadMesh(Mesh mesh)
         {
             var sample = new MeshUpdate { Mesh = GetAssetIdentifierPayload(mesh), Bounds = mesh.bounds.ToPayload() };
 
-            mesh.GetVertices(_vector3s);
-            AddRange(sample.Vertices, _vector3s);
-            mesh.GetNormals(_vector3s);
-            AddRange(sample.Normals, _vector3s);
-            mesh.GetTangents(_vector4s);
-            AddRange(sample.Tangents, _vector4s);
+            using var meshData = Mesh.AcquireReadOnlyMeshData(mesh);
+            var data = meshData[0];
+            var vertexCount = data.vertexCount;
 
-            mesh.GetColors(_colors);
-            foreach (var color in _colors)
+            using (var vertices = new NativeArray<Vector3>(vertexCount, Allocator.Temp))
             {
-                sample.Colors.Add(color.r);
-                sample.Colors.Add(color.g);
-                sample.Colors.Add(color.b);
-                sample.Colors.Add(color.a);
+                data.GetVertices(vertices);
+                AddAll(sample.Vertices, vertices.Reinterpret<float>(12));
+            }
+
+            if (data.HasVertexAttribute(VertexAttribute.Normal))
+            {
+                using var normals = new NativeArray<Vector3>(vertexCount, Allocator.Temp);
+                data.GetNormals(normals);
+                AddAll(sample.Normals, normals.Reinterpret<float>(12));
+            }
+
+            if (data.HasVertexAttribute(VertexAttribute.Tangent))
+            {
+                using var tangents = new NativeArray<Vector4>(vertexCount, Allocator.Temp);
+                data.GetTangents(tangents);
+                AddAll(sample.Tangents, tangents.Reinterpret<float>(16));
+            }
+
+            if (data.HasVertexAttribute(VertexAttribute.Color))
+            {
+                using var colors = new NativeArray<Color>(vertexCount, Allocator.Temp);
+                data.GetColors(colors);
+                AddAll(sample.Colors, colors.Reinterpret<float>(16));
             }
 
             for (var channel = 0; channel < UVChannelCount; channel++)
             {
                 var attribute = VertexAttribute.TexCoord0 + channel;
-                if (!mesh.HasVertexAttribute(attribute))
+                if (!data.HasVertexAttribute(attribute))
                     continue;
 
                 var uvs = new MeshUpdate.Types.UVChannel
-                    { Channel = channel, Dimension = mesh.GetVertexAttributeDimension(attribute) };
-
+                    { Channel = channel, Dimension = data.GetVertexAttributeDimension(attribute) };
+                using var values = new NativeArray<float>(vertexCount * uvs.Dimension, Allocator.Temp);
                 switch (uvs.Dimension)
                 {
                     case 2:
-                        mesh.GetUVs(channel, _vector2s);
-                        foreach (var uv in _vector2s)
-                        {
-                            uvs.Values.Add(uv.x);
-                            uvs.Values.Add(uv.y);
-                        }
-
+                        data.GetUVs(channel, values.Reinterpret<Vector2>(4));
                         break;
                     case 3:
-                        mesh.GetUVs(channel, _vector3s);
-                        AddRange(uvs.Values, _vector3s);
+                        data.GetUVs(channel, values.Reinterpret<Vector3>(4));
                         break;
                     default:
-                        mesh.GetUVs(channel, _vector4s);
-                        AddRange(uvs.Values, _vector4s);
+                        data.GetUVs(channel, values.Reinterpret<Vector4>(4));
                         break;
                 }
 
+                AddAll(uvs.Values, values);
                 sample.Uvs.Add(uvs);
             }
 
-            for (var subMesh = 0; subMesh < mesh.subMeshCount; subMesh++)
+            for (var subMesh = 0; subMesh < data.subMeshCount; subMesh++)
             {
-                mesh.GetIndices(_indices, subMesh);
-                var subMeshSample = new MeshUpdate.Types.SubMesh { Topology = (int)mesh.GetTopology(subMesh) };
-                foreach (var index in _indices)
-                    subMeshSample.Indices.Add((uint)index);
+                var descriptor = data.GetSubMesh(subMesh);
+                using var indices = new NativeArray<int>(descriptor.indexCount, Allocator.Temp);
+                data.GetIndices(indices, subMesh);
+                var subMeshSample = new MeshUpdate.Types.SubMesh { Topology = (int)descriptor.topology };
+                AddAll(subMeshSample.Indices, indices.Reinterpret<uint>());
                 sample.SubMeshes.Add(subMeshSample);
+            }
+
+            // Owned by the mesh: not disposed.
+            var bonesPerVertex = mesh.GetBonesPerVertex();
+            if (bonesPerVertex.Length > 0)
+            {
+                // Split from managed copies: indexing native arrays one by one is slow.
+                var counts = Buffer<byte>(bonesPerVertex.Length);
+                bonesPerVertex.CopyTo(counts);
+                var allWeights = mesh.GetAllBoneWeights();
+                var weights = Buffer<BoneWeight1>(allWeights.Length);
+                allWeights.CopyTo(weights);
+
+                var countValues = Buffer<uint>(counts.Length);
+                for (var i = 0; i < counts.Length; i++)
+                    countValues[i] = counts[i];
+                sample.BonesPerVertex.AddRange(countValues);
+
+                var boneIndices = Buffer<uint>(weights.Length);
+                var boneWeights = Buffer<float>(weights.Length);
+                for (var i = 0; i < weights.Length; i++)
+                {
+                    boneIndices[i] = (uint)weights[i].boneIndex;
+                    boneWeights[i] = weights[i].weight;
+                }
+
+                sample.BoneIndices.AddRange(boneIndices);
+                sample.BoneWeights.AddRange(boneWeights);
+            }
+
+            mesh.GetBindposes(_bindPoses);
+            foreach (var bindPose in _bindPoses)
+            {
+                for (var i = 0; i < 16; i++)
+                    sample.BindPoses.Add(bindPose[i]);
+            }
+
+            for (var shape = 0; shape < mesh.blendShapeCount; shape++)
+                sample.BlendShapes.Add(ReadBlendShape(mesh, shape));
+
+            return sample;
+        }
+
+        // Only the vertices each frame moves: blend shapes usually move a small part of the mesh.
+        private MeshUpdate.Types.BlendShape ReadBlendShape(Mesh mesh, int shape)
+        {
+            if (_deltaVertices.Length != mesh.vertexCount)
+            {
+                _deltaVertices = new Vector3[mesh.vertexCount];
+                _deltaNormals = new Vector3[mesh.vertexCount];
+                _deltaTangents = new Vector3[mesh.vertexCount];
+            }
+
+            var sample = new MeshUpdate.Types.BlendShape { Name = mesh.GetBlendShapeName(shape) };
+            for (var frame = 0; frame < mesh.GetBlendShapeFrameCount(shape); frame++)
+            {
+                mesh.GetBlendShapeFrameVertices(shape, frame, _deltaVertices, _deltaNormals, _deltaTangents);
+                var frameSample = new MeshUpdate.Types.BlendShape.Types.Frame
+                    { Weight = mesh.GetBlendShapeFrameWeight(shape, frame) };
+
+                // Compared as integers, at once for the three deltas: much faster than vector by vector. A -0 delta
+                // counts as a move.
+                var vertices = MemoryMarshal.Cast<Vector3, int>(_deltaVertices);
+                var normals = MemoryMarshal.Cast<Vector3, int>(_deltaNormals);
+                var tangents = MemoryMarshal.Cast<Vector3, int>(_deltaTangents);
+                _moved.Clear();
+                for (var vertex = 0; vertex < _deltaVertices.Length; vertex++)
+                {
+                    var i = 3 * vertex;
+                    if ((vertices[i] | vertices[i + 1] | vertices[i + 2] | normals[i] | normals[i + 1] | normals[i + 2] |
+                         tangents[i] | tangents[i + 1] | tangents[i + 2]) != 0)
+                        _moved.Add((uint)vertex);
+                }
+
+                var indices = Buffer<uint>(_moved.Count);
+                _moved.CopyTo(indices);
+                frameSample.Indices.AddRange(indices);
+                AddDeltas(frameSample.DeltaVertices, _deltaVertices, indices);
+                AddDeltas(frameSample.DeltaNormals, _deltaNormals, indices);
+                AddDeltas(frameSample.DeltaTangents, _deltaTangents, indices);
+                sample.Frames.Add(frameSample);
             }
 
             return sample;
         }
 
-        private static void AddRange(Google.Protobuf.Collections.RepeatedField<float> values, List<Vector3> vectors)
+        // The deltas of the moved vertices, none if they are all zero.
+        private void AddDeltas(RepeatedField<float> values, Vector3[] deltas, uint[] moved)
         {
-            foreach (var vector in vectors)
+            var buffer = Buffer<float>(moved.Length * 3);
+            var nonZero = false;
+            for (var i = 0; i < moved.Length; i++)
             {
-                values.Add(vector.x);
-                values.Add(vector.y);
-                values.Add(vector.z);
+                var delta = deltas[moved[i]];
+                buffer[3 * i] = delta.x;
+                buffer[3 * i + 1] = delta.y;
+                buffer[3 * i + 2] = delta.z;
+                nonZero |= delta.x != 0 || delta.y != 0 || delta.z != 0;
             }
+
+            if (nonZero)
+                values.AddRange(buffer);
         }
 
-        private static void AddRange(Google.Protobuf.Collections.RepeatedField<float> values, List<Vector4> vectors)
+        // Copied in one go rather than value by value: a mesh can have 100k+ vertices. The buffers, per length, are
+        // reused from read to read.
+        private void AddAll<T>(RepeatedField<T> values, NativeArray<T> source) where T : struct
         {
-            foreach (var vector in vectors)
-            {
-                values.Add(vector.x);
-                values.Add(vector.y);
-                values.Add(vector.z);
-                values.Add(vector.w);
-            }
+            var buffer = Buffer<T>(source.Length);
+            source.CopyTo(buffer);
+            values.AddRange(buffer);
+        }
+
+        // Its content is overwritten by the next read of the type and length.
+        private T[] Buffer<T>(int length)
+        {
+            if (!_buffers.TryGetValue((typeof(T), length), out var buffer))
+                _buffers[(typeof(T), length)] = buffer = new T[length];
+            return (T[])buffer;
         }
     }
 }

@@ -343,7 +343,17 @@ namespace PLUME.Base.Module.LSL
             double[] sampleTimestamps,
             RecorderContext ctx)
         {
-            var timeCorrection = inlet.TimeCorrection();
+            var timeCorrection = inlet.TimeCorrection(out var timeCorrectionChanged);
+
+            // Recorded before the samples using it, timestamped as the first one: readers can get the stream's own
+            // timestamps back.
+            if (timeCorrectionChanged)
+            {
+                var firstTimestamp = Math.Max(0, sampleTimestamps[0] + timeCorrection - _lslRecordingStartTime);
+                ctx.CurrentRecord.RecordTimestampedManagedSample(
+                    new StreamClockOffset { StreamId = inlet.StreamId, Offset = timeCorrection },
+                    (ulong)(firstTimestamp * 1_000_000_000));
+            }
 
             for (var i = 0; i < nSamples; i++)
             {

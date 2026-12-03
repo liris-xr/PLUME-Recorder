@@ -136,11 +136,12 @@ namespace PLUME.Base.Module.Unity.GameObject
 
             var objSafeRef = ctx.SafeRefProvider.GetOrCreateGameObjectSafeRef(go);
 
-            if (!IsRecordingObject(objSafeRef))
+            if (!IsRecordingObject(objSafeRef) || !TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
                 return;
 
-            var updateSample = _samples.Update(objSafeRef);
-            updateSample.Active = go.activeSelf;
+            // The animator poll compares with it: recorded once, whoever changed it.
+            _active[index] = go.activeSelf;
+            _samples.Update(objSafeRef).Active = go.activeSelf;
         }
 
         private void OnCreated(UnityEngine.GameObject go, RecorderContext ctx)

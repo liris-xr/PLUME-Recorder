@@ -30,8 +30,9 @@ namespace PLUME.Base.Module.Unity.MeshFilter
     {
         private const int UVChannelCount = 8;
 
-        // The mesh each runtime mesh was copied from, if any.
-        private readonly Dictionary<Mesh, Mesh> _runtimeMeshes = new();
+        // The mesh each runtime mesh was copied from, if any, and its identifier, which a destroyed mesh no longer gives.
+        private readonly Dictionary<Mesh, (Mesh Source, AssetIdentifier Id)> _runtimeMeshes = new();
+        private readonly List<Mesh> _destroyedWithoutHook = new();
         private readonly List<(Mesh Mesh, Mesh Source)> _pendingCreations = new();
         private readonly HashSet<Mesh> _changedMeshes = new();
 
@@ -101,16 +102,21 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             };
             ObjectHooks.OnBeforeDestroyed += (obj, _) =>
             {
-                if (obj is not Mesh mesh || !ctx.IsRecordingWith(this))
-                    return;
-
-                _recordedData.Remove(mesh);
-                _dataTimes.Remove(mesh);
-                _changedSinceWhole.Remove(mesh);
-                _canvasMeshes.Remove(mesh);
-                if (_runtimeMeshes.Remove(mesh))
-                    _destroySamples.Add(new MeshDestroy { Mesh = GetAssetIdentifierPayload(mesh) });
+                if (obj is Mesh mesh && ctx.IsRecordingWith(this))
+                    Forget(mesh);
             };
+        }
+
+        // Recorded destroyed if it is a runtime mesh.
+        private void Forget(Mesh mesh)
+        {
+            _recordedData.Remove(mesh);
+            _dataTimes.Remove(mesh);
+            _changedSinceWhole.Remove(mesh);
+            _wholeRecorded.Remove(mesh);
+            _canvasMeshes.Remove(mesh);
+            if (_runtimeMeshes.Remove(mesh, out var runtimeMesh))
+                _destroySamples.Add(new MeshDestroy { Mesh = runtimeMesh.Id });
         }
 
         // Created at once, whatever its hide flags since the record uses it: a copy's source, declared by the copy's
@@ -126,8 +132,14 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             if (pending < 0)
                 _changedMeshes.Add(mesh);
 
-            _runtimeMeshes.Add(mesh, source);
-            RecordCreation(mesh, source);
+            AddRuntimeMesh(mesh, source);
+        }
+
+        private void AddRuntimeMesh(Mesh mesh, Mesh source)
+        {
+            // Added before its creation is recorded, which declares it: its declaration then finds it recorded.
+            _runtimeMeshes.Add(mesh, (source, null));
+            _runtimeMeshes[mesh] = (source, RecordCreation(mesh, source));
         }
 
         // Created by the engine (with hide flags, e.g. by the render pipeline) and unused by the record.
@@ -137,6 +149,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
         {
             base.OnStopRecording(ctx);
             _runtimeMeshes.Clear();
+            _destroyedWithoutHook.Clear();
             _pendingCreations.Clear();
             _changedMeshes.Clear();
             _recordedData.Clear();
@@ -148,14 +161,31 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             ClearSamples();
         }
 
+        // Runtime meshes destroyed without the hook (e.g. by the engine, with their scene or unhooked code) are recorded
+        // destroyed in the frame that finds them.
+        protected override void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
+        {
+            base.BeforeCollectFrameData(frameInfo, ctx);
+
+            foreach (var mesh in _runtimeMeshes.Keys)
+            {
+                if (mesh == null)
+                    _destroyedWithoutHook.Add(mesh);
+            }
+
+            foreach (var mesh in _destroyedWithoutHook)
+                Forget(mesh);
+            _destroyedWithoutHook.Clear();
+        }
+
         protected override MeshFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             // Engine meshes (with hide flags, e.g. created by the render pipeline) are ignored.
             foreach (var (mesh, source) in _pendingCreations)
             {
                 if (mesh != null && mesh.hideFlags == HideFlags.None && !_canvasMeshes.Contains(mesh) &&
-                    _runtimeMeshes.TryAdd(mesh, source))
-                    RecordCreation(mesh, source);
+                    !_runtimeMeshes.ContainsKey(mesh))
+                    AddRuntimeMesh(mesh, source);
             }
 
             foreach (var mesh in _changedMeshes)
@@ -277,12 +307,13 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             return changes;
         }
 
-        private void RecordCreation(Mesh mesh, Mesh source)
+        private AssetIdentifier RecordCreation(Mesh mesh, Mesh source)
         {
             var sample = new MeshCreate { Mesh = GetAssetIdentifierPayload(mesh) };
             if (source != null)
                 sample.Source = GetAssetIdentifierPayload(source);
             _createSamples.Add(sample);
+            return sample.Mesh;
         }
 
         // The runtime meshes are created again, referring to their whole data, or recording it whole if only changes were
@@ -292,13 +323,14 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             base.OnKeyframe(ctx);
             _keyframe = true;
 
-            foreach (var (mesh, source) in _runtimeMeshes)
+            foreach (var (mesh, (source, _)) in _runtimeMeshes)
             {
                 if (mesh != null)
                     RecordCreation(mesh, source);
             }
 
             // Destroyed without the hook, e.g. with their scene.
+            _canvasMeshes.RemoveWhere(mesh => mesh == null);
             foreach (var mesh in _recordedData.Keys.Where(mesh => mesh == null).ToList())
             {
                 _recordedData.Remove(mesh);

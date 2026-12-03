@@ -29,18 +29,24 @@ namespace PLUME.Core.Recorder.Writer
         {
             _record = record;
             var fileDataWriter = new FileDataWriter(record);
-            _outputs = new IDataWriter[] { fileDataWriter };
             
             // var networkDataWriter = new NetworkDataWriter(recordIdentifier);
             // _outputs = new IDataWriter[] { networkDataWriter };
 
-            _dispatcherThread = new Thread(() => DispatchLoop(record))
+            var thread = new Thread(() => DispatchLoop(record))
             {
                 Name = "DataDispatcher.DispatchThread",
                 IsBackground = false
             };
+
+            lock (_outputsLock)
+            {
+                _outputs = new IDataWriter[] { fileDataWriter };
+                _dispatcherThread = thread;
+            }
+
             _running = true;
-            _dispatcherThread.Start();
+            thread.Start();
         }
 
         private void DispatchLoop(Record record)
@@ -151,44 +157,50 @@ namespace PLUME.Core.Recorder.Writer
         internal async Task StopAsync()
         {
             _running = false;
+            var thread = _dispatcherThread;
+            var outputs = _outputs;
 
-            if (_dispatcherThread != null)
-                await Task.Run(_dispatcherThread.Join);
+            if (thread != null)
+                await Task.Run(thread.Join);
 
-            CloseOutputs();
+            CloseOutputs(thread, outputs);
         }
 
         internal void Stop()
         {
             _running = false;
-            _dispatcherThread?.Join();
-            CloseOutputs();
+            var thread = _dispatcherThread;
+            var outputs = _outputs;
+            thread?.Join();
+            CloseOutputs(thread, outputs);
         }
 
-        private void CloseOutputs()
+        // Closes the given outputs only: while an asynchronous stop waits for its thread, a force stop can close them
+        // and a new recording start.
+        private void CloseOutputs(Thread thread, IDataWriter[] outputs)
         {
-            _dispatcherThread = null;
-
             lock (_outputsLock)
             {
-                if (_outputs != null)
-                {
-                    foreach (var output in _outputs)
-                    {
-                        // Each output must get the chance to close its file, even if another one fails.
-                        try
-                        {
-                            output.Close();
-                        }
-                        catch (Exception e)
-                        {
-                            ErrorReporter.Report($"{output.GetType().Name}.{nameof(IDataWriter.Close)}",
-                                "Failed to close a record output. The record file may be truncated.", e);
-                        }
-                    }
-                }
+                if (_dispatcherThread == thread)
+                    _dispatcherThread = null;
+
+                if (outputs == null || _outputs != outputs)
+                    return;
 
                 _outputs = null;
+                foreach (var output in outputs)
+                {
+                    // Each output must get the chance to close its file, even if another one fails.
+                    try
+                    {
+                        output.Close();
+                    }
+                    catch (Exception e)
+                    {
+                        ErrorReporter.Report($"{output.GetType().Name}.{nameof(IDataWriter.Close)}",
+                            "Failed to close a record output. The record file may be truncated.", e);
+                    }
+                }
             }
         }
 

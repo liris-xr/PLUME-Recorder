@@ -41,8 +41,11 @@ namespace PLUME.Base.Module.LSL
         public abstract double[] GetTimestampBuffer();
 
         /// <summary>The offset from the stream's clock to the local one, or the last known one if not available.</summary>
-        public double TimeCorrection()
+        /// <param name="changed">Whether it differs from the one returned before, or is the first one.</param>
+        public double TimeCorrection(out bool changed)
         {
+            var previous = _timeCorrection;
+            changed = !_waitedForTimeCorrection;
             var timeout = _waitedForTimeCorrection ? TimeCorrectionTimeout : FirstTimeCorrectionTimeout;
             _waitedForTimeCorrection = true;
 
@@ -54,6 +57,7 @@ namespace PLUME.Base.Module.LSL
             {
             }
 
+            changed |= _timeCorrection != previous;
             return _timeCorrection;
         }
 

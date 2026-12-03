@@ -8,6 +8,8 @@ using PLUME.Base.Module.Unity.GameObject;
 using PLUME.Base.Module.Unity.Light;
 using PLUME.Base.Module.Unity.Renderer;
 using PLUME.Base.Module.Unity.LODGroups;
+using PLUME.Base.Module.Unity.Materials;
+using PLUME.Base.Module.Unity.MeshFilter;
 using PLUME.Base.Module.Unity.Renderer.SpriteRenderer;
 #if PHYSICS_ENABLED
 using PLUME.Base.Module.Unity.Colliders;
@@ -353,6 +355,51 @@ namespace Tests.Editor
             _go.SetActive(false);
             Assert.That(RunFrame(), Is.GreaterThan(0));
             Assert.That(RunFrame(), Is.Zero);
+        }
+
+        // The poll compares with the state the hook recorded: an animator starting later records it no second time.
+        [Test]
+        public void HookedActivation_IsNotRecordedAgainWhenAnimated()
+        {
+            StartRecording(new GameObjectRecorderModule(), animated: false);
+            var animator = _go.AddComponent<Animator>();
+            var child = new GameObject("child");
+            child.transform.SetParent(_go.transform);
+            ((IObjectRecorderModule)_module).StartRecordingObject(
+                _ctx.SafeRefProvider.GetOrCreateGameObjectSafeRef(child), true, _ctx);
+            RunFrame();
+
+            Fixture.SetActiveThroughMethodGroup(child, false);
+            Assert.That(RunFrame(), Is.GreaterThan(0));
+
+            animator.runtimeAnimatorController = CreateEmptyController();
+            Assert.That(RunFrame(), Is.Zero);
+        }
+
+        // E.g. destroyed by the engine or by code the hooks do not see, as this assembly's.
+        [Test]
+        public void RuntimeMeshDestroyedWithoutHook_IsRecordedDestroyed()
+        {
+            StartRecording(new MeshRecorderModule(), animated: false);
+            var mesh = Fixture.CreateMesh(new[] { Vector3.zero, Vector3.up, Vector3.right });
+            Assert.That(RunFrameSampleTypes(), Does.Contain(nameof(PLUME.Sample.Unity.MeshCreate)));
+
+            Object.DestroyImmediate(mesh);
+            Assert.That(RunFrameSampleTypes(), Is.EqualTo(new[] { nameof(PLUME.Sample.Unity.MeshDestroy) }));
+            Assert.That(RunFrameSampleTypes(), Is.Empty);
+        }
+
+        [Test]
+        public void RuntimeMaterialDestroyedWithoutHook_IsRecordedDestroyed()
+        {
+            // Created at runtime before the recording, which records it from its start.
+            var material = new Material(Shader.Find("Hidden/InternalErrorShader"));
+            StartRecording(new MaterialRecorderModule(), animated: false);
+            Assert.That(RunFrameSampleTypes(), Does.Contain(nameof(PLUME.Sample.Unity.MaterialCreate)));
+
+            Object.DestroyImmediate(material);
+            Assert.That(RunFrameSampleTypes(), Is.EqualTo(new[] { nameof(PLUME.Sample.Unity.MaterialDestroy) }));
+            Assert.That(RunFrameSampleTypes(), Is.Empty);
         }
 
         [Test]

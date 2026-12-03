@@ -14,7 +14,7 @@ namespace PLUME.Core.Recorder.Writer
     /// Writes the record as LZ4 frames, one per keyframe segment: a reader can decode it from the offset of any
     /// keyframe, listed in the metrics of the .meta file.
     /// </summary>
-    public class FileDataWriter : IDataWriter, IDisposable
+    public class FileDataWriter : IDataWriter
     {
         private const LZ4Level CompressionLevel = LZ4Level.L00_FAST;
 
@@ -61,8 +61,17 @@ namespace PLUME.Core.Recorder.Writer
             }
 
             _file = File.Create(filePath);
-            _stream = LZ4Stream.Encode(_file, CompressionLevel, leaveOpen: true);
-            _metaStream = File.Create(metaFilePath);
+            try
+            {
+                _stream = LZ4Stream.Encode(_file, CompressionLevel, leaveOpen: true);
+                _metaStream = File.Create(metaFilePath);
+            }
+            catch
+            {
+                // The writer is not created: nothing else would close the record file.
+                _file.Dispose();
+                throw;
+            }
             _metaCodedOutputStream = new CodedOutputStream(_metaStream);
             
             _metadata = record.Metadata.ToPayload();
@@ -201,14 +210,6 @@ namespace PLUME.Core.Recorder.Writer
             _stream.Close();
             _file.Close();
             _metaStream.Close();
-        }
-
-        public void Dispose()
-        {
-            _stream.Dispose();
-            _file.Dispose();
-            _metaStream.Dispose();
-            _metaCodedOutputStream.Dispose();
         }
     }
 }

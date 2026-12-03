@@ -24,7 +24,8 @@ namespace PLUME.Core.Object.SafeRef
         private delegate IComponentSafeRef ComponentSafeRefFactory(Component component, Guid guid,
             GameObjectSafeRef gameObjectSafeRef);
 
-        private delegate IAssetSafeRef AssetSafeRefFactory(UnityObject asset, Guid guid, FixedString512Bytes assetPath);
+        private delegate IAssetSafeRef AssetSafeRefFactory(UnityObject asset, Guid guid, FixedString512Bytes assetPath,
+            long localFileId);
 
         // Safe refs are generic over the object's runtime type: one factory is built per type, then reused.
         private static readonly Dictionary<Type, ComponentSafeRefFactory> ComponentSafeRefFactories = new();
@@ -117,7 +118,8 @@ namespace PLUME.Core.Object.SafeRef
             var assetsGuidRegistryEntry = assetsGuidRegistry.GetOrCreateEntry(asset);
             var assetBundlePath = new FixedString512Bytes(assetsGuidRegistryEntry.assetBundlePath);
             var assetGuid = ParseRegistryGuid(assetsGuidRegistryEntry.guid);
-            assetSafeRef = (IAssetSafeRef<TA>)CreateAssetSafeRef(asset, assetGuid, assetBundlePath);
+            assetSafeRef = (IAssetSafeRef<TA>)CreateAssetSafeRef(asset, assetGuid, assetBundlePath,
+                assetsGuidRegistryEntry.localFileId);
             Cache(instanceId, assetSafeRef);
             return assetSafeRef;
         }
@@ -231,7 +233,8 @@ namespace PLUME.Core.Object.SafeRef
             return factory(component, guid, gameObjectRef);
         }
 
-        private static IAssetSafeRef CreateAssetSafeRef(UnityObject asset, Guid guid, FixedString512Bytes assetPath)
+        private static IAssetSafeRef CreateAssetSafeRef(UnityObject asset, Guid guid, FixedString512Bytes assetPath,
+            long localFileId)
         {
             var type = asset.GetType();
 
@@ -244,7 +247,7 @@ namespace PLUME.Core.Object.SafeRef
                 AssetSafeRefFactories[type] = factory;
             }
 
-            return factory(asset, guid, assetPath);
+            return factory(asset, guid, assetPath, localFileId);
         }
 
         [Preserve] // Only called by reflection.
@@ -255,10 +258,10 @@ namespace PLUME.Core.Object.SafeRef
         }
 
         [Preserve] // Only called by reflection.
-        private static IAssetSafeRef NewAssetSafeRef<TA>(UnityObject asset, Guid guid, FixedString512Bytes assetPath)
-            where TA : UnityObject
+        private static IAssetSafeRef NewAssetSafeRef<TA>(UnityObject asset, Guid guid, FixedString512Bytes assetPath,
+            long localFileId) where TA : UnityObject
         {
-            return new AssetSafeRef<TA>((TA)asset, guid, assetPath);
+            return new AssetSafeRef<TA>((TA)asset, guid, assetPath, localFileId);
         }
     }
 }

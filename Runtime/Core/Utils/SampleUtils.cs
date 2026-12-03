@@ -110,7 +110,7 @@ namespace PLUME.Core.Utils
                 payload = cache.Payload = new AssetIdentifier
                 {
                     Id = identifiers.DeclareAsset(asset.Identifier.Guid.ToString(),
-                        asset.Identifier.AssetPath.ToString())
+                        asset.Identifier.AssetPath.ToString(), asset.Identifier.LocalFileId)
                 };
             }
 

@@ -45,11 +45,11 @@ namespace PLUME.Core.Object.SafeRef
             Identifier = AssetIdentifier.Null;
         }
 
-        internal AssetSafeRef(TA asset, Guid guid, FixedString512Bytes assetPath)
+        internal AssetSafeRef(TA asset, Guid guid, FixedString512Bytes assetPath, long localFileId)
         {
             var runtimeId = asset.GetInstanceID();
             Asset = asset;
-            Identifier = new AssetIdentifier(runtimeId, guid, assetPath);
+            Identifier = new AssetIdentifier(runtimeId, guid, assetPath, localFileId);
         }
 
         public bool Equals(AssetSafeRef<TA> other)

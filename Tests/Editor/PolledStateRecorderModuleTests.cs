@@ -355,6 +355,25 @@ namespace Tests.Editor
             Assert.That(RunFrame(), Is.Zero);
         }
 
+        // The poll compares with the state the hook recorded: an animator starting later records it no second time.
+        [Test]
+        public void HookedActivation_IsNotRecordedAgainWhenAnimated()
+        {
+            StartRecording(new GameObjectRecorderModule(), animated: false);
+            var animator = _go.AddComponent<Animator>();
+            var child = new GameObject("child");
+            child.transform.SetParent(_go.transform);
+            ((IObjectRecorderModule)_module).StartRecordingObject(
+                _ctx.SafeRefProvider.GetOrCreateGameObjectSafeRef(child), true, _ctx);
+            RunFrame();
+
+            Fixture.SetActiveThroughMethodGroup(child, false);
+            Assert.That(RunFrame(), Is.GreaterThan(0));
+
+            animator.runtimeAnimatorController = CreateEmptyController();
+            Assert.That(RunFrame(), Is.Zero);
+        }
+
         [Test]
         public void AnimatorParametersTriggersAndEvents_AreRecorded()
         {

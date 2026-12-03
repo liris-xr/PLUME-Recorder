@@ -1,6 +1,5 @@
 using System;
 using System.Runtime.CompilerServices;
-using System.Text;
 using Unity.Burst;
 using Unity.Collections;
 
@@ -14,51 +13,11 @@ namespace PLUME.Core.Recorder
         internal NativeList<ulong> Timestamps;
 
         public int ChunksCount => DataChunks.ChunksCount;
-        public int DataLength => DataChunks.DataLength;
 
         public DataChunksTimestamped(Allocator allocator)
         {
             DataChunks = new DataChunks(allocator);
             Timestamps = new NativeList<ulong>(allocator);
-        }
-
-        public DataChunksTimestamped(ReadOnlySpan<byte> chunksData, ReadOnlySpan<int> chunksLength,
-            ReadOnlySpan<ulong> timestamps, Allocator allocator)
-        {
-            DataChunks = new DataChunks(chunksData, chunksLength, allocator);
-            Timestamps = new NativeList<ulong>(timestamps.Length, allocator);
-            Timestamps.ResizeUninitialized(timestamps.Length);
-            timestamps.CopyTo(Timestamps.AsArray().AsSpan());
-        }
-
-        public DataChunksTimestamped(DataChunksTimestamped other, Allocator allocator)
-        {
-            DataChunks = new DataChunks(other.DataChunks, allocator);
-            Timestamps = new NativeList<ulong>(other.Timestamps.Length, allocator);
-            Timestamps.AddRange(other.Timestamps.AsArray());
-        }
-
-        public void Add(DataChunks chunks, ulong timestamp)
-        {
-            CheckIsCreated();
-
-            if (chunks.IsEmpty())
-                return;
-
-            var chunkIndex = Timestamps.BinarySearch(timestamp);
-
-            if (chunkIndex >= 0)
-            {
-                DataChunks.MergeIntoChunk(chunkIndex, chunks.GetDataSpan(), DataChunks.ChunkPosition.End);
-                return;
-            }
-
-            // In this case, chunk index is the bitwise complement of the index of the next element that is larger
-            // than timestamp or, if there is no larger element, the bitwise complement of Count.
-            var nearestChunkIndex = ~chunkIndex;
-            DataChunks.Insert(nearestChunkIndex, chunks.GetDataSpan());
-            Timestamps.InsertRange(nearestChunkIndex, 1);
-            Timestamps[nearestChunkIndex] = timestamp;
         }
 
         public void Add(ReadOnlySpan<byte> chunkData, ulong timestamp)
@@ -78,7 +37,7 @@ namespace PLUME.Core.Recorder
 
             if (chunkIndex >= 0)
             {
-                DataChunks.MergeIntoChunk(chunkIndex, chunkData, DataChunks.ChunkPosition.End);
+                DataChunks.MergeIntoChunk(chunkIndex, chunkData);
                 return;
             }
 
@@ -156,58 +115,6 @@ namespace PLUME.Core.Recorder
             Timestamps.Clear();
         }
 
-        public DataChunksTimestamped Copy(Allocator allocator)
-        {
-            CheckIsCreated();
-            return new DataChunksTimestamped(this, allocator);
-        }
-
-        public override int GetHashCode()
-        {
-            int timestampHash;
-
-            if (Timestamps.Length == 0)
-            {
-                timestampHash = -1;
-            }
-            else
-            {
-                unchecked
-                {
-                    timestampHash = 17;
-                    timestampHash = 31 * timestampHash + Timestamps[0].GetHashCode();
-                    timestampHash = 31 * timestampHash + Timestamps[Timestamps.Length / 2].GetHashCode();
-                    timestampHash = 31 * timestampHash + Timestamps[^1].GetHashCode();
-                    timestampHash = 31 * timestampHash + Timestamps.Length;
-                }
-            }
-
-            return HashCode.Combine(DataChunks.GetHashCode(), timestampHash);
-        }
-
-        public override bool Equals(object obj)
-        {
-            if (!IsCreated)
-                return false;
-            if (obj is not DataChunksTimestamped other)
-                return false;
-            if (!other.IsCreated)
-                return false;
-            if (!DataChunks.Equals(other.DataChunks))
-                return false;
-            if (Timestamps.Length != other.Timestamps.Length)
-                return false;
-
-            // ReSharper disable once LoopCanBeConvertedToQuery
-            for (var i = 0; i < Timestamps.Length; i++)
-            {
-                if (Timestamps[i] != other.Timestamps[i])
-                    return false;
-            }
-
-            return true;
-        }
-
         public void Dispose()
         {
             CheckIsCreated();
@@ -224,80 +131,9 @@ namespace PLUME.Core.Recorder
 
         public bool IsCreated => DataChunks.IsCreated && Timestamps.IsCreated;
 
-        public override string ToString()
-        {
-            var sb = new StringBuilder();
-            sb.Append($"Chunks: {DataChunks}, Timestamps: (");
-
-            for (var i = 0; i < Timestamps.Length; i++)
-            {
-                sb.Append(Timestamps[i]);
-                if (i < Timestamps.Length - 1)
-                    sb.Append(", ");
-            }
-
-            sb.Append(")");
-            return sb.ToString();
-        }
-
-        public Span<byte> GetDataSpan(int chunkIndex)
-        {
-            return DataChunks.GetDataSpan(chunkIndex);
-        }
-
         public Span<byte> GetDataSpan(int chunkIndex, int count)
         {
             return DataChunks.GetDataSpan(chunkIndex, count);
-        }
-
-        public Span<byte> GetDataSpan()
-        {
-            return DataChunks.GetDataSpan();
-        }
-
-        public int GetLength(int chunkIdx)
-        {
-            return DataChunks.GetLength(chunkIdx);
-        }
-
-        public Span<int> GetLengthsSpan(int chunkIndex, int count)
-        {
-            return DataChunks.GetLengthsSpan(chunkIndex, count);
-        }
-
-        public Span<int> GetLengthsSpan()
-        {
-            return DataChunks.GetLengthsSpan();
-        }
-
-        public NativeArray<byte> GetData(int chunkIndex, Allocator allocator)
-        {
-            return DataChunks.GetData(chunkIndex, allocator);
-        }
-
-        public NativeArray<byte> GetData(int chunkIndex, int count, Allocator allocator)
-        {
-            return DataChunks.GetData(chunkIndex, count, allocator);
-        }
-
-        public NativeArray<byte> GetData(Allocator allocator)
-        {
-            return DataChunks.GetData(allocator);
-        }
-
-        public NativeArray<int> GetLengths(int chunkIndex, int count, Allocator allocator)
-        {
-            return DataChunks.GetLengths(chunkIndex, count, allocator);
-        }
-
-        public NativeArray<int> GetLengths(Allocator allocator)
-        {
-            return DataChunks.GetLengths(allocator);
-        }
-
-        public static implicit operator ReadOnlySpan<byte>(DataChunksTimestamped dataChunksTimestamped)
-        {
-            return dataChunksTimestamped.GetDataSpan();
         }
     }
 }

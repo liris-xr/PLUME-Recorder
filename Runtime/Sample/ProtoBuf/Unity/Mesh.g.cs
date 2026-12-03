@@ -31,7 +31,7 @@ namespace PLUME.Sample.Unity {
             "ZGVudGlmaWVyUgRtZXNoEkAKBnNvdXJjZRgCIAEoCzIjLnBsdW1lLnNhbXBs",
             "ZS51bml0eS5Bc3NldElkZW50aWZpZXJIAFIGc291cmNliAEBQgkKB19zb3Vy",
             "Y2UiRgoLTWVzaERlc3Ryb3kSNwoEbWVzaBgBIAEoCzIjLnBsdW1lLnNhbXBs",
-            "ZS51bml0eS5Bc3NldElkZW50aWZpZXJSBG1lc2gi/QcKCk1lc2hVcGRhdGUS",
+            "ZS51bml0eS5Bc3NldElkZW50aWZpZXJSBG1lc2giqAgKCk1lc2hVcGRhdGUS",
             "NwoEbWVzaBgBIAEoCzIjLnBsdW1lLnNhbXBsZS51bml0eS5Bc3NldElkZW50",
             "aWZpZXJSBG1lc2gSGgoIdmVydGljZXMYAiADKAJSCHZlcnRpY2VzEhgKB25v",
             "cm1hbHMYAyADKAJSB25vcm1hbHMSGgoIdGFuZ2VudHMYBCADKAJSCHRhbmdl",
@@ -44,24 +44,25 @@ namespace PLUME.Sample.Unity {
             "CiADKA1SC2JvbmVJbmRpY2VzEiEKDGJvbmVfd2VpZ2h0cxgLIAMoAlILYm9u",
             "ZVdlaWdodHMSHQoKYmluZF9wb3NlcxgMIAMoAlIJYmluZFBvc2VzEkwKDGJs",
             "ZW5kX3NoYXBlcxgNIAMoCzIpLnBsdW1lLnNhbXBsZS51bml0eS5NZXNoVXBk",
-            "YXRlLkJsZW5kU2hhcGVSC2JsZW5kU2hhcGVzGlsKCVVWQ2hhbm5lbBIYCgdj",
-            "aGFubmVsGAEgASgFUgdjaGFubmVsEhwKCWRpbWVuc2lvbhgCIAEoBVIJZGlt",
-            "ZW5zaW9uEhYKBnZhbHVlcxgDIAMoAlIGdmFsdWVzGj8KB1N1Yk1lc2gSGgoI",
-            "dG9wb2xvZ3kYASABKAVSCHRvcG9sb2d5EhgKB2luZGljZXMYAiADKA1SB2lu",
-            "ZGljZXMamAIKCkJsZW5kU2hhcGUSEgoEbmFtZRgBIAEoCVIEbmFtZRJHCgZm",
-            "cmFtZXMYAiADKAsyLy5wbHVtZS5zYW1wbGUudW5pdHkuTWVzaFVwZGF0ZS5C",
-            "bGVuZFNoYXBlLkZyYW1lUgZmcmFtZXMarAEKBUZyYW1lEhYKBndlaWdodBgB",
-            "IAEoAlIGd2VpZ2h0EhgKB2luZGljZXMYAiADKA1SB2luZGljZXMSJQoOZGVs",
-            "dGFfdmVydGljZXMYAyADKAJSDWRlbHRhVmVydGljZXMSIwoNZGVsdGFfbm9y",
-            "bWFscxgEIAMoAlIMZGVsdGFOb3JtYWxzEiUKDmRlbHRhX3RhbmdlbnRzGAUg",
-            "AygCUg1kZWx0YVRhbmdlbnRzQhWqAhJQTFVNRS5TYW1wbGUuVW5pdHliBnBy",
-            "b3RvMw=="));
+            "YXRlLkJsZW5kU2hhcGVSC2JsZW5kU2hhcGVzEikKEHVuY2hhbmdlZF9maWVs",
+            "ZHMYDiADKAVSD3VuY2hhbmdlZEZpZWxkcxpbCglVVkNoYW5uZWwSGAoHY2hh",
+            "bm5lbBgBIAEoBVIHY2hhbm5lbBIcCglkaW1lbnNpb24YAiABKAVSCWRpbWVu",
+            "c2lvbhIWCgZ2YWx1ZXMYAyADKAJSBnZhbHVlcxo/CgdTdWJNZXNoEhoKCHRv",
+            "cG9sb2d5GAEgASgFUgh0b3BvbG9neRIYCgdpbmRpY2VzGAIgAygNUgdpbmRp",
+            "Y2VzGpgCCgpCbGVuZFNoYXBlEhIKBG5hbWUYASABKAlSBG5hbWUSRwoGZnJh",
+            "bWVzGAIgAygLMi8ucGx1bWUuc2FtcGxlLnVuaXR5Lk1lc2hVcGRhdGUuQmxl",
+            "bmRTaGFwZS5GcmFtZVIGZnJhbWVzGqwBCgVGcmFtZRIWCgZ3ZWlnaHQYASAB",
+            "KAJSBndlaWdodBIYCgdpbmRpY2VzGAIgAygNUgdpbmRpY2VzEiUKDmRlbHRh",
+            "X3ZlcnRpY2VzGAMgAygCUg1kZWx0YVZlcnRpY2VzEiMKDWRlbHRhX25vcm1h",
+            "bHMYBCADKAJSDGRlbHRhTm9ybWFscxIlCg5kZWx0YV90YW5nZW50cxgFIAMo",
+            "AlINZGVsdGFUYW5nZW50c0IVqgISUExVTUUuU2FtcGxlLlVuaXR5YgZwcm90",
+            "bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, global::PLUME.Sample.Common.BoundsReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.MeshCreate), global::PLUME.Sample.Unity.MeshCreate.Parser, new[]{ "Mesh", "Source" }, new[]{ "Source" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.MeshDestroy), global::PLUME.Sample.Unity.MeshDestroy.Parser, new[]{ "Mesh" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.MeshUpdate), global::PLUME.Sample.Unity.MeshUpdate.Parser, new[]{ "Mesh", "Vertices", "Normals", "Tangents", "Colors", "Uvs", "SubMeshes", "Bounds", "BonesPerVertex", "BoneIndices", "BoneWeights", "BindPoses", "BlendShapes" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.MeshUpdate.Types.UVChannel), global::PLUME.Sample.Unity.MeshUpdate.Types.UVChannel.Parser, new[]{ "Channel", "Dimension", "Values" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.MeshUpdate), global::PLUME.Sample.Unity.MeshUpdate.Parser, new[]{ "Mesh", "Vertices", "Normals", "Tangents", "Colors", "Uvs", "SubMeshes", "Bounds", "BonesPerVertex", "BoneIndices", "BoneWeights", "BindPoses", "BlendShapes", "UnchangedFields" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.MeshUpdate.Types.UVChannel), global::PLUME.Sample.Unity.MeshUpdate.Types.UVChannel.Parser, new[]{ "Channel", "Dimension", "Values" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.MeshUpdate.Types.SubMesh), global::PLUME.Sample.Unity.MeshUpdate.Types.SubMesh.Parser, new[]{ "Topology", "Indices" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.MeshUpdate.Types.BlendShape), global::PLUME.Sample.Unity.MeshUpdate.Types.BlendShape.Parser, new[]{ "Name", "Frames" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.MeshUpdate.Types.BlendShape.Types.Frame), global::PLUME.Sample.Unity.MeshUpdate.Types.BlendShape.Types.Frame.Parser, new[]{ "Weight", "Indices", "DeltaVertices", "DeltaNormals", "DeltaTangents" }, null, null, null, null)})})
           }));
@@ -540,7 +541,7 @@ namespace PLUME.Sample.Unity {
   }
 
   /// <summary>
-  /// The whole data of a runtime mesh, replacing the previous one.
+  /// The data of a runtime mesh, replacing the previous one: whole, or only what changed since the previous update.
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class MeshUpdate : pb::IMessage<MeshUpdate>
@@ -590,6 +591,7 @@ namespace PLUME.Sample.Unity {
       boneWeights_ = other.boneWeights_.Clone();
       bindPoses_ = other.bindPoses_.Clone();
       blendShapes_ = other.blendShapes_.Clone();
+      unchangedFields_ = other.unchangedFields_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -765,6 +767,21 @@ namespace PLUME.Sample.Unity {
       get { return blendShapes_; }
     }
 
+    /// <summary>Field number for the "unchanged_fields" field.</summary>
+    public const int UnchangedFieldsFieldNumber = 14;
+    private static readonly pb::FieldCodec<int> _repeated_unchangedFields_codec
+        = pb::FieldCodec.ForInt32(114);
+    private readonly pbc::RepeatedField<int> unchangedFields_ = new pbc::RepeatedField<int>();
+    /// <summary>
+    /// The numbers of the fields above whose data is unchanged since the previous update, left out: none for the whole
+    /// data, as in keyframes. The skinning fields (9 to 11) are kept or sent together.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<int> UnchangedFields {
+      get { return unchangedFields_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -793,6 +810,7 @@ namespace PLUME.Sample.Unity {
       if(!boneWeights_.Equals(other.boneWeights_)) return false;
       if(!bindPoses_.Equals(other.bindPoses_)) return false;
       if(!blendShapes_.Equals(other.blendShapes_)) return false;
+      if(!unchangedFields_.Equals(other.unchangedFields_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -813,6 +831,7 @@ namespace PLUME.Sample.Unity {
       hash ^= boneWeights_.GetHashCode();
       hash ^= bindPoses_.GetHashCode();
       hash ^= blendShapes_.GetHashCode();
+      hash ^= unchangedFields_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -850,6 +869,7 @@ namespace PLUME.Sample.Unity {
       boneWeights_.WriteTo(output, _repeated_boneWeights_codec);
       bindPoses_.WriteTo(output, _repeated_bindPoses_codec);
       blendShapes_.WriteTo(output, _repeated_blendShapes_codec);
+      unchangedFields_.WriteTo(output, _repeated_unchangedFields_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -879,6 +899,7 @@ namespace PLUME.Sample.Unity {
       boneWeights_.WriteTo(ref output, _repeated_boneWeights_codec);
       bindPoses_.WriteTo(ref output, _repeated_bindPoses_codec);
       blendShapes_.WriteTo(ref output, _repeated_blendShapes_codec);
+      unchangedFields_.WriteTo(ref output, _repeated_unchangedFields_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -906,6 +927,7 @@ namespace PLUME.Sample.Unity {
       size += boneWeights_.CalculateSize(_repeated_boneWeights_codec);
       size += bindPoses_.CalculateSize(_repeated_bindPoses_codec);
       size += blendShapes_.CalculateSize(_repeated_blendShapes_codec);
+      size += unchangedFields_.CalculateSize(_repeated_unchangedFields_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -941,6 +963,7 @@ namespace PLUME.Sample.Unity {
       boneWeights_.Add(other.boneWeights_);
       bindPoses_.Add(other.bindPoses_);
       blendShapes_.Add(other.blendShapes_);
+      unchangedFields_.Add(other.unchangedFields_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -1026,6 +1049,11 @@ namespace PLUME.Sample.Unity {
             blendShapes_.AddEntriesFrom(input, _repeated_blendShapes_codec);
             break;
           }
+          case 114:
+          case 112: {
+            unchangedFields_.AddEntriesFrom(input, _repeated_unchangedFields_codec);
+            break;
+          }
         }
       }
     #endif
@@ -1109,6 +1137,11 @@ namespace PLUME.Sample.Unity {
           }
           case 106: {
             blendShapes_.AddEntriesFrom(ref input, _repeated_blendShapes_codec);
+            break;
+          }
+          case 114:
+          case 112: {
+            unchangedFields_.AddEntriesFrom(ref input, _repeated_unchangedFields_codec);
             break;
           }
         }

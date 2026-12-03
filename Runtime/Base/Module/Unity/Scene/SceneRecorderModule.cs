@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using PLUME.Base.Hooks;
 using PLUME.Core;
 using PLUME.Core.Recorder;
@@ -27,6 +26,7 @@ namespace PLUME.Base.Module.Unity.Scene
         private ChangeActiveScene _changeActiveSceneSample;
 
         private UnityEngine.GameObject _dontDestroyOnLoadHandle;
+        private readonly List<UnityEngine.GameObject> _roots = new();
 
         private RecorderContext _ctx;
 
@@ -221,13 +221,25 @@ namespace PLUME.Base.Module.Unity.Scene
 
             _loadSceneSamples.Add(loadSceneSample);
 
-            var gameObjects = Object.FindObjectsByType<UnityEngine.GameObject>(FindObjectsInactive.Include,
-                FindObjectsSortMode.None).Where(go => go.scene == scene && !IsRecorderObject(go));
+            scene.GetRootGameObjects(_roots);
+            foreach (var root in _roots)
+                StartRecordingSceneObjects(root.transform, ctx);
+            _roots.Clear();
+        }
 
-            foreach (var go in gameObjects)
+        // The object with the objects under it, unless it is the recorder's or the engine's (unsaved in the editor, which
+        // scene scans skip, e.g. HDRP's hidden ones): then only the objects under it that are not.
+        private void StartRecordingSceneObjects(UnityEngine.Transform t, RecorderContext ctx)
+        {
+            var go = t.gameObject;
+            if ((go.hideFlags & HideFlags.DontSaveInEditor) == 0 && !IsRecorderObject(go))
             {
                 ctx.StartRecordingGameObjectInternal(go);
+                return;
             }
+
+            for (var i = 0; i < t.childCount; i++)
+                StartRecordingSceneObjects(t.GetChild(i), ctx);
         }
 
         // The recorder's own objects: its scene objects (GUID registry), and the ones it creates while recording.

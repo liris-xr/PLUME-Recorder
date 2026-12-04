@@ -22,7 +22,8 @@ namespace PLUME.Base.Module.LSL
         // host: waited for until this deadline only, then the last known one is used until a measure is available.
         private const double FirstTimeCorrectionTimeout = 2;
         private readonly double _firstTimeCorrectionDeadline;
-        private bool _timeCorrectionReady;
+        private bool _receivedFullInfo;
+        private bool _readyToPull;
         private double _timeCorrection;
         private bool _returnedTimeCorrection;
 
@@ -59,28 +60,38 @@ namespace PLUME.Base.Module.LSL
         public abstract double[] GetTimestampBuffer();
 
         /// <summary>
-        /// Whether the samples can be recorded: once the first clock offset is known, or no longer waited for. They
-        /// wait in the inlet meanwhile.
+        /// Whether the samples can be pulled: once the stream's full info and first clock offset are known, the offset
+        /// being no longer waited for past its deadline. They wait in the inlet meanwhile.
         /// </summary>
-        /// <param name="wait">Whether to block until then.</param>
-        public bool IsTimeCorrectionReady(bool wait)
+        /// <param name="wait">Whether to block until then, at most until the deadline.</param>
+        public bool IsReadyToPull(bool wait)
         {
-            if (_timeCorrectionReady)
+            if (_readyToPull)
                 return true;
 
             try
             {
-                // Starts the measure in the background if not started.
-                Inlet.time_correction(wait ? Math.Max(0, _firstTimeCorrectionDeadline - Lsl.local_clock()) : 0);
-                _timeCorrectionReady = true;
+                // pull_chunk waits for the full info without timeout, forever if the stream is gone before sending
+                // it. Both are fetched in the background if not started.
+                if (!_receivedFullInfo)
+                {
+                    using (Inlet.info(TimeoutUntilDeadline(wait)))
+                        _receivedFullInfo = true;
+                }
+
+                Inlet.time_correction(TimeoutUntilDeadline(wait));
+                _readyToPull = true;
             }
             catch (TimeoutException)
             {
-                _timeCorrectionReady = wait || Lsl.local_clock() >= _firstTimeCorrectionDeadline;
+                _readyToPull = _receivedFullInfo && (wait || Lsl.local_clock() >= _firstTimeCorrectionDeadline);
             }
 
-            return _timeCorrectionReady;
+            return _readyToPull;
         }
+
+        private double TimeoutUntilDeadline(bool wait) =>
+            wait ? Math.Max(0, _firstTimeCorrectionDeadline - Lsl.local_clock()) : 0;
 
         /// <summary>The offset from the stream's clock to the local one, or the last known one if not available.</summary>
         /// <param name="changed">Whether it differs from the one returned before, or is the first one.</param>

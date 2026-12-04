@@ -108,6 +108,28 @@ namespace Tests.Editor
             }
         }
 
+        // pull_chunk waits for the stream's full info without timeout: pulling a stream gone before sending it would
+        // block the recorder thread forever.
+        [Test]
+        public void StreamGoneBeforeSendingItsInfo_IsNotReadyToPull()
+        {
+            var name = $"plume-test-{Guid.NewGuid():N}";
+            var outlet = new StreamOutlet(new StreamInfo(name, "Test", 1, 100, channel_format_t.cf_float32, name));
+            var resolved = Lsl.resolve_stream("name", name, 1, 5);
+            Assume.That(resolved, Is.Not.Empty, "The LSL stream was not resolved.");
+
+            var inlet = LslRecorderModule.CreateBufferedInlet(channel_format_t.cf_float32, resolved[0], 1);
+            outlet.Dispose();
+            try
+            {
+                Assert.IsFalse(inlet.IsReadyToPull(true));
+            }
+            finally
+            {
+                inlet.Close();
+            }
+        }
+
         // liblsl takes about half a second to measure the first clock offset of a stream: the other streams must not
         // wait for it to be opened and pulled.
         [Test]

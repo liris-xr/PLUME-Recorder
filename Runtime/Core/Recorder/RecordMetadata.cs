@@ -70,10 +70,12 @@ namespace PLUME.Core.Recorder
             UnityVersion = UnityEngine.Application.unityVersion,
             Platform = UnityEngine.Application.platform.ToString(),
 #if ENABLE_IL2CPP
-            ScriptingBackend = "IL2CPP"
+            ScriptingBackend = "IL2CPP",
 #elif ENABLE_MONO
-            ScriptingBackend = "Mono"
+            ScriptingBackend = "Mono",
 #endif
+            InputTestFramework = AppDomain.CurrentDomain.GetAssemblies()
+                .Any(assembly => assembly.GetName().Name == "Unity.InputSystem.TestFramework")
         };
 
         // Not SystemInfo.deviceName nor deviceUniqueIdentifier: they name or identify the machine.

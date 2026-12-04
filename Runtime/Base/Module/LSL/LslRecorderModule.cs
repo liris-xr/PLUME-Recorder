@@ -117,7 +117,7 @@ namespace PLUME.Base.Module.LSL
 
                 var pulledAny = false;
                 foreach (var stream in streams)
-                    pulledAny |= PullStream(stream, ctx);
+                    pulledAny |= PullStream(stream, !recording, ctx);
 
                 // Nothing received: the inlets buffer the samples meanwhile.
                 if (!pulledAny && recording)
@@ -129,12 +129,17 @@ namespace PLUME.Base.Module.LSL
 
         // Whether samples were pulled. Samples that fail to be recorded are lost, but the thread must survive to
         // record the rest.
-        private bool PullStream(BufferedInlet stream, RecorderContext ctx)
+        private bool PullStream(BufferedInlet stream, bool lastPass, RecorderContext ctx)
         {
             var pulledAny = false;
 
             try
             {
+                // Until the stream's first clock offset is known, its samples wait in its inlet while the other
+                // streams are pulled. The last pass waits for it.
+                if (!stream.IsTimeCorrectionReady(lastPass))
+                    return false;
+
                 int nPulledSamples;
                 while ((nPulledSamples = stream.PullChunk()) > 0)
                 {

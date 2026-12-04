@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Module.Unity.Common;
+using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.HDRP;
@@ -47,6 +48,9 @@ namespace PLUME.Base.Module.Unity.HDRP
         // The frame settings each camera last rendered with: HDRP only computes them when rendering the camera.
         private readonly Dictionary<UnityEngine.Camera, (ulong Low, ulong High)> _renderedFrameSettings = new();
 
+        // HDRP keeps the sibling camera private: looked up once rather than every frame.
+        private readonly Dictionary<HDAdditionalCameraData, UnityEngine.Camera> _cameras = new();
+
         protected override bool PollOnlyChanged => true;
 
         protected override void OnCreate(RecorderContext ctx)
@@ -65,6 +69,21 @@ namespace PLUME.Base.Module.Unity.HDRP
         {
             base.OnStopRecording(ctx);
             _renderedFrameSettings.Clear();
+            _cameras.Clear();
+        }
+
+        protected override void OnObjectMarkedDestroyed(IComponentSafeRef<HDAdditionalCameraData> objSafeRef,
+            RecorderContext ctx)
+        {
+            base.OnObjectMarkedDestroyed(objSafeRef, ctx);
+            _cameras.Remove(objSafeRef.Component);
+        }
+
+        private UnityEngine.Camera CameraOf(HDAdditionalCameraData cameraData)
+        {
+            if (!_cameras.TryGetValue(cameraData, out var camera))
+                _cameras[cameraData] = camera = cameraData.GetComponent<UnityEngine.Camera>();
+            return camera;
         }
 
         private static (ulong Low, ulong High) ReadFrameSettings(FrameSettings frameSettings)
@@ -89,7 +108,7 @@ namespace PLUME.Base.Module.Unity.HDRP
         // Set on the camera, which notifies the camera rather than this component.
         protected override bool ChangedWithoutNotification(HDAdditionalCameraData cameraData, in State recorded)
         {
-            var camera = cameraData != null ? cameraData.GetComponent<UnityEngine.Camera>() : null;
+            var camera = cameraData != null ? CameraOf(cameraData) : null;
             return camera != null && (StateDiff.Changed(recorded.FocusDistance, camera.focusDistance) ||
                                       recorded.Iso != camera.iso ||
                                       StateDiff.Changed(recorded.ShutterSpeed, camera.shutterSpeed) ||
@@ -108,7 +127,7 @@ namespace PLUME.Base.Module.Unity.HDRP
 
         protected override State ReadState(HDAdditionalCameraData cameraData)
         {
-            var camera = cameraData.GetComponent<UnityEngine.Camera>();
+            var camera = CameraOf(cameraData);
             return new State
             {
                 Enabled = cameraData.enabled,

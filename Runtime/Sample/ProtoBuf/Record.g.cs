@@ -35,35 +35,36 @@ namespace PLUME.Sample {
             "X21ldGFkYXRhGAQgASgJUg1leHRyYU1ldGFkYXRhEj8KC2FwcGxpY2F0aW9u",
             "GAUgASgLMh0ucGx1bWUuc2FtcGxlLkFwcGxpY2F0aW9uSW5mb1ILYXBwbGlj",
             "YXRpb24SMAoGc3lzdGVtGAYgASgLMhgucGx1bWUuc2FtcGxlLlN5c3RlbUlu",
-            "Zm9SBnN5c3RlbSK8AQoPQXBwbGljYXRpb25JbmZvEiEKDHByb2R1Y3RfbmFt",
+            "Zm9SBnN5c3RlbSLuAQoPQXBwbGljYXRpb25JbmZvEiEKDHByb2R1Y3RfbmFt",
             "ZRgBIAEoCVILcHJvZHVjdE5hbWUSGAoHdmVyc2lvbhgCIAEoCVIHdmVyc2lv",
             "bhIjCg11bml0eV92ZXJzaW9uGAMgASgJUgx1bml0eVZlcnNpb24SGgoIcGxh",
             "dGZvcm0YBCABKAlSCHBsYXRmb3JtEisKEXNjcmlwdGluZ19iYWNrZW5kGAUg",
-            "ASgJUhBzY3JpcHRpbmdCYWNrZW5kIo0ECgpTeXN0ZW1JbmZvEikKEG9wZXJh",
-            "dGluZ19zeXN0ZW0YASABKAlSD29wZXJhdGluZ1N5c3RlbRIhCgxkZXZpY2Vf",
-            "bW9kZWwYAiABKAlSC2RldmljZU1vZGVsEiUKDnByb2Nlc3Nvcl90eXBlGAMg",
-            "ASgJUg1wcm9jZXNzb3JUeXBlEicKD3Byb2Nlc3Nvcl9jb3VudBgEIAEoBVIO",
-            "cHJvY2Vzc29yQ291bnQSLwoTcHJvY2Vzc29yX2ZyZXF1ZW5jeRgFIAEoBVIS",
-            "cHJvY2Vzc29yRnJlcXVlbmN5EiwKEnN5c3RlbV9tZW1vcnlfc2l6ZRgGIAEo",
-            "BVIQc3lzdGVtTWVtb3J5U2l6ZRIwChRncmFwaGljc19kZXZpY2VfbmFtZRgH",
-            "IAEoCVISZ3JhcGhpY3NEZXZpY2VOYW1lEjQKFmdyYXBoaWNzX2RldmljZV92",
-            "ZW5kb3IYCCABKAlSFGdyYXBoaWNzRGV2aWNlVmVuZG9yEjAKFGdyYXBoaWNz",
-            "X2RldmljZV90eXBlGAkgASgJUhJncmFwaGljc0RldmljZVR5cGUSNgoXZ3Jh",
-            "cGhpY3NfZGV2aWNlX3ZlcnNpb24YCiABKAlSFWdyYXBoaWNzRGV2aWNlVmVy",
-            "c2lvbhIwChRncmFwaGljc19tZW1vcnlfc2l6ZRgLIAEoBVISZ3JhcGhpY3NN",
-            "ZW1vcnlTaXplIowBCg1SZWNvcmRNZXRyaWNzEiMKDWlzX3NlcXVlbnRpYWwY",
-            "ASABKAhSDGlzU2VxdWVudGlhbBIaCghkdXJhdGlvbhgCIAEoBFIIZHVyYXRp",
-            "b24SNAoJa2V5ZnJhbWVzGAQgAygLMhYucGx1bWUuc2FtcGxlLktleWZyYW1l",
-            "UglrZXlmcmFtZXNKBAgDEAQiYwoIS2V5ZnJhbWUSHAoJdGltZXN0YW1wGAEg",
-            "ASgEUgl0aW1lc3RhbXASIQoMZnJhbWVfbnVtYmVyGAIgASgFUgtmcmFtZU51",
-            "bWJlchIWCgZvZmZzZXQYAyABKARSBm9mZnNldEIPqgIMUExVTUUuU2FtcGxl",
-            "YgZwcm90bzM="));
+            "ASgJUhBzY3JpcHRpbmdCYWNrZW5kEjAKFGlucHV0X3Rlc3RfZnJhbWV3b3Jr",
+            "GAYgASgIUhJpbnB1dFRlc3RGcmFtZXdvcmsijQQKClN5c3RlbUluZm8SKQoQ",
+            "b3BlcmF0aW5nX3N5c3RlbRgBIAEoCVIPb3BlcmF0aW5nU3lzdGVtEiEKDGRl",
+            "dmljZV9tb2RlbBgCIAEoCVILZGV2aWNlTW9kZWwSJQoOcHJvY2Vzc29yX3R5",
+            "cGUYAyABKAlSDXByb2Nlc3NvclR5cGUSJwoPcHJvY2Vzc29yX2NvdW50GAQg",
+            "ASgFUg5wcm9jZXNzb3JDb3VudBIvChNwcm9jZXNzb3JfZnJlcXVlbmN5GAUg",
+            "ASgFUhJwcm9jZXNzb3JGcmVxdWVuY3kSLAoSc3lzdGVtX21lbW9yeV9zaXpl",
+            "GAYgASgFUhBzeXN0ZW1NZW1vcnlTaXplEjAKFGdyYXBoaWNzX2RldmljZV9u",
+            "YW1lGAcgASgJUhJncmFwaGljc0RldmljZU5hbWUSNAoWZ3JhcGhpY3NfZGV2",
+            "aWNlX3ZlbmRvchgIIAEoCVIUZ3JhcGhpY3NEZXZpY2VWZW5kb3ISMAoUZ3Jh",
+            "cGhpY3NfZGV2aWNlX3R5cGUYCSABKAlSEmdyYXBoaWNzRGV2aWNlVHlwZRI2",
+            "ChdncmFwaGljc19kZXZpY2VfdmVyc2lvbhgKIAEoCVIVZ3JhcGhpY3NEZXZp",
+            "Y2VWZXJzaW9uEjAKFGdyYXBoaWNzX21lbW9yeV9zaXplGAsgASgFUhJncmFw",
+            "aGljc01lbW9yeVNpemUijAEKDVJlY29yZE1ldHJpY3MSIwoNaXNfc2VxdWVu",
+            "dGlhbBgBIAEoCFIMaXNTZXF1ZW50aWFsEhoKCGR1cmF0aW9uGAIgASgEUghk",
+            "dXJhdGlvbhI0CglrZXlmcmFtZXMYBCADKAsyFi5wbHVtZS5zYW1wbGUuS2V5",
+            "ZnJhbWVSCWtleWZyYW1lc0oECAMQBCJjCghLZXlmcmFtZRIcCgl0aW1lc3Rh",
+            "bXAYASABKARSCXRpbWVzdGFtcBIhCgxmcmFtZV9udW1iZXIYAiABKAVSC2Zy",
+            "YW1lTnVtYmVyEhYKBm9mZnNldBgDIAEoBFIGb2Zmc2V0Qg+qAgxQTFVNRS5T",
+            "YW1wbGViBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.RecorderVersion), global::PLUME.Sample.RecorderVersion.Parser, new[]{ "Name", "Major", "Minor", "Patch" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.RecordMetadata), global::PLUME.Sample.RecordMetadata.Parser, new[]{ "RecorderVersion", "StartTime", "Name", "ExtraMetadata", "Application", "System" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.ApplicationInfo), global::PLUME.Sample.ApplicationInfo.Parser, new[]{ "ProductName", "Version", "UnityVersion", "Platform", "ScriptingBackend" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.ApplicationInfo), global::PLUME.Sample.ApplicationInfo.Parser, new[]{ "ProductName", "Version", "UnityVersion", "Platform", "ScriptingBackend", "InputTestFramework" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.SystemInfo), global::PLUME.Sample.SystemInfo.Parser, new[]{ "OperatingSystem", "DeviceModel", "ProcessorType", "ProcessorCount", "ProcessorFrequency", "SystemMemorySize", "GraphicsDeviceName", "GraphicsDeviceVendor", "GraphicsDeviceType", "GraphicsDeviceVersion", "GraphicsMemorySize" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.RecordMetrics), global::PLUME.Sample.RecordMetrics.Parser, new[]{ "IsSequential", "Duration", "Keyframes" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Keyframe), global::PLUME.Sample.Keyframe.Parser, new[]{ "Timestamp", "FrameNumber", "Offset" }, null, null, null, null)
@@ -847,6 +848,7 @@ namespace PLUME.Sample {
       unityVersion_ = other.unityVersion_;
       platform_ = other.platform_;
       scriptingBackend_ = other.scriptingBackend_;
+      inputTestFramework_ = other.inputTestFramework_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -928,6 +930,22 @@ namespace PLUME.Sample {
       }
     }
 
+    /// <summary>Field number for the "input_test_framework" field.</summary>
+    public const int InputTestFrameworkFieldNumber = 6;
+    private bool inputTestFramework_;
+    /// <summary>
+    /// Whether the Input System's test framework (Unity.InputSystem.TestFramework) was loaded when the recording
+    /// started: its test runtime reports devices as if the runtime did (InputDevice.native).
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool InputTestFramework {
+      get { return inputTestFramework_; }
+      set {
+        inputTestFramework_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -948,6 +966,7 @@ namespace PLUME.Sample {
       if (UnityVersion != other.UnityVersion) return false;
       if (Platform != other.Platform) return false;
       if (ScriptingBackend != other.ScriptingBackend) return false;
+      if (InputTestFramework != other.InputTestFramework) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -960,6 +979,7 @@ namespace PLUME.Sample {
       if (UnityVersion.Length != 0) hash ^= UnityVersion.GetHashCode();
       if (Platform.Length != 0) hash ^= Platform.GetHashCode();
       if (ScriptingBackend.Length != 0) hash ^= ScriptingBackend.GetHashCode();
+      if (InputTestFramework != false) hash ^= InputTestFramework.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -998,6 +1018,10 @@ namespace PLUME.Sample {
         output.WriteRawTag(42);
         output.WriteString(ScriptingBackend);
       }
+      if (InputTestFramework != false) {
+        output.WriteRawTag(48);
+        output.WriteBool(InputTestFramework);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1028,6 +1052,10 @@ namespace PLUME.Sample {
         output.WriteRawTag(42);
         output.WriteString(ScriptingBackend);
       }
+      if (InputTestFramework != false) {
+        output.WriteRawTag(48);
+        output.WriteBool(InputTestFramework);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1052,6 +1080,9 @@ namespace PLUME.Sample {
       }
       if (ScriptingBackend.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(ScriptingBackend);
+      }
+      if (InputTestFramework != false) {
+        size += 1 + 1;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1079,6 +1110,9 @@ namespace PLUME.Sample {
       }
       if (other.ScriptingBackend.Length != 0) {
         ScriptingBackend = other.ScriptingBackend;
+      }
+      if (other.InputTestFramework != false) {
+        InputTestFramework = other.InputTestFramework;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1119,6 +1153,10 @@ namespace PLUME.Sample {
             ScriptingBackend = input.ReadString();
             break;
           }
+          case 48: {
+            InputTestFramework = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -1156,6 +1194,10 @@ namespace PLUME.Sample {
           }
           case 42: {
             ScriptingBackend = input.ReadString();
+            break;
+          }
+          case 48: {
+            InputTestFramework = input.ReadBool();
             break;
           }
         }

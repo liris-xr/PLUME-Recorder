@@ -41,37 +41,47 @@ namespace PLUME.Sample.Unity {
             "b25IAFIKcXVhdGVybmlvbhIwCgNyYXcYDCABKAsyHC5wbHVtZS5zYW1wbGUu",
             "dW5pdHkuUmF3VmFsdWVIAFIDcmF3EiQKC3ByZXNzX3BvaW50GA4gASgCSAFS",
             "CnByZXNzUG9pbnSIAQFCBwoFdmFsdWVCDgoMX3ByZXNzX3BvaW50SgQICxAM",
-            "IjIKCFJhd1ZhbHVlEhIKBHR5cGUYASABKAlSBHR5cGUSEgoEZGF0YRgCIAEo",
-            "DFIEZGF0YSJzCg5SYXdWYWx1ZUxheW91dBISCgR0eXBlGAEgASgJUgR0eXBl",
-            "EhIKBHNpemUYAiABKA1SBHNpemUSOQoGZmllbGRzGAMgAygLMiEucGx1bWUu",
-            "c2FtcGxlLnVuaXR5LlJhd1ZhbHVlRmllbGRSBmZpZWxkcyLMAQoNUmF3VmFs",
-            "dWVGaWVsZBISCgRuYW1lGAEgASgJUgRuYW1lEhYKBm9mZnNldBgCIAEoDVIG",
-            "b2Zmc2V0EjIKBHR5cGUYAyABKA4yHi5wbHVtZS5zYW1wbGUudW5pdHkuU2Nh",
-            "bGFyVHlwZVIEdHlwZRIUCgVjb3VudBgEIAEoDVIFY291bnQSRQoLZW51bWVy",
-            "YXRpb24YBSABKAsyIy5wbHVtZS5zYW1wbGUudW5pdHkuRW51bURlc2NyaXB0",
-            "aW9uUgtlbnVtZXJhdGlvbiJhCg9FbnVtRGVzY3JpcHRpb24SFAoFZmxhZ3MY",
-            "ASABKAhSBWZsYWdzEjgKB21lbWJlcnMYAiADKAsyHi5wbHVtZS5zYW1wbGUu",
-            "dW5pdHkuRW51bU1lbWJlclIHbWVtYmVycyI2CgpFbnVtTWVtYmVyEhIKBG5h",
-            "bWUYASABKAlSBG5hbWUSFAoFdmFsdWUYAiABKANSBXZhbHVlKsMCCgpTY2Fs",
-            "YXJUeXBlEhsKF1NDQUxBUl9UWVBFX1VOU1BFQ0lGSUVEEAASFAoQU0NBTEFS",
-            "X1RZUEVfQk9PTBABEhQKEFNDQUxBUl9UWVBFX0lOVDgQAhIVChFTQ0FMQVJf",
-            "VFlQRV9VSU5UOBADEhUKEVNDQUxBUl9UWVBFX0lOVDE2EAQSFgoSU0NBTEFS",
-            "X1RZUEVfVUlOVDE2EAUSFQoRU0NBTEFSX1RZUEVfSU5UMzIQBhIWChJTQ0FM",
-            "QVJfVFlQRV9VSU5UMzIQBxIVChFTQ0FMQVJfVFlQRV9JTlQ2NBAIEhYKElND",
-            "QUxBUl9UWVBFX1VJTlQ2NBAJEhcKE1NDQUxBUl9UWVBFX0ZMT0FUMzIQChIX",
-            "ChNTQ0FMQVJfVFlQRV9GTE9BVDY0EAsSFgoSU0NBTEFSX1RZUEVfQ0hBUjE2",
-            "EAwqmQEKEElucHV0QWN0aW9uUGhhc2USIgoeSU5QVVRfQUNUSU9OX1BIQVNF",
-            "X1VOU1BFQ0lGSUVEEAASHgoaSU5QVVRfQUNUSU9OX1BIQVNFX1NUQVJURUQQ",
-            "ARIgChxJTlBVVF9BQ1RJT05fUEhBU0VfUEVSRk9STUVEEAISHwobSU5QVVRf",
-            "QUNUSU9OX1BIQVNFX0NBTkNFTEVEEAMqmwEKD0lucHV0QWN0aW9uVHlwZRIb",
-            "ChdJTlBVVF9BQ1RJT05fVFlQRV9WQUxVRRAAEioKHUlOUFVUX0FDVElPTl9U",
-            "WVBFX1VOU1BFQ0lGSUVEEP///////////wESHAoYSU5QVVRfQUNUSU9OX1RZ",
-            "UEVfQlVUVE9OEAESIQodSU5QVVRfQUNUSU9OX1RZUEVfUEFTU1RIUk9VR0gQ",
-            "AkIVqgISUExVTUUuU2FtcGxlLlVuaXR5YgZwcm90bzM="));
+            "InEKE0lucHV0QWN0aW9uQ29udHJvbHMSFgoGYWN0aW9uGAEgASgJUgZhY3Rp",
+            "b24SQgoIY29udHJvbHMYAiADKAsyJi5wbHVtZS5zYW1wbGUudW5pdHkuSW5w",
+            "dXRBY3Rpb25Db250cm9sUghjb250cm9scyKxAQoSSW5wdXRBY3Rpb25Db250",
+            "cm9sEhIKBHBhdGgYASABKAlSBHBhdGgSIwoNYmluZGluZ19pbmRleBgCIAEo",
+            "DVIMYmluZGluZ0luZGV4EhYKBmRldmljZRgDIAEoDVIGZGV2aWNlEjYKBXNw",
+            "YWNlGAQgASgOMiAucGx1bWUuc2FtcGxlLnVuaXR5LkNvbnRyb2xTcGFjZVIF",
+            "c3BhY2USEgoEcGFydBgFIAEoCVIEcGFydCIyCghSYXdWYWx1ZRISCgR0eXBl",
+            "GAEgASgJUgR0eXBlEhIKBGRhdGEYAiABKAxSBGRhdGEicwoOUmF3VmFsdWVM",
+            "YXlvdXQSEgoEdHlwZRgBIAEoCVIEdHlwZRISCgRzaXplGAIgASgNUgRzaXpl",
+            "EjkKBmZpZWxkcxgDIAMoCzIhLnBsdW1lLnNhbXBsZS51bml0eS5SYXdWYWx1",
+            "ZUZpZWxkUgZmaWVsZHMizAEKDVJhd1ZhbHVlRmllbGQSEgoEbmFtZRgBIAEo",
+            "CVIEbmFtZRIWCgZvZmZzZXQYAiABKA1SBm9mZnNldBIyCgR0eXBlGAMgASgO",
+            "Mh4ucGx1bWUuc2FtcGxlLnVuaXR5LlNjYWxhclR5cGVSBHR5cGUSFAoFY291",
+            "bnQYBCABKA1SBWNvdW50EkUKC2VudW1lcmF0aW9uGAUgASgLMiMucGx1bWUu",
+            "c2FtcGxlLnVuaXR5LkVudW1EZXNjcmlwdGlvblILZW51bWVyYXRpb24iYQoP",
+            "RW51bURlc2NyaXB0aW9uEhQKBWZsYWdzGAEgASgIUgVmbGFncxI4CgdtZW1i",
+            "ZXJzGAIgAygLMh4ucGx1bWUuc2FtcGxlLnVuaXR5LkVudW1NZW1iZXJSB21l",
+            "bWJlcnMiNgoKRW51bU1lbWJlchISCgRuYW1lGAEgASgJUgRuYW1lEhQKBXZh",
+            "bHVlGAIgASgDUgV2YWx1ZSpFCgxDb250cm9sU3BhY2USGQoVQ09OVFJPTF9T",
+            "UEFDRV9VTktOT1dOEAASGgoWQ09OVFJPTF9TUEFDRV9UUkFDS0lORxABKsMC",
+            "CgpTY2FsYXJUeXBlEhsKF1NDQUxBUl9UWVBFX1VOU1BFQ0lGSUVEEAASFAoQ",
+            "U0NBTEFSX1RZUEVfQk9PTBABEhQKEFNDQUxBUl9UWVBFX0lOVDgQAhIVChFT",
+            "Q0FMQVJfVFlQRV9VSU5UOBADEhUKEVNDQUxBUl9UWVBFX0lOVDE2EAQSFgoS",
+            "U0NBTEFSX1RZUEVfVUlOVDE2EAUSFQoRU0NBTEFSX1RZUEVfSU5UMzIQBhIW",
+            "ChJTQ0FMQVJfVFlQRV9VSU5UMzIQBxIVChFTQ0FMQVJfVFlQRV9JTlQ2NBAI",
+            "EhYKElNDQUxBUl9UWVBFX1VJTlQ2NBAJEhcKE1NDQUxBUl9UWVBFX0ZMT0FU",
+            "MzIQChIXChNTQ0FMQVJfVFlQRV9GTE9BVDY0EAsSFgoSU0NBTEFSX1RZUEVf",
+            "Q0hBUjE2EAwqmQEKEElucHV0QWN0aW9uUGhhc2USIgoeSU5QVVRfQUNUSU9O",
+            "X1BIQVNFX1VOU1BFQ0lGSUVEEAASHgoaSU5QVVRfQUNUSU9OX1BIQVNFX1NU",
+            "QVJURUQQARIgChxJTlBVVF9BQ1RJT05fUEhBU0VfUEVSRk9STUVEEAISHwob",
+            "SU5QVVRfQUNUSU9OX1BIQVNFX0NBTkNFTEVEEAMqmwEKD0lucHV0QWN0aW9u",
+            "VHlwZRIbChdJTlBVVF9BQ1RJT05fVFlQRV9WQUxVRRAAEioKHUlOUFVUX0FD",
+            "VElPTl9UWVBFX1VOU1BFQ0lGSUVEEP///////////wESHAoYSU5QVVRfQUNU",
+            "SU9OX1RZUEVfQlVUVE9OEAESIQodSU5QVVRfQUNUSU9OX1RZUEVfUEFTU1RI",
+            "Uk9VR0gQAkIVqgISUExVTUUuU2FtcGxlLlVuaXR5YgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Common.Vector2Reflection.Descriptor, global::PLUME.Sample.Common.Vector3Reflection.Descriptor, global::PLUME.Sample.Common.QuaternionReflection.Descriptor, },
-          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.ScalarType), typeof(global::PLUME.Sample.Unity.InputActionPhase), typeof(global::PLUME.Sample.Unity.InputActionType), }, null, new pbr::GeneratedClrTypeInfo[] {
+          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.ControlSpace), typeof(global::PLUME.Sample.Unity.ScalarType), typeof(global::PLUME.Sample.Unity.InputActionPhase), typeof(global::PLUME.Sample.Unity.InputActionType), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.InputAction), global::PLUME.Sample.Unity.InputAction.Parser, new[]{ "Name", "BindingPaths", "Type", "Phase", "Boolean", "Integer", "Float", "Double", "Vector2", "Vector3", "Quaternion", "Raw", "PressPoint" }, new[]{ "Value", "PressPoint" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.InputActionControls), global::PLUME.Sample.Unity.InputActionControls.Parser, new[]{ "Action", "Controls" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.InputActionControl), global::PLUME.Sample.Unity.InputActionControl.Parser, new[]{ "Path", "BindingIndex", "Device", "Space", "Part" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.RawValue), global::PLUME.Sample.Unity.RawValue.Parser, new[]{ "Type", "Data" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.RawValueLayout), global::PLUME.Sample.Unity.RawValueLayout.Parser, new[]{ "Type", "Size", "Fields" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.RawValueField), global::PLUME.Sample.Unity.RawValueField.Parser, new[]{ "Name", "Offset", "Type", "Count", "Enumeration" }, null, null, null, null),
@@ -83,6 +93,23 @@ namespace PLUME.Sample.Unity {
 
   }
   #region Enums
+  /// <summary>
+  /// The space that a control's value (a position, a rotation or a pose) is in.
+  /// </summary>
+  public enum ControlSpace {
+    /// <summary>
+    /// Not known: e.g. a control of a device created by a script, or a control without position or rotation.
+    /// </summary>
+    [pbr::OriginalName("CONTROL_SPACE_UNKNOWN")] Unknown = 0,
+    /// <summary>
+    /// The XR tracking space, set by the tracking origin (XRSettingsUpdate.tracking_origin_mode), as Unity's XR input
+    /// gives every pose: a position, rotation or pose of a device that the XR runtime reported (InputDevice.native),
+    /// whose layout is based on an XR one: "XRHMD", "XRController" or "OpenXRDevice" (of the OpenXR plugin's devices,
+    /// e.g. "EyeGaze").
+    /// </summary>
+    [pbr::OriginalName("CONTROL_SPACE_TRACKING")] Tracking = 1,
+  }
+
   public enum ScalarType {
     [pbr::OriginalName("SCALAR_TYPE_UNSPECIFIED")] Unspecified = 0,
     [pbr::OriginalName("SCALAR_TYPE_BOOL")] Bool = 1,
@@ -939,6 +966,597 @@ namespace PLUME.Sample.Unity {
   }
 
   /// <summary>
+  /// The controls that an action's bindings resolve to (InputAction.controls). Recorded when the action starts being
+  /// recorded, when they change (e.g. a device is added or removed) and again at each keyframe.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class InputActionControls : pb::IMessage<InputActionControls>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<InputActionControls> _parser = new pb::MessageParser<InputActionControls>(() => new InputActionControls());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<InputActionControls> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::PLUME.Sample.Unity.InputActionReflection.Descriptor.MessageTypes[1]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public InputActionControls() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public InputActionControls(InputActionControls other) : this() {
+      action_ = other.action_;
+      controls_ = other.controls_.Clone();
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public InputActionControls Clone() {
+      return new InputActionControls(this);
+    }
+
+    /// <summary>Field number for the "action" field.</summary>
+    public const int ActionFieldNumber = 1;
+    private string action_ = "";
+    /// <summary>
+    /// The action's name, as InputAction.name
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Action {
+      get { return action_; }
+      set {
+        action_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "controls" field.</summary>
+    public const int ControlsFieldNumber = 2;
+    private static readonly pb::FieldCodec<global::PLUME.Sample.Unity.InputActionControl> _repeated_controls_codec
+        = pb::FieldCodec.ForMessage(18, global::PLUME.Sample.Unity.InputActionControl.Parser);
+    private readonly pbc::RepeatedField<global::PLUME.Sample.Unity.InputActionControl> controls_ = new pbc::RepeatedField<global::PLUME.Sample.Unity.InputActionControl>();
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::PLUME.Sample.Unity.InputActionControl> Controls {
+      get { return controls_; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as InputActionControls);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(InputActionControls other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Action != other.Action) return false;
+      if(!controls_.Equals(other.controls_)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Action.Length != 0) hash ^= Action.GetHashCode();
+      hash ^= controls_.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Action.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Action);
+      }
+      controls_.WriteTo(output, _repeated_controls_codec);
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Action.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Action);
+      }
+      controls_.WriteTo(ref output, _repeated_controls_codec);
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Action.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Action);
+      }
+      size += controls_.CalculateSize(_repeated_controls_codec);
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(InputActionControls other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Action.Length != 0) {
+        Action = other.Action;
+      }
+      controls_.Add(other.controls_);
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            Action = input.ReadString();
+            break;
+          }
+          case 18: {
+            controls_.AddEntriesFrom(input, _repeated_controls_codec);
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            Action = input.ReadString();
+            break;
+          }
+          case 18: {
+            controls_.AddEntriesFrom(ref input, _repeated_controls_codec);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class InputActionControl : pb::IMessage<InputActionControl>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<InputActionControl> _parser = new pb::MessageParser<InputActionControl>(() => new InputActionControl());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<InputActionControl> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::PLUME.Sample.Unity.InputActionReflection.Descriptor.MessageTypes[2]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public InputActionControl() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public InputActionControl(InputActionControl other) : this() {
+      path_ = other.path_;
+      bindingIndex_ = other.bindingIndex_;
+      device_ = other.device_;
+      space_ = other.space_;
+      part_ = other.part_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public InputActionControl Clone() {
+      return new InputActionControl(this);
+    }
+
+    /// <summary>Field number for the "path" field.</summary>
+    public const int PathFieldNumber = 1;
+    private string path_ = "";
+    /// <summary>
+    /// e.g. "/EyeGaze/pose/position"
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Path {
+      get { return path_; }
+      set {
+        path_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "binding_index" field.</summary>
+    public const int BindingIndexFieldNumber = 2;
+    private uint bindingIndex_;
+    /// <summary>
+    /// Index in the action's binding_paths of the binding that resolves to the control: for a composite (e.g. a
+    /// fallback reading its first part bound to a control), the index of the part.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint BindingIndex {
+      get { return bindingIndex_; }
+      set {
+        bindingIndex_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "device" field.</summary>
+    public const int DeviceFieldNumber = 3;
+    private uint device_;
+    /// <summary>
+    /// InputDevice.id of the control's device
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint Device {
+      get { return device_; }
+      set {
+        device_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "space" field.</summary>
+    public const int SpaceFieldNumber = 4;
+    private global::PLUME.Sample.Unity.ControlSpace space_ = global::PLUME.Sample.Unity.ControlSpace.Unknown;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.ControlSpace Space {
+      get { return space_; }
+      set {
+        space_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "part" field.</summary>
+    public const int PartFieldNumber = 5;
+    private string part_ = "";
+    /// <summary>
+    /// The name of the composite part that the binding is, e.g. "first" for the first part of a fallback composite of
+    /// the XR Interaction Toolkit, which reads its first part bound to a control; empty outside a composite.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Part {
+      get { return part_; }
+      set {
+        part_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as InputActionControl);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(InputActionControl other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Path != other.Path) return false;
+      if (BindingIndex != other.BindingIndex) return false;
+      if (Device != other.Device) return false;
+      if (Space != other.Space) return false;
+      if (Part != other.Part) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Path.Length != 0) hash ^= Path.GetHashCode();
+      if (BindingIndex != 0) hash ^= BindingIndex.GetHashCode();
+      if (Device != 0) hash ^= Device.GetHashCode();
+      if (Space != global::PLUME.Sample.Unity.ControlSpace.Unknown) hash ^= Space.GetHashCode();
+      if (Part.Length != 0) hash ^= Part.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Path.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Path);
+      }
+      if (BindingIndex != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(BindingIndex);
+      }
+      if (Device != 0) {
+        output.WriteRawTag(24);
+        output.WriteUInt32(Device);
+      }
+      if (Space != global::PLUME.Sample.Unity.ControlSpace.Unknown) {
+        output.WriteRawTag(32);
+        output.WriteEnum((int) Space);
+      }
+      if (Part.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(Part);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Path.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Path);
+      }
+      if (BindingIndex != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(BindingIndex);
+      }
+      if (Device != 0) {
+        output.WriteRawTag(24);
+        output.WriteUInt32(Device);
+      }
+      if (Space != global::PLUME.Sample.Unity.ControlSpace.Unknown) {
+        output.WriteRawTag(32);
+        output.WriteEnum((int) Space);
+      }
+      if (Part.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(Part);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Path.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Path);
+      }
+      if (BindingIndex != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(BindingIndex);
+      }
+      if (Device != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Device);
+      }
+      if (Space != global::PLUME.Sample.Unity.ControlSpace.Unknown) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Space);
+      }
+      if (Part.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Part);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(InputActionControl other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Path.Length != 0) {
+        Path = other.Path;
+      }
+      if (other.BindingIndex != 0) {
+        BindingIndex = other.BindingIndex;
+      }
+      if (other.Device != 0) {
+        Device = other.Device;
+      }
+      if (other.Space != global::PLUME.Sample.Unity.ControlSpace.Unknown) {
+        Space = other.Space;
+      }
+      if (other.Part.Length != 0) {
+        Part = other.Part;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            Path = input.ReadString();
+            break;
+          }
+          case 16: {
+            BindingIndex = input.ReadUInt32();
+            break;
+          }
+          case 24: {
+            Device = input.ReadUInt32();
+            break;
+          }
+          case 32: {
+            Space = (global::PLUME.Sample.Unity.ControlSpace) input.ReadEnum();
+            break;
+          }
+          case 42: {
+            Part = input.ReadString();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            Path = input.ReadString();
+            break;
+          }
+          case 16: {
+            BindingIndex = input.ReadUInt32();
+            break;
+          }
+          case 24: {
+            Device = input.ReadUInt32();
+            break;
+          }
+          case 32: {
+            Space = (global::PLUME.Sample.Unity.ControlSpace) input.ReadEnum();
+            break;
+          }
+          case 42: {
+            Part = input.ReadString();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
   /// A value stored as its memory bytes, decoded with the RawValueLayout of its type.
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
@@ -956,7 +1574,7 @@ namespace PLUME.Sample.Unity {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::PLUME.Sample.Unity.InputActionReflection.Descriptor.MessageTypes[1]; }
+      get { return global::PLUME.Sample.Unity.InputActionReflection.Descriptor.MessageTypes[3]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1198,7 +1816,7 @@ namespace PLUME.Sample.Unity {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::PLUME.Sample.Unity.InputActionReflection.Descriptor.MessageTypes[2]; }
+      get { return global::PLUME.Sample.Unity.InputActionReflection.Descriptor.MessageTypes[4]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1465,7 +2083,7 @@ namespace PLUME.Sample.Unity {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::PLUME.Sample.Unity.InputActionReflection.Descriptor.MessageTypes[3]; }
+      get { return global::PLUME.Sample.Unity.InputActionReflection.Descriptor.MessageTypes[5]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1826,7 +2444,7 @@ namespace PLUME.Sample.Unity {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::PLUME.Sample.Unity.InputActionReflection.Descriptor.MessageTypes[4]; }
+      get { return global::PLUME.Sample.Unity.InputActionReflection.Descriptor.MessageTypes[6]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2053,7 +2671,7 @@ namespace PLUME.Sample.Unity {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::PLUME.Sample.Unity.InputActionReflection.Descriptor.MessageTypes[5]; }
+      get { return global::PLUME.Sample.Unity.InputActionReflection.Descriptor.MessageTypes[7]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

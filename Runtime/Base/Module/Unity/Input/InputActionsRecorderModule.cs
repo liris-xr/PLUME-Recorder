@@ -5,7 +5,7 @@ using System.Linq;
 using Google.Protobuf;
 using PLUME.Core;
 using PLUME.Core.Recorder;
-using PLUME.Core.Recorder.Module;
+using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Core.Utils;
 using PLUME.Sample.Unity;
 using UnityEngine;
@@ -20,8 +20,12 @@ using Logger = PLUME.Core.Logger;
 
 namespace PLUME.Base.Module.Unity.Input
 {
+    /// <summary>
+    /// Records the input actions when they are triggered, and the controls each one is bound to: when it starts being
+    /// recorded, when they change and at each keyframe.
+    /// </summary>
     [Preserve]
-    public class InputActionsRecorderModule : RecorderModule
+    public class InputActionsRecorderModule : FrameDataRecorderModule<NoFrameData>
     {
         private RecorderContext _ctx;
         private readonly HashSet<InputAction> _subscribedActions = new();
@@ -104,6 +108,15 @@ namespace PLUME.Base.Module.Unity.Input
             _recordedLayouts.Clear();
         }
 
+        protected override void OnKeyframe(RecorderContext ctx)
+        {
+            base.OnKeyframe(ctx);
+            foreach (var action in _subscribedActions)
+                RecordControls(action);
+        }
+
+        protected override NoFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx) => null;
+
         private void Subscribe(InputAction action)
         {
             if (!_subscribedActions.Add(action))
@@ -112,20 +125,75 @@ namespace PLUME.Base.Module.Unity.Input
             action.started += _onStarted;
             action.performed += _onPerformed;
             action.canceled += _onCanceled;
+            RecordControls(action);
         }
 
+        // Called by the Input System: an exception escaping it would skip the application's own callbacks.
         private void OnActionChange(object obj, InputActionChange change)
         {
-            switch (change)
+            if (!_ctx.IsRecordingWith(this))
+                return;
+
+            try
             {
-                case InputActionChange.ActionEnabled when obj is InputAction action:
-                    Subscribe(action);
-                    break;
-                case InputActionChange.ActionMapEnabled when obj is InputActionMap map:
-                    foreach (var action in map.actions)
+                switch (change)
+                {
+                    case InputActionChange.ActionEnabled when obj is InputAction action:
                         Subscribe(action);
-                    break;
+                        break;
+                    case InputActionChange.ActionMapEnabled when obj is InputActionMap map:
+                        foreach (var action in map.actions)
+                            Subscribe(action);
+                        break;
+                    // Sent for an action without map, or for all the actions of a map, or of an asset.
+                    case InputActionChange.BoundControlsChanged:
+                        foreach (var action in obj as IEnumerable<InputAction> ?? new[] { (InputAction)obj })
+                        {
+                            if (_subscribedActions.Contains(action))
+                                RecordControls(action);
+                        }
+
+                        break;
+                }
             }
+            catch (Exception e)
+            {
+                ErrorReporter.Report($"{nameof(InputActionsRecorderModule)}.{nameof(OnActionChange)}",
+                    "Failed to record a change of the input actions. That change is missing from the record.", e);
+            }
+        }
+
+        private void RecordControls(InputAction action)
+        {
+            var sample = new InputActionControls { Action = GetActionName(action) };
+            foreach (var control in action.controls)
+            {
+                var bindingIndex = action.GetBindingIndexForControl(control);
+                var binding = action.bindings[bindingIndex];
+                sample.Controls.Add(new InputActionControl
+                {
+                    Path = control.path,
+                    BindingIndex = (uint)bindingIndex,
+                    Device = (uint)control.device.deviceId,
+                    Space = GetSpace(control),
+                    Part = binding.isPartOfComposite ? binding.name ?? "" : ""
+                });
+            }
+
+            _ctx.CurrentRecord.RecordTimestampedManagedSample(sample);
+        }
+
+        /// <summary>
+        /// The tracking space for a position, rotation or pose of a device that the XR runtime reports, as Unity's XR
+        /// input gives every pose (e.g. Unity's OpenXR plugin); unknown otherwise, e.g. for a device a script created.
+        /// </summary>
+        internal static ControlSpace GetSpace(InputControl control)
+        {
+            var spatial = control.valueType == typeof(Vector3) || control.valueType == typeof(Quaternion) ||
+                          control.layout == "Pose";
+            return spatial && InputDevicesRecorderModule.IsXRRuntimeDevice(control.device)
+                ? ControlSpace.Tracking
+                : ControlSpace.Unknown;
         }
 
         /// <summary>

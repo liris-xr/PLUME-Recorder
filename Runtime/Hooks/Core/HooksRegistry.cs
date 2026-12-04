@@ -193,9 +193,8 @@ namespace PLUME.Core.Hooks
             var hookParams = hookMethod.GetParameters();
             var targetParamsTypes = targetMethod.GetParameters().Select(p => p.ParameterType).ToList();
 
-            var hasThis = targetMethod.CallingConvention.HasFlag(CallingConventions.HasThis);
-            
-            if (hasThis && targetMethod is not ConstructorInfo)
+            // Not CallingConvention.HasThis: IL2CPP does not report it.
+            if (!targetMethod.IsStatic && targetMethod is not ConstructorInfo)
             {
                 targetParamsTypes.Insert(0, targetMethod.DeclaringType);
             }

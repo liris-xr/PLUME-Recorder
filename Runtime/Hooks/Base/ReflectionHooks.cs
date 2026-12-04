@@ -4,6 +4,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 using PLUME.Core.Hooks;
+using UnityEngine;
 using UnityEngine.Scripting;
 
 namespace PLUME.Base.Hooks
@@ -151,6 +152,11 @@ namespace PLUME.Base.Hooks
                 {
                     var registry = new HooksRegistry();
                     registry.RegisterHooksInternal();
+                    if (registry.Errors.Count > 0)
+                        Debug.LogWarning($"[PLUME] {registry.Errors.Count} hooks were skipped: calls made through " +
+                                         "reflection to their targets are not recorded.\n" +
+                                         string.Join("\n", registry.Errors));
+
                     foreach (var hook in registry.Hooks)
                     {
                         // Only redirect Unity APIs: redirecting the reflection APIs to themselves would recurse.

@@ -21,9 +21,7 @@ namespace PLUME.Core.Hooks
                 case MethodInfo methodInfo:
                 {
                     var methodParamsTypes = methodInfo.GetParameters().Select(p => p.ParameterType).ToList();
-                    var hasThis = method.CallingConvention.HasFlag(CallingConventions.HasThis);
-
-                    if (hasThis)
+                    if (!method.IsStatic)
                     {
                         methodParamsTypes.Insert(0, method.DeclaringType);
                     }

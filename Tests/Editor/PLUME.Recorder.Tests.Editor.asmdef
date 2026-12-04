@@ -15,6 +15,7 @@
         "fr.liris.unity-runtime-guid.editor",
         "Unity.InputSystem",
         "Unity.InputSystem.TestFramework",
+        "Unity.XR.CoreUtils",
         "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [
@@ -80,6 +81,11 @@
             "name": "com.unity.modules.vr",
             "expression": "0",
             "define": "VR_MODULE_ENABLED"
+        },
+        {
+            "name": "com.unity.xr.core-utils",
+            "expression": "0",
+            "define": "XR_CORE_UTILS_ENABLED"
         }
     ],
     "noEngineReferences": false

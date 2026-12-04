@@ -18,12 +18,13 @@ namespace PLUME.Base.Module.LSL
         // Reused for each of its samples, by the recorder thread only.
         internal readonly StreamSample Sample;
 
-        // liblsl blocks until its first estimate, which a remote host can take seconds to give: waited for once,
-        // then the last estimate is reused while a new one is not available.
+        // liblsl measures the clock offset in the background, the first measure taking up to seconds from a remote
+        // host: waited for until this deadline only, then the last known one is used until a measure is available.
         private const double FirstTimeCorrectionTimeout = 2;
-        private const double TimeCorrectionTimeout = 0.1;
+        private readonly double _firstTimeCorrectionDeadline;
+        private bool _timeCorrectionReady;
         private double _timeCorrection;
-        private bool _waitedForTimeCorrection;
+        private bool _returnedTimeCorrection;
 
         protected BufferedInlet(StreamInfo info, uint streamId)
         {
@@ -37,6 +38,18 @@ namespace PLUME.Base.Module.LSL
             SourceId = info.source_id();
             InfoXml = info.as_xml();
             Sample = new StreamSample { StreamId = StreamId };
+
+            // liblsl only sends the samples pushed once the stream is open, which the first pull does otherwise. A
+            // zero timeout starts opening it in the background.
+            try
+            {
+                Inlet.open_stream(0);
+            }
+            catch (TimeoutException)
+            {
+            }
+
+            _firstTimeCorrectionDeadline = Lsl.local_clock() + FirstTimeCorrectionTimeout;
         }
 
         public abstract int PullChunk();
@@ -45,18 +58,42 @@ namespace PLUME.Base.Module.LSL
 
         public abstract double[] GetTimestampBuffer();
 
+        /// <summary>
+        /// Whether the samples can be recorded: once the first clock offset is known, or no longer waited for. They
+        /// wait in the inlet meanwhile.
+        /// </summary>
+        /// <param name="wait">Whether to block until then.</param>
+        public bool IsTimeCorrectionReady(bool wait)
+        {
+            if (_timeCorrectionReady)
+                return true;
+
+            try
+            {
+                // Starts the measure in the background if not started.
+                Inlet.time_correction(wait ? Math.Max(0, _firstTimeCorrectionDeadline - Lsl.local_clock()) : 0);
+                _timeCorrectionReady = true;
+            }
+            catch (TimeoutException)
+            {
+                _timeCorrectionReady = wait || Lsl.local_clock() >= _firstTimeCorrectionDeadline;
+            }
+
+            return _timeCorrectionReady;
+        }
+
         /// <summary>The offset from the stream's clock to the local one, or the last known one if not available.</summary>
         /// <param name="changed">Whether it differs from the one returned before, or is the first one.</param>
         public double TimeCorrection(out bool changed)
         {
             var previous = _timeCorrection;
-            changed = !_waitedForTimeCorrection;
-            var timeout = _waitedForTimeCorrection ? TimeCorrectionTimeout : FirstTimeCorrectionTimeout;
-            _waitedForTimeCorrection = true;
+            changed = !_returnedTimeCorrection;
+            _returnedTimeCorrection = true;
 
             try
             {
-                _timeCorrection = Inlet.time_correction(timeout);
+                // Does not block once a first measure is available: liblsl updates it in the background.
+                _timeCorrection = Inlet.time_correction(0);
             }
             catch (TimeoutException)
             {

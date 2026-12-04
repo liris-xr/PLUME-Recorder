@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using NUnit.Framework;
 using PLUME.Base.Module.LSL;
 using PLUME.Core.Object.SafeRef;
@@ -77,6 +79,86 @@ namespace Tests.Editor
             }));
             Assert.That(streamSamples.Select(s => s.Item2.StreamId), Is.All.EqualTo("1"));
             Assert.That(streamSamples.SelectMany(s => Values(s.Item2)), Is.EqualTo(expected));
+        }
+
+        // liblsl only sends an inlet the samples pushed once its stream is open.
+        [Test]
+        public void CreatedInlet_ReceivesTheSamplesPushedBeforeItsFirstPull()
+        {
+            var name = $"plume-test-{Guid.NewGuid():N}";
+            using var outlet =
+                new StreamOutlet(new StreamInfo(name, "Test", 1, 100, channel_format_t.cf_float32, name));
+            var resolved = Lsl.resolve_stream("name", name, 1, 5);
+            Assume.That(resolved, Is.Not.Empty, "The LSL stream was not resolved.");
+
+            var inlet = LslRecorderModule.CreateBufferedInlet(channel_format_t.cf_float32, resolved[0], 1);
+            try
+            {
+                // Long enough to connect, then to receive the samples.
+                Thread.Sleep(500);
+                for (var i = 0; i < 10; i++)
+                    outlet.push_sample(new[] { (float)i });
+                Thread.Sleep(200);
+
+                Assert.That(inlet.PullChunk(), Is.EqualTo(10));
+            }
+            finally
+            {
+                inlet.Close();
+            }
+        }
+
+        // liblsl takes about half a second to measure the first clock offset of a stream: the other streams must not
+        // wait for it to be opened and pulled.
+        [Test]
+        public void StreamsResolvedTogether_AreRecordedFromTheSameTime()
+        {
+            var markers = new[] { 4242.5f, 4243.5f, 4244.5f };
+            var outlets = markers.Select(_ => $"plume-test-{Guid.NewGuid():N}")
+                .Select(name =>
+                    new StreamOutlet(new StreamInfo(name, "Test", 1, 100, channel_format_t.cf_float32, name)))
+                .ToArray();
+
+            var module = new LslRecorderModule();
+            var ctx = new RecorderContext(new List<IRecorderModule> { module }.AsReadOnly(), new SafeRefProvider(),
+                new FileSettingsProvider());
+            using var record = new Record(new Clock(), new RecordMetadata("lsl", "", DateTime.UtcNow),
+                Allocator.Persistent);
+            ctx.CurrentRecord = record;
+            ((IRecorderModule)module).Create(ctx);
+            try
+            {
+                ctx.Status = RecorderStatus.Recording;
+                ((IRecorderModule)module).StartRecording(ctx);
+                var stopwatch = Stopwatch.StartNew();
+                while (stopwatch.Elapsed.TotalSeconds < 2)
+                {
+                    for (var i = 0; i < outlets.Length; i++)
+                        outlets[i].push_sample(new[] { markers[i] });
+                    Thread.Sleep(10);
+                }
+            }
+            finally
+            {
+                ctx.Status = RecorderStatus.Stopped;
+                ((IRecorderModule)module).StopRecording(ctx);
+                ((IRecorderModule)module).Destroy(ctx);
+                foreach (var outlet in outlets)
+                    outlet.Dispose();
+            }
+
+            var firstSampleTimes = Recorded(record)
+                .Where(s => s.Payload.Is(StreamSample.Descriptor))
+                .Select(s => (s.Timestamp, s.Payload.Unpack<StreamSample>().FloatValues))
+                .Where(s => s.FloatValues != null && markers.Contains(s.FloatValues.Value[0]))
+                .GroupBy(s => s.FloatValues.Value[0], s => s.Timestamp / 1e9)
+                .Select(times => times.Min()).ToList();
+
+            TestContext.WriteLine($"First samples at {string.Join(", ", firstSampleTimes)} s");
+            Assert.That(firstSampleTimes, Has.Count.EqualTo(markers.Length));
+            // About 0.7 s apart when the streams waited for each other. Streams found at the next resolution start a
+            // resolve interval (100 ms by default) later.
+            Assert.That(firstSampleTimes.Max() - firstSampleTimes.Min(), Is.LessThan(0.3));
         }
 
         private static List<PackedSample> Recorded(Record record)

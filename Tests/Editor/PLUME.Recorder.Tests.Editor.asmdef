@@ -74,6 +74,11 @@
             "name": "com.unity.inputsystem",
             "expression": "0",
             "define": "INPUT_SYSTEM_ENABLED"
+        },
+        {
+            "name": "com.unity.modules.vr",
+            "expression": "0",
+            "define": "VR_MODULE_ENABLED"
         }
     ],
     "noEngineReferences": false

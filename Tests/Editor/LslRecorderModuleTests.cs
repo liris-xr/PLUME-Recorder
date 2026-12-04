@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
 using System.Linq;
 using System.Threading;
 using NUnit.Framework;
@@ -10,7 +9,6 @@ using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
 using PLUME.Core.Settings;
-using PLUME.Sample;
 using PLUME.Sample.LSL;
 using Unity.Collections;
 using RecordMetadata = PLUME.Core.Recorder.RecordMetadata;
@@ -67,7 +65,7 @@ namespace Tests.Editor
                 ((IRecorderModule)module).Destroy(ctx);
             }
 
-            var samples = Recorded(record);
+            var samples = record.TakeTimestampedSamples();
             var offset = samples[0].Payload.Unpack<StreamClockOffset>();
             Assert.That(offset.StreamId, Is.EqualTo("1"));
 
@@ -169,7 +167,7 @@ namespace Tests.Editor
                     outlet.Dispose();
             }
 
-            var firstSampleTimes = Recorded(record)
+            var firstSampleTimes = record.TakeTimestampedSamples()
                 .Where(s => s.Payload.Is(StreamSample.Descriptor))
                 .Select(s => (s.Timestamp, s.Payload.Unpack<StreamSample>().FloatValues))
                 .Where(s => s.FloatValues != null && markers.Contains(s.FloatValues.Value[0]))
@@ -181,20 +179,6 @@ namespace Tests.Editor
             // About 0.7 s apart when the streams waited for each other. Streams found at the next resolution start a
             // resolve interval (100 ms by default) later.
             Assert.That(firstSampleTimes.Max() - firstSampleTimes.Min(), Is.LessThan(0.3));
-        }
-
-        private static List<PackedSample> Recorded(Record record)
-        {
-            using var declarations = new DataChunks(Allocator.Temp);
-            using var timeless = new DataChunks(Allocator.Temp);
-            using var timestamped = new DataChunksTimestamped(Allocator.Temp);
-            record.RemoveSamplesToWrite(declarations, timeless, timestamped, null);
-
-            using var stream = new MemoryStream(timestamped.GetDataSpan(0, timestamped.ChunksCount).ToArray());
-            var samples = new List<PackedSample>();
-            while (stream.Position < stream.Length)
-                samples.Add(PackedSample.Parser.ParseDelimitedFrom(stream));
-            return samples;
         }
 
         private static IEnumerable<object> Values(StreamSample sample) => sample.ValuesCase switch

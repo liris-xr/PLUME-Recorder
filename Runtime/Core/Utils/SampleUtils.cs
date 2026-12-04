@@ -860,6 +860,18 @@ namespace PLUME.Core.Utils
             };
         }
 
+        public static Sample.Unity.FullScreenMode ToPayload(this UnityEngine.FullScreenMode fullScreenMode)
+        {
+            return fullScreenMode switch
+            {
+                UnityEngine.FullScreenMode.ExclusiveFullScreen => Sample.Unity.FullScreenMode.ExclusiveFullScreen,
+                UnityEngine.FullScreenMode.FullScreenWindow => Sample.Unity.FullScreenMode.FullScreenWindow,
+                UnityEngine.FullScreenMode.MaximizedWindow => Sample.Unity.FullScreenMode.MaximizedWindow,
+                UnityEngine.FullScreenMode.Windowed => Sample.Unity.FullScreenMode.Windowed,
+                _ => UnknownEnumValue<UnityEngine.FullScreenMode, Sample.Unity.FullScreenMode>(fullScreenMode)
+            };
+        }
+
         public static ColorGradient.Types.GradientMode ToPayload(this GradientMode gradientMode)
         {
             return gradientMode switch

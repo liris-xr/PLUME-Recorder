@@ -3,9 +3,7 @@ using PLUME.Core.Settings;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityRuntimeGuid.Editor;
 using Logger = PLUME.Core.Logger;
 
@@ -19,12 +17,6 @@ namespace PLUME.Editor
             EditorApplication.playModeStateChanged += state =>
             {
                 if (state != PlayModeStateChange.ExitingEditMode) return;
-
-                // Updating the scenes' registries opens them, discarding the active scene's unsaved changes. An
-                // untitled scene would ask where to save it at every play.
-                var activeScene = SceneManager.GetActiveScene();
-                if (activeScene.isDirty && !string.IsNullOrEmpty(activeScene.path))
-                    EditorSceneManager.SaveScene(activeScene);
 
                 // Update the registries when entering play mode in the Editor
                 var scenePaths = GuidRegistryUpdater.GetAllScenePaths(true).ToList();

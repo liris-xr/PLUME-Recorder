@@ -10,7 +10,9 @@
         "UnityEngine.UI",
         "Unity.InputSystem",
         "Unity.Collections",
-        "Unity.XR.Interaction.Toolkit"
+        "Unity.XR.Interaction.Toolkit",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.HighDefinition.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -35,6 +37,11 @@
             "name": "com.unity.xr.interaction.toolkit",
             "expression": "[3.0,4.0)",
             "define": "USE_XRITK_3"
+        },
+        {
+            "name": "com.unity.render-pipelines.high-definition",
+            "expression": "0",
+            "define": "HDRP_ENABLED"
         }
     ],
     "noEngineReferences": false

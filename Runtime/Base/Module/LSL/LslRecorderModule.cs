@@ -135,9 +135,9 @@ namespace PLUME.Base.Module.LSL
 
             try
             {
-                // Until the stream's first clock offset is known, its samples wait in its inlet while the other
-                // streams are pulled. The last pass waits for it.
-                if (!stream.IsTimeCorrectionReady(lastPass))
+                // Until the stream's full info and first clock offset are known, its samples wait in its inlet while
+                // the other streams are pulled. The last pass waits for them.
+                if (!stream.IsReadyToPull(lastPass))
                     return false;
 
                 int nPulledSamples;

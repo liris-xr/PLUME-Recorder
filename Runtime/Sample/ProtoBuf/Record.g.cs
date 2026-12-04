@@ -28,22 +28,43 @@ namespace PLUME.Sample {
             "b2dsZS9wcm90b2J1Zi90aW1lc3RhbXAucHJvdG8iZwoPUmVjb3JkZXJWZXJz",
             "aW9uEhIKBG5hbWUYASABKAlSBG5hbWUSFAoFbWFqb3IYAiABKAlSBW1ham9y",
             "EhQKBW1pbm9yGAMgASgJUgVtaW5vchIUCgVwYXRjaBgEIAEoCVIFcGF0Y2gi",
-            "0AEKDlJlY29yZE1ldGFkYXRhEkgKEHJlY29yZGVyX3ZlcnNpb24YASABKAsy",
+            "wwIKDlJlY29yZE1ldGFkYXRhEkgKEHJlY29yZGVyX3ZlcnNpb24YASABKAsy",
             "HS5wbHVtZS5zYW1wbGUuUmVjb3JkZXJWZXJzaW9uUg9yZWNvcmRlclZlcnNp",
             "b24SOQoKc3RhcnRfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1l",
             "c3RhbXBSCXN0YXJ0VGltZRISCgRuYW1lGAMgASgJUgRuYW1lEiUKDmV4dHJh",
-            "X21ldGFkYXRhGAQgASgJUg1leHRyYU1ldGFkYXRhIowBCg1SZWNvcmRNZXRy",
-            "aWNzEiMKDWlzX3NlcXVlbnRpYWwYASABKAhSDGlzU2VxdWVudGlhbBIaCghk",
-            "dXJhdGlvbhgCIAEoBFIIZHVyYXRpb24SNAoJa2V5ZnJhbWVzGAQgAygLMhYu",
-            "cGx1bWUuc2FtcGxlLktleWZyYW1lUglrZXlmcmFtZXNKBAgDEAQiYwoIS2V5",
-            "ZnJhbWUSHAoJdGltZXN0YW1wGAEgASgEUgl0aW1lc3RhbXASIQoMZnJhbWVf",
-            "bnVtYmVyGAIgASgFUgtmcmFtZU51bWJlchIWCgZvZmZzZXQYAyABKARSBm9m",
-            "ZnNldEIPqgIMUExVTUUuU2FtcGxlYgZwcm90bzM="));
+            "X21ldGFkYXRhGAQgASgJUg1leHRyYU1ldGFkYXRhEj8KC2FwcGxpY2F0aW9u",
+            "GAUgASgLMh0ucGx1bWUuc2FtcGxlLkFwcGxpY2F0aW9uSW5mb1ILYXBwbGlj",
+            "YXRpb24SMAoGc3lzdGVtGAYgASgLMhgucGx1bWUuc2FtcGxlLlN5c3RlbUlu",
+            "Zm9SBnN5c3RlbSK8AQoPQXBwbGljYXRpb25JbmZvEiEKDHByb2R1Y3RfbmFt",
+            "ZRgBIAEoCVILcHJvZHVjdE5hbWUSGAoHdmVyc2lvbhgCIAEoCVIHdmVyc2lv",
+            "bhIjCg11bml0eV92ZXJzaW9uGAMgASgJUgx1bml0eVZlcnNpb24SGgoIcGxh",
+            "dGZvcm0YBCABKAlSCHBsYXRmb3JtEisKEXNjcmlwdGluZ19iYWNrZW5kGAUg",
+            "ASgJUhBzY3JpcHRpbmdCYWNrZW5kIo0ECgpTeXN0ZW1JbmZvEikKEG9wZXJh",
+            "dGluZ19zeXN0ZW0YASABKAlSD29wZXJhdGluZ1N5c3RlbRIhCgxkZXZpY2Vf",
+            "bW9kZWwYAiABKAlSC2RldmljZU1vZGVsEiUKDnByb2Nlc3Nvcl90eXBlGAMg",
+            "ASgJUg1wcm9jZXNzb3JUeXBlEicKD3Byb2Nlc3Nvcl9jb3VudBgEIAEoBVIO",
+            "cHJvY2Vzc29yQ291bnQSLwoTcHJvY2Vzc29yX2ZyZXF1ZW5jeRgFIAEoBVIS",
+            "cHJvY2Vzc29yRnJlcXVlbmN5EiwKEnN5c3RlbV9tZW1vcnlfc2l6ZRgGIAEo",
+            "BVIQc3lzdGVtTWVtb3J5U2l6ZRIwChRncmFwaGljc19kZXZpY2VfbmFtZRgH",
+            "IAEoCVISZ3JhcGhpY3NEZXZpY2VOYW1lEjQKFmdyYXBoaWNzX2RldmljZV92",
+            "ZW5kb3IYCCABKAlSFGdyYXBoaWNzRGV2aWNlVmVuZG9yEjAKFGdyYXBoaWNz",
+            "X2RldmljZV90eXBlGAkgASgJUhJncmFwaGljc0RldmljZVR5cGUSNgoXZ3Jh",
+            "cGhpY3NfZGV2aWNlX3ZlcnNpb24YCiABKAlSFWdyYXBoaWNzRGV2aWNlVmVy",
+            "c2lvbhIwChRncmFwaGljc19tZW1vcnlfc2l6ZRgLIAEoBVISZ3JhcGhpY3NN",
+            "ZW1vcnlTaXplIowBCg1SZWNvcmRNZXRyaWNzEiMKDWlzX3NlcXVlbnRpYWwY",
+            "ASABKAhSDGlzU2VxdWVudGlhbBIaCghkdXJhdGlvbhgCIAEoBFIIZHVyYXRp",
+            "b24SNAoJa2V5ZnJhbWVzGAQgAygLMhYucGx1bWUuc2FtcGxlLktleWZyYW1l",
+            "UglrZXlmcmFtZXNKBAgDEAQiYwoIS2V5ZnJhbWUSHAoJdGltZXN0YW1wGAEg",
+            "ASgEUgl0aW1lc3RhbXASIQoMZnJhbWVfbnVtYmVyGAIgASgFUgtmcmFtZU51",
+            "bWJlchIWCgZvZmZzZXQYAyABKARSBm9mZnNldEIPqgIMUExVTUUuU2FtcGxl",
+            "YgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.RecorderVersion), global::PLUME.Sample.RecorderVersion.Parser, new[]{ "Name", "Major", "Minor", "Patch" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.RecordMetadata), global::PLUME.Sample.RecordMetadata.Parser, new[]{ "RecorderVersion", "StartTime", "Name", "ExtraMetadata" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.RecordMetadata), global::PLUME.Sample.RecordMetadata.Parser, new[]{ "RecorderVersion", "StartTime", "Name", "ExtraMetadata", "Application", "System" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.ApplicationInfo), global::PLUME.Sample.ApplicationInfo.Parser, new[]{ "ProductName", "Version", "UnityVersion", "Platform", "ScriptingBackend" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.SystemInfo), global::PLUME.Sample.SystemInfo.Parser, new[]{ "OperatingSystem", "DeviceModel", "ProcessorType", "ProcessorCount", "ProcessorFrequency", "SystemMemorySize", "GraphicsDeviceName", "GraphicsDeviceVendor", "GraphicsDeviceType", "GraphicsDeviceVersion", "GraphicsMemorySize" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.RecordMetrics), global::PLUME.Sample.RecordMetrics.Parser, new[]{ "IsSequential", "Duration", "Keyframes" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Keyframe), global::PLUME.Sample.Keyframe.Parser, new[]{ "Timestamp", "FrameNumber", "Offset" }, null, null, null, null)
           }));
@@ -400,6 +421,8 @@ namespace PLUME.Sample {
       startTime_ = other.startTime_ != null ? other.startTime_.Clone() : null;
       name_ = other.name_;
       extraMetadata_ = other.extraMetadata_;
+      application_ = other.application_ != null ? other.application_.Clone() : null;
+      system_ = other.system_ != null ? other.system_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -460,6 +483,30 @@ namespace PLUME.Sample {
       }
     }
 
+    /// <summary>Field number for the "application" field.</summary>
+    public const int ApplicationFieldNumber = 5;
+    private global::PLUME.Sample.ApplicationInfo application_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.ApplicationInfo Application {
+      get { return application_; }
+      set {
+        application_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "system" field.</summary>
+    public const int SystemFieldNumber = 6;
+    private global::PLUME.Sample.SystemInfo system_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.SystemInfo System {
+      get { return system_; }
+      set {
+        system_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -479,6 +526,8 @@ namespace PLUME.Sample {
       if (!object.Equals(StartTime, other.StartTime)) return false;
       if (Name != other.Name) return false;
       if (ExtraMetadata != other.ExtraMetadata) return false;
+      if (!object.Equals(Application, other.Application)) return false;
+      if (!object.Equals(System, other.System)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -490,6 +539,8 @@ namespace PLUME.Sample {
       if (startTime_ != null) hash ^= StartTime.GetHashCode();
       if (Name.Length != 0) hash ^= Name.GetHashCode();
       if (ExtraMetadata.Length != 0) hash ^= ExtraMetadata.GetHashCode();
+      if (application_ != null) hash ^= Application.GetHashCode();
+      if (system_ != null) hash ^= System.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -524,6 +575,14 @@ namespace PLUME.Sample {
         output.WriteRawTag(34);
         output.WriteString(ExtraMetadata);
       }
+      if (application_ != null) {
+        output.WriteRawTag(42);
+        output.WriteMessage(Application);
+      }
+      if (system_ != null) {
+        output.WriteRawTag(50);
+        output.WriteMessage(System);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -550,6 +609,14 @@ namespace PLUME.Sample {
         output.WriteRawTag(34);
         output.WriteString(ExtraMetadata);
       }
+      if (application_ != null) {
+        output.WriteRawTag(42);
+        output.WriteMessage(Application);
+      }
+      if (system_ != null) {
+        output.WriteRawTag(50);
+        output.WriteMessage(System);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -571,6 +638,12 @@ namespace PLUME.Sample {
       }
       if (ExtraMetadata.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(ExtraMetadata);
+      }
+      if (application_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Application);
+      }
+      if (system_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(System);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -601,6 +674,18 @@ namespace PLUME.Sample {
       }
       if (other.ExtraMetadata.Length != 0) {
         ExtraMetadata = other.ExtraMetadata;
+      }
+      if (other.application_ != null) {
+        if (application_ == null) {
+          Application = new global::PLUME.Sample.ApplicationInfo();
+        }
+        Application.MergeFrom(other.Application);
+      }
+      if (other.system_ != null) {
+        if (system_ == null) {
+          System = new global::PLUME.Sample.SystemInfo();
+        }
+        System.MergeFrom(other.System);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -641,6 +726,20 @@ namespace PLUME.Sample {
           }
           case 34: {
             ExtraMetadata = input.ReadString();
+            break;
+          }
+          case 42: {
+            if (application_ == null) {
+              Application = new global::PLUME.Sample.ApplicationInfo();
+            }
+            input.ReadMessage(Application);
+            break;
+          }
+          case 50: {
+            if (system_ == null) {
+              System = new global::PLUME.Sample.SystemInfo();
+            }
+            input.ReadMessage(System);
             break;
           }
         }
@@ -684,6 +783,974 @@ namespace PLUME.Sample {
             ExtraMetadata = input.ReadString();
             break;
           }
+          case 42: {
+            if (application_ == null) {
+              Application = new global::PLUME.Sample.ApplicationInfo();
+            }
+            input.ReadMessage(Application);
+            break;
+          }
+          case 50: {
+            if (system_ == null) {
+              System = new global::PLUME.Sample.SystemInfo();
+            }
+            input.ReadMessage(System);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// The application recorded.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class ApplicationInfo : pb::IMessage<ApplicationInfo>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<ApplicationInfo> _parser = new pb::MessageParser<ApplicationInfo>(() => new ApplicationInfo());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<ApplicationInfo> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::PLUME.Sample.RecordReflection.Descriptor.MessageTypes[2]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ApplicationInfo() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ApplicationInfo(ApplicationInfo other) : this() {
+      productName_ = other.productName_;
+      version_ = other.version_;
+      unityVersion_ = other.unityVersion_;
+      platform_ = other.platform_;
+      scriptingBackend_ = other.scriptingBackend_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ApplicationInfo Clone() {
+      return new ApplicationInfo(this);
+    }
+
+    /// <summary>Field number for the "product_name" field.</summary>
+    public const int ProductNameFieldNumber = 1;
+    private string productName_ = "";
+    /// <summary>
+    /// Application.productName and Application.version, set in the Player settings
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string ProductName {
+      get { return productName_; }
+      set {
+        productName_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "version" field.</summary>
+    public const int VersionFieldNumber = 2;
+    private string version_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Version {
+      get { return version_; }
+      set {
+        version_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "unity_version" field.</summary>
+    public const int UnityVersionFieldNumber = 3;
+    private string unityVersion_ = "";
+    /// <summary>
+    /// e.g. "6000.3.29f1"
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string UnityVersion {
+      get { return unityVersion_; }
+      set {
+        unityVersion_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "platform" field.</summary>
+    public const int PlatformFieldNumber = 4;
+    private string platform_ = "";
+    /// <summary>
+    /// Application.platform, e.g. "WindowsPlayer", "Android", "WindowsEditor"
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Platform {
+      get { return platform_; }
+      set {
+        platform_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "scripting_backend" field.</summary>
+    public const int ScriptingBackendFieldNumber = 5;
+    private string scriptingBackend_ = "";
+    /// <summary>
+    /// "IL2CPP" or "Mono", empty if unknown
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string ScriptingBackend {
+      get { return scriptingBackend_; }
+      set {
+        scriptingBackend_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as ApplicationInfo);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(ApplicationInfo other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (ProductName != other.ProductName) return false;
+      if (Version != other.Version) return false;
+      if (UnityVersion != other.UnityVersion) return false;
+      if (Platform != other.Platform) return false;
+      if (ScriptingBackend != other.ScriptingBackend) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (ProductName.Length != 0) hash ^= ProductName.GetHashCode();
+      if (Version.Length != 0) hash ^= Version.GetHashCode();
+      if (UnityVersion.Length != 0) hash ^= UnityVersion.GetHashCode();
+      if (Platform.Length != 0) hash ^= Platform.GetHashCode();
+      if (ScriptingBackend.Length != 0) hash ^= ScriptingBackend.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (ProductName.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(ProductName);
+      }
+      if (Version.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Version);
+      }
+      if (UnityVersion.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(UnityVersion);
+      }
+      if (Platform.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(Platform);
+      }
+      if (ScriptingBackend.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(ScriptingBackend);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (ProductName.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(ProductName);
+      }
+      if (Version.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Version);
+      }
+      if (UnityVersion.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(UnityVersion);
+      }
+      if (Platform.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(Platform);
+      }
+      if (ScriptingBackend.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(ScriptingBackend);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (ProductName.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(ProductName);
+      }
+      if (Version.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Version);
+      }
+      if (UnityVersion.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(UnityVersion);
+      }
+      if (Platform.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Platform);
+      }
+      if (ScriptingBackend.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(ScriptingBackend);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(ApplicationInfo other) {
+      if (other == null) {
+        return;
+      }
+      if (other.ProductName.Length != 0) {
+        ProductName = other.ProductName;
+      }
+      if (other.Version.Length != 0) {
+        Version = other.Version;
+      }
+      if (other.UnityVersion.Length != 0) {
+        UnityVersion = other.UnityVersion;
+      }
+      if (other.Platform.Length != 0) {
+        Platform = other.Platform;
+      }
+      if (other.ScriptingBackend.Length != 0) {
+        ScriptingBackend = other.ScriptingBackend;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            ProductName = input.ReadString();
+            break;
+          }
+          case 18: {
+            Version = input.ReadString();
+            break;
+          }
+          case 26: {
+            UnityVersion = input.ReadString();
+            break;
+          }
+          case 34: {
+            Platform = input.ReadString();
+            break;
+          }
+          case 42: {
+            ScriptingBackend = input.ReadString();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            ProductName = input.ReadString();
+            break;
+          }
+          case 18: {
+            Version = input.ReadString();
+            break;
+          }
+          case 26: {
+            UnityVersion = input.ReadString();
+            break;
+          }
+          case 34: {
+            Platform = input.ReadString();
+            break;
+          }
+          case 42: {
+            ScriptingBackend = input.ReadString();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// The system running the application, as UnityEngine.SystemInfo describes it: never the name of the machine or of its
+  /// user.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class SystemInfo : pb::IMessage<SystemInfo>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<SystemInfo> _parser = new pb::MessageParser<SystemInfo>(() => new SystemInfo());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<SystemInfo> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::PLUME.Sample.RecordReflection.Descriptor.MessageTypes[3]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public SystemInfo() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public SystemInfo(SystemInfo other) : this() {
+      operatingSystem_ = other.operatingSystem_;
+      deviceModel_ = other.deviceModel_;
+      processorType_ = other.processorType_;
+      processorCount_ = other.processorCount_;
+      processorFrequency_ = other.processorFrequency_;
+      systemMemorySize_ = other.systemMemorySize_;
+      graphicsDeviceName_ = other.graphicsDeviceName_;
+      graphicsDeviceVendor_ = other.graphicsDeviceVendor_;
+      graphicsDeviceType_ = other.graphicsDeviceType_;
+      graphicsDeviceVersion_ = other.graphicsDeviceVersion_;
+      graphicsMemorySize_ = other.graphicsMemorySize_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public SystemInfo Clone() {
+      return new SystemInfo(this);
+    }
+
+    /// <summary>Field number for the "operating_system" field.</summary>
+    public const int OperatingSystemFieldNumber = 1;
+    private string operatingSystem_ = "";
+    /// <summary>
+    /// e.g. "Windows 10 (10.0.19045) 64bit"
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string OperatingSystem {
+      get { return operatingSystem_; }
+      set {
+        operatingSystem_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "device_model" field.</summary>
+    public const int DeviceModelFieldNumber = 2;
+    private string deviceModel_ = "";
+    /// <summary>
+    /// The model, not the name, of the device, e.g. "Oculus Quest", "Precision 7560 (Dell Inc.)"
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string DeviceModel {
+      get { return deviceModel_; }
+      set {
+        deviceModel_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "processor_type" field.</summary>
+    public const int ProcessorTypeFieldNumber = 3;
+    private string processorType_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string ProcessorType {
+      get { return processorType_; }
+      set {
+        processorType_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "processor_count" field.</summary>
+    public const int ProcessorCountFieldNumber = 4;
+    private int processorCount_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int ProcessorCount {
+      get { return processorCount_; }
+      set {
+        processorCount_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "processor_frequency" field.</summary>
+    public const int ProcessorFrequencyFieldNumber = 5;
+    private int processorFrequency_;
+    /// <summary>
+    /// In MHz
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int ProcessorFrequency {
+      get { return processorFrequency_; }
+      set {
+        processorFrequency_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "system_memory_size" field.</summary>
+    public const int SystemMemorySizeFieldNumber = 6;
+    private int systemMemorySize_;
+    /// <summary>
+    /// In MB
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int SystemMemorySize {
+      get { return systemMemorySize_; }
+      set {
+        systemMemorySize_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "graphics_device_name" field.</summary>
+    public const int GraphicsDeviceNameFieldNumber = 7;
+    private string graphicsDeviceName_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string GraphicsDeviceName {
+      get { return graphicsDeviceName_; }
+      set {
+        graphicsDeviceName_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "graphics_device_vendor" field.</summary>
+    public const int GraphicsDeviceVendorFieldNumber = 8;
+    private string graphicsDeviceVendor_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string GraphicsDeviceVendor {
+      get { return graphicsDeviceVendor_; }
+      set {
+        graphicsDeviceVendor_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "graphics_device_type" field.</summary>
+    public const int GraphicsDeviceTypeFieldNumber = 9;
+    private string graphicsDeviceType_ = "";
+    /// <summary>
+    /// The graphics API (UnityEngine.Rendering.GraphicsDeviceType), e.g. "Direct3D11", "Vulkan"
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string GraphicsDeviceType {
+      get { return graphicsDeviceType_; }
+      set {
+        graphicsDeviceType_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "graphics_device_version" field.</summary>
+    public const int GraphicsDeviceVersionFieldNumber = 10;
+    private string graphicsDeviceVersion_ = "";
+    /// <summary>
+    /// e.g. "Direct3D 11.0 [level 11.1]"
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string GraphicsDeviceVersion {
+      get { return graphicsDeviceVersion_; }
+      set {
+        graphicsDeviceVersion_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "graphics_memory_size" field.</summary>
+    public const int GraphicsMemorySizeFieldNumber = 11;
+    private int graphicsMemorySize_;
+    /// <summary>
+    /// In MB
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int GraphicsMemorySize {
+      get { return graphicsMemorySize_; }
+      set {
+        graphicsMemorySize_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as SystemInfo);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(SystemInfo other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (OperatingSystem != other.OperatingSystem) return false;
+      if (DeviceModel != other.DeviceModel) return false;
+      if (ProcessorType != other.ProcessorType) return false;
+      if (ProcessorCount != other.ProcessorCount) return false;
+      if (ProcessorFrequency != other.ProcessorFrequency) return false;
+      if (SystemMemorySize != other.SystemMemorySize) return false;
+      if (GraphicsDeviceName != other.GraphicsDeviceName) return false;
+      if (GraphicsDeviceVendor != other.GraphicsDeviceVendor) return false;
+      if (GraphicsDeviceType != other.GraphicsDeviceType) return false;
+      if (GraphicsDeviceVersion != other.GraphicsDeviceVersion) return false;
+      if (GraphicsMemorySize != other.GraphicsMemorySize) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (OperatingSystem.Length != 0) hash ^= OperatingSystem.GetHashCode();
+      if (DeviceModel.Length != 0) hash ^= DeviceModel.GetHashCode();
+      if (ProcessorType.Length != 0) hash ^= ProcessorType.GetHashCode();
+      if (ProcessorCount != 0) hash ^= ProcessorCount.GetHashCode();
+      if (ProcessorFrequency != 0) hash ^= ProcessorFrequency.GetHashCode();
+      if (SystemMemorySize != 0) hash ^= SystemMemorySize.GetHashCode();
+      if (GraphicsDeviceName.Length != 0) hash ^= GraphicsDeviceName.GetHashCode();
+      if (GraphicsDeviceVendor.Length != 0) hash ^= GraphicsDeviceVendor.GetHashCode();
+      if (GraphicsDeviceType.Length != 0) hash ^= GraphicsDeviceType.GetHashCode();
+      if (GraphicsDeviceVersion.Length != 0) hash ^= GraphicsDeviceVersion.GetHashCode();
+      if (GraphicsMemorySize != 0) hash ^= GraphicsMemorySize.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (OperatingSystem.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(OperatingSystem);
+      }
+      if (DeviceModel.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(DeviceModel);
+      }
+      if (ProcessorType.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(ProcessorType);
+      }
+      if (ProcessorCount != 0) {
+        output.WriteRawTag(32);
+        output.WriteInt32(ProcessorCount);
+      }
+      if (ProcessorFrequency != 0) {
+        output.WriteRawTag(40);
+        output.WriteInt32(ProcessorFrequency);
+      }
+      if (SystemMemorySize != 0) {
+        output.WriteRawTag(48);
+        output.WriteInt32(SystemMemorySize);
+      }
+      if (GraphicsDeviceName.Length != 0) {
+        output.WriteRawTag(58);
+        output.WriteString(GraphicsDeviceName);
+      }
+      if (GraphicsDeviceVendor.Length != 0) {
+        output.WriteRawTag(66);
+        output.WriteString(GraphicsDeviceVendor);
+      }
+      if (GraphicsDeviceType.Length != 0) {
+        output.WriteRawTag(74);
+        output.WriteString(GraphicsDeviceType);
+      }
+      if (GraphicsDeviceVersion.Length != 0) {
+        output.WriteRawTag(82);
+        output.WriteString(GraphicsDeviceVersion);
+      }
+      if (GraphicsMemorySize != 0) {
+        output.WriteRawTag(88);
+        output.WriteInt32(GraphicsMemorySize);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (OperatingSystem.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(OperatingSystem);
+      }
+      if (DeviceModel.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(DeviceModel);
+      }
+      if (ProcessorType.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(ProcessorType);
+      }
+      if (ProcessorCount != 0) {
+        output.WriteRawTag(32);
+        output.WriteInt32(ProcessorCount);
+      }
+      if (ProcessorFrequency != 0) {
+        output.WriteRawTag(40);
+        output.WriteInt32(ProcessorFrequency);
+      }
+      if (SystemMemorySize != 0) {
+        output.WriteRawTag(48);
+        output.WriteInt32(SystemMemorySize);
+      }
+      if (GraphicsDeviceName.Length != 0) {
+        output.WriteRawTag(58);
+        output.WriteString(GraphicsDeviceName);
+      }
+      if (GraphicsDeviceVendor.Length != 0) {
+        output.WriteRawTag(66);
+        output.WriteString(GraphicsDeviceVendor);
+      }
+      if (GraphicsDeviceType.Length != 0) {
+        output.WriteRawTag(74);
+        output.WriteString(GraphicsDeviceType);
+      }
+      if (GraphicsDeviceVersion.Length != 0) {
+        output.WriteRawTag(82);
+        output.WriteString(GraphicsDeviceVersion);
+      }
+      if (GraphicsMemorySize != 0) {
+        output.WriteRawTag(88);
+        output.WriteInt32(GraphicsMemorySize);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (OperatingSystem.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(OperatingSystem);
+      }
+      if (DeviceModel.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(DeviceModel);
+      }
+      if (ProcessorType.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(ProcessorType);
+      }
+      if (ProcessorCount != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(ProcessorCount);
+      }
+      if (ProcessorFrequency != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(ProcessorFrequency);
+      }
+      if (SystemMemorySize != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(SystemMemorySize);
+      }
+      if (GraphicsDeviceName.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(GraphicsDeviceName);
+      }
+      if (GraphicsDeviceVendor.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(GraphicsDeviceVendor);
+      }
+      if (GraphicsDeviceType.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(GraphicsDeviceType);
+      }
+      if (GraphicsDeviceVersion.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(GraphicsDeviceVersion);
+      }
+      if (GraphicsMemorySize != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(GraphicsMemorySize);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(SystemInfo other) {
+      if (other == null) {
+        return;
+      }
+      if (other.OperatingSystem.Length != 0) {
+        OperatingSystem = other.OperatingSystem;
+      }
+      if (other.DeviceModel.Length != 0) {
+        DeviceModel = other.DeviceModel;
+      }
+      if (other.ProcessorType.Length != 0) {
+        ProcessorType = other.ProcessorType;
+      }
+      if (other.ProcessorCount != 0) {
+        ProcessorCount = other.ProcessorCount;
+      }
+      if (other.ProcessorFrequency != 0) {
+        ProcessorFrequency = other.ProcessorFrequency;
+      }
+      if (other.SystemMemorySize != 0) {
+        SystemMemorySize = other.SystemMemorySize;
+      }
+      if (other.GraphicsDeviceName.Length != 0) {
+        GraphicsDeviceName = other.GraphicsDeviceName;
+      }
+      if (other.GraphicsDeviceVendor.Length != 0) {
+        GraphicsDeviceVendor = other.GraphicsDeviceVendor;
+      }
+      if (other.GraphicsDeviceType.Length != 0) {
+        GraphicsDeviceType = other.GraphicsDeviceType;
+      }
+      if (other.GraphicsDeviceVersion.Length != 0) {
+        GraphicsDeviceVersion = other.GraphicsDeviceVersion;
+      }
+      if (other.GraphicsMemorySize != 0) {
+        GraphicsMemorySize = other.GraphicsMemorySize;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            OperatingSystem = input.ReadString();
+            break;
+          }
+          case 18: {
+            DeviceModel = input.ReadString();
+            break;
+          }
+          case 26: {
+            ProcessorType = input.ReadString();
+            break;
+          }
+          case 32: {
+            ProcessorCount = input.ReadInt32();
+            break;
+          }
+          case 40: {
+            ProcessorFrequency = input.ReadInt32();
+            break;
+          }
+          case 48: {
+            SystemMemorySize = input.ReadInt32();
+            break;
+          }
+          case 58: {
+            GraphicsDeviceName = input.ReadString();
+            break;
+          }
+          case 66: {
+            GraphicsDeviceVendor = input.ReadString();
+            break;
+          }
+          case 74: {
+            GraphicsDeviceType = input.ReadString();
+            break;
+          }
+          case 82: {
+            GraphicsDeviceVersion = input.ReadString();
+            break;
+          }
+          case 88: {
+            GraphicsMemorySize = input.ReadInt32();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            OperatingSystem = input.ReadString();
+            break;
+          }
+          case 18: {
+            DeviceModel = input.ReadString();
+            break;
+          }
+          case 26: {
+            ProcessorType = input.ReadString();
+            break;
+          }
+          case 32: {
+            ProcessorCount = input.ReadInt32();
+            break;
+          }
+          case 40: {
+            ProcessorFrequency = input.ReadInt32();
+            break;
+          }
+          case 48: {
+            SystemMemorySize = input.ReadInt32();
+            break;
+          }
+          case 58: {
+            GraphicsDeviceName = input.ReadString();
+            break;
+          }
+          case 66: {
+            GraphicsDeviceVendor = input.ReadString();
+            break;
+          }
+          case 74: {
+            GraphicsDeviceType = input.ReadString();
+            break;
+          }
+          case 82: {
+            GraphicsDeviceVersion = input.ReadString();
+            break;
+          }
+          case 88: {
+            GraphicsMemorySize = input.ReadInt32();
+            break;
+          }
         }
       }
     }
@@ -706,7 +1773,7 @@ namespace PLUME.Sample {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::PLUME.Sample.RecordReflection.Descriptor.MessageTypes[2]; }
+      get { return global::PLUME.Sample.RecordReflection.Descriptor.MessageTypes[4]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -970,7 +2037,7 @@ namespace PLUME.Sample {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::PLUME.Sample.RecordReflection.Descriptor.MessageTypes[3]; }
+      get { return global::PLUME.Sample.RecordReflection.Descriptor.MessageTypes[5]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

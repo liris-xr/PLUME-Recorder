@@ -26,17 +26,18 @@ namespace PLUME.Sample.Unity.Settings {
           string.Concat(
             "CjJwbHVtZS9zYW1wbGUvdW5pdHkvc2V0dGluZ3MvcXVhbGl0eV9zZXR0aW5n",
             "cy5wcm90bxIbcGx1bWUuc2FtcGxlLnVuaXR5LnNldHRpbmdzGiRwbHVtZS9z",
-            "YW1wbGUvdW5pdHkvaWRlbnRpZmllcnMucHJvdG8i1gEKFVF1YWxpdHlTZXR0",
+            "YW1wbGUvdW5pdHkvaWRlbnRpZmllcnMucHJvdG8ijgIKFVF1YWxpdHlTZXR0",
             "aW5nc1VwZGF0ZRIXCgRuYW1lGAEgASgJSABSBG5hbWWIAQESXAoVcmVuZGVy",
             "X3BpcGVsaW5lX2Fzc2V0GAIgASgLMiMucGx1bWUuc2FtcGxlLnVuaXR5LkFz",
             "c2V0SWRlbnRpZmllckgBUhNyZW5kZXJQaXBlbGluZUFzc2V0iAEBEhkKBWxl",
-            "dmVsGAMgASgFSAJSBWxldmVsiAEBQgcKBV9uYW1lQhgKFl9yZW5kZXJfcGlw",
-            "ZWxpbmVfYXNzZXRCCAoGX2xldmVsQh6qAhtQTFVNRS5TYW1wbGUuVW5pdHku",
-            "U2V0dGluZ3NiBnByb3RvMw=="));
+            "dmVsGAMgASgFSAJSBWxldmVsiAEBEiUKDHZfc3luY19jb3VudBgEIAEoBUgD",
+            "Ugp2U3luY0NvdW50iAEBQgcKBV9uYW1lQhgKFl9yZW5kZXJfcGlwZWxpbmVf",
+            "YXNzZXRCCAoGX2xldmVsQg8KDV92X3N5bmNfY291bnRCHqoCG1BMVU1FLlNh",
+            "bXBsZS5Vbml0eS5TZXR0aW5nc2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.Settings.QualitySettingsUpdate), global::PLUME.Sample.Unity.Settings.QualitySettingsUpdate.Parser, new[]{ "Name", "RenderPipelineAsset", "Level" }, new[]{ "Name", "RenderPipelineAsset", "Level" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.Settings.QualitySettingsUpdate), global::PLUME.Sample.Unity.Settings.QualitySettingsUpdate.Parser, new[]{ "Name", "RenderPipelineAsset", "Level", "VSyncCount" }, new[]{ "Name", "RenderPipelineAsset", "Level", "VSyncCount" }, null, null, null)
           }));
     }
     #endregion
@@ -86,6 +87,7 @@ namespace PLUME.Sample.Unity.Settings {
       name_ = other.name_;
       renderPipelineAsset_ = other.renderPipelineAsset_ != null ? other.renderPipelineAsset_.Clone() : null;
       level_ = other.level_;
+      vSyncCount_ = other.vSyncCount_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -163,6 +165,37 @@ namespace PLUME.Sample.Unity.Settings {
       _hasBits0 &= ~1;
     }
 
+    /// <summary>Field number for the "v_sync_count" field.</summary>
+    public const int VSyncCountFieldNumber = 4;
+    private readonly static int VSyncCountDefaultValue = 0;
+
+    private int vSyncCount_;
+    /// <summary>
+    /// The number of vertical syncs between frames (QualitySettings.vSyncCount), 0 when not synced. Ignored when XR
+    /// runs: its SDK sets the frame rate.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int VSyncCount {
+      get { if ((_hasBits0 & 2) != 0) { return vSyncCount_; } else { return VSyncCountDefaultValue; } }
+      set {
+        _hasBits0 |= 2;
+        vSyncCount_ = value;
+      }
+    }
+    /// <summary>Gets whether the "v_sync_count" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasVSyncCount {
+      get { return (_hasBits0 & 2) != 0; }
+    }
+    /// <summary>Clears the value of the "v_sync_count" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearVSyncCount() {
+      _hasBits0 &= ~2;
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -181,6 +214,7 @@ namespace PLUME.Sample.Unity.Settings {
       if (Name != other.Name) return false;
       if (!object.Equals(RenderPipelineAsset, other.RenderPipelineAsset)) return false;
       if (Level != other.Level) return false;
+      if (VSyncCount != other.VSyncCount) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -191,6 +225,7 @@ namespace PLUME.Sample.Unity.Settings {
       if (HasName) hash ^= Name.GetHashCode();
       if (renderPipelineAsset_ != null) hash ^= RenderPipelineAsset.GetHashCode();
       if (HasLevel) hash ^= Level.GetHashCode();
+      if (HasVSyncCount) hash ^= VSyncCount.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -221,6 +256,10 @@ namespace PLUME.Sample.Unity.Settings {
         output.WriteRawTag(24);
         output.WriteInt32(Level);
       }
+      if (HasVSyncCount) {
+        output.WriteRawTag(32);
+        output.WriteInt32(VSyncCount);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -243,6 +282,10 @@ namespace PLUME.Sample.Unity.Settings {
         output.WriteRawTag(24);
         output.WriteInt32(Level);
       }
+      if (HasVSyncCount) {
+        output.WriteRawTag(32);
+        output.WriteInt32(VSyncCount);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -261,6 +304,9 @@ namespace PLUME.Sample.Unity.Settings {
       }
       if (HasLevel) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Level);
+      }
+      if (HasVSyncCount) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(VSyncCount);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -285,6 +331,9 @@ namespace PLUME.Sample.Unity.Settings {
       }
       if (other.HasLevel) {
         Level = other.Level;
+      }
+      if (other.HasVSyncCount) {
+        VSyncCount = other.VSyncCount;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -320,6 +369,10 @@ namespace PLUME.Sample.Unity.Settings {
             Level = input.ReadInt32();
             break;
           }
+          case 32: {
+            VSyncCount = input.ReadInt32();
+            break;
+          }
         }
       }
     #endif
@@ -352,6 +405,10 @@ namespace PLUME.Sample.Unity.Settings {
           }
           case 24: {
             Level = input.ReadInt32();
+            break;
+          }
+          case 32: {
+            VSyncCount = input.ReadInt32();
             break;
           }
         }

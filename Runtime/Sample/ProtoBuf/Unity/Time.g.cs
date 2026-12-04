@@ -25,15 +25,18 @@ namespace PLUME.Sample.Unity {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Ch1wbHVtZS9zYW1wbGUvdW5pdHkvdGltZS5wcm90bxIScGx1bWUuc2FtcGxl",
-            "LnVuaXR5IpoBCgpUaW1lVXBkYXRlEiMKC2RlbHRhX3RpbWVzGAEgAygCQgIQ",
+            "LnVuaXR5IqUCCgpUaW1lVXBkYXRlEiMKC2RlbHRhX3RpbWVzGAEgAygCQgIQ",
             "AVIKZGVsdGFUaW1lcxI0ChR1bnNjYWxlZF9kZWx0YV90aW1lcxgCIAMoAkIC",
             "EAFSEnVuc2NhbGVkRGVsdGFUaW1lcxIiCgp0aW1lX3NjYWxlGAMgASgCSABS",
-            "CXRpbWVTY2FsZYgBAUINCgtfdGltZV9zY2FsZUIVqgISUExVTUUuU2FtcGxl",
-            "LlVuaXR5YgZwcm90bzM="));
+            "CXRpbWVTY2FsZYgBARItChBmaXhlZF9kZWx0YV90aW1lGAQgASgCSAFSDmZp",
+            "eGVkRGVsdGFUaW1liAEBEi8KEXRhcmdldF9mcmFtZV9yYXRlGAUgASgFSAJS",
+            "D3RhcmdldEZyYW1lUmF0ZYgBAUINCgtfdGltZV9zY2FsZUITChFfZml4ZWRf",
+            "ZGVsdGFfdGltZUIUChJfdGFyZ2V0X2ZyYW1lX3JhdGVCFaoCElBMVU1FLlNh",
+            "bXBsZS5Vbml0eWIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.TimeUpdate), global::PLUME.Sample.Unity.TimeUpdate.Parser, new[]{ "DeltaTimes", "UnscaledDeltaTimes", "TimeScale" }, new[]{ "TimeScale" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.TimeUpdate), global::PLUME.Sample.Unity.TimeUpdate.Parser, new[]{ "DeltaTimes", "UnscaledDeltaTimes", "TimeScale", "FixedDeltaTime", "TargetFrameRate" }, new[]{ "TimeScale", "FixedDeltaTime", "TargetFrameRate" }, null, null, null)
           }));
     }
     #endregion
@@ -84,6 +87,8 @@ namespace PLUME.Sample.Unity {
       deltaTimes_ = other.deltaTimes_.Clone();
       unscaledDeltaTimes_ = other.unscaledDeltaTimes_.Clone();
       timeScale_ = other.timeScale_;
+      fixedDeltaTime_ = other.fixedDeltaTime_;
+      targetFrameRate_ = other.targetFrameRate_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -142,6 +147,66 @@ namespace PLUME.Sample.Unity {
       _hasBits0 &= ~1;
     }
 
+    /// <summary>Field number for the "fixed_delta_time" field.</summary>
+    public const int FixedDeltaTimeFieldNumber = 4;
+    private readonly static float FixedDeltaTimeDefaultValue = 0F;
+
+    private float fixedDeltaTime_;
+    /// <summary>
+    /// The time step of the physics and FixedUpdate (Time.fixedDeltaTime)
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float FixedDeltaTime {
+      get { if ((_hasBits0 & 2) != 0) { return fixedDeltaTime_; } else { return FixedDeltaTimeDefaultValue; } }
+      set {
+        _hasBits0 |= 2;
+        fixedDeltaTime_ = value;
+      }
+    }
+    /// <summary>Gets whether the "fixed_delta_time" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasFixedDeltaTime {
+      get { return (_hasBits0 & 2) != 0; }
+    }
+    /// <summary>Clears the value of the "fixed_delta_time" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearFixedDeltaTime() {
+      _hasBits0 &= ~2;
+    }
+
+    /// <summary>Field number for the "target_frame_rate" field.</summary>
+    public const int TargetFrameRateFieldNumber = 5;
+    private readonly static int TargetFrameRateDefaultValue = 0;
+
+    private int targetFrameRate_;
+    /// <summary>
+    /// Application.targetFrameRate, -1 for the platform's default. Ignored when vSyncCount is set or XR runs.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int TargetFrameRate {
+      get { if ((_hasBits0 & 4) != 0) { return targetFrameRate_; } else { return TargetFrameRateDefaultValue; } }
+      set {
+        _hasBits0 |= 4;
+        targetFrameRate_ = value;
+      }
+    }
+    /// <summary>Gets whether the "target_frame_rate" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasTargetFrameRate {
+      get { return (_hasBits0 & 4) != 0; }
+    }
+    /// <summary>Clears the value of the "target_frame_rate" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearTargetFrameRate() {
+      _hasBits0 &= ~4;
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -160,6 +225,8 @@ namespace PLUME.Sample.Unity {
       if(!deltaTimes_.Equals(other.deltaTimes_)) return false;
       if(!unscaledDeltaTimes_.Equals(other.unscaledDeltaTimes_)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(TimeScale, other.TimeScale)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(FixedDeltaTime, other.FixedDeltaTime)) return false;
+      if (TargetFrameRate != other.TargetFrameRate) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -170,6 +237,8 @@ namespace PLUME.Sample.Unity {
       hash ^= deltaTimes_.GetHashCode();
       hash ^= unscaledDeltaTimes_.GetHashCode();
       if (HasTimeScale) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(TimeScale);
+      if (HasFixedDeltaTime) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(FixedDeltaTime);
+      if (HasTargetFrameRate) hash ^= TargetFrameRate.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -194,6 +263,14 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(29);
         output.WriteFloat(TimeScale);
       }
+      if (HasFixedDeltaTime) {
+        output.WriteRawTag(37);
+        output.WriteFloat(FixedDeltaTime);
+      }
+      if (HasTargetFrameRate) {
+        output.WriteRawTag(40);
+        output.WriteInt32(TargetFrameRate);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -210,6 +287,14 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(29);
         output.WriteFloat(TimeScale);
       }
+      if (HasFixedDeltaTime) {
+        output.WriteRawTag(37);
+        output.WriteFloat(FixedDeltaTime);
+      }
+      if (HasTargetFrameRate) {
+        output.WriteRawTag(40);
+        output.WriteInt32(TargetFrameRate);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -224,6 +309,12 @@ namespace PLUME.Sample.Unity {
       size += unscaledDeltaTimes_.CalculateSize(_repeated_unscaledDeltaTimes_codec);
       if (HasTimeScale) {
         size += 1 + 4;
+      }
+      if (HasFixedDeltaTime) {
+        size += 1 + 4;
+      }
+      if (HasTargetFrameRate) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(TargetFrameRate);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -241,6 +332,12 @@ namespace PLUME.Sample.Unity {
       unscaledDeltaTimes_.Add(other.unscaledDeltaTimes_);
       if (other.HasTimeScale) {
         TimeScale = other.TimeScale;
+      }
+      if (other.HasFixedDeltaTime) {
+        FixedDeltaTime = other.FixedDeltaTime;
+      }
+      if (other.HasTargetFrameRate) {
+        TargetFrameRate = other.TargetFrameRate;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -275,6 +372,14 @@ namespace PLUME.Sample.Unity {
             TimeScale = input.ReadFloat();
             break;
           }
+          case 37: {
+            FixedDeltaTime = input.ReadFloat();
+            break;
+          }
+          case 40: {
+            TargetFrameRate = input.ReadInt32();
+            break;
+          }
         }
       }
     #endif
@@ -306,6 +411,14 @@ namespace PLUME.Sample.Unity {
           }
           case 29: {
             TimeScale = input.ReadFloat();
+            break;
+          }
+          case 37: {
+            FixedDeltaTime = input.ReadFloat();
+            break;
+          }
+          case 40: {
+            TargetFrameRate = input.ReadInt32();
             break;
           }
         }

@@ -11,13 +11,18 @@ namespace PLUME.Base.Module.Unity.Timing
         // Reused with the pooled frame data: its repeated fields keep their capacity between frames.
         private readonly TimeUpdate _timeUpdateSample = new();
 
-        public void Set(List<float> deltaTimes, List<float> unscaledDeltaTimes, float? timeScale)
+        public void Set(List<float> deltaTimes, List<float> unscaledDeltaTimes, float? timeScale, float? fixedDeltaTime,
+            int? targetFrameRate)
         {
             _timeUpdateSample.DeltaTimes.Add(deltaTimes);
             _timeUpdateSample.UnscaledDeltaTimes.Add(unscaledDeltaTimes);
 
             if (timeScale.HasValue)
                 _timeUpdateSample.TimeScale = timeScale.Value;
+            if (fixedDeltaTime.HasValue)
+                _timeUpdateSample.FixedDeltaTime = fixedDeltaTime.Value;
+            if (targetFrameRate.HasValue)
+                _timeUpdateSample.TargetFrameRate = targetFrameRate.Value;
         }
 
         public override void Serialize(FrameDataWriter frameDataWriter)
@@ -30,6 +35,8 @@ namespace PLUME.Base.Module.Unity.Timing
             _timeUpdateSample.DeltaTimes.Clear();
             _timeUpdateSample.UnscaledDeltaTimes.Clear();
             _timeUpdateSample.ClearTimeScale();
+            _timeUpdateSample.ClearFixedDeltaTime();
+            _timeUpdateSample.ClearTargetFrameRate();
         }
     }
 }

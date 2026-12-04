@@ -14,7 +14,9 @@
         "GUID:75469ad4d38634e559750d17036d5f7c",
         "GUID:15fc0a57446b3144c949da3e2b9737a9",
         "GUID:df380645f10b7bc4b97d4f5eb6303d95",
-        "GUID:457756d89b35d2941b3e7b37b4ece6f1"
+        "GUID:457756d89b35d2941b3e7b37b4ece6f1",
+        "GUID:e40ba710768534012815d3193fa296cb",
+        "GUID:4847341ff46394e83bb78fbd0652937e"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -83,6 +85,21 @@
             "name": "com.unity.visualeffectgraph",
             "expression": "0",
             "define": "VFX_ENABLED"
+        },
+        {
+            "name": "com.unity.modules.vr",
+            "expression": "0",
+            "define": "VR_MODULE_ENABLED"
+        },
+        {
+            "name": "com.unity.xr.management",
+            "expression": "0",
+            "define": "XR_MANAGEMENT_ENABLED"
+        },
+        {
+            "name": "com.unity.xr.openxr",
+            "expression": "0",
+            "define": "OPENXR_ENABLED"
         }
     ],
     "noEngineReferences": false

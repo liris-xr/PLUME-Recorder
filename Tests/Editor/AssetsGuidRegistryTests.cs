@@ -1,8 +1,10 @@
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityRuntimeGuid;
+using UnityRuntimeGuid.Editor;
 
 namespace Tests.Editor
 {
@@ -24,6 +26,39 @@ namespace Tests.Editor
             finally
             {
                 Object.DestroyImmediate(mesh);
+            }
+        }
+
+        // The skybox is a setting of the scene: a built-in one is not among the dependencies of the scene file. Missing
+        // from the registry, players declared it as an asset created at runtime, which the viewer cannot load.
+        [Test]
+        public void UpdatedRegistry_HoldsTheBuiltinSkyboxOfTheScenes()
+        {
+            const string scenePath = "Assets/PLUME_SkyboxTest.unity";
+            var skybox = AssetDatabase.GetBuiltinExtraResource<Material>("Default-Skybox.mat");
+            var registry = AssetsGuidRegistry.GetOrCreate();
+            var previousEntries = registry.Copy().GetAllEntries();
+            try
+            {
+                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                RenderSettings.skybox = skybox;
+                EditorSceneManager.SaveScene(scene, scenePath);
+                // Closed: the update opens the scenes of a build.
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+                GuidRegistryUpdater.UpdateAssetsGuidRegistry(new[] { scenePath });
+
+                Assert.IsTrue(registry.TryGetEntry(skybox, out var entry));
+                StringAssert.StartsWith("Builtin:UnityEngine.Material", entry.assetBundlePath);
+                StringAssert.EndsWith(":Default-Skybox", entry.assetBundlePath);
+            }
+            finally
+            {
+                AssetDatabase.DeleteAsset(scenePath);
+                registry.Clear();
+                foreach (var previousEntry in previousEntries)
+                    registry.TryAdd(previousEntry);
+                registry.Commit();
             }
         }
 

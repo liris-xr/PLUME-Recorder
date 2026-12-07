@@ -195,6 +195,12 @@ namespace PLUME.Editor
 
             // Built for the viewer's platform without switching the editor's active build target, which would
             // reimport the project.
+            var previousPostDependency = ContentPipeline.BuildCallbacks.PostDependencyCallback;
+            ContentPipeline.BuildCallbacks.PostDependencyCallback = (parameters, dependencyData) =>
+            {
+                ExcludeMissingScriptObjects(dependencyData);
+                return previousPostDependency?.Invoke(parameters, dependencyData) ?? ReturnCode.Success;
+            };
             var previousPostPacking = ContentPipeline.BuildCallbacks.PostPackingCallback;
             ContentPipeline.BuildCallbacks.PostPackingCallback = (parameters, dependencies, writeData) =>
             {
@@ -220,8 +226,32 @@ namespace PLUME.Editor
             }
             finally
             {
+                ContentPipeline.BuildCallbacks.PostDependencyCallback = previousPostDependency;
                 ContentPipeline.BuildCallbacks.PostPackingCallback = previousPostPacking;
             }
+        }
+
+        /// <summary>
+        /// Leaves out of the bundles the scripted objects whose script the project lacks, e.g. the editor-only version
+        /// sub-asset that an uninstalled render pipeline's editor added to a material, or the clips of an uninstalled
+        /// package in a timeline. The build leaves out the editor-only objects whose script exists, but cannot tell
+        /// these apart, so it would bundle them without a script, and loading the bundle would log "The referenced
+        /// script on this Behaviour is missing!" for each.
+        /// </summary>
+        private static void ExcludeMissingScriptObjects(IDependencyData dependencyData)
+        {
+            foreach (var assetInfo in dependencyData.AssetInfo.Values)
+            {
+                assetInfo.includedObjects.RemoveAll(HasMissingScript);
+                assetInfo.referencedObjects.RemoveAll(HasMissingScript);
+            }
+        }
+
+        // A scripted object's serialized types include its script class: only the native MonoBehaviour, it has none.
+        private static bool HasMissingScript(ObjectIdentifier objectId)
+        {
+            var types = ContentBuildInterface.GetTypesForObject(objectId);
+            return types.Length == 1 && types[0] == typeof(MonoBehaviour);
         }
 
         /// <summary>

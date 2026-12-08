@@ -4,7 +4,6 @@ using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.UI;
 using UnityEngine.Scripting;
 using Empty = Google.Protobuf.WellKnownTypes.Empty;
-using static PLUME.Core.Utils.SampleUtils;
 
 namespace PLUME.Base.Module.Unity.UI.Interaction
 {
@@ -36,7 +35,7 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
             if (StateDiff.Take(full, ref r.IsOn, c.IsOn))
                 sample.Get().IsOn = c.IsOn;
             if (StateDiff.Take(full, ref r.Group, c.Group))
-                sample.Get().Group = GetComponentIdentifierPayload(c.Group);
+                sample.Get().Group = ctx.GetComponentIdentifierPayload(c.Group);
         }
     }
 }

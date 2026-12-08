@@ -48,9 +48,9 @@ namespace PLUME.Base.Module.Unity.XR
             if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
             if (StateDiff.Take(full, ref r.Camera, c.Camera))
-                sample.Get().Camera = GetComponentIdentifierPayload(c.Camera);
+                sample.Get().Camera = ctx.GetComponentIdentifierPayload(c.Camera);
             if (StateDiff.Take(full, ref r.CameraFloorOffsetObject, c.CameraFloorOffsetObject))
-                sample.Get().CameraFloorOffsetObject = GetGameObjectIdentifierPayload(c.CameraFloorOffsetObject);
+                sample.Get().CameraFloorOffsetObject = ctx.GetGameObjectIdentifierPayload(c.CameraFloorOffsetObject);
             if (StateDiff.Take(full, ref r.RequestedTrackingOriginMode, c.RequestedTrackingOriginMode))
                 sample.Get().RequestedTrackingOriginMode = ToPayload(c.RequestedTrackingOriginMode);
             if (StateDiff.Take(full, ref r.CameraYOffset, c.CameraYOffset))

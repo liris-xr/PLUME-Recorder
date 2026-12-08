@@ -80,7 +80,7 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
             if (StateDiff.Take(full, ref r.CaretBlinkRate, c.CaretBlinkRate))
                 sample.Get().CaretBlinkRate = c.CaretBlinkRate;
             if (StateDiff.Take(full, ref r.TextComponent, c.TextComponent))
-                sample.Get().TextComponent = GetComponentIdentifierPayload(c.TextComponent);
+                sample.Get().TextComponent = ctx.GetComponentIdentifierPayload(c.TextComponent);
         }
 
         protected override void OnStartRecordingObject(IComponentSafeRef<TC> objSafeRef, RecorderContext ctx)
@@ -97,7 +97,7 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
                 if (ctx.IsRecordingWith(this))
                     AddEventSample(new InputFieldEndEdit
                     {
-                        Component = GetComponentIdentifierPayload(objSafeRef),
+                        Component = ctx.GetComponentIdentifierPayload(objSafeRef),
                         Text = text ?? ""
                     });
             }

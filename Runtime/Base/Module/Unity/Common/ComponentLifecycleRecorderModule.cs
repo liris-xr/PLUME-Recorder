@@ -5,7 +5,6 @@ using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.Unity;
 using UnityEngine;
-using static PLUME.Core.Utils.SampleUtils;
 
 namespace PLUME.Base.Module.Unity.Common
 {
@@ -34,14 +33,14 @@ namespace PLUME.Base.Module.Unity.Common
             base.OnObjectMarkedCreated(objSafeRef, ctx);
             if (RecordsLifecycle(objSafeRef.Component))
                 _samples.Create(objSafeRef,
-                    CreateCreateSample(GetComponentIdentifierPayload(objSafeRef), objSafeRef.Component));
+                    CreateCreateSample(ctx.GetComponentIdentifierPayload(objSafeRef), objSafeRef.Component));
         }
 
         protected override void OnObjectMarkedDestroyed(IComponentSafeRef<TC> objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedDestroyed(objSafeRef, ctx);
             if (RecordsLifecycle(objSafeRef.Component))
-                _samples.Destroy(objSafeRef, CreateDestroySample(GetComponentIdentifierPayload(objSafeRef)));
+                _samples.Destroy(objSafeRef, CreateDestroySample(ctx.GetComponentIdentifierPayload(objSafeRef)));
         }
 
         protected override void OnStopRecording(RecorderContext ctx)

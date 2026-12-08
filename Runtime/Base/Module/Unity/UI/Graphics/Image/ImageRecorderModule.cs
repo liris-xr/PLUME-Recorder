@@ -51,7 +51,7 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.Image
             RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Sprite, c.Sprite))
-                sample.Get().Sprite = GetAssetIdentifierPayload(c.Sprite);
+                sample.Get().Sprite = ctx.GetAssetIdentifierPayload(c.Sprite);
             if (StateDiff.Take(full, ref r.Type, c.Type))
                 sample.Get().Type = c.Type.ToPayload();
             if (StateDiff.Take(full, ref r.PreserveAspect, c.PreserveAspect))

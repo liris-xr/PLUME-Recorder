@@ -165,7 +165,7 @@ namespace PLUME.Base.Module.Unity.HDRP
             if (StateDiff.Take(full, ref r.VolumeLayerMask, c.VolumeLayerMask))
                 sample.Get().VolumeLayerMask = c.VolumeLayerMask;
             if (StateDiff.Take(full, ref r.VolumeAnchorOverride, c.VolumeAnchorOverride))
-                sample.Get().VolumeAnchorOverride = GetComponentIdentifierPayload(c.VolumeAnchorOverride);
+                sample.Get().VolumeAnchorOverride = ctx.GetComponentIdentifierPayload(c.VolumeAnchorOverride);
             if (StateDiff.Take(full, ref r.Antialiasing, c.Antialiasing))
                 sample.Get().Antialiasing = c.Antialiasing.ToPayload();
             if (StateDiff.Take(full, ref r.SmaaQuality, c.SmaaQuality))

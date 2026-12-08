@@ -7,7 +7,6 @@ using PLUME.Sample.Unity.Settings;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.HighDefinition;
 using UnityEngine.Scripting;
-using static PLUME.Core.Utils.SampleUtils;
 
 namespace PLUME.Base.Module.Unity.HDRP
 {
@@ -84,7 +83,7 @@ namespace PLUME.Base.Module.Unity.HDRP
 
             var sample = new HDRPGlobalSettingsUpdate();
             if (profile != null)
-                sample.DefaultVolumeProfile = GetAssetIdentifierPayload(ctx.SafeRefProvider.GetOrCreateAssetSafeRef(profile));
+                sample.DefaultVolumeProfile = ctx.GetAssetIdentifierPayload(ctx.SafeRefProvider.GetOrCreateAssetSafeRef(profile));
             frameData.SetHDRPGlobalSettingsUpdateSample(sample);
             _recordedProfile = profile;
             _profileRecorded = true;

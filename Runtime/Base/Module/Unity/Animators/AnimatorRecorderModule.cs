@@ -55,9 +55,8 @@ namespace PLUME.Base.Module.Unity.Animators
         }
 
         private readonly RecordedObjectStates<AnimatorValues> _values;
-        private readonly FrameSamples<AnimatorSafeRef, AnimatorCreate, AnimatorDestroy, AnimatorUpdate,
-            AnimationEventFired> _samples =
-            new(objSafeRef => new AnimatorUpdate { Component = GetComponentIdentifierPayload(objSafeRef) });
+        private FrameSamples<AnimatorSafeRef, AnimatorCreate, AnimatorDestroy, AnimatorUpdate, AnimationEventFired>
+            _samples;
         private readonly List<AnimatorClipInfo> _clipInfos = new();
 
         private readonly Dictionary<AnimationClip, AnimationEvent[]> _clipEvents = new();
@@ -70,6 +69,8 @@ namespace PLUME.Base.Module.Unity.Animators
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
+            _samples = new(objSafeRef =>
+                new AnimatorUpdate { Component = ctx.GetComponentIdentifierPayload(objSafeRef) });
             Subscribe<Animator, int>(
                 h => AnimatorHooks.OnTriggerSet += h.Invoke, h => AnimatorHooks.OnTriggerSet -= h.Invoke,
                 (animator, nameHash) => OnTriggerSet(animator, nameHash, ctx));
@@ -85,7 +86,8 @@ namespace PLUME.Base.Module.Unity.Animators
         protected override void OnObjectMarkedCreated(AnimatorSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedCreated(objSafeRef, ctx);
-            _samples.Create(objSafeRef, new AnimatorCreate { Component = GetComponentIdentifierPayload(objSafeRef) });
+            _samples.Create(objSafeRef,
+                new AnimatorCreate { Component = ctx.GetComponentIdentifierPayload(objSafeRef) });
 
             if (TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
                 _values[index]?.ResetRecorded();
@@ -94,7 +96,8 @@ namespace PLUME.Base.Module.Unity.Animators
         protected override void OnObjectMarkedDestroyed(AnimatorSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedDestroyed(objSafeRef, ctx);
-            _samples.Destroy(objSafeRef, new AnimatorDestroy { Component = GetComponentIdentifierPayload(objSafeRef) });
+            _samples.Destroy(objSafeRef,
+                new AnimatorDestroy { Component = ctx.GetComponentIdentifierPayload(objSafeRef) });
         }
 
         // Recorded when set, as the animator usually consumes it before the poll.
@@ -110,7 +113,7 @@ namespace PLUME.Base.Module.Unity.Animators
             if (values?.Parameters == null)
             {
                 if (animator.isInitialized)
-                    Poll(objSafeRef, animator, _values[index] ??= new AnimatorValues());
+                    Poll(objSafeRef, animator, _values[index] ??= new AnimatorValues(), ctx);
                 return;
             }
             for (var p = 0; p < values.Parameters.Length; p++)
@@ -145,7 +148,7 @@ namespace PLUME.Base.Module.Unity.Animators
                     }
 
                     if (animator.isActiveAndEnabled && animator.isInitialized)
-                        Poll(objSafeRef, animator, values);
+                        Poll(objSafeRef, animator, values, ctx);
                 }
                 catch (System.Exception e)
                 {
@@ -165,7 +168,8 @@ namespace PLUME.Base.Module.Unity.Animators
             _samples.Clear();
         }
 
-        private void Poll(AnimatorSafeRef objSafeRef, UnityEngine.Animator animator, AnimatorValues values)
+        private void Poll(AnimatorSafeRef objSafeRef, UnityEngine.Animator animator, AnimatorValues values,
+            RecorderContext ctx)
         {
             AnimatorUpdate GetSample() => _samples.Update(objSafeRef);
 
@@ -195,7 +199,7 @@ namespace PLUME.Base.Module.Unity.Animators
             if (values.RecordController)
             {
                 values.RecordController = false;
-                GetSample().Controller = GetAssetIdentifierPayload(controller);
+                GetSample().Controller = ctx.GetAssetIdentifierPayload(controller);
             }
 
             if (animator.speed != values.Speed)
@@ -248,7 +252,7 @@ namespace PLUME.Base.Module.Unity.Animators
                 }
 
                 if (values.HasEvents)
-                    RecordReachedEvents(objSafeRef, animator, values, layer, current);
+                    RecordReachedEvents(objSafeRef, animator, values, layer, current, ctx);
             }
         }
 
@@ -284,17 +288,17 @@ namespace PLUME.Base.Module.Unity.Animators
 
         // Events reached since the last poll by the current and next state of the layer, as the animator fires them.
         private void RecordReachedEvents(AnimatorSafeRef objSafeRef, UnityEngine.Animator animator,
-            AnimatorValues values, int layer, in AnimatorStateInfo current)
+            AnimatorValues values, int layer, in AnimatorStateInfo current, RecorderContext ctx)
         {
             var hasNext = animator.IsInTransition(layer);
             var next = hasNext ? animator.GetNextAnimatorStateInfo(layer) : default;
 
             animator.GetCurrentAnimatorClipInfo(layer, _clipInfos);
-            RecordReachedEvents(objSafeRef, GetTrackedTime(values, layer, current), current.normalizedTime);
+            RecordReachedEvents(objSafeRef, GetTrackedTime(values, layer, current), current.normalizedTime, ctx);
             if (hasNext)
             {
                 animator.GetNextAnimatorClipInfo(layer, _clipInfos);
-                RecordReachedEvents(objSafeRef, GetTrackedTime(values, layer, next), next.normalizedTime);
+                RecordReachedEvents(objSafeRef, GetTrackedTime(values, layer, next), next.normalizedTime, ctx);
             }
 
             values.TrackedStates[layer * 2] = current.fullPathHash;
@@ -304,7 +308,8 @@ namespace PLUME.Base.Module.Unity.Animators
         }
 
         // Events of the clips in _clipInfos between two normalized times of the state playing them.
-        private void RecordReachedEvents(AnimatorSafeRef objSafeRef, float previousTime, float currentTime)
+        private void RecordReachedEvents(AnimatorSafeRef objSafeRef, float previousTime, float currentTime,
+            RecorderContext ctx)
         {
             if (currentTime <= previousTime)
                 return;
@@ -326,7 +331,7 @@ namespace PLUME.Base.Module.Unity.Animators
                         : previousTime < eventTime && eventTime <= currentTime ? 1 : 0;
 
                     for (var n = 0; n < reached; n++)
-                        _samples.Event(ToPayload(objSafeRef, clip, animationEvent));
+                        _samples.Event(ToPayload(objSafeRef, clip, animationEvent, ctx));
                 }
             }
         }
@@ -340,9 +345,9 @@ namespace PLUME.Base.Module.Unity.Animators
         }
 
         private static AnimationEventFired ToPayload(AnimatorSafeRef objSafeRef, AnimationClip clip,
-            AnimationEvent animationEvent) => new()
+            AnimationEvent animationEvent, RecorderContext ctx) => new()
         {
-            Component = GetComponentIdentifierPayload(objSafeRef),
+            Component = ctx.GetComponentIdentifierPayload(objSafeRef),
             FunctionName = animationEvent.functionName ?? "",
             Clip = clip.name,
             Time = animationEvent.time,
@@ -351,7 +356,7 @@ namespace PLUME.Base.Module.Unity.Animators
             IntParameter = animationEvent.intParameter,
             ObjectReferenceParameter = animationEvent.objectReferenceParameter == null
                 ? null
-                : GetAssetIdentifierPayload(animationEvent.objectReferenceParameter)
+                : ctx.GetAssetIdentifierPayload(animationEvent.objectReferenceParameter)
         };
     }
 }

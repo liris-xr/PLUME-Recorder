@@ -7,7 +7,6 @@ using PLUME.Sample.Unity.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.Scripting;
 using Empty = Google.Protobuf.WellKnownTypes.Empty;
-using static PLUME.Core.Utils.SampleUtils;
 
 namespace PLUME.Base.Module.Unity.UI.Interaction
 {
@@ -60,7 +59,7 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
             if (StateDiff.Take(full, ref r.Transition, c.Transition))
                 sample.Get().Transition = (SelectableTransition)c.Transition;
             if (StateDiff.Take(full, ref r.TargetGraphic, c.TargetGraphic))
-                sample.Get().TargetGraphic = GetComponentIdentifierPayload(c.TargetGraphic);
+                sample.Get().TargetGraphic = ctx.GetComponentIdentifierPayload(c.TargetGraphic);
         }
 
         private static int GetSelectionState(UnityEngine.UI.Selectable selectable)

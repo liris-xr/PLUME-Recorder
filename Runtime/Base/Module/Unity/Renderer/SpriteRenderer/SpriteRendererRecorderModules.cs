@@ -68,7 +68,7 @@ namespace PLUME.Base.Module.Unity.Renderer.SpriteRenderer
             RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Sprite, c.Sprite))
-                sample.Get().Sprite = GetAssetIdentifierPayload(c.Sprite);
+                sample.Get().Sprite = ctx.GetAssetIdentifierPayload(c.Sprite);
             if (StateDiff.Take(full, ref r.Color, c.Color))
                 sample.Get().Color = c.Color.ToPayload();
             if (StateDiff.Take(full, ref r.FlipX, c.FlipX))

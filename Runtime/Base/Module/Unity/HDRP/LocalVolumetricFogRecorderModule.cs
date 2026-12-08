@@ -55,9 +55,9 @@ namespace PLUME.Base.Module.Unity.HDRP
             if (StateDiff.Take(full, ref r.size, c.size))
                 sample.Get().Size = c.size.ToPayload();
             if (StateDiff.Take(full, ref r.volumeMask, c.volumeMask))
-                sample.Get().VolumeMask = GetAssetIdentifierPayload(c.volumeMask);
+                sample.Get().VolumeMask = ctx.GetAssetIdentifierPayload(c.volumeMask);
             if (StateDiff.Take(full, ref r.materialMask, c.materialMask))
-                sample.Get().MaterialMask = GetAssetIdentifierPayload(c.materialMask);
+                sample.Get().MaterialMask = ctx.GetAssetIdentifierPayload(c.materialMask);
             if (StateDiff.Take(full, ref r.maskMode, c.maskMode))
                 sample.Get().MaskMode = c.maskMode.ToPayload();
             if (StateDiff.Take(full, ref r.textureScrollingSpeed, c.textureScrollingSpeed))

@@ -80,7 +80,7 @@ namespace PLUME.Base.Module.Unity.Colliders
             if (StateDiff.Take(full, ref r.IsTrigger, c.IsTrigger))
                 GetProperties(sample).IsTrigger = c.IsTrigger;
             if (StateDiff.Take(full, ref r.Material, c.Material))
-                GetProperties(sample).Material = GetAssetIdentifierPayload(c.Material);
+                GetProperties(sample).Material = ctx.GetAssetIdentifierPayload(c.Material);
             if (StateDiff.Take(full, ref r.ContactOffset, c.ContactOffset))
                 GetProperties(sample).ContactOffset = c.ContactOffset;
 
@@ -207,7 +207,7 @@ namespace PLUME.Base.Module.Unity.Colliders
             UpdateSampleBuilder sample, RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.SharedMesh, c.SharedMesh))
-                sample.Get().SharedMesh = GetAssetIdentifierPayload(c.SharedMesh);
+                sample.Get().SharedMesh = ctx.GetAssetIdentifierPayload(c.SharedMesh);
             if (StateDiff.Take(full, ref r.Convex, c.Convex))
                 sample.Get().Convex = c.Convex;
         }

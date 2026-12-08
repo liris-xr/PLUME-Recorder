@@ -14,7 +14,6 @@ using Unity.Jobs;
 using UnityEngine;
 using UnityEngine.Jobs;
 using UnityEngine.Scripting;
-using static PLUME.Core.Utils.SampleUtils;
 using TransformSafeRef = PLUME.Core.Object.SafeRef.IComponentSafeRef<UnityEngine.Transform>;
 
 namespace PLUME.Base.Module.Unity.Transform
@@ -212,12 +211,12 @@ namespace PLUME.Base.Module.Unity.Transform
 
             var initialState = new TransformState
             {
-                Id = new ComponentId(GetComponentIdentifierPayload(tSafeRef).Id),
+                Id = new ComponentId(ctx.GetComponentIdentifierPayload(tSafeRef).Id),
                 LocalPosition = localPosition,
                 LocalRotation = localRotation,
                 LocalScale = localScale,
 
-                ParentTransformId = new ComponentId(GetComponentIdentifierPayload(parentSafeRef).Id),
+                ParentTransformId = new ComponentId(ctx.GetComponentIdentifierPayload(parentSafeRef).Id),
 
                 Status = TransformState.LifeStatus.Alive
             };
@@ -245,7 +244,7 @@ namespace PLUME.Base.Module.Unity.Transform
                 return;
 
             var parentSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(parent);
-            var parentId = new ComponentId(GetComponentIdentifierPayload(parentSafeRef).Id);
+            var parentId = new ComponentId(ctx.GetComponentIdentifierPayload(parentSafeRef).Id);
 
             var state = _alignedStates[idx];
             state.ParentTransformIdDirty = parentId.Id != state.ParentTransformId.Id;

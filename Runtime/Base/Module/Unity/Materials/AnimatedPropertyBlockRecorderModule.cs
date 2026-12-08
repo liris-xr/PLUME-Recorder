@@ -49,7 +49,7 @@ namespace PLUME.Base.Module.Unity.Materials
             RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Hash, c.Hash) && !(full && c.Hash == 0))
-                sample.Get().MergeFrom(_propertyBlocks.Read(c.Renderer, -1, null));
+                sample.Get().MergeFrom(_propertyBlocks.Read(c.Renderer, -1, null, ctx));
         }
     }
 }

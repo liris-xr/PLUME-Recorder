@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using Google.Protobuf;
-using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder.Module;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Core.Recorder.Writer;
@@ -86,12 +85,12 @@ namespace PLUME.Core.Recorder
             Logger.Log("Recorder started.");
         }
 
-        private static void RecordApplicationGlobalSettings(Record record)
+        private void RecordApplicationGlobalSettings(Record record)
         {
             var graphicsSettingsSample = new GraphicsSettings
             {
                 DefaultRenderPipelineAsset =
-                    GetAssetIdentifierPayload(UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline),
+                    _context.GetAssetIdentifierPayload(UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline),
                 ColorSpace = QualitySettings.activeColorSpace.ToPayload()
             };
 
@@ -204,14 +203,6 @@ namespace PLUME.Core.Recorder
             _context.SafeRefProvider.Clear();
             ApplicationPauseDetector.Destroy();
         }
-
-        /// <summary>
-        /// The safe ref provider of the recorder, the single source of object identity in a record.
-        /// </summary>
-        internal static SafeRefProvider CurrentSafeRefProvider => Instance?._context.SafeRefProvider;
-
-        /// <summary>The record being recorded, if any.</summary>
-        internal static Record CurrentRecord => Instance?._context.CurrentRecord;
 
         /// <summary>
         /// Calls a lifecycle method on every module. This is the exception boundary between the recorder and its

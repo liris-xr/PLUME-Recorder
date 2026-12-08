@@ -209,7 +209,7 @@ namespace PLUME.Base.Module.Unity.Scene
 
         private void RecordLoadScene(UnityEngine.SceneManagement.Scene scene, LoadSceneMode mode, RecorderContext ctx)
         {
-            var sceneIdentifier = SampleUtils.GetSceneIdentifierPayload(scene);
+            var sceneIdentifier = ctx.GetSceneIdentifierPayload(scene);
 
             _cachedSceneIdentifiers[scene] = sceneIdentifier;
 

@@ -199,7 +199,7 @@ namespace PLUME.Base.Module.Unity.Camera
             if (StateDiff.Take(full, ref r.PixelRect, c.PixelRect))
                 sample.Get().PixelRect = c.PixelRect.ToPayload();
             if (StateDiff.Take(full, ref r.TargetTexture, c.TargetTexture))
-                sample.Get().TargetTexture = GetAssetIdentifierPayload(c.TargetTexture);
+                sample.Get().TargetTexture = ctx.GetAssetIdentifierPayload(c.TargetTexture);
             if (StateDiff.Take(full, ref r.TargetDisplay, c.TargetDisplay))
                 sample.Get().TargetDisplay = c.TargetDisplay;
             if (StateDiff.Take(full, ref r.UseJitteredProjectionMatrixForTransparentRendering,

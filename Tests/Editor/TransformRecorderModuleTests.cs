@@ -10,7 +10,6 @@ using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
 using PLUME.Core.Settings;
-using PLUME.Core.Utils;
 using PLUME.Sample.Unity;
 using UnityEngine;
 using UnityEngine.UI;
@@ -315,8 +314,7 @@ namespace Tests.Editor
             CollectionAssert.AreEquivalent(expected, RunFrameSiblingIndices(keyframe: true));
         }
 
-        private uint IdOf(Transform t) =>
-            SampleUtils.GetComponentIdentifierPayload(_ctx.SafeRefProvider.GetOrCreateComponentSafeRef(t)).Id;
+        private uint IdOf(Transform t) => _ctx.GetComponentIdentifierPayload(t).Id;
 
         private Dictionary<uint, int> RunFrameSiblingIndices(bool keyframe = false) =>
             Unpack<TransformUpdate>(RunFrameSamples(keyframe))

@@ -65,7 +65,7 @@ namespace PLUME.Base.Module.Unity.HDRP
             if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
             if (StateDiff.Take(full, ref r.Material, c.Material))
-                sample.Get().Material = GetAssetIdentifierPayload(c.Material);
+                sample.Get().Material = ctx.GetAssetIdentifierPayload(c.Material);
             if (StateDiff.Take(full, ref r.Size, c.Size))
                 sample.Get().Size = c.Size.ToPayload();
             if (StateDiff.Take(full, ref r.Pivot, c.Pivot))

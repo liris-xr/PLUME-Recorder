@@ -85,8 +85,9 @@ namespace Tests.Editor
 
             var sampleTypes = PLUME.Sample.Unity.Frame.Parser.ParseFrom(output.AsArray().ToArray()).Data
                 .Select(sample => sample.TypeUrl[(sample.TypeUrl.LastIndexOf('.') + 1)..]);
-            Assert.That(sampleTypes, Has.None.StartsWith("Mesh"), "The combined mesh should not be recorded.");
             ((IRecorderModule)module).StopRecording(ctx);
+            ctx.Status = RecorderStatus.Stopped;
+            Assert.That(sampleTypes, Has.None.StartsWith("Mesh"), "The combined mesh should not be recorded.");
         }
     }
 }

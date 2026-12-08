@@ -28,5 +28,11 @@ namespace PLUME.Core.Recorder.Module
          * Stop recording, marked destroyed, the objects destroyed without the recorder being notified.
          */
         internal void StopRecordingDestroyedObjects(RecorderContext ctx);
+
+        /**
+         * The type of the recorded objects, derived types included: the components of this type added, and the
+         * objects of this type destroyed, that the hooks notify are dispatched to the module.
+         */
+        internal System.Type ObjectType { get; }
     }
 }

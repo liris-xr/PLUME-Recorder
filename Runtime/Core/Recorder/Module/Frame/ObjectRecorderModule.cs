@@ -161,6 +161,11 @@ namespace PLUME.Core.Recorder.Module.Frame
             StopRecordingObject(objSafeRef, false, ctx);
         }
 
+        Type IObjectRecorderModule.ObjectType => ObjectType;
+
+        /// <summary>The type of the recorded objects, derived types included.</summary>
+        internal abstract Type ObjectType { get; }
+
         void IObjectRecorderModule.StopRecordingDestroyedObjects(RecorderContext ctx)
         {
             // ReSharper disable once ForCanBeConvertedToForeach

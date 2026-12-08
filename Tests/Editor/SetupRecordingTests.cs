@@ -12,11 +12,9 @@ using PLUME.Base.Module.Unity.XR;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
-using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Core.Settings;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.Settings;
-using Unity.Collections;
 using UnityEngine;
 using RecordMetadata = PLUME.Core.Recorder.RecordMetadata;
 
@@ -30,7 +28,7 @@ namespace Tests.Editor
     public class SetupRecordingTests
     {
         private RecorderContext _ctx;
-        private Record _record;
+        private FrameStepperHarness _frames;
         private IRecorderModule _module;
 
         [TearDown]
@@ -44,8 +42,8 @@ namespace Tests.Editor
                 _module = null;
             }
 
-            _record?.Dispose();
-            _record = null;
+            _frames?.Dispose();
+            _frames = null;
         }
 
         [Test]
@@ -100,14 +98,14 @@ namespace Tests.Editor
                 Application.targetFrameRate = -1;
                 // Unity 6 reads the time step back rounded.
                 var firstSettings = (Time.fixedDeltaTime, Application.targetFrameRate);
-                var module = (IFrameDataRecorderModule)Start(new TimeRecorderModule(), false);
+                Start(new TimeRecorderModule(), false);
 
-                var first = CollectTimeUpdate(module, 1);
-                var unchanged = CollectTimeUpdate(module, 2);
+                var first = CollectTimeUpdate();
+                var unchanged = CollectTimeUpdate();
                 Time.fixedDeltaTime = 0.01f;
                 Application.targetFrameRate = 30;
                 var changedSettings = (Time.fixedDeltaTime, Application.targetFrameRate);
-                var changed = CollectTimeUpdate(module, 3);
+                var changed = CollectTimeUpdate();
 
                 Assert.That((first.FixedDeltaTime, first.TargetFrameRate), Is.EqualTo(firstSettings));
                 Assert.That(unchanged.HasFixedDeltaTime || unchanged.HasTargetFrameRate, Is.False);
@@ -123,9 +121,8 @@ namespace Tests.Editor
         [Test]
         public void Screen_IsRecordedAtTheStartAndAtKeyframes_OnlyOnChangeOtherwise()
         {
-            var module = (IFrameDataRecorderModule)Start(new ScreenRecorderModule());
-            module.Update(0, _ctx);
-            module.EnqueueFrameData(new FrameInfo(0, 1, true), _ctx);
+            Start(new ScreenRecorderModule());
+            _frames.RunFrame(keyframe: true);
 
             var screens = Recorded<ScreenUpdate>();
             Assert.That(screens, Has.Count.EqualTo(2));
@@ -136,49 +133,32 @@ namespace Tests.Editor
         [Test]
         public void XRSettings_AreNotRecordedWithoutXR()
         {
-            var module = (IFrameDataRecorderModule)Start(new XRSettingsRecorderModule());
-            module.Update(0, _ctx);
-            module.EnqueueFrameData(new FrameInfo(0, 1, true), _ctx);
+            Start(new XRSettingsRecorderModule());
+            _frames.RunFrame(keyframe: true);
 
             Assert.That(Recorded<XRSettingsUpdate>(), Is.Empty);
         }
 #endif
 
-        private IRecorderModule Start(IRecorderModule module, bool create = true)
+        private void Start(IRecorderModule module, bool create = true)
         {
             _module = module;
             _ctx = new RecorderContext(new List<IRecorderModule> { module }.AsReadOnly(), new SafeRefProvider(),
                 new FileSettingsProvider());
-            _record = new Record(new Clock(), new RecordMetadata("setup", "", DateTime.UtcNow), Allocator.Persistent);
-            _ctx.CurrentRecord = _record;
+            _frames = new FrameStepperHarness(_ctx);
             // The time module's creation injects its step into the player loop, which the test does without.
             if (create)
                 module.Create(_ctx);
             _ctx.Status = RecorderStatus.Recording;
             module.StartRecording(_ctx);
-            return module;
         }
 
-        private List<T> Recorded<T>() where T : IMessage<T>, new() => _record.TakeTimestampedSamples()
+        private List<T> Recorded<T>() where T : IMessage<T>, new() => _frames.Record.TakeTimestampedSamples()
             .Where(s => s.Payload.Is(new T().Descriptor))
             .Select(s => s.Payload.Unpack<T>())
             .ToList();
 
-        private TimeUpdate CollectTimeUpdate(IFrameDataRecorderModule module, int frameNumber)
-        {
-            var frame = new FrameInfo((ulong)frameNumber, frameNumber);
-            module.EnqueueFrameData(frame, _ctx);
-            var output = new NativeList<byte>(Allocator.Persistent);
-            try
-            {
-                module.SerializeFrameDataTo(frame, output);
-                return PLUME.Sample.Unity.Frame.Parser.ParseFrom(output.AsArray().ToArray()).Data
-                    .Single(data => data.Is(TimeUpdate.Descriptor)).Unpack<TimeUpdate>();
-            }
-            finally
-            {
-                output.Dispose();
-            }
-        }
+        private TimeUpdate CollectTimeUpdate() =>
+            _frames.RunFrameSamples().Single(data => data.Is(TimeUpdate.Descriptor)).Unpack<TimeUpdate>();
     }
 }

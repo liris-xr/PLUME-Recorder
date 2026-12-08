@@ -9,10 +9,8 @@ using PLUME.Base.Module.Unity.Input;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
-using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Core.Settings;
 using PLUME.Sample.Unity;
-using Unity.Collections;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Layouts;
 using InputDeviceSample = PLUME.Sample.Unity.InputDevice;
@@ -41,7 +39,7 @@ namespace Tests.Editor
         };
 
         private RecorderContext _ctx;
-        private Record _record;
+        private FrameStepperHarness _frames;
         private readonly List<IRecorderModule> _modules = new();
 
         public override void TearDown()
@@ -55,7 +53,7 @@ namespace Tests.Editor
                     module.Destroy(_ctx);
                 }
 
-                _record.Dispose();
+                _frames.Dispose();
             }
 
             _modules.Clear();
@@ -71,7 +69,7 @@ namespace Tests.Editor
             var gamepad = InputSystem.AddDevice<Gamepad>();
             InputSystem.SetDeviceUsage(gamepad, CommonUsages.LeftHand);
             InputSystem.RemoveDevice(gamepad);
-            Keyframe();
+            _frames.RunFrame(keyframe: true);
 
             var devices = Recorded<InputDeviceSample>();
             Assert.That(devices.Select(d => (d.Id, d.Connected, d.Layout, string.Join(",", d.Usages))), Is.EqualTo(new[]
@@ -157,7 +155,7 @@ namespace Tests.Editor
                 Start(new InputActionsRecorderModule());
                 look.ApplyBindingOverride(0, "<Gamepad>/rightStick");
                 var otherGamepad = InputSystem.AddDevice<Gamepad>();
-                Keyframe();
+                _frames.RunFrame(keyframe: true);
 
                 var controls = Recorded<InputActionControls>();
                 Assert.That(controls.Select(c => c.Action), Is.All.EqualTo("Player/Look"));
@@ -241,20 +239,13 @@ namespace Tests.Editor
         {
             _modules.Add(module);
             _ctx = new RecorderContext(_modules.AsReadOnly(), new SafeRefProvider(), new FileSettingsProvider());
-            _record = new Record(new Clock(), new RecordMetadata("input", "", DateTime.UtcNow), Allocator.Persistent);
-            _ctx.CurrentRecord = _record;
+            _frames = new FrameStepperHarness(_ctx);
             module.Create(_ctx);
             _ctx.Status = RecorderStatus.Recording;
             module.StartRecording(_ctx);
         }
 
-        private void Keyframe()
-        {
-            foreach (var module in _modules.OfType<IFrameDataRecorderModule>())
-                module.EnqueueFrameData(new FrameInfo(0, 1, true), _ctx);
-        }
-
-        private List<T> Recorded<T>() where T : IMessage<T>, new() => _record.TakeTimestampedSamples()
+        private List<T> Recorded<T>() where T : IMessage<T>, new() => _frames.Record.TakeTimestampedSamples()
             .Where(s => s.Payload.Is(new T().Descriptor))
             .Select(s => s.Payload.Unpack<T>())
             .ToList();

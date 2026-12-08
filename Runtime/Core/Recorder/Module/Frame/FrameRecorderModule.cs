@@ -114,6 +114,13 @@ namespace PLUME.Core.Recorder.Module.Frame
             }
         }
 
+        // Blocks until the queued frames are serialized, when the recording cannot wait, e.g. the application quits.
+        internal void CompleteSerialization()
+        {
+            _shouldSerialize = false;
+            _serializationThread?.Join();
+        }
+
         internal async Task CompleteSerializationAsync()
         {
             _shouldSerialize = false;

@@ -5,7 +5,6 @@ using PLUME.Core.Hooks;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder.Module;
 using PLUME.Core.Recorder.Writer;
-using PLUME.Core.Scripts;
 using PLUME.Core.Settings;
 using ProtoBurst;
 using UnityEngine;
@@ -100,18 +99,16 @@ namespace PLUME.Core.Recorder
         {
             var objSafeRefProvider = new SafeRefProvider();
             var recorderModules = RecorderModuleManager.InstantiateRecorderModulesFromAllAssemblies();
-            var dataDispatcher = new DataDispatcher();
             var settingsProvider = new FileSettingsProvider();
             var recorderContext =
                 new RecorderContext(Array.AsReadOnly(recorderModules), objSafeRefProvider, settingsProvider);
 
             HookErrors.Reporter = ErrorReporter.Report;
-            var instance = new PlumeRecorder(dataDispatcher, recorderContext);
+            var instance = new PlumeRecorder(recorderContext, record => new FileDataWriter(record));
             Instance = instance;
-            instance.CallModules(nameof(IRecorderModule.Create), (module, ctx) => module.Create(ctx),
+            recorderContext.CallModules(nameof(IRecorderModule.Create), (module, ctx) => module.Create(ctx),
                 includeUninitialized: true);
 
-            ApplicationPauseDetector.Paused += instance.OnApplicationPaused;
             Application.wantsToQuit += instance.OnApplicationWantsToQuit;
             Application.quitting += OnQuitting;
 
@@ -121,7 +118,6 @@ namespace PLUME.Core.Recorder
             {
                 Application.quitting -= OnQuitting;
                 Application.wantsToQuit -= instance.OnApplicationWantsToQuit;
-                ApplicationPauseDetector.Paused -= instance.OnApplicationPaused;
                 instance.OnApplicationQuitting();
                 instance.Dispose();
             }

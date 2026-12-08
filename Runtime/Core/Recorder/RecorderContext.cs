@@ -1,3 +1,4 @@
+using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using PLUME.Core.Object.SafeRef;
@@ -62,6 +63,36 @@ namespace PLUME.Core.Recorder
             var recorderModule = Modules.OfType<T>();
             module = recorderModule.FirstOrDefault();
             return module != null;
+        }
+
+        /// <summary>
+        /// Calls a lifecycle method on every module. This is the exception boundary between the recorder and its
+        /// modules: a module that throws is disabled and the remaining modules are still called.
+        /// </summary>
+        /// <param name="phase">Name of the lifecycle method, used to report failures.</param>
+        /// <param name="call">Calls the lifecycle method on the given module.</param>
+        /// <param name="includeUninitialized">Whether to also call modules that failed to initialize, e.g. to let
+        /// them release what they allocated before failing.</param>
+        internal void CallModules(string phase, Action<IRecorderModule, RecorderContext> call,
+            bool includeUninitialized = false)
+        {
+            // A module failing before any recording started is not initialized, so it is never started.
+            var disablesPermanently = phase is nameof(IRecorderModule.Create) or nameof(IRecorderModule.Awake);
+
+            foreach (var module in Modules)
+            {
+                if (!includeUninitialized && Faults.IsDisabledPermanently(module))
+                    continue;
+
+                try
+                {
+                    call(module, this);
+                }
+                catch (Exception e)
+                {
+                    Faults.Disable(module, phase, e, disablesPermanently);
+                }
+            }
         }
         
         internal void StartRecordingGameObjectInternal(GameObject go, bool markCreated = true)

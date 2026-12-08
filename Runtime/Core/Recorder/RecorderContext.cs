@@ -1,5 +1,8 @@
+using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using PLUME.Base.Hooks;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder.Module;
 using PLUME.Core.Settings;
@@ -14,13 +17,42 @@ namespace PLUME.Core.Recorder
         public readonly SafeRefProvider SafeRefProvider;
         public readonly ISettingsProvider SettingsProvider;
         
-        public RecorderStatus Status { get; internal set; } = RecorderStatus.Stopped;
+        private RecorderStatus _status = RecorderStatus.Stopped;
+
+        public RecorderStatus Status
+        {
+            get => _status;
+            internal set
+            {
+                var wasRecording = IsRecording;
+                _status = value;
+                if (IsRecording == wasRecording)
+                    return;
+
+                // Subscribed while recording only: a stopped recorder leaves no handler behind.
+                if (IsRecording)
+                {
+                    ObjectHooks.OnBeforeDestroyed += OnBeforeDestroyed;
+                    GameObjectHooks.OnComponentAdded += OnComponentAdded;
+                }
+                else
+                {
+                    ObjectHooks.OnBeforeDestroyed -= OnBeforeDestroyed;
+                    GameObjectHooks.OnComponentAdded -= OnComponentAdded;
+                }
+            }
+        }
+
         public bool IsRecording => Status == RecorderStatus.Recording;
         public Record CurrentRecord { get; internal set; }
         internal ModuleFaults Faults { get; } = new();
 
         // Of the modules, looked through for every recorded object.
         private readonly IObjectRecorderModule[] _objectRecorderModules;
+
+        // The object recorder modules recording each type of object, found once per type: a hook event reaches only
+        // them, rather than every module checking it.
+        private readonly Dictionary<Type, IObjectRecorderModule[]> _objectRecorderModulesByType = new();
 
         private bool _destroyedObjectsSweepRequested;
 
@@ -132,22 +164,69 @@ namespace PLUME.Core.Recorder
             }
         }
 
-        internal void StartRecordingObjectInternal(IObjectSafeRef objectSafeRef, bool markCreated)
+        internal void StartRecordingObjectInternal(IObjectSafeRef objectSafeRef, bool markCreated) =>
+            StartRecordingObject(_objectRecorderModules, objectSafeRef, markCreated);
+
+        internal void StopRecordingObjectInternal(IObjectSafeRef objectSafeRef, bool markDestroyed) =>
+            StopRecordingObject(_objectRecorderModules, objectSafeRef, markDestroyed);
+
+        private void StartRecordingObject(IObjectRecorderModule[] modules, IObjectSafeRef objectSafeRef,
+            bool markCreated)
         {
-            foreach (var module in _objectRecorderModules)
+            foreach (var module in modules)
             {
                 if (!Faults.IsDisabled(module))
                     module.StartRecordingObject(objectSafeRef, markCreated, this);
             }
         }
 
-        internal void StopRecordingObjectInternal(IObjectSafeRef objectSafeRef, bool markDestroyed)
+        private void StopRecordingObject(IObjectRecorderModule[] modules, IObjectSafeRef objectSafeRef,
+            bool markDestroyed)
         {
-            foreach (var module in _objectRecorderModules)
+            foreach (var module in modules)
             {
                 if (!Faults.IsDisabled(module))
                     module.StopRecordingObject(objectSafeRef, markDestroyed, this);
             }
+        }
+
+        // Missing scripts are notified as null components.
+        private void OnComponentAdded(GameObject go, Component component)
+        {
+            if (!IsRecording || component is null)
+                return;
+
+            var modules = GetObjectRecorderModules(component.GetType());
+            if (modules.Length > 0)
+                StartRecordingObject(modules, SafeRefProvider.GetOrCreateComponentSafeRef(component), true);
+        }
+
+        private void OnBeforeDestroyed(UnityEngine.Object obj, bool immediate)
+        {
+            if (!IsRecording || obj is null)
+                return;
+
+            // Only game objects and components have modules.
+            var modules = GetObjectRecorderModules(obj.GetType());
+            if (modules.Length == 0)
+                return;
+
+            var objSafeRef = obj is GameObject go
+                ? (IObjectSafeRef)SafeRefProvider.GetOrCreateGameObjectSafeRef(go)
+                : SafeRefProvider.GetOrCreateComponentSafeRef((Component)obj);
+            StopRecordingObject(modules, objSafeRef, true);
+        }
+
+        private IObjectRecorderModule[] GetObjectRecorderModules(Type objectType)
+        {
+            if (!_objectRecorderModulesByType.TryGetValue(objectType, out var modules))
+            {
+                modules = _objectRecorderModules.Where(module => module.ObjectType.IsAssignableFrom(objectType))
+                    .ToArray();
+                _objectRecorderModulesByType[objectType] = modules;
+            }
+
+            return modules;
         }
     }
 }

@@ -40,6 +40,8 @@ namespace PLUME.Base.Module.Unity.GameObject
             _sceneHandles = CreateObjectStates<int>();
         }
 
+        internal override System.Type ObjectType => typeof(UnityEngine.GameObject);
+
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
@@ -61,9 +63,6 @@ namespace PLUME.Base.Module.Unity.GameObject
             Subscribe<Object, string>(
                 h => ObjectHooks.OnNameChanged += h.Invoke, h => ObjectHooks.OnNameChanged -= h.Invoke,
                 (obj, name) => OnNameChanged(obj, name, ctx));
-            Subscribe<Object, bool>(
-                h => ObjectHooks.OnBeforeDestroyed += h.Invoke, h => ObjectHooks.OnBeforeDestroyed -= h.Invoke,
-                (obj, _) => OnBeforeDestroyed(obj, ctx));
             Subscribe<UnityEngine.GameObject, UnityEngine.SceneManagement.Scene, UnityEngine.SceneManagement.Scene>(
                 h => SceneManagerHooks.OnGameObjectMovedToScene += h.Invoke,
                 h => SceneManagerHooks.OnGameObjectMovedToScene -= h.Invoke,
@@ -168,12 +167,6 @@ namespace PLUME.Base.Module.Unity.GameObject
         {
             if (obj is UnityEngine.GameObject go && TryGetRecorded(go, ctx, out var objSafeRef))
                 _samples.Update(objSafeRef).Name = name;
-        }
-
-        private void OnBeforeDestroyed(Object obj, RecorderContext ctx)
-        {
-            if (obj is UnityEngine.GameObject go && TryGetRecorded(go, ctx, out var objSafeRef))
-                StopRecordingObject(objSafeRef, true, ctx);
         }
 
         // For event handlers: whether this module records the game object, and its safe ref.

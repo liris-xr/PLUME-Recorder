@@ -79,7 +79,7 @@ namespace Tests.Editor
             var ctx = materialFirst
                 ? StartRecording(materialModule, meshModule)
                 : StartRecording(meshModule, materialModule);
-            var mesh = Track(new Mesh());
+            var mesh = Track(Triangle());
             var material = Track(new Material(Shader.Find("Hidden/InternalErrorShader")));
 
             var meshId = ctx.GetAssetIdentifierPayload(mesh).Id;
@@ -108,7 +108,7 @@ namespace Tests.Editor
             var a = StartRecording(meshModuleA);
             var b = StartRecording(meshModuleB);
             var go = Track(new GameObject("recorded twice"));
-            var mesh = Track(new Mesh());
+            var mesh = Track(Triangle());
 
             Assert.That(a.GetGameObjectIdentifierPayload(go).Id, Is.EqualTo(1));
             var meshId = a.GetAssetIdentifierPayload(mesh).Id;
@@ -137,6 +137,10 @@ namespace Tests.Editor
             ctx.Status = RecorderStatus.Recording;
             return ctx;
         }
+
+        // The mesh module reads the vertex positions of the meshes it records.
+        private static Mesh Triangle() => new()
+            { vertices = new[] { Vector3.zero, Vector3.right, Vector3.up }, triangles = new[] { 0, 1, 2 } };
 
         private T Track<T>(T obj) where T : Object
         {

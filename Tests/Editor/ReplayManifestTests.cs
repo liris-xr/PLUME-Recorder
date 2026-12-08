@@ -115,17 +115,14 @@ namespace Tests.Editor
         }
 
         [Test]
-        public void ExportedRenderPipelines_AreTheCurrentOne_EveryOne_OrTheSelectedOnes()
+        public void ExportedRenderPipelines_AreTheRecordedOne_EveryOne_OrTheSelectedOnes()
         {
-            CollectionAssert.AreEqual(
-                GraphicsSettings.currentRenderPipeline == null
-                    ? NoRenderPipelines
-                    : new[] { GraphicsSettings.currentRenderPipeline },
-                ReplayManifest.GetRenderPipelines(RenderPipelineExportMode.CurrentActive, NoRenderPipelines));
-
+            // The recorder records the graphics default, whatever the quality level overrides.
             var recorded = GraphicsSettings.defaultRenderPipeline == null
                 ? NoRenderPipelines
                 : new[] { GraphicsSettings.defaultRenderPipeline };
+            CollectionAssert.AreEqual(recorded,
+                ReplayManifest.GetRenderPipelines(RenderPipelineExportMode.CurrentActive, NoRenderPipelines));
 
             var qualityLevels = Enumerable.Range(0, QualitySettings.count)
                 .Select(QualitySettings.GetRenderPipelineAssetAt).Where(renderPipeline => renderPipeline != null);

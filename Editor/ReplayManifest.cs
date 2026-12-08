@@ -165,8 +165,10 @@ namespace PLUME.Editor
             switch (mode)
             {
                 case RenderPipelineExportMode.CurrentActive:
-                    if (GraphicsSettings.currentRenderPipeline != null)
-                        yield return GraphicsSettings.currentRenderPipeline;
+                    // The one the recorder records (Recorder.RecordApplicationGlobalSettings), whatever the quality
+                    // level overrides.
+                    if (GraphicsSettings.defaultRenderPipeline != null)
+                        yield return GraphicsSettings.defaultRenderPipeline;
                     break;
                 case RenderPipelineExportMode.All:
                     if (GraphicsSettings.defaultRenderPipeline != null)

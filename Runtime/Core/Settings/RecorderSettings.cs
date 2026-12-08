@@ -11,8 +11,8 @@ namespace PLUME.Core.Settings
     /// </summary>
     public enum RenderPipelineExportMode
     {
-        // The render pipeline asset currently in use (active quality level override, or the
-        // graphics default). Stateless, resolved at build time. Cheapest bundle. Default.
+        // The render pipeline asset the recorder records: the graphics default, whatever the
+        // quality level overrides. Resolved at build time. Cheapest bundle. Default.
         CurrentActive,
 
         // Every quality level's render pipeline asset plus the graphics default.

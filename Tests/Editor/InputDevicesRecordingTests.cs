@@ -54,6 +54,7 @@ namespace Tests.Editor
                 }
 
                 _frames.Dispose();
+                _ctx = null;
             }
 
             _modules.Clear();

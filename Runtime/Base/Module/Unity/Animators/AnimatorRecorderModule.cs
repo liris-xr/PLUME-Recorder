@@ -70,8 +70,8 @@ namespace PLUME.Base.Module.Unity.Animators
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
-            Subscribe<AnimatorHooks.OnTriggerSetDelegate>(
-                h => AnimatorHooks.OnTriggerSet += h, h => AnimatorHooks.OnTriggerSet -= h,
+            Subscribe<Animator, int>(
+                h => AnimatorHooks.OnTriggerSet += h.Invoke, h => AnimatorHooks.OnTriggerSet -= h.Invoke,
                 (animator, nameHash) => OnTriggerSet(animator, nameHash, ctx));
         }
 
@@ -100,9 +100,6 @@ namespace PLUME.Base.Module.Unity.Animators
         // Recorded when set, as the animator usually consumes it before the poll.
         private void OnTriggerSet(UnityEngine.Animator animator, int nameHash, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
-                return;
-
             var objSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(animator);
             if (!TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
                 return;

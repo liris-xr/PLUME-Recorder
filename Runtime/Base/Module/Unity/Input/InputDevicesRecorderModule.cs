@@ -43,7 +43,7 @@ namespace PLUME.Base.Module.Unity.Input
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
-            Subscribe<Action<InputDevice, InputDeviceChange>>(
+            Subscribe<InputDevice, InputDeviceChange>(
                 h => InputSystem.onDeviceChange += h,
                 h => InputSystem.onDeviceChange -= h,
                 (device, change) => OnDeviceChange(device, change, ctx));
@@ -86,9 +86,6 @@ namespace PLUME.Base.Module.Unity.Input
         // Called by the Input System: an exception escaping it would skip the application's own callbacks.
         private void OnDeviceChange(InputDevice device, InputDeviceChange change, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
-                return;
-
             try
             {
                 switch (change)

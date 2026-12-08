@@ -66,32 +66,29 @@ namespace PLUME.Base.Module.Unity.Transform
             _alignedStates = new NativeList<TransformState>(1000, Allocator.Persistent);
             _invalidIndices = new NativeQueue<int>(Allocator.Persistent);
 
-            Subscribe<TransformHooks.OnParentChangedDelegate>(
-                h => TransformHooks.OnParentChanged += h, h => TransformHooks.OnParentChanged -= h,
+            Subscribe<UnityEngine.Transform, UnityEngine.Transform>(
+                h => TransformHooks.OnParentChanged += h.Invoke, h => TransformHooks.OnParentChanged -= h.Invoke,
                 (t, parent) => OnParentChanged(t, parent, ctx));
-            Subscribe<TransformHooks.OnSiblingIndexChangedDelegate>(
-                h => TransformHooks.OnSiblingIndexChanged += h, h => TransformHooks.OnSiblingIndexChanged -= h,
-                t =>
-                {
-                    if (ctx.IsRecordingWith(this))
-                        MarkMoved(t);
-                });
-            Subscribe<SceneManagerHooks.OnGameObjectMovedToSceneDelegate>(
-                h => SceneManagerHooks.OnGameObjectMovedToScene += h,
-                h => SceneManagerHooks.OnGameObjectMovedToScene -= h,
+            Subscribe<UnityEngine.Transform>(
+                h => TransformHooks.OnSiblingIndexChanged += h.Invoke,
+                h => TransformHooks.OnSiblingIndexChanged -= h.Invoke,
+                MarkMoved);
+            Subscribe<UnityEngine.GameObject, UnityEngine.SceneManagement.Scene, UnityEngine.SceneManagement.Scene>(
+                h => SceneManagerHooks.OnGameObjectMovedToScene += h.Invoke,
+                h => SceneManagerHooks.OnGameObjectMovedToScene -= h.Invoke,
                 (go, oldScene, scene) => OnMovedToScene(go, oldScene, scene, ctx));
-            Subscribe<GameObjectHooks.OnBeforeTransformReplacedDelegate>(
-                h => GameObjectHooks.OnBeforeTransformReplaced += h,
-                h => GameObjectHooks.OnBeforeTransformReplaced -= h,
+            Subscribe<UnityEngine.GameObject>(
+                h => GameObjectHooks.OnBeforeTransformReplaced += h.Invoke,
+                h => GameObjectHooks.OnBeforeTransformReplaced -= h.Invoke,
                 go => OnBeforeTransformReplaced(go, ctx));
-            Subscribe<GameObjectHooks.OnComponentAddedDelegate>(
-                h => GameObjectHooks.OnComponentAdded += h, h => GameObjectHooks.OnComponentAdded -= h,
+            Subscribe<UnityEngine.GameObject, Component>(
+                h => GameObjectHooks.OnComponentAdded += h.Invoke, h => GameObjectHooks.OnComponentAdded -= h.Invoke,
                 (go, _) => OnComponentAdded(go, ctx));
         }
 
         private void OnBeforeTransformReplaced(UnityEngine.GameObject go, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this) || !_transformByGameObject.TryGetValue(go.GetInstanceID(), out var tSafeRef))
+            if (!_transformByGameObject.TryGetValue(go.GetInstanceID(), out var tSafeRef))
                 return;
 
             // Must leave the TransformAccessArray now, not at the end of the frame: see OnBeforeTransformReplaced.
@@ -117,7 +114,7 @@ namespace PLUME.Base.Module.Unity.Transform
         /// </summary>
         private void OnComponentAdded(UnityEngine.GameObject go, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this) || !_transformByGameObject.TryGetValue(go.GetInstanceID(), out var recorded))
+            if (!_transformByGameObject.TryGetValue(go.GetInstanceID(), out var recorded))
                 return;
 
             if (WarnIfReplacedOutsideHooks(recorded))
@@ -296,7 +293,7 @@ namespace PLUME.Base.Module.Unity.Transform
             UnityEngine.SceneManagement.Scene scene, RecorderContext ctx)
         {
             // Unity ignores DontDestroyOnLoad on a child, which stays in its scene.
-            if (!ctx.IsRecordingWith(this) || oldScene == scene)
+            if (oldScene == scene)
                 return;
 
             MarkMoved(go.transform);

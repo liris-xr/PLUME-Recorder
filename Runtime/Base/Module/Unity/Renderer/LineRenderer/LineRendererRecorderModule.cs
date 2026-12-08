@@ -47,15 +47,16 @@ namespace PLUME.Base.Module.Unity.Renderer.LineRenderer
             base.OnCreate(ctx);
 
             // These setters are redirected to hooks, so their calls are not notified as changes.
-            Subscribe<LineRendererHooks.OnColorChangedDelegate>(
-                h => LineRendererHooks.OnColorChanged += h, h => LineRendererHooks.OnColorChanged -= h,
+            Subscribe<UnityEngine.LineRenderer, Gradient>(
+                h => LineRendererHooks.OnColorChanged += h.Invoke, h => LineRendererHooks.OnColorChanged -= h.Invoke,
                 (line, _) => ChangeHooks.NotifyChanged(line));
-            Subscribe<LineRendererHooks.OnWidthCurveChangedDelegate>(
-                h => LineRendererHooks.OnWidthCurveChanged += h, h => LineRendererHooks.OnWidthCurveChanged -= h,
+            Subscribe<UnityEngine.LineRenderer, AnimationCurve>(
+                h => LineRendererHooks.OnWidthCurveChanged += h.Invoke,
+                h => LineRendererHooks.OnWidthCurveChanged -= h.Invoke,
                 (line, _) => ChangeHooks.NotifyChanged(line));
-            Subscribe<LineRendererHooks.OnWidthMultiplierChangedDelegate>(
-                h => LineRendererHooks.OnWidthMultiplierChanged += h,
-                h => LineRendererHooks.OnWidthMultiplierChanged -= h,
+            Subscribe<UnityEngine.LineRenderer, float>(
+                h => LineRendererHooks.OnWidthMultiplierChanged += h.Invoke,
+                h => LineRendererHooks.OnWidthMultiplierChanged -= h.Invoke,
                 (line, _) => ChangeHooks.NotifyChanged(line));
         }
 

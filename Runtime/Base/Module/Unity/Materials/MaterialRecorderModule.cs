@@ -67,51 +67,58 @@ namespace PLUME.Base.Module.Unity.Materials
         {
             base.OnCreate(ctx);
 
-            Subscribe<MaterialHooks.OnCreatedDelegate>(
-                h => MaterialHooks.OnCreated += h, h => MaterialHooks.OnCreated -= h,
+            Subscribe<Material, Object>(
+                h => MaterialHooks.OnCreated += h.Invoke, h => MaterialHooks.OnCreated -= h.Invoke,
                 (material, source) => OnMaterialCreated(material, source, ctx));
-            Subscribe<MaterialHooks.OnPropertyChangedDelegate>(
-                h => MaterialHooks.OnPropertyChanged += h, h => MaterialHooks.OnPropertyChanged -= h,
+            Subscribe<Material, int>(
+                h => MaterialHooks.OnPropertyChanged += h.Invoke, h => MaterialHooks.OnPropertyChanged -= h.Invoke,
                 (material, nameId) => OnPropertyChanged(material, nameId, ctx));
-            Subscribe<MaterialHooks.OnKeywordChangedDelegate>(
-                h => MaterialHooks.OnKeywordChanged += h, h => MaterialHooks.OnKeywordChanged -= h,
+            Subscribe<Material, string, bool>(
+                h => MaterialHooks.OnKeywordChanged += h.Invoke, h => MaterialHooks.OnKeywordChanged -= h.Invoke,
                 (material, keyword, enabled) => OnKeywordChanged(material, keyword, enabled, ctx));
-            Subscribe<MaterialHooks.OnShaderOrRenderQueueChangedDelegate>(
-                h => MaterialHooks.OnShaderOrRenderQueueChanged += h,
-                h => MaterialHooks.OnShaderOrRenderQueueChanged -= h,
+            Subscribe<Material>(
+                h => MaterialHooks.OnShaderOrRenderQueueChanged += h.Invoke,
+                h => MaterialHooks.OnShaderOrRenderQueueChanged -= h.Invoke,
                 material => OnAllPropertiesChanged(material, ctx));
-            Subscribe<MaterialHooks.OnAllPropertiesChangedDelegate>(
-                h => MaterialHooks.OnAllPropertiesChanged += h, h => MaterialHooks.OnAllPropertiesChanged -= h,
+            Subscribe<Material>(
+                h => MaterialHooks.OnAllPropertiesChanged += h.Invoke,
+                h => MaterialHooks.OnAllPropertiesChanged -= h.Invoke,
                 material => OnAllPropertiesChanged(material, ctx));
-            Subscribe<ObjectHooks.OnInstantiatedDelegate>(
-                h => ObjectHooks.OnInstantiated += h, h => ObjectHooks.OnInstantiated -= h,
+            Subscribe<Object, Object>(
+                h => ObjectHooks.OnInstantiated += h.Invoke, h => ObjectHooks.OnInstantiated -= h.Invoke,
                 (original, instance) => OnInstantiated(original, instance, ctx));
-            Subscribe<System.Action<UnityEngine.Object>>(
+            Subscribe<Object>(
                 h => UnbundledAssetDeclared += h, h => UnbundledAssetDeclared -= h,
                 asset =>
                 {
                     // Created at once, whatever its hide flags since the record uses it: a copy's source, declared by
                     // the copy's creation, is then created before the copy.
-                    if (asset is Material material && ctx.IsRecordingWith(this) && !IsRuntimeAsset(material))
+                    if (asset is Material material && !IsRuntimeAsset(material))
                         RecordCreation(material, _pendingCreations.Find(creation => creation.Item1 == material).Item2);
                 });
-            Subscribe<RendererHooks.OnPropertyBlockChangedDelegate>(
-                h => RendererHooks.OnPropertyBlockChanged += h, h => RendererHooks.OnPropertyBlockChanged -= h,
+            Subscribe<UnityEngine.Renderer, MaterialPropertyBlock>(
+                h => RendererHooks.OnPropertyBlockChanged += h.Invoke,
+                h => RendererHooks.OnPropertyBlockChanged -= h.Invoke,
                 (renderer, block) => OnPropertyBlockChanged(renderer, block, -1, ctx));
-            Subscribe<RendererHooks.OnPropertyBlockMaterialIndexChangedDelegate>(
-                h => RendererHooks.OnPropertyBlockMaterialIndexChanged += h,
-                h => RendererHooks.OnPropertyBlockMaterialIndexChanged -= h,
+            Subscribe<UnityEngine.Renderer, MaterialPropertyBlock, int>(
+                h => RendererHooks.OnPropertyBlockMaterialIndexChanged += h.Invoke,
+                h => RendererHooks.OnPropertyBlockMaterialIndexChanged -= h.Invoke,
                 (renderer, block, index) => OnPropertyBlockChanged(renderer, block, index, ctx));
-            Subscribe<MaterialPropertyBlockHooks.OnPropertySetDelegate>(
-                h => MaterialPropertyBlockHooks.OnPropertySet += h, h => MaterialPropertyBlockHooks.OnPropertySet -= h,
-                (block, nameId) => _blockProperties.GetValue(block, _ => new HashSet<int>()).Add(nameId));
-            Subscribe<MaterialPropertyBlockHooks.OnClearedDelegate>(
-                h => MaterialPropertyBlockHooks.OnCleared += h, h => MaterialPropertyBlockHooks.OnCleared -= h,
+
+            // Tracked even when not recording: a block filled before the recording can be set on renderers during it.
+            Subscribe<MaterialPropertyBlock, int>(
+                h => MaterialPropertyBlockHooks.OnPropertySet += h.Invoke,
+                h => MaterialPropertyBlockHooks.OnPropertySet -= h.Invoke,
+                (block, nameId) => _blockProperties.GetValue(block, _ => new HashSet<int>()).Add(nameId),
+                whileNotRecording: true);
+            Subscribe<MaterialPropertyBlock>(
+                h => MaterialPropertyBlockHooks.OnCleared += h.Invoke,
+                h => MaterialPropertyBlockHooks.OnCleared -= h.Invoke,
                 block =>
                 {
                     if (_blockProperties.TryGetValue(block, out var nameIds))
                         nameIds.Clear();
-                });
+                }, whileNotRecording: true);
         }
 
         protected override void OnStartRecording(RecorderContext ctx)
@@ -141,41 +148,37 @@ namespace PLUME.Base.Module.Unity.Materials
         // recorded.
         private void OnMaterialCreated(Material material, Object source, RecorderContext ctx)
         {
-            if (ctx.IsRecordingWith(this))
-                _pendingCreations.Add((material, source));
+            _pendingCreations.Add((material, source));
         }
 
         private void OnInstantiated(Object original, Object instance, RecorderContext ctx)
         {
-            if (instance is Material material && ctx.IsRecordingWith(this))
+            if (instance is Material material)
                 _pendingCreations.Add((material, original));
         }
 
         private void OnPropertyChanged(Material material, int nameId, RecorderContext ctx)
         {
-            if (ctx.IsRecordingWith(this) && !IsEngineAsset(material))
+            if (!IsEngineAsset(material))
                 GetPendingChanges(material).Properties.Add(nameId);
         }
 
         private void OnKeywordChanged(Material material, string keyword, bool enabled, RecorderContext ctx)
         {
-            if (ctx.IsRecordingWith(this) && !IsEngineAsset(material))
+            if (!IsEngineAsset(material))
                 GetPendingChanges(material).Keywords[keyword] = enabled;
         }
 
         // A new shader also changes the properties and keywords the material has.
         private void OnAllPropertiesChanged(Material material, RecorderContext ctx)
         {
-            if (ctx.IsRecordingWith(this) && !IsEngineAsset(material))
+            if (!IsEngineAsset(material))
                 GetPendingChanges(material).AllProperties = true;
         }
 
         private void OnPropertyBlockChanged(UnityEngine.Renderer renderer, MaterialPropertyBlock block, int index,
             RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
-                return;
-
             // The block can be changed and set on other renderers afterwards: its properties are copied.
             var key = (renderer, index);
             _pendingPropertyBlocks.TryGetValue(key, out var nameIds);

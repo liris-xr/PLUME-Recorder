@@ -16,19 +16,16 @@ namespace PLUME.Core.Recorder.Module.Frame
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
-            Subscribe<ObjectHooks.OnBeforeDestroyDelegate>(
-                h => ObjectHooks.OnBeforeDestroyed += h, h => ObjectHooks.OnBeforeDestroyed -= h,
+            Subscribe<UnityEngine.Object, bool>(
+                h => ObjectHooks.OnBeforeDestroyed += h.Invoke, h => ObjectHooks.OnBeforeDestroyed -= h.Invoke,
                 (obj, _) => OnBeforeDestroyed(obj, ctx));
-            Subscribe<GameObjectHooks.OnComponentAddedDelegate>(
-                h => GameObjectHooks.OnComponentAdded += h, h => GameObjectHooks.OnComponentAdded -= h,
+            Subscribe<GameObject, Component>(
+                h => GameObjectHooks.OnComponentAdded += h.Invoke, h => GameObjectHooks.OnComponentAdded -= h.Invoke,
                 (go, component) => OnComponentAdded(go, component, ctx));
         }
 
         private void OnComponentAdded(GameObject go, Component component, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
-                return;
-
             if (component is not TC c)
                 return;
 
@@ -49,8 +46,8 @@ namespace PLUME.Core.Recorder.Module.Frame
         /// <summary>For event handlers: whether this module records the component, and its safe ref.</summary>
         protected bool TryGetRecorded(TC component, RecorderContext ctx, out IComponentSafeRef<TC> objSafeRef)
         {
-            objSafeRef = ctx.IsRecordingWith(this) ? ctx.SafeRefProvider.GetOrCreateComponentSafeRef(component) : null;
-            return objSafeRef != null && IsRecordingObject(objSafeRef);
+            objSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(component);
+            return IsRecordingObject(objSafeRef);
         }
     }
 }

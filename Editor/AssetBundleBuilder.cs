@@ -195,15 +195,10 @@ namespace PLUME.Editor
 
             // Built for the viewer's platform without switching the editor's active build target, which would
             // reimport the project.
-            var previousPostDependency = ContentPipeline.BuildCallbacks.PostDependencyCallback;
-            ContentPipeline.BuildCallbacks.PostDependencyCallback = (parameters, dependencyData) =>
-            {
-                ExcludeMissingScriptObjects(dependencyData);
-                return previousPostDependency?.Invoke(parameters, dependencyData) ?? ReturnCode.Success;
-            };
             var previousPostPacking = ContentPipeline.BuildCallbacks.PostPackingCallback;
             ContentPipeline.BuildCallbacks.PostPackingCallback = (parameters, dependencies, writeData) =>
             {
+                ExcludeMissingScriptObjects(writeData);
                 AddSubAssetAddresses(writeData);
                 return previousPostPacking?.Invoke(parameters, dependencies, writeData) ?? ReturnCode.Success;
             };
@@ -226,7 +221,6 @@ namespace PLUME.Editor
             }
             finally
             {
-                ContentPipeline.BuildCallbacks.PostDependencyCallback = previousPostDependency;
                 ContentPipeline.BuildCallbacks.PostPackingCallback = previousPostPacking;
             }
         }
@@ -236,14 +230,21 @@ namespace PLUME.Editor
         /// sub-asset that an uninstalled render pipeline's editor added to a material, or the clips of an uninstalled
         /// package in a timeline. The build leaves out the editor-only objects whose script exists, but cannot tell
         /// these apart, so it would bundle them without a script, and loading the bundle would log "The referenced
-        /// script on this Behaviour is missing!" for each.
+        /// script on this Behaviour is missing!" for each. They are left out of what is written rather than of the
+        /// dependencies, from which the build derives the sub-asset list and expects to find every sub-asset.
         /// </summary>
-        private static void ExcludeMissingScriptObjects(IDependencyData dependencyData)
+        private static void ExcludeMissingScriptObjects(IWriteData writeData)
         {
-            foreach (var assetInfo in dependencyData.AssetInfo.Values)
+            foreach (var operation in writeData.WriteOperations)
             {
-                assetInfo.includedObjects.RemoveAll(HasMissingScript);
-                assetInfo.referencedObjects.RemoveAll(HasMissingScript);
+                operation.Command.serializeObjects.RemoveAll(info => HasMissingScript(info.serializationObject));
+                if (operation is not AssetBundleWriteOperation assetBundleOperation)
+                    continue;
+                foreach (var asset in assetBundleOperation.Info.bundleAssets)
+                {
+                    asset.includedObjects.RemoveAll(HasMissingScript);
+                    asset.referencedObjects.RemoveAll(HasMissingScript);
+                }
             }
         }
 

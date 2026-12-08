@@ -123,7 +123,7 @@ namespace PLUME.Core.Recorder
 
             var record = _context.CurrentRecord;
             _context.TryGetRecorderModule(out FrameRecorderModule frameRecorderModule);
-            frameRecorderModule?.PushFinalFrame(_context);
+            frameRecorderModule?.PushFinalFrame();
 
             record.InternalClock.Stop();
             _context.Status = RecorderStatus.Stopping;

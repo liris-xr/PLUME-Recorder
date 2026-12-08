@@ -5,9 +5,7 @@ using PLUME.Base.Module.Unity.MeshFilter;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
-using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Core.Settings;
-using Unity.Collections;
 using UnityEngine;
 using UnityRuntimeGuid;
 using Fixture = Tests.HooksFixture.HooksFixture;
@@ -75,15 +73,8 @@ namespace Tests.Editor
             ((IRecorderModule)module).StartRecording(ctx);
             ctx.Status = RecorderStatus.Recording;
 
-            var frameInfo = new FrameInfo(0, 0);
-            var frameModule = (IFrameDataRecorderModule)module;
-            frameModule.BeforeEnqueueFrameData(frameInfo, ctx);
-            frameModule.EnqueueFrameData(frameInfo, ctx);
-            frameModule.AfterEnqueueFrameData(frameInfo, ctx);
-            using var output = new NativeList<byte>(Allocator.Temp);
-            frameModule.SerializeFrameDataTo(frameInfo, output);
-
-            var sampleTypes = PLUME.Sample.Unity.Frame.Parser.ParseFrom(output.AsArray().ToArray()).Data
+            using var frames = new FrameStepperHarness(ctx);
+            var sampleTypes = frames.RunFrameSamples()
                 .Select(sample => sample.TypeUrl[(sample.TypeUrl.LastIndexOf('.') + 1)..]);
             Assert.That(sampleTypes, Has.None.StartsWith("Mesh"), "The combined mesh should not be recorded.");
             ((IRecorderModule)module).StopRecording(ctx);

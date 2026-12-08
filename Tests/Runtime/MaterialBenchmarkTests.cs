@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using NUnit.Framework;
@@ -65,17 +66,28 @@ namespace Tests.Runtime
 
             var output = new NativeList<byte>(Allocator.Persistent);
             IFrameDataRecorderModule frameModule = module;
+            using var frameQueue = new BlockingCollection<FrameInfo>();
+            var time = 0UL;
+            // Without keyframes, which the benchmark leaves out: no record to announce them to.
+            var stepper = new FrameStepper(ctx, frameQueue, () => time, 0, 0, 1);
+            stepper.StartRecording();
 
+            // As FrameStepperHarness, which this assembly cannot reference.
             void RunFrame(int frame)
             {
                 animate(renderers, frame * 0.016f);
-                var frameInfo = new FrameInfo((ulong)frame, frame);
-                frameModule.BeforeEnqueueFrameData(frameInfo, ctx);
-                frameModule.EnqueueFrameData(frameInfo, ctx);
-                frameModule.AfterEnqueueFrameData(frameInfo, ctx);
-                using var writer = new FrameDataWriter(Allocator.Temp);
-                frameModule.SerializeFrameData(frameInfo, writer);
-                writer.CopyTo(output);
+                time = (ulong)frame;
+                stepper.EarlyUpdate(0);
+                stepper.PreUpdate();
+                stepper.Update();
+                stepper.PreLateUpdate();
+                stepper.PostLateUpdate(frame);
+                while (frameQueue.TryTake(out var frameInfo))
+                {
+                    using var writer = new FrameDataWriter(Allocator.Temp);
+                    frameModule.SerializeFrameData(frameInfo, writer);
+                    writer.CopyTo(output);
+                }
             }
 
             try

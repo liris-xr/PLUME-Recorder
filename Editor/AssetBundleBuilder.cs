@@ -8,191 +8,46 @@ using UnityEditor.Build.Content;
 using UnityEditor.Build.Pipeline;
 using UnityEditor.Build.Pipeline.Interfaces;
 using UnityEditor.Build.Pipeline.WriteTypes;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.Rendering;
-using UnityEngine.SceneManagement;
-using PLUME.Core.Settings;
-using PLUME.Editor.Core.Settings;
 using CompressionLevel = System.IO.Compression.CompressionLevel;
 using Logger = PLUME.Core.Logger;
 
 namespace PLUME.Editor
 {
-    public static class AssetBundleBuilder
+    /// <summary>Builds the asset bundle of a <see cref="ReplayManifest"/>, which the viewer loads.</summary>
+    internal static class AssetBundleBuilder
     {
+        // Outside Assets/ so Unity doesn't re-import the built bundles as project assets.
+        private static string AssetBundlesDir => Path.GetFullPath(Path.Join(Application.dataPath, "..", "AssetBundles"));
+        private static string OutputPath => Path.Join(AssetBundlesDir, "plume_bundle/");
+        private static string ZipOutputPath => Path.Join(AssetBundlesDir, "plume_bundle.zip");
+
         /// <summary>
-        /// Builds the bundle of the scenes in the build settings (or the active scene) and the assets they need.
-        /// Computing the scenes' dependencies and building their bundle open each scene: unsaved changes are saved
-        /// first, with the user's consent, and the editor's scenes are restored afterwards.
+        /// Builds the bundles of the manifest's scenes and assets, and of the extra assets, in the output folder.
+        /// Building the scenes' bundle opens each scene: they must be saved, and are not restored.
         /// </summary>
-        /// <returns>Whether the bundle was built.</returns>
-        public static bool BuildAssetBundle()
+        /// <returns>The paths of the assets the bundle holds, as written.</returns>
+        internal static ICollection<string> Build(ReplayManifest manifest, IReadOnlyCollection<string> extraAssetPaths)
         {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
-            {
-                Logger.LogWarning("Asset bundle not built: the modified scenes were not saved.");
-                return false;
-            }
-
-            var sceneSetup = EditorSceneManager.GetSceneManagerSetup();
-            try
-            {
-                BuildAssetBundleOpeningScenes();
-                return true;
-            }
-            catch (Exception e)
-            {
-                Logger.LogError("Failed to build asset bundle.");
-                Logger.LogException(e);
-                return false;
-            }
-            finally
-            {
-                // Untitled scenes cannot be reopened.
-                if (sceneSetup.Length > 0 && sceneSetup.All(scene => !string.IsNullOrEmpty(scene.path)))
-                    EditorSceneManager.RestoreSceneManagerSetup(sceneSetup);
-                else
-                    EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects);
-            }
-        }
-
-        private static void BuildAssetBundleOpeningScenes()
-        {
-            var enabledScenePaths = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToList();
-
-            // Computing the dependencies of a scene that no longer exists crashes the editor.
-            var missingScenePaths = enabledScenePaths
-                .Where(path => string.IsNullOrEmpty(
-                    AssetDatabase.AssetPathToGUID(path, AssetPathToGUIDOptions.OnlyExistingAssets)))
-                .ToList();
-            if (missingScenePaths.Count > 0)
-                Logger.LogWarning("Skipping the scenes of the build settings that do not exist: " +
-                                  string.Join(", ", missingScenePaths));
-
-            var scenePaths = enabledScenePaths.Except(missingScenePaths)
-                .DefaultIfEmpty(SceneManager.GetActiveScene().path).ToArray();
-
-            var buildSettings = new BuildSettings
-            {
-                target = BuildTarget.StandaloneWindows64,
-                buildFlags = ContentBuildFlags.None,
-                group = BuildTargetGroup.Standalone,
-                subtarget = (int)StandaloneBuildSubtarget.Player
-            };
-            var buildUsageTagSet = new BuildUsageTagSet();
-            var usageCache = new BuildUsageCache();
-
-            var assetsPaths = new HashSet<string>();
-
-            foreach (var scenePath in scenePaths)
-            {
-                var sceneDependencyInfo = ContentBuildInterface.CalculatePlayerDependenciesForScene(scenePath,
-                    buildSettings, buildUsageTagSet, usageCache, DependencyType.DefaultDependencies);
-
-                foreach (var obj in sceneDependencyInfo.referencedObjects)
-                {
-                    if (obj.fileType is FileType.NonAssetType)
-                        continue;
-                    var assetPath = AssetDatabase.GUIDToAssetPath(obj.guid);
-                    if (string.IsNullOrEmpty(assetPath))
-                        continue;
-
-                    // Never bundle MonoScript assets: the replay side binds scripted objects by
-                    // assembly/class name using its own compiled assemblies. Explicitly bundling a
-                    // script redirects m_Script of ScriptableObjects in the same bundle to the bundled
-                    // MonoScript, which fails to resolve at load time and silently drops the object
-                    // (observed with VolumeProfile when VolumeProfile.cs was bundled).
-                    if (AssetDatabase.GetMainAssetTypeAtPath(assetPath) == typeof(MonoScript))
-                        continue;
-
-                    assetsPaths.Add(assetPath);
-
-                    // TODO: if referencing a file nested in a prefab, add the full prefab
-                }
-            }
-
-#if PARTICLE_SYSTEM_ENABLED
-            assetsPaths.UnionWith(ParticleSystemSettingsExporter.Export(scenePaths));
-#endif
-
-            // Bundling a render pipeline asset drags in its whole shader-variant set — the dominant
-            // build cost. Only include the ones the user asked for (default: the active pipeline).
-            var recorderSettings = SettingsEditor.GetSettings<RecorderSettings>();
-            var exportedRenderPipelineAssets = GetRenderPipelineAssetsToExport(recorderSettings).ToList();
-            foreach (var renderPipelineAsset in exportedRenderPipelineAssets)
-            {
-                AddBundleableAsset(assetsPaths, renderPipelineAsset);
-
-                // Objects created at runtime (e.g. GameObject.CreatePrimitive) use the pipeline's default materials,
-                // which no scene references.
-                foreach (var defaultMaterial in new[]
-                         {
-                             renderPipelineAsset.defaultMaterial, renderPipelineAsset.defaultParticleMaterial,
-                             renderPipelineAsset.defaultLineMaterial, renderPipelineAsset.defaultTerrainMaterial,
-                             renderPipelineAsset.defaultUIMaterial
-                         })
-                    AddBundleableAsset(assetsPaths, defaultMaterial);
-            }
-
-            var exportedRenderPipelineNames = exportedRenderPipelineAssets.Count > 0
-                ? string.Join(", ", exportedRenderPipelineAssets.Select(rp => rp.name))
-                : "(none)";
-            Logger.Log($"Building asset bundle. Render pipeline export mode: {recorderSettings.RenderPipelineExport}. " +
-                       $"Exporting render pipeline assets: {exportedRenderPipelineNames}.");
-
-#if HDRP_ENABLED
-            // HDRP applies its default volume profile (sky, exposure...) to every scene, which none references.
-            AddBundleableAsset(assetsPaths,
-                PLUME.Base.Module.Unity.HDRP.HDRPGlobalSettingsRecorderModule.GetDefaultVolumeProfile());
-#endif
-
-#if URP_ENABLED
-            var urpGlobalSettings = GraphicsSettings.GetSettingsForRenderPipeline<UnityEngine.Rendering.Universal.UniversalRenderPipeline>();
-            if (urpGlobalSettings != null)
-            {
-                var urpGlobalSettingsPath = AssetDatabase.GetAssetPath(urpGlobalSettings);
-                if (!string.IsNullOrEmpty(urpGlobalSettingsPath))
-                    assetsPaths.Add(urpGlobalSettingsPath);
-            }
-#endif
-
-            // HDRP references diffusion profiles by a baked GUID/hash rather than an object reference, so the scene
-            // dependency walk above never includes them. Without the profile assets in the bundle, subsurface
-            // materials (e.g. skin) fall back to the neutral profile and render bright red on replay. Add every
-            // project diffusion profile explicitly. Queried by type name so no HDRP assembly reference is needed;
-            // a no-op for non-HDRP projects (no such assets exist).
-            var diffusionProfilePaths = new List<string>();
-            foreach (var diffusionProfileGuid in AssetDatabase.FindAssets("t:DiffusionProfileSettings", new[] { "Assets" }))
-            {
-                var diffusionProfilePath = AssetDatabase.GUIDToAssetPath(diffusionProfileGuid);
-                if (string.IsNullOrEmpty(diffusionProfilePath))
-                    continue;
-                assetsPaths.Add(diffusionProfilePath);
-                diffusionProfilePaths.Add(diffusionProfilePath);
-            }
-
+            var assetPaths = manifest.BundledAssetPaths.Concat(extraAssetPaths).ToArray();
             var assetsBuild = new AssetBundleBuild
             {
                 assetBundleName = "plume_assets",
-                assetNames = assetsPaths.ToArray()
+                assetNames = assetPaths
             };
 
             var scenesBuild = new AssetBundleBuild
             {
                 assetBundleName = "plume_scenes",
-                assetNames = scenePaths.ToArray()
+                assetNames = manifest.ScenePaths.ToArray()
             };
 
-            // Output outside Assets/ so Unity doesn't re-import the built bundles as project assets.
-            var assetBundlesDir = Path.GetFullPath(Path.Join(Application.dataPath, "..", "AssetBundles"));
-            var outputPath = Path.Join(assetBundlesDir, "plume_bundle/");
-            var zipOutputPath = Path.Join(assetBundlesDir, "plume_bundle.zip");
             var builds = new[] { assetsBuild, scenesBuild };
             const BuildAssetBundleOptions options = BuildAssetBundleOptions.ChunkBasedCompression;
 
-            Directory.CreateDirectory(outputPath);
+            Directory.CreateDirectory(OutputPath);
 
+            var bundledAssetPaths = new HashSet<string>();
             // Built for the viewer's platform without switching the editor's active build target, which would
             // reimport the project.
             var previousPostPacking = ContentPipeline.BuildCallbacks.PostPackingCallback;
@@ -200,29 +55,39 @@ namespace PLUME.Editor
             {
                 ExcludeMissingScriptObjects(dependencies, writeData);
                 AddSubAssetAddresses(writeData);
+                bundledAssetPaths.UnionWith(writeData.WriteOperations.OfType<AssetBundleWriteOperation>()
+                    .SelectMany(operation => operation.Info.bundleAssets)
+                    .Select(asset => AssetDatabase.GUIDToAssetPath(asset.asset)));
                 return previousPostPacking?.Invoke(parameters, dependencies, writeData) ?? ReturnCode.Success;
             };
 
             try
             {
                 // Fails without throwing, logging why: the bundles of a previous build would be zipped.
-                if (CompatibilityBuildPipeline.BuildAssetBundles(outputPath, builds, options,
+                if (CompatibilityBuildPipeline.BuildAssetBundles(OutputPath, builds, options,
                         BuildTarget.StandaloneWindows64) == null)
                     throw new InvalidOperationException("The scriptable build pipeline failed to build the bundles.");
 
-                WriteDiffusionProfileHashManifest(outputPath, diffusionProfilePaths);
-
-                File.Delete(zipOutputPath);
-                // Bundle is already LZ4-compressed (ChunkBasedCompression); Deflate gains ~15%
-                // but higher levels add <0.5% for ~2x the time. Fastest keeps the size, halves the zip.
-                ZipFile.CreateFromDirectory(outputPath, zipOutputPath, CompressionLevel.Fastest, false);
-                Logger.Log(
-                    $"Asset bundle built at {zipOutputPath}.\n\nIncluded assets:\n{string.Join("\n", assetsPaths)}\n\nIncluded scenes:\n{string.Join("\n ", scenePaths)}");
+                WriteDiffusionProfileHashManifest(OutputPath, manifest.DiffusionProfilePaths);
+                Logger.Log($"Asset bundle built in {OutputPath}.\n\nIncluded assets:\n{string.Join("\n", assetPaths)}" +
+                           $"\n\nIncluded scenes:\n{string.Join("\n", manifest.ScenePaths)}");
             }
             finally
             {
                 ContentPipeline.BuildCallbacks.PostPackingCallback = previousPostPacking;
             }
+
+            return bundledAssetPaths;
+        }
+
+        /// <summary>Zips the built bundles for the viewer.</summary>
+        internal static void Zip()
+        {
+            File.Delete(ZipOutputPath);
+            // Bundle is already LZ4-compressed (ChunkBasedCompression); Deflate gains ~15%
+            // but higher levels add <0.5% for ~2x the time. Fastest keeps the size, halves the zip.
+            ZipFile.CreateFromDirectory(OutputPath, ZipOutputPath, CompressionLevel.Fastest, false);
+            Logger.Log($"Asset bundle zipped at {ZipOutputPath}.");
         }
 
         /// <summary>
@@ -318,21 +183,6 @@ namespace PLUME.Editor
             }
         }
 
-        /// <summary>
-        /// Adds an asset (null or not, built-in or not) only if it is a project or package asset: built-in resources
-        /// cannot be bundled and would fail the build.
-        /// </summary>
-        private static void AddBundleableAsset(HashSet<string> assetsPaths, UnityEngine.Object asset)
-        {
-            if (asset == null)
-                return;
-
-            var path = AssetDatabase.GetAssetPath(asset);
-            if (path.StartsWith("Assets/", StringComparison.Ordinal) ||
-                path.StartsWith("Packages/", StringComparison.Ordinal))
-                assetsPaths.Add(path);
-        }
-
         [Serializable]
         private class DiffusionProfileHashManifest
         {
@@ -362,7 +212,8 @@ namespace PLUME.Editor
         /// The in-memory hash is read here (not the serialized one), which is always the GUID-derived value the
         /// materials were baked with, even if the profile asset was never saved after its hash was computed.
         /// </summary>
-        private static void WriteDiffusionProfileHashManifest(string outputPath, List<string> diffusionProfilePaths)
+        private static void WriteDiffusionProfileHashManifest(string outputPath,
+            IEnumerable<string> diffusionProfilePaths)
         {
             var settingsType = Type.GetType(
                 "UnityEngine.Rendering.HighDefinition.DiffusionProfileSettings, Unity.RenderPipelines.HighDefinition.Runtime");
@@ -396,33 +247,6 @@ namespace PLUME.Editor
             var manifestPath = Path.Join(outputPath, "plume_diffusion_hashes.json");
             File.WriteAllText(manifestPath, JsonUtility.ToJson(manifest, true));
             Logger.Log($"Wrote diffusion profile hash manifest with {manifest.entries.Count} entries to {manifestPath}.");
-        }
-
-        private static IEnumerable<RenderPipelineAsset> GetRenderPipelineAssetsToExport(RecorderSettings settings)
-        {
-            switch (settings.RenderPipelineExport)
-            {
-                case RenderPipelineExportMode.CurrentActive:
-                    if (GraphicsSettings.currentRenderPipeline != null)
-                        yield return GraphicsSettings.currentRenderPipeline;
-                    break;
-                case RenderPipelineExportMode.All:
-                    if (GraphicsSettings.defaultRenderPipeline != null)
-                        yield return GraphicsSettings.defaultRenderPipeline;
-                    for (var qualityLevel = 0; qualityLevel < QualitySettings.count; qualityLevel++)
-                    {
-                        var qualityLevelRenderPipeline = QualitySettings.GetRenderPipelineAssetAt(qualityLevel);
-                        if (qualityLevelRenderPipeline != null)
-                            yield return qualityLevelRenderPipeline;
-                    }
-                    break;
-                case RenderPipelineExportMode.Custom:
-                    // Skip null (deleted/unassigned) refs so a stale selection can't break the build.
-                    foreach (var renderPipelineAsset in settings.CustomRenderPipelineAssets)
-                        if (renderPipelineAsset != null)
-                            yield return renderPipelineAsset;
-                    break;
-            }
         }
     }
 }

@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using Google.Protobuf;
+using Google.Protobuf.WellKnownTypes;
 using NUnit.Framework;
 using PLUME.Base.Hooks;
 using PLUME.Base.Module.Unity.Transform;
@@ -10,15 +12,17 @@ using PLUME.Core.Recorder.Module;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Core.Settings;
 using PLUME.Core.Utils;
+using PLUME.Sample.Unity;
 using Unity.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using Transform = UnityEngine.Transform;
 
 namespace Tests.Editor
 {
     /// <summary>
-    /// The module keeps transforms, their states and an identifier-to-index map aligned: stopping and recording the
-    /// same transform again must keep them so.
+    /// The module reads each transform's pose through its slot in a TransformAccessArray, which moves as other
+    /// transforms stop being recorded: every pose must still be recorded for its own transform.
     /// </summary>
     [TestFixture]
     public class TransformRecorderModuleTests
@@ -29,6 +33,7 @@ namespace Tests.Editor
         private RecorderContext _ctx;
         private NativeList<byte> _out;
         private int _frame;
+        private float _lastX;
 
         [SetUp]
         public void SetUp()
@@ -55,29 +60,88 @@ namespace Tests.Editor
             _created.Clear();
         }
 
-        [TestCase(0)]
-        [TestCase(2)]
-        public void Transform_RecordedAgainAfterStopping_IsRecorded(int stoppedIndex)
+        // Removing a transform moves the last one into its slot.
+        [Test]
+        public void Pose_AfterStoppingOneInTheMiddleAndRecordingItAgain_IsRecordedForEachTransform()
         {
-            var transforms = new IComponentSafeRef<Transform>[3];
-            for (var i = 0; i < transforms.Length; i++)
+            var transforms = StartTransforms(3);
+            RunFrame();
+
+            ((IObjectRecorderModule)_module).StopRecordingObject(transforms[1], false, _ctx);
+            RunFrame();
+            Start(transforms[1]);
+
+            CollectionAssert.AreEquivalent(Move(transforms), Positions(RunFrameSamples()));
+        }
+
+        // Stopped and recorded again in the same frame, a transform keeps its slot.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Pose_AfterStoppingAndRecordingAgainInOneFrame_IsRecorded(bool markDestroyedAndCreated)
+        {
+            var transforms = StartTransforms(3);
+            RunFrame();
+
+            var module = (IObjectRecorderModule)_module;
+            module.StopRecordingObject(transforms[1], markDestroyedAndCreated, _ctx);
+            Assert.IsTrue(module.StartRecordingObject(transforms[1], markDestroyedAndCreated, _ctx));
+            var expected = Move(transforms[1], transforms[2]);
+            var samples = RunFrameSamples();
+
+            CollectionAssert.AreEquivalent(expected, Positions(samples));
+            CollectionAssert.AreEqual(markDestroyedAndCreated ? new[] { IdOf(transforms[1].Component) } : new uint[0],
+                Unpack<TransformCreate>(samples).Select(create => create.Component.Id));
+            CollectionAssert.IsEmpty(Unpack<TransformDestroy>(samples));
+            CollectionAssert.AreEquivalent(Move(transforms[1], transforms[2]), Positions(RunFrameSamples()));
+        }
+
+        // The replaced Transform leaves its slot before Unity replaces it, the RectTransform taking a new one.
+        [Test]
+        public void Pose_AroundAReplacementByARectTransform_IsRecordedForEachTransform()
+        {
+            var transforms = StartTransforms(3);
+            RunFrame();
+
+            var go = transforms[1].Component.gameObject;
+            GameObjectHooks.AddComponentAndNotify<Image>(go);
+            var rectTransform = _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(go.transform);
+
+            CollectionAssert.AreEquivalent(Move(transforms[0], rectTransform, transforms[2]),
+                Positions(RunFrameSamples()));
+            CollectionAssert.AreEquivalent(Move(transforms[0], rectTransform, transforms[2]),
+                Positions(RunFrameSamples()));
+        }
+
+        // A destroyed transform keeps its slot, read by the job, until the frame is collected.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Pose_AroundADestroyedTransform_IsRecordedForEachTransform(bool hooked)
+        {
+            var transforms = StartTransforms(3);
+            RunFrame();
+
+            var destroyed = transforms[1].Component.gameObject;
+            var destroyedId = IdOf(transforms[1].Component);
+            _created.Remove(destroyed);
+            if (hooked)
             {
-                var go = new GameObject("t" + i);
-                _created.Add(go);
-                transforms[i] = _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(go.transform);
-                Start(transforms[i]);
+                ObjectHooks.DestroyImmediateAndNotify(destroyed);
             }
-            RunFrame();
+            else
+            {
+                // The hook handlers ignore what happens while not recording, as for code the hooks do not see.
+                _ctx.Status = RecorderStatus.Stopped;
+                Object.DestroyImmediate(destroyed);
+                _ctx.Status = RecorderStatus.Recording;
+            }
 
-            var stopped = transforms[stoppedIndex];
-            ((IObjectRecorderModule)_module).StopRecordingObject(stopped, false, _ctx);
-            RunFrame();
-            Start(stopped);
-            stopped.Component.localPosition = Vector3.one;
-            RunFrame();
+            var expected = Move(transforms[0], transforms[2]);
+            var samples = RunFrameSamples();
 
-            foreach (var t in transforms)
-                Assert.IsTrue(_module.IsRecordingObject(t));
+            CollectionAssert.AreEquivalent(expected, Positions(samples));
+            CollectionAssert.AreEqual(new[] { destroyedId },
+                Unpack<TransformDestroy>(samples).Select(destroy => destroy.Component.Id));
+            CollectionAssert.AreEquivalent(Move(transforms[0], transforms[2]), Positions(RunFrameSamples()));
         }
 
         [Test]
@@ -258,16 +322,53 @@ namespace Tests.Editor
         private uint IdOf(Transform t) =>
             SampleUtils.GetComponentIdentifierPayload(_ctx.SafeRefProvider.GetOrCreateComponentSafeRef(t)).Id;
 
-        private Dictionary<uint, int> RunFrameSiblingIndices(bool keyframe = false)
+        private Dictionary<uint, int> RunFrameSiblingIndices(bool keyframe = false) =>
+            Unpack<TransformUpdate>(RunFrameSamples(keyframe))
+                .Where(update => update.HasSiblingIdx)
+                .ToDictionary(update => update.Component.Id, update => update.SiblingIdx);
+
+        private List<Any> RunFrameSamples(bool keyframe = false)
         {
             var start = _out.Length;
             RunFrame(keyframe);
             var data = _out.AsArray().GetSubArray(start, _out.Length - start).ToArray();
-            return PLUME.Sample.Unity.Frame.Parser.ParseFrom(data).Data
-                .Where(sample => sample.Is(PLUME.Sample.Unity.TransformUpdate.Descriptor))
-                .Select(sample => sample.Unpack<PLUME.Sample.Unity.TransformUpdate>())
-                .Where(update => update.HasSiblingIdx)
-                .ToDictionary(update => update.Component.Id, update => update.SiblingIdx);
+            return Frame.Parser.ParseFrom(data).Data.ToList();
+        }
+
+        private static IEnumerable<T> Unpack<T>(IEnumerable<Any> samples) where T : IMessage, new() =>
+            samples.Where(sample => sample.Is(new T().Descriptor)).Select(sample => sample.Unpack<T>());
+
+        // The x of the recorded local positions, by transform id.
+        private static Dictionary<uint, float> Positions(IEnumerable<Any> samples) =>
+            Unpack<TransformUpdate>(samples)
+                .Where(update => update.LocalPosition != null)
+                .ToDictionary(update => update.Component.Id, update => update.LocalPosition.X);
+
+        // Moves each transform to an x no transform had: the expected positions, by transform id.
+        private Dictionary<uint, float> Move(params IComponentSafeRef<Transform>[] transforms)
+        {
+            var positions = new Dictionary<uint, float>();
+            foreach (var t in transforms)
+            {
+                t.Component.localPosition = new Vector3(++_lastX, 0, 0);
+                positions[IdOf(t.Component)] = _lastX;
+            }
+
+            return positions;
+        }
+
+        private IComponentSafeRef<Transform>[] StartTransforms(int count)
+        {
+            var transforms = new IComponentSafeRef<Transform>[count];
+            for (var i = 0; i < count; i++)
+            {
+                var go = new GameObject("t" + i);
+                _created.Add(go);
+                transforms[i] = _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(go.transform);
+                Start(transforms[i]);
+            }
+
+            return transforms;
         }
 
         private static int CountWarnings(System.Action action)

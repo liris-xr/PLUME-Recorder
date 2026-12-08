@@ -145,6 +145,20 @@ namespace Tests.Editor
             CollectionAssert.Contains(added, group);
         }
 
+        // Polled after its destruction, its hierarchy change would notify it created again, past its destruction.
+        [Test]
+        public void ChangedOutsideHooksThenDestroyed_IsNotRecordedAgain()
+        {
+            RunFrame();
+            _go.AddComponent<CanvasGroup>();
+            var safeRef = _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(_rectTransform);
+            ((IObjectRecorderModule)_module).StopRecordingObject(safeRef, true, _ctx);
+
+            RunFrame();
+
+            Assert.IsFalse(_module.IsRecordingObject(safeRef));
+        }
+
         private int RunFrame()
         {
             var frameInfo = new FrameInfo((ulong)_frame, _frame++);

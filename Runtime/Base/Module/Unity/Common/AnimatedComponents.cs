@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder.Module.Frame;
 using UnityEngine;
@@ -53,15 +52,15 @@ namespace PLUME.Base.Module.Unity.Common
         /// Assigns <paramref name="component"/>, if it is an animator, to the recorded objects under it that had none
         /// when they started being recorded.
         /// </summary>
-        public static void AssignAddedAnimator<T>(Component component, IReadOnlyList<T> recorded,
+        public static void AssignAddedAnimator<T>(Component component, RecordedObjectsView<T> recorded,
             RecordedObjectStates<Behaviour> animators) where T : IObjectSafeRef
         {
             if (component is not (Animator or Animation))
                 return;
 
-            for (var i = 0; i < recorded.Count; i++)
+            foreach (var (i, objSafeRef) in recorded)
             {
-                var obj = recorded[i].Object;
+                var obj = objSafeRef.Object;
                 if (obj == null || animators[i] != null)
                     continue;
 

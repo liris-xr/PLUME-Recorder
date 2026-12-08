@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using PLUME.Core.Object;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Sample.ProtoBurst.Unity;
@@ -11,7 +10,7 @@ namespace PLUME.Core.Recorder.Module.Frame
         ComponentRecorderModule<TC, TD> : ObjectRecorderModule<ComponentIdentifier, IComponentSafeRef<TC>, TD>
         where TC : Component where TD : IFrameData
     {
-        protected IReadOnlyList<IComponentSafeRef<TC>> RecordedComponents => RecordedObjects;
+        protected RecordedObjectsView<IComponentSafeRef<TC>> RecordedComponents => RecordedObjects;
 
         internal override Type ObjectType => typeof(TC);
 

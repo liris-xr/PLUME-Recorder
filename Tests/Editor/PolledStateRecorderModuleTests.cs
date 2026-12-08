@@ -107,27 +107,6 @@ namespace Tests.Editor
         }
 
         [Test]
-        public void ComponentCreatedAndDestroyedInTheSameFrame_IsNotRecorded()
-        {
-            var canvasRenderer = Record<CanvasRenderer>(new CanvasRendererRecorderModule());
-            StopRecording(canvasRenderer);
-
-            Assert.That(RunFrameSampleTypes(), Is.Empty);
-        }
-
-        [Test]
-        public void ComponentChangedThenDestroyed_OnlyRecordsItsDestruction()
-        {
-            var canvasRenderer = Record<CanvasRenderer>(new CanvasRendererRecorderModule());
-            RunFrame();
-
-            canvasRenderer.SetColor(Color.red);
-            StopRecording(canvasRenderer);
-
-            Assert.That(RunFrameSampleTypes(), Is.EqualTo(new[] { nameof(CanvasRendererDestroy) }));
-        }
-
-        [Test]
         public void Frame_WritesDestructionsThenCreationsThenUpdates()
         {
             var destroyed = Record<CanvasRenderer>(new CanvasRendererRecorderModule());

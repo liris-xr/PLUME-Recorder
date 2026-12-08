@@ -222,31 +222,27 @@ namespace PLUME.Base.Module.Unity.Common
         protected override ComponentFrameData<TCreate, TDestroy, TUpdate, TEvent> CollectFrameData(
             FrameInfo frameInfo, RecorderContext ctx)
         {
-            var recorded = RecordedComponents;
             var animating = new AnimatedComponents.AnimatingQuery();
 
-            for (var i = 0; i < recorded.Count; i++)
+            foreach (var (i, objSafeRef) in RecordedComponents)
             {
-                if (IsStoppingRecordingObject(recorded[i].Identifier))
-                    continue;
-
                 try
                 {
                     var animated = _tracksAnimators && animating.IsAnimating(_animators[i]);
                     var notified = _pollOnlyChanged && _changed[i];
                     if (_pollOnlyChanged && !notified && !animated &&
-                        !ChangedWithoutNotification(recorded[i].Component, in _recorded[i]))
+                        !ChangedWithoutNotification(objSafeRef.Component, in _recorded[i]))
                         continue;
 
                     // Polled once more when its animator stops: disabling it reverts the state it wrote.
                     _changed[i] = animated;
                     IsAnimated = animated;
                     IsNotified = notified;
-                    PollComponent(recorded[i], i);
+                    PollComponent(objSafeRef, i);
                 }
                 catch (System.Exception e)
                 {
-                    StopRecordingFailedObject(recorded[i], nameof(PollComponent), e, ctx);
+                    StopRecordingFailedObject(objSafeRef, nameof(PollComponent), e, ctx);
                 }
             }
 

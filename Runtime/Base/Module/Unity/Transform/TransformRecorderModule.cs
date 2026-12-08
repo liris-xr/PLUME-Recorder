@@ -101,7 +101,7 @@ namespace PLUME.Base.Module.Unity.Transform
             RemoveFromArrays(tSafeRef);
 
             // Stopped or destroyed during this frame: its successor is not recorded in its place.
-            if (IsStoppingRecordingObject(tSafeRef.Identifier))
+            if (!IsRecordingObject(tSafeRef))
             {
                 _transformByGameObject.Remove(go.GetInstanceID());
                 return;
@@ -416,7 +416,7 @@ namespace PLUME.Base.Module.Unity.Transform
             // recorded, in every module. Noticed here for free, for all of them at once.
             while (_invalidIndices.TryDequeue(out var invalidIndex))
             {
-                if (!IsStoppingRecordingObject(_transformAccessArray.GetAlignedIdentifiers()[invalidIndex]))
+                if (IsRecordingObject(_transformAccessArray.GetAlignedIdentifiers()[invalidIndex]))
                     ctx.RequestDestroyedObjectsSweep();
             }
         }

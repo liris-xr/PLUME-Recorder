@@ -85,6 +85,63 @@ namespace Tests.Editor
             Assert.That(StreamValues(samples, "2"), Is.Empty);
         }
 
+        // The resolver finds the open streams again at each resolution.
+        [Test]
+        public void StreamResolvedAgain_IsRecordedOnce()
+        {
+            var stream = new FakeLslStream("stream", channel_format_t.cf_float32, new[] { 1f, 2f },
+                new[] { 10.0, 10.5 });
+            var source = new FakeLslStreamSource(stream);
+
+            var samples = RecordStreams(new LslRecorderModule(source), () => Wait(() => source.Resolutions > 2));
+
+            Assert.That(stream.OpenedInlets, Is.EqualTo(1));
+            Assert.That(StreamValues(samples, "1"), Is.EqualTo(new object[] { 1f, 2f }));
+        }
+
+        // Readers map the samples of each stream back to its own clock with the offset recorded with its first sample.
+        [Test]
+        public void ClockOffset_IsRecordedForEachStream_WithItsFirstSample()
+        {
+            var first = new FakeLslStream("first", channel_format_t.cf_float32, new[] { 1f, 2f },
+                new[] { 10.0, 10.5 }) { ClockOffset = 0.25 };
+            var second = new FakeLslStream("second", channel_format_t.cf_float32, new[] { 3f }, new[] { 20.0 })
+                { ClockOffset = -0.5 };
+
+            var samples = RecordStreams(new LslRecorderModule(new FakeLslStreamSource(first, second)),
+                () => Wait(() => first.IsPulled && second.IsPulled));
+
+            var offsets = samples.Where(s => s.Payload.Is(StreamClockOffset.Descriptor))
+                .Select(s => (s.Timestamp, s.Payload.Unpack<StreamClockOffset>()))
+                .Select(s => (s.Timestamp, s.Item2.StreamId, s.Item2.Offset));
+            Assert.That(offsets, Is.EqualTo(new[]
+            {
+                ((ulong)((10.0 + 0.25) * 1_000_000_000), "1", 0.25),
+                ((ulong)((20.0 - 0.5) * 1_000_000_000), "2", -0.5)
+            }));
+        }
+
+        // liblsl takes about half a second to measure the first clock offset of a stream: the other streams must not
+        // wait for it, and its first samples wait in its inlet meanwhile.
+        [Test]
+        public void StreamWaitingForItsClockOffset_DelaysNeitherTheOthersNorItsFirstSamples()
+        {
+            var waiting = new FakeLslStream("waiting", channel_format_t.cf_float32, new[] { 1f, 2f },
+                new[] { 10.0, 10.5 }) { ClockOffset = double.NaN };
+            var other = new FakeLslStream("other", channel_format_t.cf_float32, new[] { 3f }, new[] { 10.0 });
+
+            var samples = RecordStreams(new LslRecorderModule(new FakeLslStreamSource(waiting, other)), () =>
+            {
+                Wait(() => other.IsPulled);
+                Assert.That(waiting.PulledSamples, Is.Zero);
+                waiting.ClockOffset = 0;
+                Wait(() => waiting.IsPulled);
+            });
+
+            Assert.That(StreamValues(samples, "1"), Is.EqualTo(new object[] { 1f, 2f }));
+            Assert.That(StreamValues(samples, "2"), Is.EqualTo(new object[] { 3f }));
+        }
+
         // liblsl only sends an inlet the samples pushed once its stream is open.
         [Test]
         public void OpenedInlet_ReceivesTheSamplesPushedBeforeItsFirstPull()

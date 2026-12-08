@@ -49,7 +49,7 @@ namespace Tests.Editor
 
             var module = new LslRecorderModule();
             var ctx = new RecorderContext(new List<IRecorderModule> { module }.AsReadOnly(), new SafeRefProvider(),
-                new FileSettingsProvider());
+                new InMemorySettingsProvider());
             using var record = new Record(new Clock(), new RecordMetadata(name, "", DateTime.UtcNow),
                 Allocator.Persistent);
             ctx.CurrentRecord = record;
@@ -141,7 +141,7 @@ namespace Tests.Editor
 
             var module = new LslRecorderModule();
             var ctx = new RecorderContext(new List<IRecorderModule> { module }.AsReadOnly(), new SafeRefProvider(),
-                new FileSettingsProvider());
+                new InMemorySettingsProvider());
             using var record = new Record(new Clock(), new RecordMetadata("lsl", "", DateTime.UtcNow),
                 Allocator.Persistent);
             ctx.CurrentRecord = record;

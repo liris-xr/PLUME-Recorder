@@ -53,7 +53,7 @@ namespace Tests.Runtime
         {
             var module = new MaterialRecorderModule();
             var ctx = new RecorderContext(new List<IRecorderModule> { module }.AsReadOnly(), new SafeRefProvider(),
-                new FileSettingsProvider());
+                new InMemorySettingsProvider());
             IRecorderModule recorderModule = module;
             recorderModule.Create(ctx);
             recorderModule.StartRecording(ctx);

@@ -240,7 +240,7 @@ namespace Tests.Editor
         private void Start(IRecorderModule module)
         {
             _modules.Add(module);
-            _ctx = new RecorderContext(_modules.AsReadOnly(), new SafeRefProvider(), new FileSettingsProvider());
+            _ctx = new RecorderContext(_modules.AsReadOnly(), new SafeRefProvider(), new InMemorySettingsProvider());
             _record = new Record(new Clock(), new RecordMetadata("input", "", DateTime.UtcNow), Allocator.Persistent);
             _ctx.CurrentRecord = _record;
             module.Create(_ctx);

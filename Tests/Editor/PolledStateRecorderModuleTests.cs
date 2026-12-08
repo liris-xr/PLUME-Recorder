@@ -17,6 +17,9 @@ using PLUME.Base.Module.Unity.Colliders;
 #if PARTICLE_SYSTEM_ENABLED
 using PLUME.Base.Module.Unity.Particles;
 #endif
+#if CORE_RP_ENABLED
+using PLUME.Base.Module.Unity.Volume;
+#endif
 using PLUME.Base.Module.Unity.Common;
 using PLUME.Base.Module.Unity.UI.CanvasRenderer;
 using PLUME.Base.Module.Unity.UI.Graphics.Text;
@@ -380,6 +383,22 @@ namespace Tests.Editor
             Assert.That(RunFrameSampleTypes(), Is.EqualTo(new[] { nameof(PLUME.Sample.Unity.MaterialDestroy) }));
             Assert.That(RunFrameSampleTypes(), Is.Empty);
         }
+
+#if CORE_RP_ENABLED
+        [Test]
+        public void RuntimeVolumeProfileDestroyedWithoutHook_IsRecordedDestroyed()
+        {
+            var volume = Record<UnityEngine.Rendering.Volume>(new VolumeProfileRecorderModule());
+            var profile = ScriptableObject.CreateInstance<UnityEngine.Rendering.VolumeProfile>();
+            volume.sharedProfile = profile;
+            Assert.That(RunFrameSampleTypes(), Does.Contain(nameof(PLUME.Sample.Unity.URP.VolumeProfileCreate)));
+
+            Object.DestroyImmediate(profile);
+            Assert.That(RunFrameSampleTypes(),
+                Is.EqualTo(new[] { nameof(PLUME.Sample.Unity.URP.VolumeProfileDestroy) }));
+            Assert.That(RunFrameSampleTypes(), Is.Empty);
+        }
+#endif
 
         [Test]
         public void AnimatorParametersTriggersAndEvents_AreRecorded()

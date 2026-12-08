@@ -198,6 +198,7 @@ namespace PLUME.Editor
             var previousPostPacking = ContentPipeline.BuildCallbacks.PostPackingCallback;
             ContentPipeline.BuildCallbacks.PostPackingCallback = (parameters, dependencies, writeData) =>
             {
+                ExcludeMissingScriptObjects(dependencies, writeData);
                 AddSubAssetAddresses(writeData);
                 return previousPostPacking?.Invoke(parameters, dependencies, writeData) ?? ReturnCode.Success;
             };
@@ -222,6 +223,72 @@ namespace PLUME.Editor
             {
                 ContentPipeline.BuildCallbacks.PostPackingCallback = previousPostPacking;
             }
+        }
+
+        /// <summary>
+        /// Leaves out of the bundles the scripted objects whose script the project lacks, e.g. the editor-only version
+        /// sub-asset that an uninstalled render pipeline's editor added to a material, or the clips of an uninstalled
+        /// package in a timeline. The build leaves out the editor-only objects whose script exists, but cannot tell
+        /// these apart, so it would bundle them without a script, and loading the bundle would log "The referenced
+        /// script on this Behaviour is missing!" for each. They are left out of what is written rather than of the
+        /// dependencies, from which the build derives the sub-asset list and expects to find every sub-asset. The
+        /// references to them are written as null.
+        /// </summary>
+        private static void ExcludeMissingScriptObjects(IDependencyData dependencies, IWriteData writeData)
+        {
+            var missingScriptObjects = new HashSet<ObjectIdentifier>(writeData.WriteOperations
+                .SelectMany(operation => operation.Command.serializeObjects)
+                .Select(info => info.serializationObject).Where(HasMissingScript));
+            if (missingScriptObjects.Count == 0)
+                return;
+
+            // Logged before the reference lists below, which the dependencies share, are filtered.
+            var referencedObjectsByFile = dependencies.AssetInfo
+                .Select(asset => (file: asset.Key, objects: asset.Value.referencedObjects.AsEnumerable()))
+                .Concat(dependencies.SceneInfo
+                    .Select(scene => (file: scene.Key, objects: scene.Value.referencedObjects.AsEnumerable())))
+                .ToList();
+            var lines = new List<string>();
+            foreach (var objectId in missingScriptObjects)
+            {
+                var referencingPaths = referencedObjectsByFile
+                    .Where(entry => entry.file != objectId.guid && entry.objects.Contains(objectId))
+                    .Select(entry => AssetDatabase.GUIDToAssetPath(entry.file.ToString())).ToList();
+                var line = $"{AssetDatabase.GUIDToAssetPath(objectId.guid.ToString())} (local file id " +
+                           $"{objectId.localIdentifierInFile})";
+                if (referencingPaths.Count > 0)
+                    line += $", referenced by {string.Join(", ", referencingPaths)}";
+                lines.Add(line);
+            }
+
+            Logger.LogWarning("Objects whose script is missing are left out of the asset bundle, and the references " +
+                              $"to them are replayed as null:\n{string.Join("\n", lines)}");
+
+            foreach (var operation in writeData.WriteOperations)
+            {
+                operation.Command.serializeObjects.RemoveAll(info => missingScriptObjects.Contains(info.serializationObject));
+                if (operation is not AssetBundleWriteOperation assetBundleOperation)
+                    continue;
+                foreach (var asset in assetBundleOperation.Info.bundleAssets)
+                {
+                    asset.includedObjects.RemoveAll(missingScriptObjects.Contains);
+                    asset.referencedObjects.RemoveAll(missingScriptObjects.Contains);
+                }
+            }
+
+            // The writer writes every object its reference map places in its file, not only the serialized ones.
+            var writtenObjects = writeData.WriteOperations
+                .SelectMany(operation => operation.Command.serializeObjects)
+                .Select(info => info.serializationObject).ToArray();
+            foreach (var operation in writeData.WriteOperations)
+                operation.ReferenceMap.FilterToSubset(writtenObjects);
+        }
+
+        // A scripted object's serialized types include its script class: only the native MonoBehaviour, it has none.
+        private static bool HasMissingScript(ObjectIdentifier objectId)
+        {
+            var types = ContentBuildInterface.GetTypesForObject(objectId);
+            return types.Length == 1 && types[0] == typeof(MonoBehaviour);
         }
 
         /// <summary>

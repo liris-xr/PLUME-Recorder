@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using PLUME.Core.Recorder;
+using PLUME.Core.Recorder.Writer;
 using PLUME.Sample;
 using Unity.Collections;
 
@@ -19,10 +21,7 @@ namespace Tests.Editor
                 return new List<PackedSample>();
 
             using var stream = new MemoryStream(timestamped.GetDataSpan(0, timestamped.ChunksCount).ToArray());
-            var samples = new List<PackedSample>();
-            while (stream.Position < stream.Length)
-                samples.Add(PackedSample.Parser.ParseDelimitedFrom(stream));
-            return samples;
+            return RecordReader.ReadSamples(stream).ToList();
         }
     }
 }

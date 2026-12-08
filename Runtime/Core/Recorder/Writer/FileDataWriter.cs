@@ -1,12 +1,8 @@
 using System;
 using System.IO;
 using Google.Protobuf;
-using K4os.Compression.LZ4;
-using K4os.Compression.LZ4.Internal;
-using K4os.Compression.LZ4.Streams;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample;
-using UnityEngine;
 
 namespace PLUME.Core.Recorder.Writer
 {
@@ -16,8 +12,6 @@ namespace PLUME.Core.Recorder.Writer
     /// </summary>
     public class FileDataWriter : IDataWriter
     {
-        private const LZ4Level CompressionLevel = LZ4Level.L00_FAST;
-
         private readonly Record _record;
         private readonly Stream _file;
         // LZ4 frame of the current segment.
@@ -41,30 +35,15 @@ namespace PLUME.Core.Recorder.Writer
         public FileDataWriter(Record record)
         {
             _record = record;
-            var filePath = record.Metadata.GetFilePath(Application.persistentDataPath, ".plm");
-            var metaFilePath = filePath + ".meta";
+            var filePath = record.Files.RecordPath;
             
             Logger.Log($"Record will be saved to '{filePath}'.");
-
-            PinnedMemory.MaxPooledSize = 0;
-
-            if (Application.platform == RuntimePlatform.Android ||
-                Application.platform == RuntimePlatform.IPhonePlayer ||
-                Application.platform == RuntimePlatform.EmbeddedLinuxArm32 ||
-                Application.platform == RuntimePlatform.QNXArm32)
-            {
-                LZ4Codec.Enforce32 = true;
-            }
-            else
-            {
-                LZ4Codec.Enforce32 = false;
-            }
 
             _file = File.Create(filePath);
             try
             {
-                _stream = LZ4Stream.Encode(_file, CompressionLevel, leaveOpen: true);
-                _metaStream = File.Create(metaFilePath);
+                _stream = SegmentCodec.Encode(_file);
+                _metaStream = File.Create(record.Files.MetaPath);
             }
             catch
             {
@@ -160,7 +139,7 @@ namespace PLUME.Core.Recorder.Writer
                 _stream.Dispose();
                 _file.Flush();
                 offset = (ulong)_file.Position;
-                _stream = LZ4Stream.Encode(_file, CompressionLevel, leaveOpen: true);
+                _stream = SegmentCodec.Encode(_file);
                 _stream.Write(_timelessData.GetBuffer(), 0, (int)_timelessData.Length);
             }
 

@@ -2,13 +2,11 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Google.Protobuf;
 using Google.Protobuf.WellKnownTypes;
-using K4os.Compression.LZ4.Streams;
 using NUnit.Framework;
 using PLUME.Core.Recorder;
+using PLUME.Core.Recorder.Writer;
 using PLUME.Core.Settings;
-using PLUME.Sample;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -51,6 +49,8 @@ namespace Tests.Runtime
 
         private readonly List<string> _errors = new();
         private readonly List<Object> _created = new();
+        // The files of the records made, read and deleted by path: leftovers of other runs never get in the way.
+        private readonly List<RecordFiles> _records = new();
 
         // The recorder starts on play by default: each scenario makes records of its own.
         [UnitySetUp]
@@ -58,7 +58,6 @@ namespace Tests.Runtime
         {
             if (PlumeRecorder.IsRecording)
                 yield return Wait(PlumeRecorder.StopRecording());
-            DeleteRecords();
             Application.logMessageReceived += OnLog;
         }
 
@@ -70,7 +69,10 @@ namespace Tests.Runtime
                 yield return Wait(PlumeRecorder.StopRecording());
             foreach (var obj in _created)
                 Object.Destroy(obj);
-            DeleteRecords();
+            foreach (var files in _records)
+            foreach (var path in new[] { files.RecordPath, files.MetaPath, files.AudioPath })
+                File.Delete(path);
+            _records.Clear();
         }
 
         [UnityTest]
@@ -80,15 +82,15 @@ namespace Tests.Runtime
             var keyframeInterval = settings.KeyframeInterval;
             Assume.That(keyframeInterval, Is.GreaterThan(0), "Keyframes are disabled in the settings.");
 
-            PlumeRecorder.StartRecording(RecordName);
+            StartRecording(RecordName);
 
             yield return PlayScenario(keyframeInterval + 1.5f);
             yield return Wait(PlumeRecorder.StopRecording());
 
             Assert.That(_errors, Is.Empty, "Errors were logged while recording.");
 
-            var path = RecordPath(RecordName);
-            var types = Payloads(path).Select(p => TypeName(p.Payload)).ToHashSet();
+            var files = _records[^1];
+            var types = Payloads(files.RecordPath).Select(p => TypeName(p.Payload)).ToHashSet();
 
             Assert.That(types, Does.Not.Contain("Empty"), "Placeholder samples were recorded.");
             Assert.That(types, Is.SupersetOf(new[]
@@ -98,18 +100,18 @@ namespace Tests.Runtime
                 "LoadScene", "UnloadScene"
             }));
 
-            var keyframes = ReadMetrics(path).Keyframes;
+            var keyframes = RecordReader.ReadMeta(files.MetaPath).Metrics.Keyframes;
             Assert.That(keyframes.Count, Is.GreaterThanOrEqualTo(2));
             foreach (var keyframe in keyframes)
             {
-                var frames = ReadSamples(path, (long)keyframe.Offset).Where(s => s.Payload.Is(Frame.Descriptor))
-                    .Select(s => s.Payload.Unpack<Frame>());
+                var frames = RecordReader.ReadSamples(files.RecordPath, (long)keyframe.Offset)
+                    .Where(s => s.Payload.Is(Frame.Descriptor)).Select(s => s.Payload.Unpack<Frame>());
                 Assert.That(frames.Any(f => f.Keyframe && f.FrameNumber == keyframe.FrameNumber),
                     $"The segment at {keyframe.Offset} does not hold keyframe {keyframe.FrameNumber}.");
             }
 
             // Keyframes hold whole mesh data, or refer to whole data written before rather than repeating it.
-            var allFrames = ReadSamples(path, 0).Where(s => s.Payload.Is(Frame.Descriptor))
+            var allFrames = RecordReader.ReadSamples(files.RecordPath).Where(s => s.Payload.Is(Frame.Descriptor))
                 .Select(s => (s.Timestamp, Frame: s.Payload.Unpack<Frame>())).ToList();
             static IEnumerable<PLUME.Sample.Unity.MeshUpdate> MeshUpdates(Frame frame) => frame.Data
                 .Where(data => data.Is(PLUME.Sample.Unity.MeshUpdate.Descriptor))
@@ -140,7 +142,7 @@ namespace Tests.Runtime
             for (var trial = 0; trial < 2; trial++)
             {
                 var name = $"{RecordName}_Trial{trial}";
-                PlumeRecorder.StartRecording(name);
+                StartRecording(name);
 
                 var spawned = new Queue<(GameObject Bullet, float Time)>();
                 var nSpawned = 0;
@@ -160,7 +162,7 @@ namespace Tests.Runtime
                 foreach (var (bullet, _) in spawned)
                     Object.Destroy(bullet);
 
-                var nCreated = Payloads(RecordPath(name)).Count(p => p.Payload.Is(GameObjectCreate.Descriptor));
+                var nCreated = Payloads(_records[^1].RecordPath).Count(p => p.Payload.Is(GameObjectCreate.Descriptor));
                 Assert.That(nCreated, Is.GreaterThanOrEqualTo(nSpawned), $"Objects of trial {trial} are missing.");
             }
 
@@ -176,13 +178,13 @@ namespace Tests.Runtime
             toggle.isOn = true;
             toggle.onValueChanged.AddListener(target.SetActive);
 
-            PlumeRecorder.StartRecording(RecordName);
+            StartRecording(RecordName);
             yield return null;
             toggle.isOn = false;
             yield return null;
             yield return Wait(PlumeRecorder.StopRecording());
 
-            Assert.That(Payloads(RecordPath(RecordName)).Where(p => p.Payload.Is(GameObjectUpdate.Descriptor))
+            Assert.That(Payloads(_records[^1].RecordPath).Where(p => p.Payload.Is(GameObjectUpdate.Descriptor))
                 .Select(p => p.Payload.Unpack<GameObjectUpdate>()).Any(update => update.HasActive && !update.Active));
         }
 
@@ -199,7 +201,7 @@ namespace Tests.Runtime
                 yield return WaitForRecordedFrame();
             }
 
-            PlumeRecorder.StartRecording(RecordName);
+            StartRecording(RecordName);
             yield return Load(LoadSceneMode.Additive);
             yield return Load(LoadSceneMode.Additive);
             yield return SceneManager.UnloadSceneAsync(SceneManager.GetSceneAt(SceneManager.sceneCount - 2));
@@ -211,7 +213,7 @@ namespace Tests.Runtime
             var live = new HashSet<uint>();
             var unloaded = new HashSet<int>();
             var instances = new HashSet<int>();
-            foreach (var (_, payload) in Payloads(RecordPath(RecordName)))
+            foreach (var (_, payload) in Payloads(_records[^1].RecordPath))
             {
                 if (payload.Is(GameObjectCreate.Descriptor))
                     live.Add(payload.Unpack<GameObjectCreate>().Id.Id);
@@ -254,7 +256,7 @@ namespace Tests.Runtime
             try
             {
                 jump.Enable();
-                PlumeRecorder.StartRecording(RecordName);
+                StartRecording(RecordName);
                 yield return null;
 
                 var time = InputState.currentTime;
@@ -273,7 +275,7 @@ namespace Tests.Runtime
                 settings.editorInputBehaviorInPlayMode = editorInputBehavior;
             }
 
-            var phases = Payloads(RecordPath(RecordName)).Where(p => p.Payload.Is(InputActionSample.Descriptor))
+            var phases = Payloads(_records[^1].RecordPath).Where(p => p.Payload.Is(InputActionSample.Descriptor))
                 .Select(p => (p.Time, Action: p.Payload.Unpack<InputActionSample>()))
                 .Where(p => p.Action.Name == jump.name).ToList();
             var pressed = phases.Single(p => p.Action.Phase == PLUME.Sample.Unity.InputActionPhase.Performed).Time;
@@ -305,14 +307,14 @@ namespace Tests.Runtime
             manager.HoverEnter(hoverInteractor, hoverInteractable);
             manager.SelectEnter(selectInteractor, selectInteractable);
 
-            PlumeRecorder.StartRecording(RecordName);
+            StartRecording(RecordName);
             yield return WaitForRecordedFrame();
             manager.SelectExit(selectInteractor, selectInteractable);
             manager.HoverExit(hoverInteractor, hoverInteractable);
             yield return WaitForRecordedFrame();
             yield return Wait(PlumeRecorder.StopRecording());
 
-            var payloads = Payloads(RecordPath(RecordName)).Select(p => p.Payload).ToList();
+            var payloads = Payloads(_records[^1].RecordPath).Select(p => p.Payload).ToList();
             var states = payloads.Where(p => p.Is(XRBaseInteractableUpdate.Descriptor))
                 .Select(p => p.Unpack<XRBaseInteractableUpdate>()).Where(u => u.Selecting != null).ToList();
             Assert.That(states.Select(u => (u.Hovering.Ids.Count, u.Selecting.Ids.Count)),
@@ -329,7 +331,7 @@ namespace Tests.Runtime
         [UnityTest]
         public IEnumerator HiddenObjectCreatedWhileRecording_IsNotRecorded()
         {
-            PlumeRecorder.StartRecording(RecordName);
+            StartRecording(RecordName);
             yield return null;
             Track(new GameObject("Default Hidden") { hideFlags = HideFlags.HideAndDontSave })
                 .AddComponent<Light>();
@@ -337,7 +339,7 @@ namespace Tests.Runtime
             yield return WaitForRecordedFrame();
             yield return Wait(PlumeRecorder.StopRecording());
 
-            var names = Payloads(RecordPath(RecordName)).Where(p => p.Payload.Is(GameObjectUpdate.Descriptor))
+            var names = Payloads(_records[^1].RecordPath).Where(p => p.Payload.Is(GameObjectUpdate.Descriptor))
                 .Select(p => p.Payload.Unpack<GameObjectUpdate>().Name).ToList();
             Assert.That(names, Does.Contain("Visible"));
             Assert.That(names, Does.Not.Contain("Default Hidden"));
@@ -353,13 +355,13 @@ namespace Tests.Runtime
             go.AddComponent<HDAdditionalCameraData>();
             camera.iso = 200;
 
-            PlumeRecorder.StartRecording(RecordName);
+            StartRecording(RecordName);
             yield return WaitForRecordedFrame();
             camera.iso = 800;
             yield return WaitForRecordedFrame();
             yield return Wait(PlumeRecorder.StopRecording());
 
-            var isos = Payloads(RecordPath(RecordName))
+            var isos = Payloads(_records[^1].RecordPath)
                 .Where(p => p.Payload.Is(HDAdditionalCameraDataUpdate.Descriptor))
                 .Select(p => p.Payload.Unpack<HDAdditionalCameraDataUpdate>())
                 .Where(update => update.HasIso).Select(update => update.Iso).ToList();
@@ -384,7 +386,7 @@ namespace Tests.Runtime
             var rendered = Generate("Rendered");
             var collided = Generate("Collided");
 
-            PlumeRecorder.StartRecording(RecordName);
+            StartRecording(RecordName);
             yield return WaitForRecordedFrame();
             Track(new GameObject("Rendered", typeof(MeshFilter), typeof(MeshRenderer))).GetComponent<MeshFilter>()
                 .sharedMesh = rendered;
@@ -397,7 +399,7 @@ namespace Tests.Runtime
             var created = new HashSet<uint>();
             var vertexCounts = new Dictionary<uint, int>();
             var used = new List<uint>();
-            foreach (var (_, payload) in Payloads(RecordPath(RecordName)))
+            foreach (var (_, payload) in Payloads(_records[^1].RecordPath))
             {
                 if (payload.Is(PLUME.Sample.Unity.MeshCreate.Descriptor))
                     created.Add(payload.Unpack<PLUME.Sample.Unity.MeshCreate>().Mesh.Id);
@@ -439,7 +441,7 @@ namespace Tests.Runtime
             mesh.AddBlendShapeFrame("Raise", 100, new[] { Vector3.zero, Vector3.up * 0.5f, Vector3.zero }, null, null);
             _created.Add(mesh);
 
-            PlumeRecorder.StartRecording(RecordName);
+            StartRecording(RecordName);
             yield return WaitForRecordedFrame();
             var root = Track(new GameObject("Rig")).transform;
             var renderer = new GameObject("Skin", typeof(SkinnedMeshRenderer)).GetComponent<SkinnedMeshRenderer>();
@@ -453,7 +455,7 @@ namespace Tests.Runtime
 
             Assert.That(_errors, Is.Empty, "Errors were logged while recording.");
 
-            var update = Payloads(RecordPath(RecordName)).Select(p => p.Payload)
+            var update = Payloads(_records[^1].RecordPath).Select(p => p.Payload)
                 .Where(p => p.Is(PLUME.Sample.Unity.MeshUpdate.Descriptor))
                 .Select(p => p.Unpack<PLUME.Sample.Unity.MeshUpdate>()).First();
             Assert.That(update.BonesPerVertex, Is.EqualTo(new uint[] { 1, 2, 1 }));
@@ -479,7 +481,7 @@ namespace Tests.Runtime
             material.color = Color.red;
             _created.Add(material);
 
-            PlumeRecorder.StartRecording(RecordName);
+            StartRecording(RecordName);
             yield return WaitForRecordedFrame();
             Track(GameObject.CreatePrimitive(PrimitiveType.Cube)).GetComponent<Renderer>().sharedMaterial = material;
             yield return WaitForRecordedFrame();
@@ -491,7 +493,7 @@ namespace Tests.Runtime
             var created = new HashSet<uint>();
             var colored = new HashSet<uint>();
             var used = new HashSet<uint>();
-            foreach (var (_, payload) in Payloads(RecordPath(RecordName)))
+            foreach (var (_, payload) in Payloads(_records[^1].RecordPath))
             {
                 if (payload.Is(PLUME.Sample.Unity.AssetDeclaration.Descriptor))
                 {
@@ -534,7 +536,7 @@ namespace Tests.Runtime
             mesh.RecalculateNormals();
             _created.Add(mesh);
 
-            PlumeRecorder.StartRecording(RecordName);
+            StartRecording(RecordName);
             Track(new GameObject("Deformed", typeof(MeshFilter), typeof(MeshRenderer))).GetComponent<MeshFilter>()
                 .sharedMesh = mesh;
             for (var frame = 1; frame <= 10; frame++)
@@ -548,7 +550,7 @@ namespace Tests.Runtime
 
             Assert.That(_errors, Is.Empty, "Errors were logged while recording.");
 
-            var updates = Payloads(RecordPath(RecordName)).Select(p => p.Payload)
+            var updates = Payloads(_records[^1].RecordPath).Select(p => p.Payload)
                 .Where(p => p.Is(PLUME.Sample.Unity.MeshUpdate.Descriptor))
                 .Select(p => p.Unpack<PLUME.Sample.Unity.MeshUpdate>()).ToList();
             Assert.That(updates[0].UnchangedFields, Is.Empty, "The first update holds the whole data.");
@@ -694,53 +696,18 @@ namespace Tests.Runtime
             yield return new WaitUntil(() => task.IsCompleted);
         }
 
-        private static string RecordPath(string name) =>
-            Directory.GetFiles(Application.persistentDataPath, name + "_*.plm").Single();
+        private void StartRecording(string name)
+        {
+            PlumeRecorder.StartRecording(name);
+            _records.Add(PlumeRecorder.CurrentRecord.Files);
+        }
 
         // Every sample of the record with its timestamp, a frame's samples having the frame's.
         private static IEnumerable<(ulong Time, Any Payload)> Payloads(string path) =>
-            ReadSamples(path, 0).SelectMany(sample => sample.Payload.Is(Frame.Descriptor)
+            RecordReader.ReadSamples(path).SelectMany(sample => sample.Payload.Is(Frame.Descriptor)
                 ? sample.Payload.Unpack<Frame>().Data.Select(data => (sample.Timestamp, data))
                 : new[] { (sample.Timestamp, sample.Payload) });
 
         private static string TypeName(Any payload) => payload.TypeUrl[(payload.TypeUrl.LastIndexOf('.') + 1)..];
-
-        // Every sample from the offset of a segment on, each segment being an LZ4 frame.
-        private static List<PackedSample> ReadSamples(string path, long offset)
-        {
-            using var file = File.OpenRead(path);
-            file.Position = offset;
-            using var data = new MemoryStream();
-            while (file.Position < file.Length)
-            {
-                using var decoder = LZ4Stream.Decode(file, leaveOpen: true);
-                decoder.CopyTo(data);
-            }
-
-            data.Position = 0;
-            var input = new CodedInputStream(data);
-            var samples = new List<PackedSample>();
-            while (!input.IsAtEnd)
-            {
-                var sample = new PackedSample();
-                input.ReadMessage(sample);
-                samples.Add(sample);
-            }
-
-            return samples;
-        }
-
-        private static RecordMetrics ReadMetrics(string path)
-        {
-            using var meta = File.OpenRead(path + ".meta");
-            PLUME.Sample.RecordMetadata.Parser.ParseDelimitedFrom(meta);
-            return RecordMetrics.Parser.ParseDelimitedFrom(meta);
-        }
-
-        private static void DeleteRecords()
-        {
-            foreach (var file in Directory.GetFiles(Application.persistentDataPath, RecordName + "_*"))
-                File.Delete(file);
-        }
     }
 }

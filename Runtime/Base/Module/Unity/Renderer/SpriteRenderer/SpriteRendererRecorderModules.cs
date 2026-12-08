@@ -1,5 +1,6 @@
 using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Module.Unity.Common;
+using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
 using UnityEngine;
 using UnityEngine.Scripting;
@@ -63,7 +64,8 @@ namespace PLUME.Base.Module.Unity.Renderer.SpriteRenderer
             SpriteSortPoint = renderer.spriteSortPoint
         };
 
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Sprite, c.Sprite))
                 sample.Get().Sprite = GetAssetIdentifierPayload(c.Sprite);

@@ -1,6 +1,7 @@
 #if USE_XRITK_2 || USE_XRITK_3
 using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Module.Unity.Common;
+using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.XRITK;
 using UnityEngine;
@@ -31,7 +32,8 @@ namespace PLUME.Base.Module.Unity.XRITK
 
         protected override bool ReadState(TC component) => component.enabled;
 
-        protected override void WriteChanges(bool full, ref bool r, in bool c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref bool r, in bool c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r, c))
                 SetEnabled(sample.Get(), c);

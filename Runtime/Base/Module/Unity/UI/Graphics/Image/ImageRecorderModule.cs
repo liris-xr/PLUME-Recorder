@@ -1,5 +1,6 @@
 using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Module.Unity.Common;
+using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.UI;
 using UnityEngine;
@@ -46,7 +47,8 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.Image
             PixelsPerUnitMultiplier = image.pixelsPerUnitMultiplier
         };
 
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Sprite, c.Sprite))
                 sample.Get().Sprite = GetAssetIdentifierPayload(c.Sprite);

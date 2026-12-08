@@ -23,8 +23,13 @@ namespace Tests.Editor
 
         private static readonly RenderPipelineAsset[] NoRenderPipelines = Array.Empty<RenderPipelineAsset>();
 
+        // Where the particle export writes; removed after the tests if they created it.
+        private static readonly string GeneratedFolder =
+            ParticleSystemSettingsExporter.Folder[..ParticleSystemSettingsExporter.Folder.LastIndexOf('/')];
+
         private IReadOnlyList<AssetGuidRegistryEntry> _previousRegistryEntries;
         private readonly List<string> _generatedPaths = new();
+        private bool _generatedFolderExisted;
 
         // Loaded when asserted: opening a scene may unload and reload them.
         private static Material Material => AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
@@ -36,6 +41,7 @@ namespace Tests.Editor
         public void SetUp()
         {
             _previousRegistryEntries = AssetsGuidRegistry.GetOrCreate().Copy().GetAllEntries();
+            _generatedFolderExisted = AssetDatabase.IsValidFolder(GeneratedFolder);
 
             if (!AssetDatabase.IsValidFolder(Folder))
                 AssetDatabase.CreateFolder("Assets", "PLUME_ReplayManifestTests");
@@ -62,6 +68,8 @@ namespace Tests.Editor
             AssetDatabase.DeleteAsset(Folder);
             foreach (var path in _generatedPaths)
                 AssetDatabase.DeleteAsset(path);
+            if (!_generatedFolderExisted)
+                AssetDatabase.DeleteAsset(GeneratedFolder);
 
             var registry = AssetsGuidRegistry.GetOrCreate();
             registry.Clear();

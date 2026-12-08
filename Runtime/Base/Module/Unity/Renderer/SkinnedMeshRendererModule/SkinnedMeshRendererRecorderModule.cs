@@ -29,16 +29,17 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
         {
             base.OnCreate(ctx);
 
-            Subscribe<SkinnedMeshRendererHooks.OnRootBoneChangedDelegate>(
-                h => SkinnedMeshRendererHooks.OnRootBoneChanged += h,
-                h => SkinnedMeshRendererHooks.OnRootBoneChanged -= h,
+            Subscribe<SkinnedMeshRenderer, UnityEngine.Transform>(
+                h => SkinnedMeshRendererHooks.OnRootBoneChanged += h.Invoke,
+                h => SkinnedMeshRendererHooks.OnRootBoneChanged -= h.Invoke,
                 (mr, rootBone) => OnRootBoneChanged(mr, rootBone, ctx));
-            Subscribe<SkinnedMeshRendererHooks.OnBonesChangedDelegate>(
-                h => SkinnedMeshRendererHooks.OnBonesChanged += h, h => SkinnedMeshRendererHooks.OnBonesChanged -= h,
+            Subscribe<SkinnedMeshRenderer, IEnumerable<UnityEngine.Transform>>(
+                h => SkinnedMeshRendererHooks.OnBonesChanged += h.Invoke,
+                h => SkinnedMeshRendererHooks.OnBonesChanged -= h.Invoke,
                 (mr, bones) => OnBonesChanged(mr, bones, ctx));
-            Subscribe<SkinnedMeshRendererHooks.OnSharedMeshChangedDelegate>(
-                h => SkinnedMeshRendererHooks.OnSharedMeshChanged += h,
-                h => SkinnedMeshRendererHooks.OnSharedMeshChanged -= h,
+            Subscribe<SkinnedMeshRenderer, Mesh>(
+                h => SkinnedMeshRendererHooks.OnSharedMeshChanged += h.Invoke,
+                h => SkinnedMeshRendererHooks.OnSharedMeshChanged -= h.Invoke,
                 (mr, mesh) => OnSharedMeshChanged(mr, mesh, ctx));
             // Blend shape weights are recorded on a dedicated allocation-free stream by
             // SkinnedMeshRendererBlendShapeRecorderModule.

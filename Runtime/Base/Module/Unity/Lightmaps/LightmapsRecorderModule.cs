@@ -19,7 +19,7 @@ namespace PLUME.Base.Module.Unity.Lightmaps
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
-            Subscribe<System.Action>(
+            Subscribe(
                 h => RenderSettingsHooks.OnLightmapSettingsChanged += h,
                 h => RenderSettingsHooks.OnLightmapSettingsChanged -= h,
                 () => _changed = true);

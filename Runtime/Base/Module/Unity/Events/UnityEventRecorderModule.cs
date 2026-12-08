@@ -44,8 +44,9 @@ namespace PLUME.Base.Module.Unity.Events
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
-            Subscribe<UnityEventHooks.OnAllListenersRemovedDelegate>(
-                h => UnityEventHooks.OnAllListenersRemoved += h, h => UnityEventHooks.OnAllListenersRemoved -= h,
+            Subscribe<UnityEventBase>(
+                h => UnityEventHooks.OnAllListenersRemoved += h.Invoke,
+                h => UnityEventHooks.OnAllListenersRemoved -= h.Invoke,
                 unityEvent => OnAllListenersRemoved(unityEvent, ctx));
         }
 
@@ -96,7 +97,7 @@ namespace PLUME.Base.Module.Unity.Events
 
         private void OnAllListenersRemoved(UnityEventBase unityEvent, RecorderContext ctx)
         {
-            if (ctx.IsRecordingWith(this) && _unsubscribers.ContainsKey(unityEvent))
+            if (_unsubscribers.ContainsKey(unityEvent))
                 Subscribe(GetSubscriber(unityEvent.GetType()), unityEvent, ctx);
         }
 

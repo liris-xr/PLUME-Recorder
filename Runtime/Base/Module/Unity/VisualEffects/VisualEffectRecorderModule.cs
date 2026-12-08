@@ -76,15 +76,15 @@ namespace PLUME.Base.Module.Unity.VisualEffects
         {
             base.OnCreate(ctx);
 
-            Subscribe<VisualEffectHooks.OnPropertySetDelegate>(
-                h => VisualEffectHooks.OnPropertySet += h, h => VisualEffectHooks.OnPropertySet -= h,
+            Subscribe<VisualEffect, int>(
+                h => VisualEffectHooks.OnPropertySet += h.Invoke, h => VisualEffectHooks.OnPropertySet -= h.Invoke,
                 (effect, nameId) => OnPropertySet(effect, nameId, ctx));
-            Subscribe<VisualEffectHooks.OnEventDelegate>(
-                h => VisualEffectHooks.OnEvent += h, h => VisualEffectHooks.OnEvent -= h,
+            Subscribe<VisualEffect, string>(
+                h => VisualEffectHooks.OnEvent += h.Invoke, h => VisualEffectHooks.OnEvent -= h.Invoke,
                 (effect, eventName) =>
                     AddEvent(effect, new VisualEffectEvent { SendEventName = eventName }, ctx));
-            Subscribe<VisualEffectHooks.OnReinitDelegate>(
-                h => VisualEffectHooks.OnReinit += h, h => VisualEffectHooks.OnReinit -= h,
+            Subscribe<VisualEffect>(
+                h => VisualEffectHooks.OnReinit += h.Invoke, h => VisualEffectHooks.OnReinit -= h.Invoke,
                 effect => AddEvent(effect, new VisualEffectEvent { Reinit = true }, ctx));
         }
 
@@ -107,9 +107,6 @@ namespace PLUME.Base.Module.Unity.VisualEffects
 
         private void OnPropertySet(VisualEffect effect, int nameId, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
-                return;
-
             if (!_setProperties.TryGetValue(effect, out var nameIds))
             {
                 nameIds = _freePropertySets.Count > 0 ? _freePropertySets.Pop() : new HashSet<int>();

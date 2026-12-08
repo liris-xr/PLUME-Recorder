@@ -1,14 +1,22 @@
+using System;
+
 namespace PLUME.Core.Recorder.Module
 {
     public abstract class RecorderModule : IRecorderModule
     {
-        void IRecorderModule.Create(RecorderContext ctx)
-        {
-            OnCreate(ctx);
-        }
+        // Reported as the phase that failed when a handler given to Subscribe throws.
+        private const string EventHandlerPhase = "an event handler";
+
+        private RecorderContext _ctx;
 
         // The handlers of Subscribe, unsubscribed when the module is destroyed.
-        private System.Action _unsubscribe;
+        private Action _unsubscribe;
+
+        void IRecorderModule.Create(RecorderContext ctx)
+        {
+            _ctx = ctx;
+            OnCreate(ctx);
+        }
 
         void IRecorderModule.Destroy(RecorderContext ctx)
         {
@@ -25,15 +33,82 @@ namespace PLUME.Core.Recorder.Module
 
         /// <summary>
         /// Subscribes a handler to a static event (e.g. a hook) until the module is destroyed: without domain reload,
-        /// the modules of every previous play would otherwise still be called.
+        /// the modules of every previous play would otherwise still be called. The handler only runs while the module
+        /// records (see <see cref="RecorderContext.IsRecordingWith"/>). If it throws, its module is disabled and the
+        /// event's later handlers still run, whereas an event stops calling its handlers at the first exception.
         /// </summary>
-        /// <param name="add">Subscribes the handler, e.g. <c>h => ObjectHooks.OnBeforeDestroyed += h</c>.</param>
-        /// <param name="remove">Unsubscribes it, e.g. <c>h => ObjectHooks.OnBeforeDestroyed -= h</c>.</param>
-        protected void Subscribe<T>(System.Action<T> add, System.Action<T> remove, T handler) where T : System.Delegate
+        /// <param name="add">Subscribes the handler, e.g. <c>h => ObjectHooks.OnBeforeDestroyed += h.Invoke</c>.
+        /// </param>
+        /// <param name="remove">Unsubscribes it, e.g. <c>h => ObjectHooks.OnBeforeDestroyed -= h.Invoke</c>.</param>
+        /// <param name="handler">Called with the event's arguments.</param>
+        /// <param name="whileNotRecording">Also runs the handler while the module does not record (not recording, or
+        /// disabled), for what it must track before a recording starts.</param>
+        protected void Subscribe(Action<Action> add, Action<Action> remove, Action handler,
+            bool whileNotRecording = false) =>
+            SubscribeUntilDestroyed(add, remove, () =>
+            {
+                if (!ShouldHandle(whileNotRecording))
+                    return;
+                try { handler(); }
+                catch (Exception e) { DisableAfterHandlerFailure(e); }
+            });
+
+        /// <inheritdoc cref="Subscribe(Action{Action}, Action{Action}, Action, bool)"/>
+        protected void Subscribe<T1>(Action<Action<T1>> add, Action<Action<T1>> remove, Action<T1> handler,
+            bool whileNotRecording = false) =>
+            SubscribeUntilDestroyed(add, remove, arg1 =>
+            {
+                if (!ShouldHandle(whileNotRecording))
+                    return;
+                try { handler(arg1); }
+                catch (Exception e) { DisableAfterHandlerFailure(e); }
+            });
+
+        /// <inheritdoc cref="Subscribe(Action{Action}, Action{Action}, Action, bool)"/>
+        protected void Subscribe<T1, T2>(Action<Action<T1, T2>> add, Action<Action<T1, T2>> remove,
+            Action<T1, T2> handler, bool whileNotRecording = false) =>
+            SubscribeUntilDestroyed(add, remove, (arg1, arg2) =>
+            {
+                if (!ShouldHandle(whileNotRecording))
+                    return;
+                try { handler(arg1, arg2); }
+                catch (Exception e) { DisableAfterHandlerFailure(e); }
+            });
+
+        /// <inheritdoc cref="Subscribe(Action{Action}, Action{Action}, Action, bool)"/>
+        protected void Subscribe<T1, T2, T3>(Action<Action<T1, T2, T3>> add, Action<Action<T1, T2, T3>> remove,
+            Action<T1, T2, T3> handler, bool whileNotRecording = false) =>
+            SubscribeUntilDestroyed(add, remove, (arg1, arg2, arg3) =>
+            {
+                if (!ShouldHandle(whileNotRecording))
+                    return;
+                try { handler(arg1, arg2, arg3); }
+                catch (Exception e) { DisableAfterHandlerFailure(e); }
+            });
+
+        /// <inheritdoc cref="Subscribe(Action{Action}, Action{Action}, Action, bool)"/>
+        protected void Subscribe<T1, T2, T3, T4, T5>(Action<Action<T1, T2, T3, T4, T5>> add,
+            Action<Action<T1, T2, T3, T4, T5>> remove, Action<T1, T2, T3, T4, T5> handler,
+            bool whileNotRecording = false) =>
+            SubscribeUntilDestroyed(add, remove, (arg1, arg2, arg3, arg4, arg5) =>
+            {
+                if (!ShouldHandle(whileNotRecording))
+                    return;
+                try { handler(arg1, arg2, arg3, arg4, arg5); }
+                catch (Exception e) { DisableAfterHandlerFailure(e); }
+            });
+
+        private void SubscribeUntilDestroyed<THandler>(Action<THandler> add, Action<THandler> remove,
+            THandler handler)
         {
             add(handler);
             _unsubscribe += () => remove(handler);
         }
+
+        private bool ShouldHandle(bool whileNotRecording) => whileNotRecording || _ctx.IsRecordingWith(this);
+
+        private void DisableAfterHandlerFailure(Exception exception) =>
+            _ctx.Faults.Disable(this, EventHandlerPhase, exception);
 
         void IRecorderModule.Awake(RecorderContext ctx)
         {

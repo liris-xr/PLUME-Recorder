@@ -33,16 +33,13 @@ namespace PLUME.Base.Module.Unity.LODGroups
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
-            Subscribe<LODGroupHooks.OnLODsChangedDelegate>(
-                h => LODGroupHooks.OnLODsChanged += h, h => LODGroupHooks.OnLODsChanged -= h,
+            Subscribe<UnityEngine.LODGroup>(
+                h => LODGroupHooks.OnLODsChanged += h.Invoke, h => LODGroupHooks.OnLODsChanged -= h.Invoke,
                 group => OnLODsChanged(group, ctx));
         }
 
-        private void OnLODsChanged(UnityEngine.LODGroup group, RecorderContext ctx)
-        {
-            if (ctx.IsRecordingWith(this))
-                InvalidateState(ctx.SafeRefProvider.GetOrCreateComponentSafeRef(group));
-        }
+        private void OnLODsChanged(UnityEngine.LODGroup group, RecorderContext ctx) =>
+            InvalidateState(ctx.SafeRefProvider.GetOrCreateComponentSafeRef(group));
 
         protected override LODGroupCreate CreateCreateSample(ComponentIdentifier id) => new() { Component = id };
 

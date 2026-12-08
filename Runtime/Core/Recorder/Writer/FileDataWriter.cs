@@ -41,8 +41,7 @@ namespace PLUME.Core.Recorder.Writer
         public FileDataWriter(Record record)
         {
             _record = record;
-            var filePath = record.Metadata.GetFilePath(Application.persistentDataPath, ".plm");
-            var metaFilePath = filePath + ".meta";
+            var filePath = record.Files.RecordPath;
             
             Logger.Log($"Record will be saved to '{filePath}'.");
 
@@ -64,7 +63,7 @@ namespace PLUME.Core.Recorder.Writer
             try
             {
                 _stream = LZ4Stream.Encode(_file, CompressionLevel, leaveOpen: true);
-                _metaStream = File.Create(metaFilePath);
+                _metaStream = File.Create(record.Files.MetaPath);
             }
             catch
             {

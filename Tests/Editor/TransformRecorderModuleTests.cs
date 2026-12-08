@@ -35,7 +35,7 @@ namespace Tests.Editor
         {
             _module = new TransformRecorderModule();
             var modules = new List<IRecorderModule> { _module }.AsReadOnly();
-            _ctx = new RecorderContext(modules, new SafeRefProvider(), new FileSettingsProvider());
+            _ctx = new RecorderContext(modules, new SafeRefProvider(), new InMemorySettingsProvider());
             ((IRecorderModule)_module).Create(_ctx);
             ((IRecorderModule)_module).StartRecording(_ctx);
             _ctx.Status = RecorderStatus.Recording;

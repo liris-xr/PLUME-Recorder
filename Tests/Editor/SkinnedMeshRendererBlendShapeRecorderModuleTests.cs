@@ -53,7 +53,7 @@ namespace Tests.Editor
 
             _module = new SkinnedMeshRendererBlendShapeRecorderModule();
             var modules = new List<IRecorderModule> { _module }.AsReadOnly();
-            _ctx = new RecorderContext(modules, new SafeRefProvider(), new FileSettingsProvider());
+            _ctx = new RecorderContext(modules, new SafeRefProvider(), new InMemorySettingsProvider());
 
             ((IRecorderModule)_module).Create(_ctx);
             _ctx.Status = RecorderStatus.Recording;

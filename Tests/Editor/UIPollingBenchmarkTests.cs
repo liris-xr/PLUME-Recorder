@@ -33,7 +33,7 @@ namespace Tests.Editor
         private static void Measure(IRecorderModule module, Type componentType, int count)
         {
             var ctx = new RecorderContext(new List<IRecorderModule> { module }.AsReadOnly(), new SafeRefProvider(),
-                new FileSettingsProvider());
+                new InMemorySettingsProvider());
             module.Create(ctx);
             module.StartRecording(ctx);
             ctx.Status = RecorderStatus.Recording;

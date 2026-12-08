@@ -53,11 +53,11 @@ namespace PLUME.Base.Module.Unity.Audio
         {
             base.OnCreate(ctx);
 
-            Subscribe<AudioSourceHooks.OnCommandDelegate>(
-                h => AudioSourceHooks.OnCommand += h, h => AudioSourceHooks.OnCommand -= h,
+            Subscribe<AudioSource, AudioSourceHooks.Command, double>(
+                h => AudioSourceHooks.OnCommand += h.Invoke, h => AudioSourceHooks.OnCommand -= h.Invoke,
                 (source, command, delay) => OnCommand(source, command, delay, ctx));
-            Subscribe<AudioSourceHooks.OnOneShotPlayedDelegate>(
-                h => AudioSourceHooks.OnOneShotPlayed += h, h => AudioSourceHooks.OnOneShotPlayed -= h,
+            Subscribe<AudioSource, AudioClip, float>(
+                h => AudioSourceHooks.OnOneShotPlayed += h.Invoke, h => AudioSourceHooks.OnOneShotPlayed -= h.Invoke,
                 (source, clip, volumeScale) => AddEvent(source,
                     new AudioSourceEvent
                     {

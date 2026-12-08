@@ -23,17 +23,18 @@ namespace PLUME.Base.Module.Unity.MeshFilter
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
-            Subscribe<MeshFilterHooks.OnMeshChangedDelegate>(
-                h => MeshFilterHooks.OnMeshChanged += h, h => MeshFilterHooks.OnMeshChanged -= h,
+            Subscribe<UnityEngine.MeshFilter, Mesh>(
+                h => MeshFilterHooks.OnMeshChanged += h.Invoke, h => MeshFilterHooks.OnMeshChanged -= h.Invoke,
                 (mf, mesh) => OnMeshChanged(mf, mesh, ctx));
-            Subscribe<MeshFilterHooks.OnMeshChangedDelegate>(
-                h => MeshFilterHooks.OnSharedMeshChanged += h, h => MeshFilterHooks.OnSharedMeshChanged -= h,
+            Subscribe<UnityEngine.MeshFilter, Mesh>(
+                h => MeshFilterHooks.OnSharedMeshChanged += h.Invoke,
+                h => MeshFilterHooks.OnSharedMeshChanged -= h.Invoke,
                 (mf, mesh) => OnMeshChanged(mf, mesh, ctx));
 
             // Saved even when not recording, as the meshes may be recorded later.
-            Subscribe<StaticBatchingHooks.OnCombiningDelegate>(
-                h => StaticBatchingHooks.OnCombining += h, h => StaticBatchingHooks.OnCombining -= h,
-                StaticBatchedMeshes.Capture);
+            Subscribe<System.Collections.Generic.IReadOnlyList<UnityEngine.MeshFilter>>(
+                h => StaticBatchingHooks.OnCombining += h.Invoke, h => StaticBatchingHooks.OnCombining -= h.Invoke,
+                StaticBatchedMeshes.Capture, whileNotRecording: true);
         }
 
         protected override void OnObjectMarkedCreated(MeshFilterSafeRef objSafeRef, RecorderContext ctx)

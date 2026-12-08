@@ -21,7 +21,7 @@ namespace PLUME.Base.Module.Unity
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
-            Subscribe<System.Action>(
+            Subscribe(
                 h => RenderSettingsHooks.OnRenderSettingsChanged += h,
                 h => RenderSettingsHooks.OnRenderSettingsChanged -= h,
                 () => _changed = true);

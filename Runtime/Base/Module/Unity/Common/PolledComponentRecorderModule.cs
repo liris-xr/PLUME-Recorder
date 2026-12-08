@@ -136,31 +136,24 @@ namespace PLUME.Base.Module.Unity.Common
 
             if (PollOnlyChanged)
             {
-                Subscribe<ChangeHooks.OnChangedDelegate>(h => ChangeHooks.OnChanged += h,
-                    h => ChangeHooks.OnChanged -= h, obj => OnChanged(obj, ctx));
+                Subscribe<Object>(h => ChangeHooks.OnChanged += h.Invoke,
+                    h => ChangeHooks.OnChanged -= h.Invoke, obj => OnChanged(obj, ctx));
             }
 
             if (!TracksAnimators)
                 return;
 
-            Subscribe<GameObjectHooks.OnComponentAddedDelegate>(
-                h => GameObjectHooks.OnComponentAdded += h, h => GameObjectHooks.OnComponentAdded -= h,
-                (_, component) =>
-                {
-                    if (ctx.IsRecordingWith(this))
-                        AnimatedComponents.AssignAddedAnimator(component, RecordedComponents, _animators);
-                });
-            Subscribe<TransformHooks.OnParentChangedDelegate>(
-                h => TransformHooks.OnParentChanged += h, h => TransformHooks.OnParentChanged -= h,
+            Subscribe<UnityEngine.GameObject, Component>(
+                h => GameObjectHooks.OnComponentAdded += h.Invoke, h => GameObjectHooks.OnComponentAdded -= h.Invoke,
+                (_, component) => AnimatedComponents.AssignAddedAnimator(component, RecordedComponents, _animators));
+            Subscribe<UnityEngine.Transform, UnityEngine.Transform>(
+                h => TransformHooks.OnParentChanged += h.Invoke, h => TransformHooks.OnParentChanged -= h.Invoke,
                 (t, _) => OnParentChanged(t, ctx));
         }
 
         // Moved under another hierarchy: the animator above the moved components may have changed.
         private void OnParentChanged(UnityEngine.Transform t, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
-                return;
-
             t.GetComponentsInChildren(true, _moved);
             foreach (var component in _moved)
             {
@@ -182,7 +175,7 @@ namespace PLUME.Base.Module.Unity.Common
 
         private void OnChanged(Object obj, RecorderContext ctx)
         {
-            if (obj is TC component && ctx.IsRecordingWith(this) &&
+            if (obj is TC component &&
                 TryGetRecordedObjectIndex(ctx.SafeRefProvider.GetOrCreateComponentSafeRef(component).Identifier,
                     out var index))
                 _changed[index] = true;

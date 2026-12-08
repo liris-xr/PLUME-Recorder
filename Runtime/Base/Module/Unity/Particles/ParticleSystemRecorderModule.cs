@@ -44,19 +44,19 @@ namespace PLUME.Base.Module.Unity.Particles
         {
             base.OnCreate(ctx);
 
-            Subscribe<ObjectHooks.OnInstantiatedDelegate>(
-                h => ObjectHooks.OnInstantiated += h, h => ObjectHooks.OnInstantiated -= h,
+            Subscribe<Object, Object>(
+                h => ObjectHooks.OnInstantiated += h.Invoke, h => ObjectHooks.OnInstantiated -= h.Invoke,
                 (original, instance) => OnInstantiated(original, instance, ctx));
-            Subscribe<ParticleSystemHooks.OnClearedDelegate>(
-                h => ParticleSystemHooks.OnCleared += h, h => ParticleSystemHooks.OnCleared -= h,
+            Subscribe<ParticleSystem, bool>(
+                h => ParticleSystemHooks.OnCleared += h.Invoke, h => ParticleSystemHooks.OnCleared -= h.Invoke,
                 (system, withChildren) => AddEvents(system, withChildren,
                     new ParticleSystemEvent { Clear = new ParticleSystemEvent.Types.Clear() }, ctx));
-            Subscribe<ParticleSystemHooks.OnEmittedDelegate>(
-                h => ParticleSystemHooks.OnEmitted += h, h => ParticleSystemHooks.OnEmitted -= h,
+            Subscribe<ParticleSystem, int>(
+                h => ParticleSystemHooks.OnEmitted += h.Invoke, h => ParticleSystemHooks.OnEmitted -= h.Invoke,
                 (system, count) => AddEvents(system, false,
                     new ParticleSystemEvent { Emit = new ParticleSystemEvent.Types.Emit { Count = count } }, ctx));
-            Subscribe<ParticleSystemHooks.OnSimulatedDelegate>(
-                h => ParticleSystemHooks.OnSimulated += h, h => ParticleSystemHooks.OnSimulated -= h,
+            Subscribe<ParticleSystem, float, bool, bool, bool>(
+                h => ParticleSystemHooks.OnSimulated += h.Invoke, h => ParticleSystemHooks.OnSimulated -= h.Invoke,
                 (system, time, withChildren, restart, fixedTimeStep) =>
                     AddEvents(system, withChildren, new ParticleSystemEvent
                     {
@@ -83,7 +83,7 @@ namespace PLUME.Base.Module.Unity.Particles
         // Notified before the instance's creation is recorded.
         private void OnInstantiated(Object original, Object instance, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this) || original is not UnityEngine.GameObject originalRoot ||
+            if (original is not UnityEngine.GameObject originalRoot ||
                 instance is not UnityEngine.GameObject instanceRoot)
                 return;
 
@@ -140,9 +140,6 @@ namespace PLUME.Base.Module.Unity.Particles
         private void AddEvents(ParticleSystem system, bool withChildren, ParticleSystemEvent sample,
             RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
-                return;
-
             if (withChildren)
                 system.GetComponentsInChildren(true, _systems);
             else

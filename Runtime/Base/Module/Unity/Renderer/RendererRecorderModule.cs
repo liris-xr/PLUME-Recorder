@@ -57,26 +57,28 @@ namespace PLUME.Base.Module.Unity.Renderer
             base.OnCreate(ctx);
 
             // These setters are redirected to hooks, so their calls are not notified as changes.
-            Subscribe<RendererHooks.OnEnabledChangedDelegate>(
-                h => RendererHooks.OnEnabledChanged += h, h => RendererHooks.OnEnabledChanged -= h,
+            Subscribe<UnityEngine.Renderer, bool>(
+                h => RendererHooks.OnEnabledChanged += h.Invoke, h => RendererHooks.OnEnabledChanged -= h.Invoke,
                 (renderer, _) => ChangeHooks.NotifyChanged(renderer));
-            Subscribe<RendererHooks.OnMaterialsChangedDelegate>(
-                h => RendererHooks.OnMaterialsChanged += h, h => RendererHooks.OnMaterialsChanged -= h,
+            Subscribe<UnityEngine.Renderer, IEnumerable<Material>>(
+                h => RendererHooks.OnMaterialsChanged += h.Invoke, h => RendererHooks.OnMaterialsChanged -= h.Invoke,
                 (renderer, _) => ChangeHooks.NotifyChanged(renderer));
-            Subscribe<RendererHooks.OnMaterialsChangedDelegate>(
-                h => RendererHooks.OnSharedMaterialsChanged += h, h => RendererHooks.OnSharedMaterialsChanged -= h,
+            Subscribe<UnityEngine.Renderer, IEnumerable<Material>>(
+                h => RendererHooks.OnSharedMaterialsChanged += h.Invoke,
+                h => RendererHooks.OnSharedMaterialsChanged -= h.Invoke,
                 (renderer, _) => ChangeHooks.NotifyChanged(renderer));
 
             // A new mesh changes the bounds.
-            Subscribe<MeshFilterHooks.OnMeshChangedDelegate>(
-                h => MeshFilterHooks.OnMeshChanged += h, h => MeshFilterHooks.OnMeshChanged -= h,
+            Subscribe<UnityEngine.MeshFilter, Mesh>(
+                h => MeshFilterHooks.OnMeshChanged += h.Invoke, h => MeshFilterHooks.OnMeshChanged -= h.Invoke,
                 (meshFilter, _) => NotifyRendererChanged(meshFilter));
-            Subscribe<MeshFilterHooks.OnMeshChangedDelegate>(
-                h => MeshFilterHooks.OnSharedMeshChanged += h, h => MeshFilterHooks.OnSharedMeshChanged -= h,
+            Subscribe<UnityEngine.MeshFilter, Mesh>(
+                h => MeshFilterHooks.OnSharedMeshChanged += h.Invoke,
+                h => MeshFilterHooks.OnSharedMeshChanged -= h.Invoke,
                 (meshFilter, _) => NotifyRendererChanged(meshFilter));
-            Subscribe<SkinnedMeshRendererHooks.OnSharedMeshChangedDelegate>(
-                h => SkinnedMeshRendererHooks.OnSharedMeshChanged += h,
-                h => SkinnedMeshRendererHooks.OnSharedMeshChanged -= h,
+            Subscribe<SkinnedMeshRenderer, Mesh>(
+                h => SkinnedMeshRendererHooks.OnSharedMeshChanged += h.Invoke,
+                h => SkinnedMeshRendererHooks.OnSharedMeshChanged -= h.Invoke,
                 (renderer, _) => ChangeHooks.NotifyChanged(renderer));
         }
 

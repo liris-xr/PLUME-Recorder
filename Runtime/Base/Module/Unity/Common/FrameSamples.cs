@@ -22,15 +22,23 @@ namespace PLUME.Base.Module.Unity.Common
         private readonly Dictionary<TKey, TUpdate> _updates = new();
         private readonly List<TEvent> _events = new();
 
+        // Destroyed in this frame, and not created again since.
+        private readonly HashSet<TKey> _destroyed = new();
+
         public FrameSamples(Func<TKey, TUpdate> createUpdate)
         {
             _createUpdate = createUpdate;
         }
 
-        public void Create(TKey key, TCreate sample) => _creates[key] = sample;
+        public void Create(TKey key, TCreate sample)
+        {
+            _destroyed.Remove(key);
+            _creates[key] = sample;
+        }
 
         public void Destroy(TKey key, TDestroy sample)
         {
+            _destroyed.Add(key);
             Discard(key);
             if (!_creates.Remove(key))
                 _destroys[key] = sample;
@@ -55,6 +63,10 @@ namespace PLUME.Base.Module.Unity.Common
 
         public void CopyTo(ComponentFrameData<TCreate, TDestroy, TUpdate, TEvent> frameData)
         {
+            // Updated after its destruction, whatever the order: dropped unless the object was created again.
+            foreach (var key in _destroyed)
+                _updates.Remove(key);
+
             frameData.AddCreateSamples(_creates.Values);
             frameData.AddDestroySamples(_destroys.Values);
             frameData.AddUpdateSamples(_updates.Values);
@@ -67,6 +79,7 @@ namespace PLUME.Base.Module.Unity.Common
             _destroys.Clear();
             _updates.Clear();
             _events.Clear();
+            _destroyed.Clear();
         }
     }
 }

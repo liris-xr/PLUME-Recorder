@@ -12,6 +12,7 @@ using PLUME.Sample.ProtoBurst.Unity;
 using Unity.Collections;
 using Unity.Jobs;
 using UnityEngine;
+using UnityEngine.Jobs;
 using UnityEngine.Scripting;
 using static PLUME.Core.Utils.SampleUtils;
 using TransformSafeRef = PLUME.Core.Object.SafeRef.IComponentSafeRef<UnityEngine.Transform>;
@@ -19,18 +20,15 @@ using TransformSafeRef = PLUME.Core.Object.SafeRef.IComponentSafeRef<UnityEngine
 namespace PLUME.Base.Module.Unity.Transform
 {
     [Preserve]
-    internal class TransformRecorderModule : ComponentRecorderModule<UnityEngine.Transform, TransformFrameData>
+    internal class TransformRecorderModule : ComponentRecorderModule<UnityEngine.Transform, TransformFrameData>,
+        IRecordedObjectStates
     {
-        private DynamicTransformAccessArray _transformAccessArray;
-        
-        private NativeHashMap<ComponentIdentifier, int> _identifierToIndex;
+        // The recorded transforms and their states, at their indices in RecordedComponents: the jobs read them aligned.
+        private TransformAccessArray _transformAccessArray;
         private NativeList<TransformState> _alignedStates;
         private NativeQueue<int> _invalidIndices;
 
         private TransformPositionStateUpdater _transformPositionStateUpdater;
-        
-        // The recorded transform of each GameObject, by GameObject runtime id.
-        private readonly Dictionary<int, TransformSafeRef> _transformByGameObject = new();
 
         private readonly HashSet<ComponentIdentifier> _warnedReplacedTransforms = new();
 
@@ -49,6 +47,11 @@ namespace PLUME.Base.Module.Unity.Transform
         private readonly HashSet<UnityEngine.SceneManagement.Scene> _movedScenes = new();
         private readonly List<UnityEngine.GameObject> _roots = new();
 
+        public TransformRecorderModule()
+        {
+            AddObjectStates(this);
+        }
+
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
@@ -60,9 +63,7 @@ namespace PLUME.Base.Module.Unity.Transform
             _transformPositionStateUpdater =
                 new TransformPositionStateUpdater(angularThreshold, positionThresholdSq, scaleThresholdSq);
 
-            _transformAccessArray = new DynamicTransformAccessArray();
-
-            _identifierToIndex = new NativeHashMap<ComponentIdentifier, int>(1000, Allocator.Persistent);
+            _transformAccessArray = new TransformAccessArray(1000);
             _alignedStates = new NativeList<TransformState>(1000, Allocator.Persistent);
             _invalidIndices = new NativeQueue<int>(Allocator.Persistent);
 
@@ -84,49 +85,23 @@ namespace PLUME.Base.Module.Unity.Transform
                 h => GameObjectHooks.OnBeforeTransformReplaced += h,
                 h => GameObjectHooks.OnBeforeTransformReplaced -= h,
                 go => OnBeforeTransformReplaced(go, ctx));
-            Subscribe<GameObjectHooks.OnComponentAddedDelegate>(
-                h => GameObjectHooks.OnComponentAdded += h, h => GameObjectHooks.OnComponentAdded -= h,
-                (go, _) => OnComponentAdded(go, ctx));
-        }
-
-        private void OnBeforeTransformReplaced(UnityEngine.GameObject go, RecorderContext ctx)
-        {
-            if (!ctx.IsRecordingWith(this) || !_transformByGameObject.TryGetValue(go.GetInstanceID(), out var tSafeRef))
-                return;
-
-            // Must leave the TransformAccessArray now, not at the end of the frame: see OnBeforeTransformReplaced.
-            // shortcut: if AddComponent then fails without replacing it, the transform stops being recorded until its
-            // GameObject is recorded again. Unity only refuses conflicting components, which a GameObject without
-            // RectTransform hardly has; cancelling the stop is the upgrade if it is ever seen.
-            RemoveFromArrays(tSafeRef);
-
-            // Stopped or destroyed during this frame: its successor is not recorded in its place.
-            if (IsStoppingRecordingObject(tSafeRef.Identifier))
-            {
-                _transformByGameObject.Remove(go.GetInstanceID());
-                return;
-            }
-
-            StopRecordingObject(tSafeRef, false, ctx);
         }
 
         /// <summary>
         /// Adding a UI component (e.g. an Image) to a GameObject makes Unity replace its Transform by a RectTransform,
-        /// which is not notified when only required indirectly: the new transform is recorded by all the modules, as
-        /// the old one's successor.
+        /// which shares its identity: the Transform stops being recorded without being marked destroyed, and the
+        /// RectTransform is recorded in its place once notified as added.
         /// </summary>
-        private void OnComponentAdded(UnityEngine.GameObject go, RecorderContext ctx)
+        private void OnBeforeTransformReplaced(UnityEngine.GameObject go, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this) || !_transformByGameObject.TryGetValue(go.GetInstanceID(), out var recorded))
+            if (!ctx.IsRecordingWith(this))
                 return;
 
-            if (WarnIfReplacedOutsideHooks(recorded))
-                return;
-
-            var tSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(go.transform);
-
-            if (!IsRecordingObject(tSafeRef))
-                ctx.StartRecordingObjectInternal(tSafeRef, true);
+            // Leaves the TransformAccessArray now, not at the frame's end (see GameObjectHooks).
+            // shortcut: if AddComponent then fails without replacing it, the transform stops being recorded until its
+            // GameObject is recorded again. Unity only refuses conflicting components, which a GameObject without
+            // RectTransform hardly has; recording it again is the upgrade if it is ever seen.
+            StopRecordingObjectNow(ctx.SafeRefProvider.GetOrCreateComponentSafeRef(go.transform), ctx);
         }
 
         /// <summary>
@@ -135,27 +110,21 @@ namespace PLUME.Base.Module.Unity.Transform
         /// still recorded through it. It is left untouched: Unity crashes on any change to that entry, and will crash
         /// when the GameObject is destroyed anyway (Unity bug), which the warning lets the user diagnose.
         /// </summary>
-        /// <returns>Whether the transform was replaced outside the hooks.</returns>
-        private bool WarnIfReplacedOutsideHooks(TransformSafeRef tSafeRef)
+        private void WarnIfReplacedOutsideHooks(TransformSafeRef tSafeRef)
         {
-            // Removed from the array beforehand when the hooks saw the replacement coming.
-            if (tSafeRef.Component != null || !_identifierToIndex.ContainsKey(tSafeRef.Identifier))
-                return false;
+            if (tSafeRef.Component != null)
+                return;
 
             // Destroyed with its GameObject, not replaced.
             var go = tSafeRef.GameObjectSafeRef.GameObject;
-            if (go == null)
-                return false;
-
-            if (!_warnedReplacedTransforms.Add(tSafeRef.Identifier))
-                return true;
+            if (go == null || !_warnedReplacedTransforms.Add(tSafeRef.Identifier))
+                return;
 
             ErrorReporter.Warn($"{nameof(TransformRecorderModule)}.TransformReplaced.{go.GetInstanceID()}",
                 $"The Transform of '{go.name}' was replaced by a RectTransform from code the recorder does not hook " +
                 "(e.g. a precompiled plugin adding a UI component). Because of a Unity bug, Unity may crash when this " +
                 "GameObject is destroyed. Add the UI component from your own scripts, or record this GameObject " +
                 "after it gets its RectTransform.");
-            return true;
         }
 
         // A transform is destroyed with its GameObject: one gone while its GameObject lives was replaced by a
@@ -173,17 +142,39 @@ namespace PLUME.Base.Module.Unity.Transform
             base.OnDestroy(ctx);
 
             _transformAccessArray.Dispose();
-            _identifierToIndex.Dispose();
             _alignedStates.Dispose();
             _invalidIndices.Dispose();
+        }
+
+        void IRecordedObjectStates.Add()
+        {
+            var capacity = _transformAccessArray.capacity;
+            if (_transformAccessArray.length == capacity)
+                _transformAccessArray.capacity = Math.Max(1, 2 * capacity);
+
+            _transformAccessArray.Add(RecordedComponents[RecordedComponents.Count - 1].Component);
+            _alignedStates.Add(default);
+        }
+
+        void IRecordedObjectStates.RemoveSwapBack(int index)
+        {
+            _transformAccessArray.RemoveAtSwapBack(index);
+            _alignedStates.RemoveAtSwapBack(index);
+        }
+
+        void IRecordedObjectStates.Clear()
+        {
+            _transformAccessArray.SetTransforms(Array.Empty<UnityEngine.Transform>());
+            _alignedStates.Clear();
         }
 
         protected override void OnObjectMarkedCreated(TransformSafeRef tSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedCreated(tSafeRef, ctx);
 
-            var idx = _identifierToIndex[tSafeRef.Identifier];
-            
+            if (!TryGetRecordedObjectIndex(tSafeRef.Identifier, out var idx))
+                return;
+
             var state = _alignedStates[idx];
             state.Status = TransformState.LifeStatus.AliveCreatedInFrame;
             _alignedStates[idx] = state;
@@ -197,8 +188,9 @@ namespace PLUME.Base.Module.Unity.Transform
             base.OnObjectMarkedDestroyed(tSafeRef, ctx);
 
             _replayedTransforms.Remove(tSafeRef.Identifier.RuntimeId);
-            var idx = _identifierToIndex[tSafeRef.Identifier];
-            
+            if (!TryGetRecordedObjectIndex(tSafeRef.Identifier, out var idx))
+                return;
+
             var state = _alignedStates[idx];
             if (state.Status == TransformState.LifeStatus.AliveCreatedInFrame)
             {
@@ -236,55 +228,31 @@ namespace PLUME.Base.Module.Unity.Transform
                 Status = TransformState.LifeStatus.Alive
             };
 
-            var idx = _transformAccessArray.Length;
-            _transformAccessArray.Add(tSafeRef);
-            _identifierToIndex.Add(tSafeRef.Identifier, idx);
-            _alignedStates.Add(initialState);
+            if (TryGetRecordedObjectIndex(tSafeRef.Identifier, out var idx))
+                _alignedStates[idx] = initialState;
             _replayedTransforms.Add(tSafeRef.Identifier.RuntimeId);
             MarkMoved(t);
 
-            // A GameObject has a single transform: a different one recorded for it was replaced, and is gone. It
-            // shares the new one's identity, so it stops being recorded without being marked destroyed.
-            var gameObjectId = tSafeRef.Identifier.GameObject.RuntimeId;
-            if (_transformByGameObject.TryGetValue(gameObjectId, out var replaced))
-                StopRecordingObject(replaced, false, ctx);
-            _transformByGameObject[gameObjectId] = tSafeRef;
-        }
-
-        protected override void OnStopRecordingObject(TransformSafeRef tSafeRef, RecorderContext ctx)
-        {
-            base.OnStopRecordingObject(tSafeRef, ctx);
-
-            var gameObjectId = tSafeRef.Identifier.GameObject.RuntimeId;
-            if (_transformByGameObject.TryGetValue(gameObjectId, out var current) && current == tSafeRef)
-                _transformByGameObject.Remove(gameObjectId);
-
-            RemoveFromArrays(tSafeRef);
-        }
-
-        private void RemoveFromArrays(TransformSafeRef tSafeRef)
-        {
-            // Already removed, e.g. before its replacement by a RectTransform
-            if (!_transformAccessArray.TryRemoveSwapBack(tSafeRef, out var idx))
-                return;
-
-            _alignedStates.RemoveAtSwapBack(idx);
-            _identifierToIndex.Remove(tSafeRef.Identifier);
-
-            // The last element was swapped into the removed one's place, unless the removed one was the last
-            if (idx < _transformAccessArray.Length)
-                _identifierToIndex[_transformAccessArray.GetAlignedIdentifiers()[idx]] = idx;
+            // A GameObject has a single transform: the one it was identified with, if another, was replaced by this
+            // one. Still recorded when replaced outside the hooks, it shares this one's identity, so it stops being
+            // recorded without being marked destroyed.
+            var gameObjectId = tSafeRef.Identifier.GameObject;
+            var replaced = new ComponentIdentifier(gameObjectId.TransformRuntimeId, gameObjectId.TransformGuid,
+                gameObjectId);
+            if (replaced.RuntimeId != tSafeRef.Identifier.RuntimeId &&
+                TryGetRecordedObjectIndex(replaced, out var replacedIdx))
+                StopRecordingObject(RecordedComponents[replacedIdx], false, ctx);
         }
 
         private void OnParentChanged(UnityEngine.Transform t, UnityEngine.Transform parent, RecorderContext ctx)
         {
-            if (!TryGetRecorded(t, ctx, out var tSafeRef))
+            if (!TryGetRecorded(t, ctx, out var tSafeRef) ||
+                !TryGetRecordedObjectIndex(tSafeRef.Identifier, out var idx))
                 return;
 
             var parentSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(parent);
             var parentId = new ComponentId(GetComponentIdentifierPayload(parentSafeRef).Id);
 
-            var idx = _identifierToIndex[tSafeRef.Identifier];
             var state = _alignedStates[idx];
             state.ParentTransformIdDirty = parentId.Id != state.ParentTransformId.Id;
             state.ParentTransformId = parentId;
@@ -310,7 +278,7 @@ namespace PLUME.Base.Module.Unity.Transform
 
         // The siblings of a transform are the children of its parent or, for a root, the roots of its scene: each is
         // read once, whatever the number of its moved transforms.
-        private void UpdateMovedSiblingIndices()
+        private void UpdateMovedSiblingIndices(RecorderContext ctx)
         {
             foreach (var t in _movedTransforms)
             {
@@ -330,7 +298,7 @@ namespace PLUME.Base.Module.Unity.Transform
                 {
                     var siblingIndex = 0;
                     for (var i = 0; i < parent.childCount; i++)
-                        UpdateSiblingIndex(parent.GetChild(i), ref siblingIndex);
+                        UpdateSiblingIndex(parent.GetChild(i), ref siblingIndex, ctx);
                 }
                 catch (Exception e)
                 {
@@ -345,7 +313,7 @@ namespace PLUME.Base.Module.Unity.Transform
                     scene.GetRootGameObjects(_roots);
                     var siblingIndex = 0;
                     foreach (var root in _roots)
-                        UpdateSiblingIndex(root.transform, ref siblingIndex);
+                        UpdateSiblingIndex(root.transform, ref siblingIndex, ctx);
                 }
                 catch (Exception e)
                 {
@@ -358,13 +326,15 @@ namespace PLUME.Base.Module.Unity.Transform
             _movedScenes.Clear();
         }
 
-        private void UpdateSiblingIndex(UnityEngine.Transform t, ref int siblingIndex)
+        private void UpdateSiblingIndex(UnityEngine.Transform t, ref int siblingIndex, RecorderContext ctx)
         {
             var id = t.GetInstanceID();
             if (!_replayedTransforms.Contains(id))
                 return;
 
-            if (_movedTransforms.Contains(t) && TryGetStateIndex(t, out var idx))
+            // Absent from the recorded transforms when stopped without being destroyed.
+            if (_movedTransforms.Contains(t) &&
+                TryGetRecordedObjectIndex(ctx.SafeRefProvider.GetOrCreateComponentSafeRef(t).Identifier, out var idx))
             {
                 var state = _alignedStates[idx];
                 state.SiblingIndex = siblingIndex;
@@ -375,21 +345,9 @@ namespace PLUME.Base.Module.Unity.Transform
             siblingIndex++;
         }
 
-        // Absent from the arrays while its transform is being replaced by a RectTransform.
-        private bool TryGetStateIndex(UnityEngine.Transform t, out int idx)
-        {
-            idx = -1;
-            return _transformByGameObject.TryGetValue(t.gameObject.GetInstanceID(), out var tSafeRef) &&
-                   _identifierToIndex.TryGetValue(tSafeRef.Identifier, out idx);
-        }
-
         protected override void OnStopRecording(RecorderContext ctx)
         {
             base.OnStopRecording(ctx);
-            _transformAccessArray.Clear();
-            _identifierToIndex.Clear();
-            _alignedStates.Clear();
-            _transformByGameObject.Clear();
             _warnedReplacedTransforms.Clear();
             _nCreatedInFrame = 0;
             _nDestroyedInFrame = 0;
@@ -402,13 +360,13 @@ namespace PLUME.Base.Module.Unity.Transform
         protected override void OnKeyframe(RecorderContext ctx)
         {
             base.OnKeyframe(ctx);
-            UpdateMovedSiblingIndices();
+            UpdateMovedSiblingIndices(ctx);
         }
 
         protected override void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             base.BeforeCollectFrameData(frameInfo, ctx);
-            UpdateMovedSiblingIndices();
+            UpdateMovedSiblingIndices(ctx);
 
             _transformPositionStateUpdater.UpdatePositionStates(_alignedStates, _transformAccessArray, _invalidIndices);
 
@@ -416,7 +374,7 @@ namespace PLUME.Base.Module.Unity.Transform
             // recorded, in every module. Noticed here for free, for all of them at once.
             while (_invalidIndices.TryDequeue(out var invalidIndex))
             {
-                if (!IsStoppingRecordingObject(_transformAccessArray.GetAlignedIdentifiers()[invalidIndex]))
+                if (!IsStoppingRecordingObject(RecordedComponents[invalidIndex].Identifier))
                     ctx.RequestDestroyedObjectsSweep();
             }
         }

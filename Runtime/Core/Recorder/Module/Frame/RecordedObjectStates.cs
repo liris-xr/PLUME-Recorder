@@ -94,6 +94,10 @@ namespace PLUME.Core.Recorder.Module.Frame
         }
     }
 
+    /// <summary>
+    /// A store kept at the recorded objects' indices: <see cref="Add"/> is called once an object is appended to them,
+    /// <see cref="RemoveSwapBack"/> once the last one is moved into the removed one's place.
+    /// </summary>
     internal interface IRecordedObjectStates
     {
         void Add();

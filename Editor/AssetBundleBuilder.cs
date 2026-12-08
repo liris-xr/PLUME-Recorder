@@ -246,6 +246,13 @@ namespace PLUME.Editor
                     asset.referencedObjects.RemoveAll(HasMissingScript);
                 }
             }
+
+            // The writer writes every object its reference map places in its file, not only the serialized ones.
+            var writtenObjects = writeData.WriteOperations
+                .SelectMany(operation => operation.Command.serializeObjects)
+                .Select(info => info.serializationObject).ToArray();
+            foreach (var operation in writeData.WriteOperations)
+                operation.ReferenceMap.FilterToSubset(writtenObjects);
         }
 
         // A scripted object's serialized types include its script class: only the native MonoBehaviour, it has none.

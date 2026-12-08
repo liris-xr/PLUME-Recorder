@@ -24,6 +24,12 @@ namespace PLUME.Core.Recorder
 
         public static bool IsStopped => Instance._context.Status is RecorderStatus.Stopped;
 
+        /// <summary>
+        /// What went wrong during the current recording, or the last one once stopped, and whether its record was
+        /// closed cleanly. Before the first recording, the failures of the recorder's initialization.
+        /// </summary>
+        public static RecordingHealth Health => ErrorReporter.Health;
+
         private static void CheckInstantiated()
         {
             if (Instance == null)

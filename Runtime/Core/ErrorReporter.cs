@@ -1,26 +1,31 @@
 using System;
-using System.Collections.Generic;
+using PLUME.Core.Recorder;
 
 namespace PLUME.Core
 {
     /// <summary>
-    /// Reports failures caught at the recorder's exception boundaries. Each distinct failure is logged once per
-    /// recording, so that an error raised every frame (or for every object) does not flood the console.
-    /// Thread-safe: worker threads report through it too.
+    /// Reports failures caught at the recorder's exception boundaries to the health of the recording. Each distinct
+    /// failure is logged once per recording, so that an error raised every frame (or for every object) does not flood
+    /// the console. Thread-safe: worker threads report through it too.
     /// </summary>
     internal static class ErrorReporter
     {
-        private static readonly HashSet<string> ReportedKeys = new();
+        // Before the first recording, holds the failures of the recorder's initialization.
+        private static volatile RecordingHealth _health = new(null);
+
+        /// <summary>The health of the current recording, or of the last one once stopped.</summary>
+        public static RecordingHealth Health => _health;
 
         /// <summary>
-        /// Logs the exception, unless a failure with the same key was already reported during this recording.
+        /// Counts the failure in the health, and logs the exception unless a failure with the same key was already
+        /// reported during this recording.
         /// </summary>
         /// <param name="key">Identifies the failure site, e.g. the module and the phase that failed.</param>
         /// <param name="message">Explains the consequence of the failure for the recording.</param>
         /// <param name="exception">The caught exception.</param>
         public static void Report(string key, string message, Exception exception)
         {
-            if (!TryMarkReported(key))
+            if (!_health.Add(key, message))
                 return;
 
             Logger.LogError(message);
@@ -28,31 +33,21 @@ namespace PLUME.Core
         }
 
         /// <summary>
-        /// Logs the warning, unless a warning with the same key was already reported during this recording.
+        /// Counts the warning in the health, and logs it unless a warning with the same key was already reported during
+        /// this recording.
         /// </summary>
         public static void Warn(string key, string message)
         {
-            if (TryMarkReported(key))
+            if (_health.Add(key, message))
                 Logger.LogWarning(message);
         }
 
         /// <summary>
-        /// Lets failures be reported again, so that each recording logs its own failures.
+        /// Reports failures to the given health from now on, so that each recording logs and keeps its own failures.
         /// </summary>
-        public static void Reset()
+        public static void Reset(RecordingHealth health)
         {
-            lock (ReportedKeys)
-            {
-                ReportedKeys.Clear();
-            }
-        }
-
-        private static bool TryMarkReported(string key)
-        {
-            lock (ReportedKeys)
-            {
-                return ReportedKeys.Add(key);
-            }
+            _health = health;
         }
     }
 }

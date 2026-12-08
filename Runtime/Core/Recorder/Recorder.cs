@@ -50,14 +50,15 @@ namespace PLUME.Core.Recorder
             if (_context.Status is RecorderStatus.Recording)
                 throw new InvalidOperationException("Recorder is already recording.");
 
-            ErrorReporter.Reset();
-            _context.Faults.ResetForNewRecording();
             ApplicationPauseDetector.EnsureExists();
 
             var createdAt = DateTime.UtcNow;
             var recordMetadata = new RecordMetadata(name, extraMetadata, createdAt);
             var recordClock = new Clock();
             var record = new Record(recordClock, recordMetadata, Allocator.Persistent);
+
+            ErrorReporter.Reset(new RecordingHealth(record));
+            _context.Faults.ResetForNewRecording();
 
             _context.CurrentRecord = record;
             _context.Status = RecorderStatus.Recording;

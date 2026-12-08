@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using System.Threading;
 using NUnit.Framework;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
@@ -119,59 +118,6 @@ namespace Tests.Editor
             record.AddKeyframe(new FrameInfo(30, 2, true));
             Assert.IsFalse(record.CanStartKeyframe(1), "a keyframe already waits for its segment");
             writer.Close();
-        }
-
-        // A force stop and a new recording can happen while a stop waits for the dispatcher thread: resuming, the stop
-        // leaves the new record alone.
-        [Test]
-        public void Dispatcher_StopResumingAfterARestart_KeepsWritingTheNewRecord()
-        {
-            var context = SynchronizationContext.Current;
-            var resumption = new ResumptionContext();
-            SynchronizationContext.SetSynchronizationContext(resumption);
-            try
-            {
-                using var first = new Record(new Clock(), new RecordMetadata("first", "", DateTime.UtcNow),
-                    Allocator.Persistent, _directory);
-                using var second = new Record(new Clock(), new RecordMetadata("second", "", DateTime.UtcNow),
-                    Allocator.Persistent, _directory);
-                var dispatcher = new DataDispatcher();
-
-                dispatcher.Start(first);
-                var stop = dispatcher.StopAsync();
-                dispatcher.Stop();
-                dispatcher.Start(second);
-                resumption.Resume();
-                Assert.That(stop.IsCompleted);
-
-                second.RecordTimelessManagedSample(new Marker { Label = "after the restart" });
-                dispatcher.Stop();
-
-                Assert.That(Decode(second.Files.RecordPath, 0), Does.Contain("after the restart"));
-            }
-            finally
-            {
-                SynchronizationContext.SetSynchronizationContext(context);
-            }
-        }
-
-        // Holds the continuation of an await until resumed.
-        private class ResumptionContext : SynchronizationContext
-        {
-            private (SendOrPostCallback Callback, object State)? _continuation;
-
-            public override void Post(SendOrPostCallback d, object state)
-            {
-                lock (this)
-                    _continuation = (d, state);
-            }
-
-            public void Resume()
-            {
-                Assert.That(SpinWait.SpinUntil(() => { lock (this) return _continuation != null; }, 5000));
-                var (callback, state) = _continuation.Value;
-                callback(state);
-            }
         }
 
         private static string Decode(string path, long offset) => string.Concat(RecordReader.ReadSegments(path, offset)

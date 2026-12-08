@@ -6,44 +6,38 @@ using UnityEngine.Profiling;
 
 namespace PLUME.Core.Recorder.Writer
 {
+    /// <summary>Writes a record to its output on its own thread, from its creation until stopped.</summary>
     public class DataDispatcher
     {
         // Timestamped samples are written this long after their timestamp, so that samples recorded slightly late
         // (e.g. by other threads) are still written in timestamp order.
         private const ulong WriteDelayNanoseconds = 1_000_000;
 
+        private readonly Record _record;
+        private readonly IDataWriter _output;
+        private readonly Thread _thread;
+
         // Read by the dispatcher thread.
-        private volatile bool _running;
-        private Thread _dispatcherThread;
+        private volatile bool _running = true;
 
-        private IDataWriter[] _outputs;
         // Held around each removal and write of a batch, so that batches are written in the order they are removed, and
-        // around flush and close: outputs are not thread-safe and flush runs on the main thread.
+        // around flush and close: the output is not thread-safe and flush runs on the main thread.
         private readonly object _lock = new();
-        private Record _record;
+        private bool _closed;
 
-        internal void Start(Record record)
+        internal DataDispatcher(Record record, IDataWriter output)
         {
             _record = record;
-            var fileDataWriter = new FileDataWriter(record);
-
-            var thread = new Thread(() => DispatchLoop(record))
+            _output = output;
+            _thread = new Thread(DispatchLoop)
             {
                 Name = "DataDispatcher.DispatchThread",
                 IsBackground = false
             };
-
-            lock (_lock)
-            {
-                _outputs = new IDataWriter[] { fileDataWriter };
-                _dispatcherThread = thread;
-            }
-
-            _running = true;
-            thread.Start();
+            _thread.Start();
         }
 
-        private void DispatchLoop(Record record)
+        private void DispatchLoop()
         {
             Profiler.BeginThreadProfiling("PLUME", "DataDispatcher");
 
@@ -58,8 +52,8 @@ namespace PLUME.Core.Recorder.Writer
                     // Data that fails to be written is lost, but the thread must survive to write the rest.
                     try
                     {
-                        DispatchData(record, tmpDeclarations, tmpTimelessDataChunks, tmpDataChunksTimestamped,
-                            Math.Max(record.Time, WriteDelayNanoseconds) - WriteDelayNanoseconds);
+                        DispatchData(tmpDeclarations, tmpTimelessDataChunks, tmpDataChunksTimestamped,
+                            Math.Max(_record.Time, WriteDelayNanoseconds) - WriteDelayNanoseconds);
                     }
                     catch (Exception e)
                     {
@@ -71,7 +65,7 @@ namespace PLUME.Core.Recorder.Writer
                         Thread.Sleep(1);
                 }
 
-                DispatchData(record, tmpDeclarations, tmpTimelessDataChunks, tmpDataChunksTimestamped, null);
+                DispatchData(tmpDeclarations, tmpTimelessDataChunks, tmpDataChunksTimestamped, null);
             }
             catch (Exception e)
             {
@@ -87,74 +81,56 @@ namespace PLUME.Core.Recorder.Writer
             }
         }
 
-        private void DispatchData(Record record, DataChunks declarations, DataChunks timeless,
-            DataChunksTimestamped timestamped, ulong? maxTimestamp)
+        private void DispatchData(DataChunks declarations, DataChunks timeless, DataChunksTimestamped timestamped,
+            ulong? maxTimestamp)
         {
             lock (_lock)
             {
-                record.RemoveSamplesToWrite(declarations, timeless, timestamped, maxTimestamp);
+                _record.RemoveSamplesToWrite(declarations, timeless, timestamped, maxTimestamp);
 
-                if (_outputs == null)
+                if (_closed)
                     return;
 
-                foreach (var output in _outputs)
-                {
-                    if (!declarations.IsEmpty())
-                        output.WriteDeclarations(declarations);
-                    if (!timeless.IsEmpty())
-                        output.WriteTimelessData(timeless);
-                    if (!timestamped.IsEmpty())
-                        output.WriteTimestampedData(timestamped);
-                }
+                if (!declarations.IsEmpty())
+                    _output.WriteDeclarations(declarations);
+                if (!timeless.IsEmpty())
+                    _output.WriteTimelessData(timeless);
+                if (!timestamped.IsEmpty())
+                    _output.WriteTimestampedData(timestamped);
             }
         }
 
         internal async Task StopAsync()
         {
             _running = false;
-            var thread = _dispatcherThread;
-            var outputs = _outputs;
-
-            if (thread != null)
-                await Task.Run(thread.Join);
-
-            CloseOutputs(thread, outputs);
+            await Task.Run(_thread.Join);
+            Close();
         }
 
         internal void Stop()
         {
             _running = false;
-            var thread = _dispatcherThread;
-            var outputs = _outputs;
-            thread?.Join();
-            CloseOutputs(thread, outputs);
+            _thread.Join();
+            Close();
         }
 
-        // Closes the given outputs only: while an asynchronous stop waits for its thread, a force stop can close them
-        // and a new recording start.
-        private void CloseOutputs(Thread thread, IDataWriter[] outputs)
+        // Once: an abort can stop the dispatcher while a stop waits for its thread.
+        private void Close()
         {
             lock (_lock)
             {
-                if (_dispatcherThread == thread)
-                    _dispatcherThread = null;
-
-                if (outputs == null || _outputs != outputs)
+                if (_closed)
                     return;
 
-                _outputs = null;
-                foreach (var output in outputs)
+                _closed = true;
+                try
                 {
-                    // Each output must get the chance to close its file, even if another one fails.
-                    try
-                    {
-                        output.Close();
-                    }
-                    catch (Exception e)
-                    {
-                        ErrorReporter.Report($"{output.GetType().Name}.{nameof(IDataWriter.Close)}",
-                            "Failed to close a record output. The record file may be truncated.", e);
-                    }
+                    _output.Close();
+                }
+                catch (Exception e)
+                {
+                    ErrorReporter.Report($"{_output.GetType().Name}.{nameof(IDataWriter.Close)}",
+                        "Failed to close the record output. The record file may be truncated.", e);
                 }
             }
         }
@@ -171,25 +147,22 @@ namespace PLUME.Core.Recorder.Writer
             using (var declarations = new DataChunks(Allocator.Temp))
             using (var timeless = new DataChunks(Allocator.Temp))
             using (var timestamped = new DataChunksTimestamped(Allocator.Temp))
-                DispatchData(_record, declarations, timeless, timestamped, null);
+                DispatchData(declarations, timeless, timestamped, null);
 
             lock (_lock)
             {
-                if (_outputs == null)
+                if (_closed)
                     return;
 
-                foreach (var output in _outputs)
+                // Called from Unity's pause callback, which must never throw.
+                try
                 {
-                    // Called from Unity's pause callback, which must never throw.
-                    try
-                    {
-                        output.Flush();
-                    }
-                    catch (Exception e)
-                    {
-                        ErrorReporter.Report($"{output.GetType().Name}.{nameof(IDataWriter.Flush)}",
-                            "Failed to flush a record output on application pause. Data may be lost if the application is killed.", e);
-                    }
+                    _output.Flush();
+                }
+                catch (Exception e)
+                {
+                    ErrorReporter.Report($"{_output.GetType().Name}.{nameof(IDataWriter.Flush)}",
+                        "Failed to flush the record output on application pause. Data may be lost if the application is killed.", e);
                 }
             }
         }

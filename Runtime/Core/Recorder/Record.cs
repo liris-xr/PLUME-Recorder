@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Threading;
 using Google.Protobuf;
 using PLUME.Core.Recorder.Module.Frame;
+using PLUME.Core.Recorder.Writer;
 using PLUME.Sample.ProtoBurst;
 using ProtoBurst;
 using ProtoBurst.Message;
@@ -14,6 +15,9 @@ namespace PLUME.Core.Recorder
     public class Record : IDisposable
     {
         public readonly RecordMetadata Metadata;
+
+        /// <summary>Where the record is written, named once for all its files.</summary>
+        public readonly RecordFiles Files;
 
         /// <summary>
         /// Relative time since the recording started. This is the time that should be used for timestamping samples.
@@ -60,10 +64,12 @@ namespace PLUME.Core.Recorder
                                                           Interlocked.Read(ref _keyframeSize) <=
                                                           maxShare * (double)Interlocked.Read(ref _segmentSize);
 
-        internal Record(Clock clock, RecordMetadata metadata, Allocator allocator)
+        /// <param name="directory">Where the files of the record are written, the persistent data path by default.</param>
+        internal Record(Clock clock, RecordMetadata metadata, Allocator allocator, string directory = null)
         {
             InternalClock = clock;
             Metadata = metadata;
+            Files = RecordFiles.Create(metadata, directory ?? UnityEngine.Application.persistentDataPath);
             _timelessDataBuffer = new DataChunks(allocator);
             _declarationsBuffer = new DataChunks(allocator);
             _dataChunksTimestampedDataBuffer = new DataChunksTimestamped(allocator);

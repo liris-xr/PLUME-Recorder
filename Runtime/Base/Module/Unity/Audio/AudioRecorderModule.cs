@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.IO;
 using System.Threading;
 using NAudio.Wave;
 using PLUME.Base.Hooks;
@@ -69,19 +68,10 @@ namespace PLUME.Base.Module.Unity.Audio
 
         private void StartRecordingAudio(RecorderContext ctx)
         {
-            var audioFilePath = ctx.CurrentRecord.Metadata.GetFilePath(Application.persistentDataPath, ".wav");
-
-            var directoryPath = Path.GetDirectoryName(audioFilePath);
-
-            if (directoryPath != null && !Directory.Exists(directoryPath))
-            {
-                Directory.CreateDirectory(directoryPath);
-            }
-
             _channelCount = GetChannelCount(AudioSettings.speakerMode);
             _outputSampleRate = AudioSettings.outputSampleRate;
             var waveFormat = new WaveFormat(_outputSampleRate, _channelCount);
-            _audioFileWriter = new WaveFileWriter(audioFilePath, waveFormat);
+            _audioFileWriter = new WaveFileWriter(ctx.CurrentRecord.Files.AudioPath, waveFormat);
 
             // Inactive listeners too: the audio follows the listener the application enables.
             foreach (var listener in Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Include,

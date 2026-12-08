@@ -21,6 +21,8 @@ namespace PLUME.Base.Module.LSL
     [Preserve]
     public class LslRecorderModule : RecorderModule
     {
+        private readonly ILslStreamSource _source;
+
         private LslRecorderModuleSettings _settings;
 
         private SampleTypeUrl _streamSampleType;
@@ -42,6 +44,15 @@ namespace PLUME.Base.Module.LSL
         // LSL local clock timestamp at the start of the recording
         private double _lslRecordingStartTime;
 
+        public LslRecorderModule() : this(new LibLslStreamSource())
+        {
+        }
+
+        internal LslRecorderModule(ILslStreamSource source)
+        {
+            _source = source;
+        }
+
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
@@ -60,7 +71,7 @@ namespace PLUME.Base.Module.LSL
         protected override void OnStartRecording(RecorderContext ctx)
         {
             base.OnStartRecording(ctx);
-            _lslRecordingStartTime = Lsl.local_clock();
+            _lslRecordingStartTime = _source.LocalClock();
 
             _streamResolverThread = new Thread(() => LslStreamResolverLoop(ctx))
             {
@@ -163,7 +174,7 @@ namespace PLUME.Base.Module.LSL
 
             try
             {
-                using var streamResolver = new ContinuousResolver(_settings.ResolverPredicate, _settings.ForgetAfter);
+                using var streamResolver = _source.CreateResolver(_settings.ResolverPredicate, _settings.ForgetAfter);
 
                 // Stream ID should always start at 1 according to LSL documentation.
                 // Otherwise the id is considered unset if it equals 0.
@@ -192,14 +203,13 @@ namespace PLUME.Base.Module.LSL
                             }
                         }
 
-                        foreach (var streamInfo in streamResolver.results())
+                        foreach (var streamInfo in streamResolver.Results())
                         {
-                            var streamSourceId = streamInfo.source_id();
-                            var streamUid = streamInfo.uid();
-                            var channelFormat = streamInfo.channel_format();
-                            var streamName = streamInfo.name();
+                            var streamSourceId = streamInfo.SourceId;
+                            var streamUid = streamInfo.Uid;
+                            var streamName = streamInfo.Name;
 
-                            forgottenStreamsByUid.Remove(streamInfo.uid());
+                            forgottenStreamsByUid.Remove(streamUid);
 
                             if (lastKnownUIDs.Contains(streamUid))
                                 continue;
@@ -215,7 +225,7 @@ namespace PLUME.Base.Module.LSL
                                     !_streamIdsBySourceId.TryGetValue(streamSourceId, out var streamId))
                                     streamId = nextLslStreamId++;
 
-                                bufferedInlet = CreateBufferedInlet(channelFormat, streamInfo, streamId);
+                                bufferedInlet = CreateBufferedInlet(streamInfo, streamId, _source);
                                 if (!string.IsNullOrEmpty(streamSourceId))
                                     _streamIdsBySourceId[streamSourceId] = streamId;
 
@@ -276,17 +286,18 @@ namespace PLUME.Base.Module.LSL
             }
         }
 
-        internal static BufferedInlet CreateBufferedInlet(channel_format_t channelFormat, StreamInfo streamInfo, uint id)
+        private static BufferedInlet CreateBufferedInlet(ILslStreamInfo streamInfo, uint id, ILslStreamSource source)
         {
+            var channelFormat = streamInfo.ChannelFormat;
             BufferedInlet bufferedInlet = channelFormat switch
             {
-                channel_format_t.cf_float32 => new BufferedInlet<float>(streamInfo, id),
-                channel_format_t.cf_double64 => new BufferedInlet<double>(streamInfo, id),
-                channel_format_t.cf_string => new BufferedInlet<string>(streamInfo, id),
-                channel_format_t.cf_int32 => new BufferedInlet<int>(streamInfo, id),
-                channel_format_t.cf_int16 => new BufferedInlet<short>(streamInfo, id),
-                channel_format_t.cf_int8 => new BufferedInlet<sbyte>(streamInfo, id),
-                channel_format_t.cf_int64 => new BufferedInlet<long>(streamInfo, id),
+                channel_format_t.cf_float32 => new BufferedInlet<float>(streamInfo, id, source),
+                channel_format_t.cf_double64 => new BufferedInlet<double>(streamInfo, id, source),
+                channel_format_t.cf_string => new BufferedInlet<string>(streamInfo, id, source),
+                channel_format_t.cf_int32 => new BufferedInlet<int>(streamInfo, id, source),
+                channel_format_t.cf_int16 => new BufferedInlet<short>(streamInfo, id, source),
+                channel_format_t.cf_int8 => new BufferedInlet<sbyte>(streamInfo, id, source),
+                channel_format_t.cf_int64 => new BufferedInlet<long>(streamInfo, id, source),
                 channel_format_t.cf_undefined => throw new Exception(
                     $"Unsupported channel format {channelFormat}"),
                 _ => throw new ArgumentOutOfRangeException()
@@ -310,7 +321,7 @@ namespace PLUME.Base.Module.LSL
             ctx.CurrentRecord.RecordTimestampedManagedSample(streamClose, ctx.CurrentRecord.Time);
         }
 
-        internal void RecordStreamSampleChunk(BufferedInlet inlet, int nSamples, Array channelValues,
+        private void RecordStreamSampleChunk(BufferedInlet inlet, int nSamples, Array channelValues,
             double[] sampleTimestamps, RecorderContext ctx)
         {
             var timeCorrection = inlet.TimeCorrection(out var timeCorrectionChanged);

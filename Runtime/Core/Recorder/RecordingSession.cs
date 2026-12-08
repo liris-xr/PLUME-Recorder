@@ -54,8 +54,8 @@ namespace PLUME.Core.Recorder
         /// is ended and the recorder stopped.</exception>
         internal void Start()
         {
-            // Each record logs its own failures and gets back the modules disabled during the previous one.
-            ErrorReporter.Reset();
+            // Each record has its own health and gets back the modules disabled during the previous one.
+            ErrorReporter.Reset(new RecordingHealth(_record));
             _ctx.Faults.ResetForNewRecording();
             ApplicationPauseDetector.EnsureExists();
 

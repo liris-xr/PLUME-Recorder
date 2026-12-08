@@ -45,7 +45,7 @@ namespace Tests.Editor
             var healthy = new ProbeModule();
             var ctx = Create(failing, healthy);
             ctx.Status = RecorderStatus.Recording;
-            ErrorReporter.Reset();
+            ErrorReporter.Reset(new RecordingHealth(null));
             try
             {
                 using (var logs = new LogCapture())

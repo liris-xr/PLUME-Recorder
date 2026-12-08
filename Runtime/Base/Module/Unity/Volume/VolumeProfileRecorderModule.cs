@@ -42,8 +42,10 @@ namespace PLUME.Base.Module.Unity.Volume
 
         // The recorded state of the runtime profiles, created again at keyframes.
         private readonly Dictionary<VolumeProfile, Dictionary<VolumeComponent, RecordedComponent>> _profiles = new();
-        // Every runtime profile created, whose destruction is recorded.
-        private readonly HashSet<VolumeProfile> _createdProfiles = new();
+        // Every runtime profile created, whose destruction is recorded, with its identifier, which a destroyed profile no
+        // longer gives.
+        private readonly Dictionary<VolumeProfile, Sample.Unity.AssetIdentifier> _createdProfiles = new();
+        private readonly List<VolumeProfile> _destroyedWithoutHook = new();
         private readonly HashSet<VolumeProfile> _bundledProfiles = new();
         private readonly HashSet<VolumeProfile> _polledProfiles = new();
 
@@ -58,13 +60,34 @@ namespace PLUME.Base.Module.Unity.Volume
                 h => ObjectHooks.OnBeforeDestroyed += h, h => ObjectHooks.OnBeforeDestroyed -= h,
                 (obj, _) =>
                 {
-                    if (obj is not VolumeProfile profile || !ctx.IsRecordingWith(this))
-                        return;
-    
-                    _profiles.Remove(profile);
-                    if (_createdProfiles.Remove(profile))
-                        _destroySamples.Add(new VolumeProfileDestroy { Profile = GetAssetIdentifierPayload(profile) });
+                    if (obj is VolumeProfile profile && ctx.IsRecordingWith(this))
+                        Forget(profile);
                 });
+        }
+
+        // Recorded destroyed if it is a runtime profile.
+        private void Forget(VolumeProfile profile)
+        {
+            _profiles.Remove(profile);
+            if (_createdProfiles.Remove(profile, out var profileId))
+                _destroySamples.Add(new VolumeProfileDestroy { Profile = profileId });
+        }
+
+        // Runtime profiles destroyed without the hook (e.g. by the engine or unhooked code) are recorded destroyed in the
+        // frame that finds them.
+        protected override void BeforeCollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
+        {
+            base.BeforeCollectFrameData(frameInfo, ctx);
+
+            foreach (var profile in _createdProfiles.Keys)
+            {
+                if (profile == null)
+                    _destroyedWithoutHook.Add(profile);
+            }
+
+            foreach (var profile in _destroyedWithoutHook)
+                Forget(profile);
+            _destroyedWithoutHook.Clear();
         }
 
         protected override void OnStopRecording(RecorderContext ctx)
@@ -85,7 +108,7 @@ namespace PLUME.Base.Module.Unity.Volume
 
         protected override VolumeProfileFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
-            foreach (var objSafeRef in RecordedComponents)
+            foreach (var (_, objSafeRef) in RecordedComponents)
             {
                 try
                 {
@@ -143,7 +166,7 @@ namespace PLUME.Base.Module.Unity.Volume
 
                 components = new Dictionary<VolumeComponent, RecordedComponent>();
                 _profiles[profile] = components;
-                _createdProfiles.Add(profile);
+                _createdProfiles[profile] = profileId;
 
                 var sample = new VolumeProfileCreate { Profile = profileId };
                 if (volume.HasInstantiatedProfile() && volume.sharedProfile != null)

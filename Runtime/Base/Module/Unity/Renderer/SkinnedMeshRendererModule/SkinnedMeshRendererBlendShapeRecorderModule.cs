@@ -66,16 +66,10 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
             var updateSamples = default(NativeList<SkinnedMeshRendererBlendShapeUpdate>);
             var weights = default(NativeList<float>);
 
-            for (var r = 0; r < recorded.Count; r++)
+            foreach (var (r, objSafeRef) in recorded)
             {
-                // Recorded destroyed in this frame: no update after its destruction.
-                if (IsStoppingRecordingObject(recorded[r].Identifier))
-                    continue;
-
                 try
                 {
-                    var objSafeRef = recorded[r];
-
                     var skinnedMeshRenderer = objSafeRef.Component;
 
                     if (skinnedMeshRenderer == null)
@@ -146,7 +140,7 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
                 }
                 catch (Exception e)
                 {
-                    StopRecordingFailedObject(recorded[r], nameof(CollectFrameData), e, ctx);
+                    StopRecordingFailedObject(objSafeRef, nameof(CollectFrameData), e, ctx);
                 }
             }
 

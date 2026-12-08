@@ -40,6 +40,8 @@ namespace PLUME.Base.Module.Unity.GameObject
             _sceneHandles = CreateObjectStates<int>();
         }
 
+        internal override System.Type ObjectType => typeof(UnityEngine.GameObject);
+
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
@@ -65,9 +67,6 @@ namespace PLUME.Base.Module.Unity.GameObject
             Subscribe<ObjectHooks.OnNameChangedDelegate>(
                 h => ObjectHooks.OnNameChanged += h, h => ObjectHooks.OnNameChanged -= h,
                 (obj, name) => OnNameChanged(obj, name, ctx));
-            Subscribe<ObjectHooks.OnBeforeDestroyDelegate>(
-                h => ObjectHooks.OnBeforeDestroyed += h, h => ObjectHooks.OnBeforeDestroyed -= h,
-                (obj, _) => OnBeforeDestroyed(obj, ctx));
             Subscribe<SceneManagerHooks.OnGameObjectMovedToSceneDelegate>(
                 h => SceneManagerHooks.OnGameObjectMovedToScene += h,
                 h => SceneManagerHooks.OnGameObjectMovedToScene -= h,
@@ -183,12 +182,6 @@ namespace PLUME.Base.Module.Unity.GameObject
                 _samples.Update(objSafeRef).Name = name;
         }
 
-        private void OnBeforeDestroyed(Object obj, RecorderContext ctx)
-        {
-            if (obj is UnityEngine.GameObject go && TryGetRecorded(go, ctx, out var objSafeRef))
-                StopRecordingObject(objSafeRef, true, ctx);
-        }
-
         // For event handlers: whether this module records the game object, and its safe ref.
         private bool TryGetRecorded(UnityEngine.GameObject go, RecorderContext ctx, out GameObjectSafeRef objSafeRef)
         {
@@ -198,19 +191,18 @@ namespace PLUME.Base.Module.Unity.GameObject
 
         protected override GameObjectFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
-            var recorded = RecordedObjects;
             var animating = new AnimatedComponents.AnimatingQuery();
-            for (var i = 0; i < recorded.Count; i++)
+            foreach (var (i, objSafeRef) in RecordedObjects)
             {
-                if (!animating.IsAnimating(_animators[i]) || IsStoppingRecordingObject(recorded[i].Identifier))
+                if (!animating.IsAnimating(_animators[i]))
                     continue;
 
-                var go = recorded[i].GameObject;
+                var go = objSafeRef.GameObject;
                 if (go == null || go.activeSelf == _active[i])
                     continue;
 
                 _active[i] = go.activeSelf;
-                _samples.Update(recorded[i]).Active = _active[i];
+                _samples.Update(objSafeRef).Active = _active[i];
             }
 
             var frameData = GameObjectFrameData.Pool.Get();

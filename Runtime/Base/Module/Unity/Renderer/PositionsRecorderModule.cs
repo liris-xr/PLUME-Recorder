@@ -67,15 +67,10 @@ namespace PLUME.Base.Module.Unity.Renderer
             var updateSamples = default(NativeList<PositionsUpdate>);
             var positions = default(NativeList<Vector3>);
 
-            for (var r = 0; r < recorded.Count; r++)
+            foreach (var (r, objSafeRef) in recorded)
             {
-                // Recorded destroyed in this frame: no update after its destruction.
-                if (IsStoppingRecordingObject(recorded[r].Identifier))
-                    continue;
-
                 try
                 {
-                    var objSafeRef = recorded[r];
                     var component = objSafeRef.Component;
 
                     if (component == null)
@@ -141,7 +136,7 @@ namespace PLUME.Base.Module.Unity.Renderer
                 }
                 catch (Exception e)
                 {
-                    StopRecordingFailedObject(recorded[r], nameof(CollectFrameData), e, ctx);
+                    StopRecordingFailedObject(objSafeRef, nameof(CollectFrameData), e, ctx);
                 }
             }
 

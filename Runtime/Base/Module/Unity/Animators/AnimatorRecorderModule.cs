@@ -130,11 +130,10 @@ namespace PLUME.Base.Module.Unity.Animators
         protected override ComponentFrameData<AnimatorCreate, AnimatorDestroy, AnimatorUpdate, AnimationEventFired>
             CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
-            var recorded = RecordedComponents;
-            for (var i = 0; i < recorded.Count; i++)
+            foreach (var (i, objSafeRef) in RecordedComponents)
             {
-                var animator = recorded[i].Component;
-                if (animator == null || IsStoppingRecordingObject(recorded[i].Identifier))
+                var animator = objSafeRef.Component;
+                if (animator == null)
                     continue;
 
                 try
@@ -145,15 +144,15 @@ namespace PLUME.Base.Module.Unity.Animators
                     if (values.Enabled != animator.enabled)
                     {
                         values.Enabled = animator.enabled;
-                        _samples.Update(recorded[i]).Enabled = animator.enabled;
+                        _samples.Update(objSafeRef).Enabled = animator.enabled;
                     }
 
                     if (animator.isActiveAndEnabled && animator.isInitialized)
-                        Poll(recorded[i], animator, values);
+                        Poll(objSafeRef, animator, values);
                 }
                 catch (System.Exception e)
                 {
-                    StopRecordingFailedObject(recorded[i], nameof(Poll), e, ctx);
+                    StopRecordingFailedObject(objSafeRef, nameof(Poll), e, ctx);
                 }
             }
 

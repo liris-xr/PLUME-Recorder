@@ -37,6 +37,21 @@ namespace Tests.Editor
             }
         }
 
+        // The context dispatches the hooks to the modules while recording.
+        [Test]
+        public void StoppingTheRecording_LeavesTheStaticEventsAsTheyWere()
+        {
+            var before = HandlerCounts();
+            var ctx = new RecorderContext(Array.AsReadOnly(Array.Empty<IRecorderModule>()), new SafeRefProvider(),
+                new FileSettingsProvider());
+
+            ctx.Status = RecorderStatus.Recording;
+            Assert.That(HandlerCounts().Values.Sum(), Is.GreaterThan(before.Values.Sum()));
+
+            ctx.Status = RecorderStatus.Stopping;
+            Assert.That(HandlerCounts(), Is.EqualTo(before));
+        }
+
         // The number of handlers of every static event of the hooks, and of the unbundled asset declarations.
         private static Dictionary<string, int> HandlerCounts()
         {

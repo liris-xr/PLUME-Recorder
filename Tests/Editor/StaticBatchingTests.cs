@@ -34,7 +34,7 @@ namespace Tests.Editor
         {
             var module = new MeshFilterRecorderModule();
             var ctx = new RecorderContext(new List<IRecorderModule> { module }.AsReadOnly(), new SafeRefProvider(),
-                new FileSettingsProvider());
+                new InMemorySettingsProvider());
             ((IRecorderModule)module).Create(ctx);
 
             _root = new GameObject("root");
@@ -68,7 +68,7 @@ namespace Tests.Editor
 
             var module = new MeshRecorderModule();
             var ctx = new RecorderContext(new List<IRecorderModule> { module }.AsReadOnly(), new SafeRefProvider(),
-                new FileSettingsProvider());
+                new InMemorySettingsProvider());
             ((IRecorderModule)module).Create(ctx);
             ((IRecorderModule)module).StartRecording(ctx);
             ctx.Status = RecorderStatus.Recording;

@@ -25,7 +25,7 @@ namespace Tests.Editor
             {
                 var modules = RecorderModuleManager.InstantiateRecorderModulesFromAllAssemblies();
                 var ctx = new RecorderContext(Array.AsReadOnly(modules), new SafeRefProvider(),
-                    new FileSettingsProvider());
+                    new InMemorySettingsProvider());
 
                 foreach (var module in modules)
                     module.Create(ctx);

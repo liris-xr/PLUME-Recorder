@@ -144,7 +144,7 @@ namespace Tests.Editor
         {
             _module = module;
             _ctx = new RecorderContext(new List<IRecorderModule> { module }.AsReadOnly(), new SafeRefProvider(),
-                new FileSettingsProvider());
+                new InMemorySettingsProvider());
             _frames = new FrameStepperHarness(_ctx);
             // The time module's creation injects its step into the player loop, which the test does without.
             if (create)

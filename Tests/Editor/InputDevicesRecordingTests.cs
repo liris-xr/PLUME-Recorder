@@ -239,7 +239,7 @@ namespace Tests.Editor
         private void Start(IRecorderModule module)
         {
             _modules.Add(module);
-            _ctx = new RecorderContext(_modules.AsReadOnly(), new SafeRefProvider(), new FileSettingsProvider());
+            _ctx = new RecorderContext(_modules.AsReadOnly(), new SafeRefProvider(), new InMemorySettingsProvider());
             _frames = new FrameStepperHarness(_ctx);
             module.Create(_ctx);
             _ctx.Status = RecorderStatus.Recording;

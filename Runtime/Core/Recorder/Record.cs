@@ -12,6 +12,19 @@ using Unity.Collections;
 
 namespace PLUME.Core.Recorder
 {
+    /// <summary>
+    /// A recording in progress: its samples until written, and the files they are written to. Samples are of three
+    /// kinds, by what a reader starting from a keyframe needs:
+    /// <list type="bullet">
+    /// <item>timestamped samples, written once in timestamp order: a keyframe's segment holds those from the keyframe
+    /// on;</item>
+    /// <item>timeless samples, written again at the start of every keyframe segment: what reading any segment needs,
+    /// such as the record metadata, settings or stream definitions. Each segment repeats them all: a one-off event
+    /// is timestamped instead;</item>
+    /// <item>declarations, timeless but written once: readers read those of the whole record before replaying from a
+    /// keyframe.</item>
+    /// </list>
+    /// </summary>
     public class Record : IDisposable
     {
         public readonly RecordMetadata Metadata;
@@ -78,10 +91,7 @@ namespace PLUME.Core.Recorder
 
         public void RecordTimelessManagedSample(IMessage msg) => RecordManagedSample(msg, null, _timelessDataBuffer);
 
-        /// <summary>
-        /// Records a declaration: timeless, but written once, unlike the other timeless samples repeated at each
-        /// keyframe segment. Readers read the declarations of the whole record before replaying from a keyframe.
-        /// </summary>
+        /// <summary>Records a declaration (see <see cref="Record"/>).</summary>
         internal void RecordDeclaration(IMessage msg) => RecordManagedSample(msg, null, _declarationsBuffer);
 
         public void RecordTimestampedManagedSample(IMessage msg) => RecordTimestampedManagedSample(msg, Time);

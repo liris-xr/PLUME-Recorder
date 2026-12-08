@@ -18,7 +18,8 @@ namespace PLUME.Core.Recorder
         public readonly SafeRefProvider SafeRefProvider;
         public readonly ISettingsProvider SettingsProvider;
         
-        private RecorderStatus _status = RecorderStatus.Stopped;
+        // Volatile: worker threads (e.g. audio, LSL) poll it to know when the recording ends.
+        private volatile RecorderStatus _status = RecorderStatus.Stopped;
 
         public RecorderStatus Status
         {

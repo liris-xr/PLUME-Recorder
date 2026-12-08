@@ -2,6 +2,7 @@
 using Google.Protobuf;
 using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Module.Unity.Common;
+using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
 using UnityEngine.Scripting;
 using static PLUME.Core.Utils.SampleUtils;
@@ -57,7 +58,8 @@ namespace PLUME.Base.Module.Unity.Colliders
 
         protected abstract TShape ReadShape(TC collider);
 
-        protected abstract void WriteShapeChanges(bool full, ref TShape r, in TShape c, UpdateSampleBuilder sample);
+        protected abstract void WriteShapeChanges(bool full, ref TShape r, in TShape c, UpdateSampleBuilder sample,
+            RecorderContext ctx);
 
         protected override ColliderDestroy CreateDestroySample(ComponentIdentifier id) => new() { Component = id };
 
@@ -71,7 +73,7 @@ namespace PLUME.Base.Module.Unity.Colliders
         };
 
         protected sealed override void WriteChanges(bool full, ref ColliderState<TShape> r, in ColliderState<TShape> c,
-            UpdateSampleBuilder sample)
+            UpdateSampleBuilder sample, RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 GetProperties(sample).Enabled = c.Enabled;
@@ -82,7 +84,7 @@ namespace PLUME.Base.Module.Unity.Colliders
             if (StateDiff.Take(full, ref r.ContactOffset, c.ContactOffset))
                 GetProperties(sample).ContactOffset = c.ContactOffset;
 
-            WriteShapeChanges(full, ref r.Shape, c.Shape, sample);
+            WriteShapeChanges(full, ref r.Shape, c.Shape, sample, ctx);
         }
 
         private static ColliderProperties GetProperties(UpdateSampleBuilder sample)
@@ -109,7 +111,8 @@ namespace PLUME.Base.Module.Unity.Colliders
         protected override BoxShape ReadShape(UnityEngine.BoxCollider collider) =>
             new() { Center = collider.center, Size = collider.size };
 
-        protected override void WriteShapeChanges(bool full, ref BoxShape r, in BoxShape c, UpdateSampleBuilder sample)
+        protected override void WriteShapeChanges(bool full, ref BoxShape r, in BoxShape c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Center, c.Center))
                 sample.Get().Center = c.Center.ToPayload();
@@ -136,7 +139,7 @@ namespace PLUME.Base.Module.Unity.Colliders
             new() { Center = collider.center, Radius = collider.radius };
 
         protected override void WriteShapeChanges(bool full, ref SphereShape r, in SphereShape c,
-            UpdateSampleBuilder sample)
+            UpdateSampleBuilder sample, RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Center, c.Center))
                 sample.Get().Center = c.Center.ToPayload();
@@ -170,7 +173,7 @@ namespace PLUME.Base.Module.Unity.Colliders
         };
 
         protected override void WriteShapeChanges(bool full, ref CapsuleShape r, in CapsuleShape c,
-            UpdateSampleBuilder sample)
+            UpdateSampleBuilder sample, RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Center, c.Center))
                 sample.Get().Center = c.Center.ToPayload();
@@ -201,7 +204,7 @@ namespace PLUME.Base.Module.Unity.Colliders
             new() { SharedMesh = collider.sharedMesh, Convex = collider.convex };
 
         protected override void WriteShapeChanges(bool full, ref MeshShape r, in MeshShape c,
-            UpdateSampleBuilder sample)
+            UpdateSampleBuilder sample, RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.SharedMesh, c.SharedMesh))
                 sample.Get().SharedMesh = GetAssetIdentifierPayload(c.SharedMesh);
@@ -243,7 +246,7 @@ namespace PLUME.Base.Module.Unity.Colliders
         };
 
         protected override void WriteShapeChanges(bool full, ref CharacterControllerShape r,
-            in CharacterControllerShape c, UpdateSampleBuilder sample)
+            in CharacterControllerShape c, UpdateSampleBuilder sample, RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Center, c.Center))
                 sample.Get().Center = c.Center.ToPayload();

@@ -60,7 +60,8 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
             return state;
         }
 
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Text, c.Text))
                 sample.Get().Text = c.Text ?? "";

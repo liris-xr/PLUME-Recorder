@@ -508,7 +508,7 @@ namespace Tests.Editor
                 light == Failing ? throw new System.InvalidOperationException("Failing component") : light.intensity;
 
             protected override void WriteChanges(bool full, ref float recorded, in float current,
-                UpdateSampleBuilder sample)
+                UpdateSampleBuilder sample, RecorderContext ctx)
             {
                 if (StateDiff.Take(full, ref recorded, current))
                     sample.Get();

@@ -177,7 +177,8 @@ namespace PLUME.Base.Module.Unity.Particles
             RandomSeed = system.randomSeed
         };
 
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (full)
                 WriteSource(c.System, sample.Get());

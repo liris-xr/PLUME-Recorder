@@ -1,6 +1,7 @@
 #if XR_CORE_UTILS_ENABLED
 using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Module.Unity.Common;
+using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.XR;
 using Unity.XR.CoreUtils;
@@ -41,7 +42,8 @@ namespace PLUME.Base.Module.Unity.XR
             CameraYOffset = origin.CameraYOffset
         };
 
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;

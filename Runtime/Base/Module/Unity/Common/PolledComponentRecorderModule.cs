@@ -101,7 +101,7 @@ namespace PLUME.Base.Module.Unity.Common
         /// only allocated on the first <c>Get()</c>, so an unchanged component allocates nothing.
         /// </summary>
         protected abstract void WriteChanges(bool full, ref TState recorded, in TState current,
-            UpdateSampleBuilder sample);
+            UpdateSampleBuilder sample, RecorderContext ctx);
 
         /// <summary>Lazily creates the update sample of the component being polled.</summary>
         protected sealed class UpdateSampleBuilder
@@ -200,7 +200,7 @@ namespace PLUME.Base.Module.Unity.Common
                 return;
 
             _recorded.Reset(index);
-            PollComponent(objSafeRef, index);
+            PollComponent(objSafeRef, index, ctx);
         }
 
         protected override void OnObjectMarkedDestroyed(IComponentSafeRef<TC> objSafeRef, RecorderContext ctx)
@@ -242,7 +242,7 @@ namespace PLUME.Base.Module.Unity.Common
                     _changed[i] = animated;
                     IsAnimated = animated;
                     IsNotified = notified;
-                    PollComponent(recorded[i], i);
+                    PollComponent(recorded[i], i, ctx);
                 }
                 catch (System.Exception e)
                 {
@@ -264,7 +264,7 @@ namespace PLUME.Base.Module.Unity.Common
             _samples.Clear();
         }
 
-        private void PollComponent(IComponentSafeRef<TC> objSafeRef, int index)
+        private void PollComponent(IComponentSafeRef<TC> objSafeRef, int index, RecorderContext ctx)
         {
             var component = objSafeRef.Component;
 
@@ -278,7 +278,7 @@ namespace PLUME.Base.Module.Unity.Common
 
             _builder ??= new UpdateSampleBuilder(_samples);
             _builder.SafeRef = objSafeRef;
-            WriteChanges(full, ref _recorded.SetRef(index), current, _builder);
+            WriteChanges(full, ref _recorded.SetRef(index), current, _builder, ctx);
             _builder.SafeRef = null;
         }
     }

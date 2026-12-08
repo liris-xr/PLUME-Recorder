@@ -113,7 +113,8 @@ namespace PLUME.Base.Module.Unity.Renderer
             };
         }
 
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.LocalBounds, c.LocalBounds))
                 sample.Get().LocalBounds = c.LocalBounds.ToPayload();

@@ -64,7 +64,7 @@ namespace PLUME.Core.Recorder
                                                           Interlocked.Read(ref _keyframeSize) <=
                                                           maxShare * (double)Interlocked.Read(ref _segmentSize);
 
-        /// <param name="directory">Where the files of the record are written, the persistent data path by default.</param>
+        /// <param name="directory">Where the record's files are written, the persistent data path by default.</param>
         internal Record(Clock clock, RecordMetadata metadata, Allocator allocator, string directory = null)
         {
             InternalClock = clock;

@@ -1,9 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
-using K4os.Compression.LZ4.Streams;
 using NUnit.Framework;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
@@ -11,7 +11,6 @@ using PLUME.Core.Recorder.Writer;
 using PLUME.Sample;
 using PLUME.Sample.Common;
 using Unity.Collections;
-using UnityEngine;
 using RecordMetadata = PLUME.Core.Recorder.RecordMetadata;
 
 namespace Tests.Editor
@@ -19,23 +18,46 @@ namespace Tests.Editor
     [TestFixture]
     public class FileDataWriterTests
     {
-        private string _name;
+        private string _directory;
 
         [SetUp]
-        public void SetUp() => _name = $"writer-test-{Guid.NewGuid():N}";
+        public void SetUp() =>
+            _directory = Directory.CreateDirectory(Path.Join(Path.GetTempPath(), $"plume-{Guid.NewGuid():N}")).FullName;
 
         [TearDown]
-        public void TearDown()
+        public void TearDown() => Directory.Delete(_directory, true);
+
+        [Test]
+        public void WrittenRecord_ReadBack_GivesItsMetaAndItsSamplesFromEachKeyframe()
         {
-            foreach (var file in Directory.GetFiles(Application.persistentDataPath, $"{_name}*"))
-                File.Delete(file);
+            using var record = new Record(new Clock(), new RecordMetadata("test", "", DateTime.UtcNow),
+                Allocator.Persistent, _directory);
+            var writer = new FileDataWriter(record);
+
+            record.RecordDeclaration(new Marker { Label = "declaration" });
+            record.RecordTimelessManagedSample(new Marker { Label = "timeless" });
+            record.AddKeyframe(new FrameInfo(0, 1, true));
+            record.RecordTimestampedManagedSample(new Marker { Label = "a" }, 0);
+            WriteRecordedSamples(record, writer);
+            record.AddKeyframe(new FrameInfo(100, 2, true));
+            record.RecordTimestampedManagedSample(new Marker { Label = "b" }, 100);
+            WriteRecordedSamples(record, writer);
+            writer.Close();
+
+            var (metadata, metrics) = RecordReader.ReadMeta(record.Files.MetaPath);
+            Assert.That(metadata.Name, Is.EqualTo("test"));
+            Assert.That(metrics.Duration, Is.EqualTo(100));
+            Assert.That(Labels(RecordReader.ReadSamples(record.Files.RecordPath)),
+                Is.EqualTo(new[] { "declaration", "timeless", "a", "timeless", "b" }));
+            Assert.That(Labels(RecordReader.ReadSamples(record.Files.RecordPath, (long)metrics.Keyframes[1].Offset)),
+                Is.EqualTo(new[] { "timeless", "b" }));
         }
 
         [Test]
         public void Keyframes_StartLZ4FramesDecodableFromTheirOffsets_WithTheTimelessSamplesButNotTheDeclarations()
         {
-            using var record = new Record(new Clock(), new RecordMetadata(_name, "", DateTime.UtcNow),
-                Allocator.Persistent);
+            using var record = new Record(new Clock(), new RecordMetadata("test", "", DateTime.UtcNow),
+                Allocator.Persistent, _directory);
             var writer = new FileDataWriter(record);
 
             using (var declarations = new DataChunks(Allocator.Persistent))
@@ -56,13 +78,8 @@ namespace Tests.Editor
             Write(writer, (50, "b"), (100, "c"), (150, "d"));
             writer.Close();
 
-            var path = Directory.GetFiles(Application.persistentDataPath, $"{_name}*.plm").Single();
-            RecordMetrics metrics;
-            using (var meta = File.OpenRead(path + ".meta"))
-            {
-                PLUME.Sample.RecordMetadata.Parser.ParseDelimitedFrom(meta);
-                metrics = RecordMetrics.Parser.ParseDelimitedFrom(meta);
-            }
+            var path = record.Files.RecordPath;
+            var metrics = RecordReader.ReadMeta(record.Files.MetaPath).Metrics;
 
             Assert.That(metrics.Keyframes.Select(k => (k.Timestamp, k.FrameNumber)),
                 Is.EqualTo(new[] { (0UL, 1), (100UL, 2) }));
@@ -75,8 +92,8 @@ namespace Tests.Editor
         [Test]
         public void Keyframes_WaitUntilTheyTakeAtMostTheirShareOfTheSegment()
         {
-            using var record = new Record(new Clock(), new RecordMetadata(_name, "", DateTime.UtcNow),
-                Allocator.Persistent);
+            using var record = new Record(new Clock(), new RecordMetadata("test", "", DateTime.UtcNow),
+                Allocator.Persistent, _directory);
             var writer = new FileDataWriter(record);
             var random = new System.Random(0);
 
@@ -114,10 +131,10 @@ namespace Tests.Editor
             SynchronizationContext.SetSynchronizationContext(resumption);
             try
             {
-                using var first = new Record(new Clock(), new RecordMetadata(_name + "-first", "", DateTime.UtcNow),
-                    Allocator.Persistent);
-                using var second = new Record(new Clock(), new RecordMetadata(_name + "-second", "", DateTime.UtcNow),
-                    Allocator.Persistent);
+                using var first = new Record(new Clock(), new RecordMetadata("first", "", DateTime.UtcNow),
+                    Allocator.Persistent, _directory);
+                using var second = new Record(new Clock(), new RecordMetadata("second", "", DateTime.UtcNow),
+                    Allocator.Persistent, _directory);
                 var dispatcher = new DataDispatcher();
 
                 dispatcher.Start(first);
@@ -130,8 +147,7 @@ namespace Tests.Editor
                 second.RecordTimelessManagedSample(new Marker { Label = "after the restart" });
                 dispatcher.Stop();
 
-                var path = Directory.GetFiles(Application.persistentDataPath, $"{_name}-second*.plm").Single();
-                Assert.That(Decode(path, 0), Does.Contain("after the restart"));
+                Assert.That(Decode(second.Files.RecordPath, 0), Does.Contain("after the restart"));
             }
             finally
             {
@@ -158,20 +174,23 @@ namespace Tests.Editor
             }
         }
 
-        // A reader decodes every LZ4 frame from the offset on, a decoder possibly ending with its frame.
-        private static string Decode(string path, long offset)
-        {
-            using var file = File.OpenRead(path);
-            file.Position = offset;
-            var decoded = new StringBuilder();
-            while (file.Position < file.Length)
-            {
-                using var reader = new StreamReader(LZ4Stream.Decode(file, leaveOpen: true), Encoding.ASCII);
-                decoded.Append(reader.ReadToEnd());
-            }
+        private static string Decode(string path, long offset) => string.Concat(RecordReader.ReadSegments(path, offset)
+            .Select(segment => new StreamReader(segment, Encoding.ASCII).ReadToEnd()));
 
-            return decoded.ToString();
+        // As the dispatcher writes them.
+        private static void WriteRecordedSamples(Record record, FileDataWriter writer)
+        {
+            using var declarations = new DataChunks(Allocator.Persistent);
+            using var timeless = new DataChunks(Allocator.Persistent);
+            using var timestamped = new DataChunksTimestamped(Allocator.Persistent);
+            record.RemoveSamplesToWrite(declarations, timeless, timestamped, null);
+            writer.WriteDeclarations(declarations);
+            writer.WriteTimelessData(timeless);
+            writer.WriteTimestampedData(timestamped);
         }
+
+        private static string[] Labels(IEnumerable<PackedSample> samples) =>
+            samples.Select(sample => sample.Payload.Unpack<Marker>().Label).ToArray();
 
         private static void Write(FileDataWriter writer, params (ulong Timestamp, string Data)[] chunks)
         {

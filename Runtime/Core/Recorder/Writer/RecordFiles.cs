@@ -31,10 +31,11 @@ namespace PLUME.Core.Recorder.Writer
             var basePath = Path.Join(directory, $"{safeName}_{metadata.StartTime:yyyy-MM-ddTHH-mm-ss}Z");
 
             var files = new RecordFiles(basePath);
-            for (var i = 1; File.Exists(files.RecordPath) || File.Exists(files.MetaPath) || File.Exists(files.AudioPath);
-                 i++)
+            for (var i = 1; files.AnyExists(); i++)
                 files = new RecordFiles($"{basePath}_{i}");
             return files;
         }
+
+        private bool AnyExists() => File.Exists(RecordPath) || File.Exists(MetaPath) || File.Exists(AudioPath);
     }
 }

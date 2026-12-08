@@ -7,10 +7,8 @@ using PLUME.Core;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
-using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Core.Settings;
 using PLUME.Core.Utils;
-using Unity.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -27,8 +25,7 @@ namespace Tests.Editor
 
         private TransformRecorderModule _module;
         private RecorderContext _ctx;
-        private NativeList<byte> _out;
-        private int _frame;
+        private FrameStepperHarness _frames;
 
         [SetUp]
         public void SetUp()
@@ -39,8 +36,7 @@ namespace Tests.Editor
             ((IRecorderModule)_module).Create(_ctx);
             ((IRecorderModule)_module).StartRecording(_ctx);
             _ctx.Status = RecorderStatus.Recording;
-            _out = new NativeList<byte>(Allocator.Persistent);
-            _frame = 0;
+            _frames = new FrameStepperHarness(_ctx);
         }
 
         [TearDown]
@@ -49,7 +45,7 @@ namespace Tests.Editor
             ((IRecorderModule)_module).StopRecording(_ctx);
             _ctx.Status = RecorderStatus.Stopped;
             ((IRecorderModule)_module).Destroy(_ctx);
-            _out.Dispose();
+            _frames.Dispose();
             foreach (var go in _created)
                 Object.DestroyImmediate(go);
             _created.Clear();
@@ -67,14 +63,14 @@ namespace Tests.Editor
                 transforms[i] = _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(go.transform);
                 Start(transforms[i]);
             }
-            RunFrame();
+            _frames.RunFrame();
 
             var stopped = transforms[stoppedIndex];
             ((IObjectRecorderModule)_module).StopRecordingObject(stopped, false, _ctx);
-            RunFrame();
+            _frames.RunFrame();
             Start(stopped);
             stopped.Component.localPosition = Vector3.one;
-            RunFrame();
+            _frames.RunFrame();
 
             foreach (var t in transforms)
                 Assert.IsTrue(_module.IsRecordingObject(t));
@@ -101,12 +97,12 @@ namespace Tests.Editor
             _created.Add(go);
             var transform = _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(go.transform);
             Start(transform);
-            RunFrame();
+            _frames.RunFrame();
 
             var warnings = CountWarnings(() =>
             {
                 GameObjectHooks.AddComponentAndNotify<Image>(go);
-                RunFrame();
+                _frames.RunFrame();
             });
 
             var rectTransform = _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(go.transform);
@@ -122,12 +118,12 @@ namespace Tests.Editor
         {
             var go = new GameObject("destroyed");
             Start(_ctx.SafeRefProvider.GetOrCreateComponentSafeRef(go.transform));
-            RunFrame();
+            _frames.RunFrame();
 
             var warnings = CountWarnings(() =>
             {
                 Object.DestroyImmediate(go);
-                RunFrame();
+                _frames.RunFrame();
             });
 
             Assert.AreEqual(0, warnings);
@@ -139,14 +135,14 @@ namespace Tests.Editor
             var go = new GameObject("destroyed unhooked");
             var transform = _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(go.transform);
             Start(transform);
-            RunFrame();
+            _frames.RunFrame();
 
             // The hook handlers ignore what happens while not recording, as for code the hooks do not see.
             _ctx.Status = RecorderStatus.Stopped;
             Object.DestroyImmediate(go);
             _ctx.Status = RecorderStatus.Recording;
 
-            RunFrame();
+            _frames.RunFrame();
 
             Assert.IsFalse(_module.IsRecordingObject(transform));
         }
@@ -171,7 +167,7 @@ namespace Tests.Editor
             NewChild("unrecorded", false);
             var b = NewChild("b", true);
             var c = NewChild("c", true);
-            RunFrame();
+            _frames.RunFrame();
 
             TransformHooks.SetAsFirstSiblingAndNotify(c);
             var d = NewChild("d", true);
@@ -195,7 +191,7 @@ namespace Tests.Editor
             _created.Add(icon.gameObject);
             Start(_ctx.SafeRefProvider.GetOrCreateComponentSafeRef(label));
             Start(_ctx.SafeRefProvider.GetOrCreateComponentSafeRef(icon));
-            RunFrame();
+            _frames.RunFrame();
 
             TransformHooks.SetParentAndNotify(label, parent.transform);
             TransformHooks.SetParentAndNotify(icon, parent.transform);
@@ -219,10 +215,10 @@ namespace Tests.Editor
                 children[i].SetParent(parent);
                 Start(_ctx.SafeRefProvider.GetOrCreateComponentSafeRef(children[i]));
             }
-            RunFrame();
+            _frames.RunFrame();
 
             TransformHooks.SetAsFirstSiblingAndNotify(children[2]);
-            RunFrame();
+            _frames.RunFrame();
 
             var expected = new Dictionary<uint, int>
                 { [IdOf(children[2])] = 0, [IdOf(children[0])] = 1, [IdOf(children[1])] = 2 };
@@ -243,12 +239,12 @@ namespace Tests.Editor
                 children[i] = _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(child);
                 Start(children[i]);
             }
-            RunFrame();
+            _frames.RunFrame();
 
             ((IObjectRecorderModule)_module).StopRecordingObject(children[0], false, _ctx);
-            RunFrame();
+            _frames.RunFrame();
             TransformHooks.SetAsFirstSiblingAndNotify(children[1].Component);
-            RunFrame();
+            _frames.RunFrame();
 
             var expected = new Dictionary<uint, int>
                 { [IdOf(children[1].Component)] = 0, [IdOf(children[2].Component)] = 2 };
@@ -258,17 +254,11 @@ namespace Tests.Editor
         private uint IdOf(Transform t) =>
             SampleUtils.GetComponentIdentifierPayload(_ctx.SafeRefProvider.GetOrCreateComponentSafeRef(t)).Id;
 
-        private Dictionary<uint, int> RunFrameSiblingIndices(bool keyframe = false)
-        {
-            var start = _out.Length;
-            RunFrame(keyframe);
-            var data = _out.AsArray().GetSubArray(start, _out.Length - start).ToArray();
-            return PLUME.Sample.Unity.Frame.Parser.ParseFrom(data).Data
-                .Where(sample => sample.Is(PLUME.Sample.Unity.TransformUpdate.Descriptor))
-                .Select(sample => sample.Unpack<PLUME.Sample.Unity.TransformUpdate>())
-                .Where(update => update.HasSiblingIdx)
-                .ToDictionary(update => update.Component.Id, update => update.SiblingIdx);
-        }
+        private Dictionary<uint, int> RunFrameSiblingIndices(bool keyframe = false) => _frames.RunFrameSamples(keyframe)
+            .Where(sample => sample.Is(PLUME.Sample.Unity.TransformUpdate.Descriptor))
+            .Select(sample => sample.Unpack<PLUME.Sample.Unity.TransformUpdate>())
+            .Where(update => update.HasSiblingIdx)
+            .ToDictionary(update => update.Component.Id, update => update.SiblingIdx);
 
         private static int CountWarnings(System.Action action)
         {
@@ -295,17 +285,6 @@ namespace Tests.Editor
         private void Start(IComponentSafeRef<Transform> t)
         {
             Assert.IsTrue(((IObjectRecorderModule)_module).StartRecordingObject(t, false, _ctx));
-        }
-
-        private void RunFrame(bool keyframe = false)
-        {
-            var frameInfo = new FrameInfo((ulong)_frame, _frame++, keyframe);
-            var module = (IFrameDataRecorderModule)_module;
-            module.BeforeEnqueueFrameData(frameInfo, _ctx);
-            _ctx.StopRecordingDestroyedObjectsIfRequested();
-            module.EnqueueFrameData(frameInfo, _ctx);
-            module.AfterEnqueueFrameData(frameInfo, _ctx);
-            module.SerializeFrameDataTo(frameInfo, _out);
         }
     }
 }

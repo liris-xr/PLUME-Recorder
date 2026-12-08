@@ -5,7 +5,6 @@ using PLUME.Base.Module.Unity.Events;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
-using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Core.Settings;
 using UnityEditor.Events;
 using UnityEngine;
@@ -189,18 +188,16 @@ namespace Tests.Editor
             var button = Create<Button>();
             var safeRef = _ctx.SafeRefProvider.GetOrCreateComponentSafeRef<MonoBehaviour>(button);
             StartRecording(button);
+            using var frames = new FrameStepperHarness(_ctx);
+            // The first frame, a keyframe, checks every object: the destruction is noticed in a later one.
+            frames.RunFrame();
 
             // The hook handlers ignore what happens while not recording, as for code the hooks do not see.
             _ctx.Status = RecorderStatus.Stopped;
             Object.DestroyImmediate(button);
             _ctx.Status = RecorderStatus.Recording;
 
-            var frameInfo = new FrameInfo(0, 0);
-            var module = (IFrameDataRecorderModule)_module;
-            module.BeforeEnqueueFrameData(frameInfo, _ctx);
-            _ctx.StopRecordingDestroyedObjectsIfRequested();
-            module.EnqueueFrameData(frameInfo, _ctx);
-            module.AfterEnqueueFrameData(frameInfo, _ctx);
+            frames.RunFrame();
 
             Assert.IsFalse(_module.IsRecordingObject(safeRef));
         }

@@ -7,9 +7,7 @@ using PLUME.Base.Module.Unity.UI.RectTransform;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
-using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Core.Settings;
-using Unity.Collections;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
 using Object = UnityEngine.Object;
@@ -39,7 +37,7 @@ namespace Tests.Editor
             ctx.Status = RecorderStatus.Recording;
 
             var root = new GameObject("benchmark", typeof(RectTransform));
-            var output = new NativeList<byte>(Allocator.Persistent);
+            var frames = new FrameStepperHarness(ctx);
 
             try
             {
@@ -52,24 +50,13 @@ namespace Tests.Editor
                         ctx.SafeRefProvider.GetOrCreateComponentSafeRef(component), true, ctx);
                 }
 
-                var frameModule = (IFrameDataRecorderModule)module;
-
-                void RunFrame(int frame)
-                {
-                    var frameInfo = new FrameInfo((ulong)frame, frame);
-                    frameModule.BeforeEnqueueFrameData(frameInfo, ctx);
-                    frameModule.EnqueueFrameData(frameInfo, ctx);
-                    frameModule.AfterEnqueueFrameData(frameInfo, ctx);
-                    frameModule.SerializeFrameDataTo(frameInfo, output);
-                }
-
                 // Creation frames, then unchanged frames.
-                RunFrame(0);
-                RunFrame(1);
+                frames.RunFrame();
+                frames.RunFrame();
 
                 var stopwatch = Stopwatch.StartNew();
-                for (var frame = 2; frame < 2 + Frames; frame++)
-                    RunFrame(frame);
+                for (var i = 0; i < Frames; i++)
+                    frames.RunFrame();
                 stopwatch.Stop();
 
                 var msPerFrame = stopwatch.Elapsed.TotalMilliseconds / Frames;
@@ -81,7 +68,7 @@ namespace Tests.Editor
                 module.StopRecording(ctx);
                 ctx.Status = RecorderStatus.Stopped;
                 module.Destroy(ctx);
-                output.Dispose();
+                frames.Dispose();
                 Object.DestroyImmediate(root);
             }
         }

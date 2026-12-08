@@ -1,5 +1,6 @@
 using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Module.Unity.Common;
+using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
 using UnityEngine;
 using UnityEngine.Scripting;
@@ -78,7 +79,8 @@ namespace PLUME.Base.Module.Unity.Renderer.TrailRenderer
             MaskInteraction = trail.maskInteraction
         };
 
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             // The gradient and the width curve are read when set (notified), animated, or when their ends changed:
             // their getters allocate.

@@ -1,6 +1,7 @@
 #if HDRP_ENABLED
 using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Module.Unity.Common;
+using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.HDRP;
 using UnityEngine;
@@ -90,16 +91,17 @@ namespace PLUME.Base.Module.Unity.HDRP
             };
         }
 
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
             if (StateDiff.Take(full, ref r.Mode, c.Mode))
                 sample.Get().Mode = c.Mode.ToPayload();
             if (StateDiff.Take(full, ref r.BakedTexture, c.BakedTexture))
-                sample.Get().BakedTexture = GetAssetIdentifierPayload(c.BakedTexture);
+                sample.Get().BakedTexture = ctx.GetAssetIdentifierPayload(c.BakedTexture);
             if (StateDiff.Take(full, ref r.CustomTexture, c.CustomTexture))
-                sample.Get().CustomTexture = GetAssetIdentifierPayload(c.CustomTexture);
+                sample.Get().CustomTexture = ctx.GetAssetIdentifierPayload(c.CustomTexture);
             if (StateDiff.Take(full, ref r.Multiplier, c.Multiplier))
                 sample.Get().Multiplier = c.Multiplier;
             if (StateDiff.Take(full, ref r.Weight, c.Weight))
@@ -111,7 +113,7 @@ namespace PLUME.Base.Module.Unity.HDRP
             if (StateDiff.Take(full, ref r.LightLayers, c.LightLayers))
                 sample.Get().LightLayers = c.LightLayers;
             if (StateDiff.Take(full, ref r.ProxyVolume, c.ProxyVolume))
-                sample.Get().ProxyVolume = GetComponentIdentifierPayload(c.ProxyVolume);
+                sample.Get().ProxyVolume = ctx.GetComponentIdentifierPayload(c.ProxyVolume);
             if (full || InfluenceChanged(r.Influence, c.Influence))
             {
                 r.Influence = c.Influence;

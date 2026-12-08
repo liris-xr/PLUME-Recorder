@@ -1,5 +1,6 @@
 using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Module.Unity.Common;
+using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -119,7 +120,8 @@ namespace PLUME.Base.Module.Unity.Camera
             StereoTargetEye = camera.stereoTargetEye
         };
 
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (full)
             {
@@ -197,7 +199,7 @@ namespace PLUME.Base.Module.Unity.Camera
             if (StateDiff.Take(full, ref r.PixelRect, c.PixelRect))
                 sample.Get().PixelRect = c.PixelRect.ToPayload();
             if (StateDiff.Take(full, ref r.TargetTexture, c.TargetTexture))
-                sample.Get().TargetTexture = GetAssetIdentifierPayload(c.TargetTexture);
+                sample.Get().TargetTexture = ctx.GetAssetIdentifierPayload(c.TargetTexture);
             if (StateDiff.Take(full, ref r.TargetDisplay, c.TargetDisplay))
                 sample.Get().TargetDisplay = c.TargetDisplay;
             if (StateDiff.Take(full, ref r.UseJitteredProjectionMatrixForTransparentRendering,

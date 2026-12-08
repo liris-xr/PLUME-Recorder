@@ -24,9 +24,8 @@ namespace PLUME.Base.Module.Unity.UI.RectTransform
     [Preserve]
     public class RectTransformRecorderModule : ComponentRecorderModule<UnityEngine.RectTransform, RectTransformFrameData>
     {
-        private readonly FrameSamples<RectTransformSafeRef, RectTransformCreate, RectTransformDestroy,
-            RectTransformUpdate, Empty> _samples =
-            new(objSafeRef => new RectTransformUpdate { Component = GetComponentIdentifierPayload(objSafeRef) });
+        private FrameSamples<RectTransformSafeRef, RectTransformCreate, RectTransformDestroy,
+            RectTransformUpdate, Empty> _samples;
 
         // Last recorded layout and hierarchy state. The hierarchy is polled because Unity's UI package, which the hooks
         // reference and so cannot be hooked, activates, creates and adds components to its own objects.
@@ -35,6 +34,13 @@ namespace PLUME.Base.Module.Unity.UI.RectTransform
         public RectTransformRecorderModule()
         {
             _states = CreateObjectStates<State>();
+        }
+
+        protected override void OnCreate(RecorderContext ctx)
+        {
+            base.OnCreate(ctx);
+            _samples = new(objSafeRef =>
+                new RectTransformUpdate { Component = ctx.GetComponentIdentifierPayload(objSafeRef) });
         }
 
         protected override void OnStartRecordingObject(RectTransformSafeRef objSafeRef, RecorderContext ctx)
@@ -51,14 +57,14 @@ namespace PLUME.Base.Module.Unity.UI.RectTransform
 
             RecordLayoutChanges(objSafeRef, true, default, new Layout(objSafeRef.Component));
             _samples.Create(objSafeRef,
-                new RectTransformCreate { Component = GetComponentIdentifierPayload(objSafeRef) });
+                new RectTransformCreate { Component = ctx.GetComponentIdentifierPayload(objSafeRef) });
         }
 
         protected override void OnObjectMarkedDestroyed(RectTransformSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedDestroyed(objSafeRef, ctx);
             _samples.Destroy(objSafeRef,
-                new RectTransformDestroy { Component = GetComponentIdentifierPayload(objSafeRef) });
+                new RectTransformDestroy { Component = ctx.GetComponentIdentifierPayload(objSafeRef) });
         }
 
         protected override void OnStopRecording(RecorderContext ctx)

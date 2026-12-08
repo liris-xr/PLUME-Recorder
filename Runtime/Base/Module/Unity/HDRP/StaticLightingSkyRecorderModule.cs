@@ -1,12 +1,12 @@
 #if HDRP_ENABLED
 using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Module.Unity.Common;
+using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.HDRP;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.HighDefinition;
 using UnityEngine.Scripting;
-using static PLUME.Core.Utils.SampleUtils;
 
 namespace PLUME.Base.Module.Unity.HDRP
 {
@@ -42,12 +42,13 @@ namespace PLUME.Base.Module.Unity.HDRP
             CloudsUniqueId = sky.staticLightingCloudsUniqueID
         };
 
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
             if (StateDiff.Take(full, ref r.Profile, c.Profile))
-                sample.Get().Profile = GetAssetIdentifierPayload(c.Profile);
+                sample.Get().Profile = ctx.GetAssetIdentifierPayload(c.Profile);
             if (StateDiff.Take(full, ref r.SkyUniqueId, c.SkyUniqueId))
                 sample.Get().StaticLightingSkyUniqueId = c.SkyUniqueId;
             if (StateDiff.Take(full, ref r.CloudsUniqueId, c.CloudsUniqueId))

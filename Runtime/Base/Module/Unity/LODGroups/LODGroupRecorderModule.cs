@@ -61,7 +61,8 @@ namespace PLUME.Base.Module.Unity.LODGroups
             LodCount = group.lodCount
         };
 
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
@@ -74,10 +75,10 @@ namespace PLUME.Base.Module.Unity.LODGroups
             if (StateDiff.Take(full, ref r.AnimateCrossFading, c.AnimateCrossFading))
                 sample.Get().AnimateCrossFading = c.AnimateCrossFading;
             if (StateDiff.Take(full, ref r.LodCount, c.LodCount))
-                sample.Get().Lods = ReadLods(c.Group);
+                sample.Get().Lods = ReadLods(c.Group, ctx);
         }
 
-        private static LODGroupUpdate.Types.LODs ReadLods(UnityEngine.LODGroup group)
+        private static LODGroupUpdate.Types.LODs ReadLods(UnityEngine.LODGroup group, RecorderContext ctx)
         {
             var lods = new LODGroupUpdate.Types.LODs();
 
@@ -90,7 +91,7 @@ namespace PLUME.Base.Module.Unity.LODGroups
                 };
 
                 foreach (var renderer in lod.renderers)
-                    lodPayload.Renderers.Add(GetComponentIdentifierPayload(renderer));
+                    lodPayload.Renderers.Add(ctx.GetComponentIdentifierPayload(renderer));
 
                 lods.Lods.Add(lodPayload);
             }

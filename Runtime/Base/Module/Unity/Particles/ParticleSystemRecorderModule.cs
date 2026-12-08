@@ -154,7 +154,7 @@ namespace PLUME.Base.Module.Unity.Particles
                     continue;
 
                 var targetSample = sample.Clone();
-                targetSample.Component = GetComponentIdentifierPayload(target);
+                targetSample.Component = ctx.GetComponentIdentifierPayload(target);
                 AddEventSample(targetSample);
             }
 
@@ -177,10 +177,11 @@ namespace PLUME.Base.Module.Unity.Particles
             RandomSeed = system.randomSeed
         };
 
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (full)
-                WriteSource(c.System, sample.Get());
+                WriteSource(c.System, sample.Get(), ctx);
 
             // A new seed, or emitting again while stopped particles are still alive, means the system was played. A full
             // state (e.g. on a keyframe) plays it again: a replay ignores it for a system playing with that seed.
@@ -189,27 +190,27 @@ namespace PLUME.Base.Module.Unity.Particles
 
             if (played)
                 AddEvent(c.System, new ParticleSystemEvent
-                    { Play = new ParticleSystemEvent.Types.Play { RandomSeed = c.RandomSeed } });
+                    { Play = new ParticleSystemEvent.Types.Play { RandomSeed = c.RandomSeed } }, ctx);
             else if (!full && c.IsPaused && !r.IsPaused)
-                AddEvent(c.System, new ParticleSystemEvent { Pause = new ParticleSystemEvent.Types.Pause() });
+                AddEvent(c.System, new ParticleSystemEvent { Pause = new ParticleSystemEvent.Types.Pause() }, ctx);
             // Not playing either when stopped with its particles cleared.
             else if (!full && r.IsEmitting && !c.IsEmitting)
-                AddEvent(c.System, new ParticleSystemEvent { Stop = new ParticleSystemEvent.Types.Stop() });
+                AddEvent(c.System, new ParticleSystemEvent { Stop = new ParticleSystemEvent.Types.Stop() }, ctx);
 
             r = c;
         }
 
-        private void AddEvent(ParticleSystem system, ParticleSystemEvent sample)
+        private void AddEvent(ParticleSystem system, ParticleSystemEvent sample, RecorderContext ctx)
         {
-            sample.Component = GetComponentIdentifierPayload(system);
+            sample.Component = ctx.GetComponentIdentifierPayload(system);
             AddEventSample(sample);
         }
 
-        private void WriteSource(ParticleSystem system, ParticleSystemUpdate sample)
+        private void WriteSource(ParticleSystem system, ParticleSystemUpdate sample, RecorderContext ctx)
         {
             if (_prefabSources.TryGetValue(system, out var prefabSource))
             {
-                sample.Source = GetAssetIdentifierPayload(prefabSource.Prefab);
+                sample.Source = ctx.GetAssetIdentifierPayload(prefabSource.Prefab);
                 sample.SourcePath = prefabSource.Path;
             }
             else
@@ -221,7 +222,7 @@ namespace PLUME.Base.Module.Unity.Particles
 
                 if (_prefabSources.TryGetValue(sceneSource, out prefabSource))
                 {
-                    sample.Source = GetAssetIdentifierPayload(prefabSource.Prefab);
+                    sample.Source = ctx.GetAssetIdentifierPayload(prefabSource.Prefab);
                     sample.SourcePath = prefabSource.Path;
                 }
                 else
@@ -244,7 +245,7 @@ namespace PLUME.Base.Module.Unity.Particles
             {
                 sample.SubEmitters.SubEmitters_.Add(new SubEmitter
                 {
-                    System = GetComponentIdentifierPayload(subEmitters.GetSubEmitterSystem(i)),
+                    System = ctx.GetComponentIdentifierPayload(subEmitters.GetSubEmitterSystem(i)),
                     Type = ToPayload(subEmitters.GetSubEmitterType(i)),
                     Properties = (int)subEmitters.GetSubEmitterProperties(i),
                     EmitProbability = subEmitters.GetSubEmitterEmitProbability(i)

@@ -5,7 +5,6 @@ using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.Unity;
 using UnityEngine;
-using static PLUME.Core.Utils.SampleUtils;
 
 namespace PLUME.Base.Module.Unity.Common
 {
@@ -35,12 +34,23 @@ namespace PLUME.Base.Module.Unity.Common
 
         protected IReadOnlyDictionary<TAsset, (TSource Source, AssetIdentifier Id)> RuntimeAssets => _runtimeAssets;
 
-        protected abstract TCreate CreateCreateSample(AssetIdentifier id, TAsset asset, TSource source);
+        protected abstract TCreate CreateCreateSample(AssetIdentifier id, TAsset asset, TSource source,
+            RecorderContext ctx);
 
         protected abstract TDestroy CreateDestroySample(AssetIdentifier id);
 
         /// <summary>Collects the samples of the frame, the runtime assets destroyed in it being already recorded.</summary>
         protected abstract void CollectSamples(FrameInfo frameInfo, RecorderContext ctx);
+
+        /// <summary>Called, while the module records, when the record declares an asset of its type that the viewer
+        /// cannot load from the bundle.</summary>
+        protected abstract void OnUnbundledAssetDeclared(TAsset asset, RecorderContext ctx);
+
+        void IUnbundledAssetRecorderModule.OnUnbundledAssetDeclared(Object asset, RecorderContext ctx)
+        {
+            if (asset is TAsset typedAsset)
+                OnUnbundledAssetDeclared(typedAsset, ctx);
+        }
 
         /// <summary>Forgets what the module holds of a destroyed asset.</summary>
         protected virtual void OnForget(TAsset asset)
@@ -65,16 +75,16 @@ namespace PLUME.Base.Module.Unity.Common
         protected bool IsEngineAsset(TAsset asset) => asset.hideFlags != HideFlags.None && !IsRuntimeAsset(asset);
 
         /// <summary>Records the creation of the asset, unless it is already recorded.</summary>
-        protected bool TryAddRuntimeAsset(TAsset asset, TSource source)
+        protected bool TryAddRuntimeAsset(TAsset asset, TSource source, RecorderContext ctx)
         {
             // Added before its creation is recorded, which declares it: its declaration then finds it recorded.
             if (!_runtimeAssets.TryAdd(asset, (source, null)))
                 return false;
 
-            var id = GetAssetIdentifierPayload(asset);
+            var id = ctx.GetAssetIdentifierPayload(asset);
             _runtimeAssets[asset] = (source, id);
             // A source declared by the creation is created first.
-            CreateSamples.Add(CreateCreateSample(id, asset, source));
+            CreateSamples.Add(CreateCreateSample(id, asset, source, ctx));
             return true;
         }
 

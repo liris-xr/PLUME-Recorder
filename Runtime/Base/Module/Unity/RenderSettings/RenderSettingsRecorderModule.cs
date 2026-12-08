@@ -53,8 +53,8 @@ namespace PLUME.Base.Module.Unity
             var sun = safeRefProvider.GetOrCreateComponentSafeRef(RenderSettings.sun);
             var customReflectionTexture = safeRefProvider.GetOrCreateAssetSafeRef(RenderSettings.customReflectionTexture);
             
-            s.Skybox = GetAssetIdentifierPayload(skybox);
-            s.Sun = GetComponentIdentifierPayload(sun);
+            s.Skybox = ctx.GetAssetIdentifierPayload(skybox);
+            s.Sun = ctx.GetComponentIdentifierPayload(sun);
             s.Fog = RenderSettings.fog;
             s.FogColor = RenderSettings.fogColor.ToPayload();
             s.FogMode = RenderSettings.fogMode.ToPayload();
@@ -68,7 +68,7 @@ namespace PLUME.Base.Module.Unity
             s.AmbientIntensity = RenderSettings.ambientIntensity;
             s.AmbientMode = RenderSettings.ambientMode.ToPayload();
             s.AmbientProbe = RenderSettings.ambientProbe.ToPayload();
-            s.CustomReflectionTexture = GetAssetIdentifierPayload(customReflectionTexture);
+            s.CustomReflectionTexture = ctx.GetAssetIdentifierPayload(customReflectionTexture);
             s.DefaultReflectionMode = RenderSettings.defaultReflectionMode.ToPayload();
             s.DefaultReflectionResolution = RenderSettings.defaultReflectionResolution;
             s.ReflectionBounces = RenderSettings.reflectionBounces;

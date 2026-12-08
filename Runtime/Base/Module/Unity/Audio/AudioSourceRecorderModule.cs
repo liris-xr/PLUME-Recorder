@@ -62,7 +62,7 @@ namespace PLUME.Base.Module.Unity.Audio
                     new AudioSourceEvent
                     {
                         PlayOneShot = new AudioSourceEvent.Types.PlayOneShot
-                            { Clip = GetAssetIdentifierPayload(clip), VolumeScale = volumeScale }
+                            { Clip = ctx.GetAssetIdentifierPayload(clip), VolumeScale = volumeScale }
                     }, ctx));
         }
 
@@ -95,7 +95,7 @@ namespace PLUME.Base.Module.Unity.Audio
             if (!TryGetRecorded(source, ctx, out _))
                 return;
 
-            sample.Component = GetComponentIdentifierPayload(source);
+            sample.Component = ctx.GetComponentIdentifierPayload(source);
             AddEventSample(sample);
         }
 
@@ -134,14 +134,15 @@ namespace PLUME.Base.Module.Unity.Audio
             SpreadValue = source.spread
         };
 
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
             if (StateDiff.Take(full, ref r.Clip, c.Clip))
-                sample.Get().AudioClip = GetAssetIdentifierPayload(c.Clip);
+                sample.Get().AudioClip = ctx.GetAssetIdentifierPayload(c.Clip);
             if (StateDiff.Take(full, ref r.MixerGroup, c.MixerGroup))
-                sample.Get().AudioMixerGroup = GetAssetIdentifierPayload(c.MixerGroup);
+                sample.Get().AudioMixerGroup = ctx.GetAssetIdentifierPayload(c.MixerGroup);
             if (StateDiff.Take(full, ref r.IsPlaying, c.IsPlaying))
                 sample.Get().IsPlaying = c.IsPlaying;
             if (StateDiff.Take(full, ref r.Mute, c.Mute))

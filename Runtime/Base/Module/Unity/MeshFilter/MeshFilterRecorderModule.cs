@@ -6,7 +6,6 @@ using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.Unity;
 using UnityEngine;
 using UnityEngine.Scripting;
-using static PLUME.Core.Utils.SampleUtils;
 using MeshFilterSafeRef = PLUME.Core.Object.SafeRef.IComponentSafeRef<UnityEngine.MeshFilter>;
 using MeshFilterFrameData = PLUME.Base.Module.Unity.Common.ComponentFrameData<PLUME.Sample.Unity.MeshFilterCreate,
     PLUME.Sample.Unity.MeshFilterDestroy, PLUME.Sample.Unity.MeshFilterUpdate, Google.Protobuf.WellKnownTypes.Empty>;
@@ -16,13 +15,13 @@ namespace PLUME.Base.Module.Unity.MeshFilter
     [Preserve]
     public class MeshFilterRecorderModule : ComponentRecorderModule<UnityEngine.MeshFilter, MeshFilterFrameData>
     {
-        private readonly FrameSamples<MeshFilterSafeRef, MeshFilterCreate, MeshFilterDestroy, MeshFilterUpdate, Empty>
-            _samples = new(objSafeRef =>
-                new MeshFilterUpdate { Component = GetComponentIdentifierPayload(objSafeRef) });
+        private FrameSamples<MeshFilterSafeRef, MeshFilterCreate, MeshFilterDestroy, MeshFilterUpdate, Empty> _samples;
 
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
+            _samples = new(objSafeRef =>
+                new MeshFilterUpdate { Component = ctx.GetComponentIdentifierPayload(objSafeRef) });
             Subscribe<MeshFilterHooks.OnMeshChangedDelegate>(
                 h => MeshFilterHooks.OnMeshChanged += h, h => MeshFilterHooks.OnMeshChanged -= h,
                 (mf, mesh) => OnMeshChanged(mf, mesh, ctx));
@@ -47,15 +46,16 @@ namespace PLUME.Base.Module.Unity.MeshFilter
                 : meshFilter.sharedMesh;
             var meshAssetSafeRef = ctx.SafeRefProvider.GetOrCreateAssetSafeRef(mesh);
 
-            _samples.Create(objSafeRef, new MeshFilterCreate { Component = GetComponentIdentifierPayload(objSafeRef) });
-            _samples.Update(objSafeRef).Mesh = GetAssetIdentifierPayload(meshAssetSafeRef);
+            _samples.Create(objSafeRef,
+                new MeshFilterCreate { Component = ctx.GetComponentIdentifierPayload(objSafeRef) });
+            _samples.Update(objSafeRef).Mesh = ctx.GetAssetIdentifierPayload(meshAssetSafeRef);
         }
 
         protected override void OnObjectMarkedDestroyed(MeshFilterSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedDestroyed(objSafeRef, ctx);
             _samples.Destroy(objSafeRef,
-                new MeshFilterDestroy { Component = GetComponentIdentifierPayload(objSafeRef) });
+                new MeshFilterDestroy { Component = ctx.GetComponentIdentifierPayload(objSafeRef) });
         }
 
         /// <summary>
@@ -69,7 +69,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
                 return;
             
             var meshAssetSafeRef = ctx.SafeRefProvider.GetOrCreateAssetSafeRef(mesh);
-            _samples.Update(objSafeRef).Mesh = GetAssetIdentifierPayload(meshAssetSafeRef);
+            _samples.Update(objSafeRef).Mesh = ctx.GetAssetIdentifierPayload(meshAssetSafeRef);
         }
 
         protected override MeshFilterFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)

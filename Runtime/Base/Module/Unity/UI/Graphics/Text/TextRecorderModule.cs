@@ -1,5 +1,6 @@
 using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Module.Unity.Common;
+using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.UI;
 using UnityEngine;
@@ -55,12 +56,13 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.Text
             ResizeTextMaxSize = text.resizeTextMaxSize
         };
 
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Text, c.Text))
                 sample.Get().Text = c.Text ?? "";
             if (StateDiff.Take(full, ref r.Font, c.Font))
-                sample.Get().Font = GetAssetIdentifierPayload(c.Font);
+                sample.Get().Font = ctx.GetAssetIdentifierPayload(c.Font);
             if (StateDiff.Take(full, ref r.FontStyle, c.FontStyle))
                 sample.Get().FontStyle = c.FontStyle.ToPayload();
             if (StateDiff.Take(full, ref r.FontSize, c.FontSize))

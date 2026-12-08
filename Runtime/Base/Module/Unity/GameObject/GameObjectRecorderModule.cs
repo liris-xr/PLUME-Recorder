@@ -9,7 +9,6 @@ using PLUME.Sample.Unity;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Scripting;
-using static PLUME.Core.Utils.SampleUtils;
 using GameObjectIdentifier = PLUME.Sample.ProtoBurst.Unity.GameObjectIdentifier;
 using GameObjectFrameData = PLUME.Base.Module.Unity.Common.ComponentFrameData<PLUME.Sample.Unity.GameObjectCreate,
     PLUME.Sample.Unity.GameObjectDestroy, PLUME.Sample.Unity.GameObjectUpdate, Google.Protobuf.WellKnownTypes.Empty>;
@@ -20,8 +19,7 @@ namespace PLUME.Base.Module.Unity.GameObject
     public class GameObjectRecorderModule : ObjectRecorderModule<GameObjectIdentifier,
         GameObjectSafeRef, GameObjectFrameData>
     {
-        private readonly FrameSamples<GameObjectSafeRef, GameObjectCreate, GameObjectDestroy, GameObjectUpdate, Empty>
-            _samples = new(objSafeRef => new GameObjectUpdate { Id = GetGameObjectIdentifierPayload(objSafeRef) });
+        private FrameSamples<GameObjectSafeRef, GameObjectCreate, GameObjectDestroy, GameObjectUpdate, Empty> _samples;
 
         // Animation activates game objects without notification: those under an animator are polled.
         private readonly RecordedObjectStates<Behaviour> _animators;
@@ -43,6 +41,7 @@ namespace PLUME.Base.Module.Unity.GameObject
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
+            _samples = new(objSafeRef => new GameObjectUpdate { Id = ctx.GetGameObjectIdentifierPayload(objSafeRef) });
             Subscribe<GameObjectHooks.OnCreatedDelegate>(
                 h => GameObjectHooks.OnCreated += h, h => GameObjectHooks.OnCreated -= h,
                 go => OnCreated(go, ctx));
@@ -78,20 +77,20 @@ namespace PLUME.Base.Module.Unity.GameObject
         {
             base.OnObjectMarkedCreated(objSafeRef, ctx);
 
-            _samples.Create(objSafeRef, new GameObjectCreate { Id = GetGameObjectIdentifierPayload(objSafeRef) });
+            _samples.Create(objSafeRef, new GameObjectCreate { Id = ctx.GetGameObjectIdentifierPayload(objSafeRef) });
 
             var updateSample = _samples.Update(objSafeRef);
             updateSample.Active = objSafeRef.GameObject.activeSelf;
             updateSample.Name = objSafeRef.GameObject.name;
             updateSample.Layer = objSafeRef.GameObject.layer;
             updateSample.Tag = objSafeRef.GameObject.tag;
-            updateSample.Scene = GetSceneIdentifierPayload(objSafeRef.GameObject.scene);
+            updateSample.Scene = ctx.GetSceneIdentifierPayload(objSafeRef.GameObject.scene);
         }
 
         protected override void OnObjectMarkedDestroyed(GameObjectSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedDestroyed(objSafeRef, ctx);
-            _samples.Destroy(objSafeRef, new GameObjectDestroy { Id = GetGameObjectIdentifierPayload(objSafeRef) });
+            _samples.Destroy(objSafeRef, new GameObjectDestroy { Id = ctx.GetGameObjectIdentifierPayload(objSafeRef) });
         }
 
         private void OnMoveGameObjectToScene(UnityEngine.GameObject go, UnityEngine.SceneManagement.Scene scene,
@@ -110,7 +109,7 @@ namespace PLUME.Base.Module.Unity.GameObject
                     continue;
 
                 _sceneHandles[index] = scene.handle;
-                _samples.Update(objSafeRef).Scene = GetSceneIdentifierPayload(scene);
+                _samples.Update(objSafeRef).Scene = ctx.GetSceneIdentifierPayload(scene);
             }
 
             _hierarchy.Clear();

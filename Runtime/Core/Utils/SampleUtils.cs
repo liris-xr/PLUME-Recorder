@@ -1,13 +1,10 @@
 ﻿using System;
 using Google.Protobuf.Reflection;
-using PLUME.Core.Object.SafeRef;
-using PLUME.Core.Recorder;
 using PLUME.Sample.Common;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.Settings;
 using PLUME.Sample.Unity.UI;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using AnimationCurve = PLUME.Sample.Common.AnimationCurve;
 using Bounds = PLUME.Sample.Common.Bounds;
@@ -16,7 +13,6 @@ using ColorSpace = PLUME.Sample.Common.ColorSpace;
 using FogMode = PLUME.Sample.Unity.Settings.FogMode;
 using FontStyle = PLUME.Sample.Unity.UI.FontStyle;
 using HorizontalWrapMode = PLUME.Sample.Unity.UI.HorizontalWrapMode;
-using LightmapData = PLUME.Sample.Unity.LightmapData;
 using LightmapsMode = PLUME.Sample.Unity.LightmapsMode;
 using LightShadowCasterMode = PLUME.Sample.Unity.LightShadowCasterMode;
 using LightShadows = PLUME.Sample.Unity.LightShadows;
@@ -50,153 +46,6 @@ namespace PLUME.Core.Utils
 {
     public static class SampleUtils
     {
-        public static readonly string NullGuid = Guid.Null.ToString();
-
-        // Id 0 is none.
-        public static readonly AssetIdentifier NullAssetIdentifierPayload = new();
-
-        public static readonly SceneIdentifier NullSceneIdentifierPayload = new()
-        {
-            Guid = NullGuid,
-            Name = ""
-        };
-
-        public static readonly GameObjectIdentifier NullGameObjectIdentifierPayload = new();
-
-        public static readonly ComponentIdentifier NullComponentIdentifierPayload = new();
-
-        private static readonly SafeRefProvider FallbackSafeRefProvider = new();
-
-        // Numbers the objects outside of a recording, e.g. in tests: nothing is declared then.
-        private static readonly RecordIdentifiers UnrecordedIdentifiers = new(null);
-
-        private static RecordIdentifiers Identifiers =>
-            PlumeRecorder.CurrentRecord?.Identifiers ?? UnrecordedIdentifiers;
-
-        // Identifiers must come from the recorder's provider, the single source of object identity in a record.
-        private static SafeRefProvider SafeRefProvider =>
-            PlumeRecorder.CurrentSafeRefProvider ?? FallbackSafeRefProvider;
-
-        public static AssetIdentifier GetAssetIdentifierPayload(UnityEngine.Object obj)
-        {
-            return obj == null
-                ? NullAssetIdentifierPayload
-                : GetAssetIdentifierPayload(SafeRefProvider.GetOrCreateAssetSafeRef(obj));
-        }
-
-        /// <summary>
-        /// Raised when the record declares an asset the viewer cannot load from the bundle: created at runtime,
-        /// embedded in a scene or generated (e.g. by a package, in the editor or at build time). Its data is recorded
-        /// by an <see cref="Recorder.Module.Frame.IUnbundledAssetRecorderModule"/>.
-        /// </summary>
-        public static event Action<UnityEngine.Object> UnbundledAssetDeclared;
-
-        public static AssetIdentifier GetAssetIdentifierPayload(IAssetSafeRef asset)
-        {
-            if (asset.IsNull)
-            {
-                return NullAssetIdentifierPayload;
-            }
-
-            var identifiers = Identifiers;
-            var cache = (IIdentifierPayloadCache<AssetIdentifier>)asset;
-            AssetIdentifier payload;
-            lock (identifiers)
-            {
-                if (cache.Payload != null && cache.Owner == identifiers)
-                    return cache.Payload;
-
-                cache.Owner = identifiers;
-                payload = cache.Payload = new AssetIdentifier
-                {
-                    Id = identifiers.DeclareAsset(asset.Identifier.Guid.ToString(),
-                        asset.Identifier.AssetPath.ToString(), asset.Identifier.LocalFileId)
-                };
-            }
-
-            if (asset.Identifier.AssetPath.IsEmpty)
-                UnbundledAssetDeclared?.Invoke(asset.Asset);
-            return payload;
-        }
-
-        public static ComponentIdentifier GetComponentIdentifierPayload(Component component)
-        {
-            return component == null
-                ? NullComponentIdentifierPayload
-                : GetComponentIdentifierPayload(SafeRefProvider.GetOrCreateComponentSafeRef(component));
-        }
-
-        public static ComponentIdentifier GetComponentIdentifierPayload(IComponentSafeRef component)
-        {
-            if (component.IsNull)
-            {
-                return NullComponentIdentifierPayload;
-            }
-
-            var identifiers = Identifiers;
-            var cache = (IIdentifierPayloadCache<ComponentIdentifier>)component;
-            lock (identifiers)
-            {
-                if (cache.Payload != null && cache.Owner == identifiers)
-                    return cache.Payload;
-
-                // Declared before the component, which refers to it.
-                var gameObject = GetGameObjectIdentifierPayload(component.GameObjectSafeRef);
-                cache.Owner = identifiers;
-                return cache.Payload = new ComponentIdentifier
-                {
-                    Id = identifiers.DeclareComponent(component.Identifier.Guid.ToString(), gameObject)
-                };
-            }
-        }
-
-        public static GameObjectIdentifier GetGameObjectIdentifierPayload(GameObject go)
-        {
-            return go == null
-                ? NullGameObjectIdentifierPayload
-                : GetGameObjectIdentifierPayload(SafeRefProvider.GetOrCreateGameObjectSafeRef(go));
-        }
-
-        public static GameObjectIdentifier GetGameObjectIdentifierPayload(GameObjectSafeRef go)
-        {
-            if (go.IsNull)
-            {
-                return NullGameObjectIdentifierPayload;
-            }
-
-            var identifiers = Identifiers;
-            var cache = (IIdentifierPayloadCache<GameObjectIdentifier>)go;
-            lock (identifiers)
-            {
-                if (cache.Payload != null && cache.Owner == identifiers)
-                    return cache.Payload;
-
-                cache.Owner = identifiers;
-                return cache.Payload = new GameObjectIdentifier
-                {
-                    Id = identifiers.DeclareGameObject(go.Identifier.Guid.ToString(),
-                        go.Identifier.TransformGuid.ToString())
-                };
-            }
-        }
-
-        public static SceneIdentifier GetSceneIdentifierPayload(Scene scene)
-        {
-            return GetSceneIdentifierPayload(SafeRefProvider.GetOrCreateSceneSafeRef(scene));
-        }
-
-        public static SceneIdentifier GetSceneIdentifierPayload(SceneSafeRef sceneSafeRef)
-        {
-            var cache = (IIdentifierPayloadCache<SceneIdentifier>)sceneSafeRef;
-            return cache.Payload ??= new SceneIdentifier
-            {
-                Guid = sceneSafeRef.Guid.ToString(),
-                AssetBundlePath = sceneSafeRef.Path,
-                Name = sceneSafeRef.Scene.name ?? "",
-                RuntimeId = sceneSafeRef.Scene.handle
-            };
-        }
-
         public static string GetTypeUrl(IDescriptor descriptor, string prefix) => !prefix.EndsWith("/")
             ? prefix + "/" + descriptor.FullName
             : prefix + descriptor.FullName;
@@ -479,16 +328,6 @@ namespace PLUME.Core.Utils
             {
                 Center = bounds.center.ToPayload(),
                 Size = bounds.size.ToPayload()
-            };
-        }
-
-        public static LightmapData ToPayload(this UnityEngine.LightmapData lightmapData)
-        {
-            return new LightmapData
-            {
-                LightmapColorTexture = GetAssetIdentifierPayload(lightmapData.lightmapColor),
-                LightmapDirTexture = GetAssetIdentifierPayload(lightmapData.lightmapDir),
-                LightmapShadowMaskTexture = GetAssetIdentifierPayload(lightmapData.shadowMask)
             };
         }
 

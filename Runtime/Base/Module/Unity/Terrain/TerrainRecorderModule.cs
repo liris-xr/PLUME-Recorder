@@ -1,5 +1,6 @@
 using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Module.Unity.Common;
+using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
 using UnityEngine;
 using UnityEngine.Scripting;
@@ -83,12 +84,13 @@ namespace PLUME.Base.Module.Unity.Terrain
             CollectDetailPatches = terrain.collectDetailPatches
         };
 
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
             if (StateDiff.Take(full, ref r.TerrainData, c.TerrainData))
-                sample.Get().TerrainData = GetAssetIdentifierPayload(c.TerrainData);
+                sample.Get().TerrainData = ctx.GetAssetIdentifierPayload(c.TerrainData);
             if (StateDiff.Take(full, ref r.TreeDistance, c.TreeDistance))
                 sample.Get().TreeDistance = c.TreeDistance;
             if (StateDiff.Take(full, ref r.TreeBillboardDistance, c.TreeBillboardDistance))
@@ -122,7 +124,7 @@ namespace PLUME.Base.Module.Unity.Terrain
             if (StateDiff.Take(full, ref r.ReflectionProbeUsage, c.ReflectionProbeUsage))
                 sample.Get().ReflectionProbeUsage = c.ReflectionProbeUsage.ToPayload();
             if (StateDiff.Take(full, ref r.MaterialTemplate, c.MaterialTemplate))
-                sample.Get().MaterialTemplate = GetAssetIdentifierPayload(c.MaterialTemplate);
+                sample.Get().MaterialTemplate = ctx.GetAssetIdentifierPayload(c.MaterialTemplate);
             if (StateDiff.Take(full, ref r.DrawHeightmap, c.DrawHeightmap))
                 sample.Get().DrawHeightmap = c.DrawHeightmap;
             if (StateDiff.Take(full, ref r.AllowAutoConnect, c.AllowAutoConnect))
@@ -132,7 +134,7 @@ namespace PLUME.Base.Module.Unity.Terrain
             if (StateDiff.Take(full, ref r.DrawInstanced, c.DrawInstanced))
                 sample.Get().DrawInstanced = c.DrawInstanced;
             if (StateDiff.Take(full, ref r.NormalmapTexture, c.NormalmapTexture))
-                sample.Get().NormalmapTexture = GetAssetIdentifierPayload(c.NormalmapTexture);
+                sample.Get().NormalmapTexture = ctx.GetAssetIdentifierPayload(c.NormalmapTexture);
             if (StateDiff.Take(full, ref r.DrawTreesAndFoliage, c.DrawTreesAndFoliage))
                 sample.Get().DrawTreesAndFoliage = c.DrawTreesAndFoliage;
             if (StateDiff.Take(full, ref r.PatchBoundsMultiplier, c.PatchBoundsMultiplier))

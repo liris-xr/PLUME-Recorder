@@ -1,6 +1,7 @@
 #if HDRP_ENABLED
 using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Module.Unity.Common;
+using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.HDRP;
 using UnityEngine.Rendering.HighDefinition;
@@ -36,7 +37,7 @@ namespace PLUME.Base.Module.Unity.HDRP
             new() { Enabled = fog.enabled, Parameters = fog.parameters };
 
         protected override void WriteChanges(bool full, ref State recorded, in State current,
-            UpdateSampleBuilder sample)
+            UpdateSampleBuilder sample, RecorderContext ctx)
         {
             ref var r = ref recorded.Parameters;
             var c = current.Parameters;
@@ -54,9 +55,9 @@ namespace PLUME.Base.Module.Unity.HDRP
             if (StateDiff.Take(full, ref r.size, c.size))
                 sample.Get().Size = c.size.ToPayload();
             if (StateDiff.Take(full, ref r.volumeMask, c.volumeMask))
-                sample.Get().VolumeMask = GetAssetIdentifierPayload(c.volumeMask);
+                sample.Get().VolumeMask = ctx.GetAssetIdentifierPayload(c.volumeMask);
             if (StateDiff.Take(full, ref r.materialMask, c.materialMask))
-                sample.Get().MaterialMask = GetAssetIdentifierPayload(c.materialMask);
+                sample.Get().MaterialMask = ctx.GetAssetIdentifierPayload(c.materialMask);
             if (StateDiff.Take(full, ref r.maskMode, c.maskMode))
                 sample.Get().MaskMode = c.maskMode.ToPayload();
             if (StateDiff.Take(full, ref r.textureScrollingSpeed, c.textureScrollingSpeed))

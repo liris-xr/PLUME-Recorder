@@ -21,13 +21,14 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
     public class
         SkinnedMeshRendererRecorderModule : ComponentRecorderModule<SkinnedMeshRenderer, SkinnedMeshRendererFrameData>
     {
-        private readonly FrameSamples<SkinnedMeshRendererSafeRef, SkinnedMeshRendererCreate, SkinnedMeshRendererDestroy,
-            SkinnedMeshRendererUpdate, Empty> _samples =
-            new(objSafeRef => new SkinnedMeshRendererUpdate { Component = GetComponentIdentifierPayload(objSafeRef) });
+        private FrameSamples<SkinnedMeshRendererSafeRef, SkinnedMeshRendererCreate, SkinnedMeshRendererDestroy,
+            SkinnedMeshRendererUpdate, Empty> _samples;
 
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
+            _samples = new(objSafeRef =>
+                new SkinnedMeshRendererUpdate { Component = ctx.GetComponentIdentifierPayload(objSafeRef) });
 
             Subscribe<SkinnedMeshRendererHooks.OnRootBoneChangedDelegate>(
                 h => SkinnedMeshRendererHooks.OnRootBoneChanged += h,
@@ -52,14 +53,14 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
             var rootBoneRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(objSafeRef.Component.rootBone);
 
             var updateSample = _samples.Update(objSafeRef);
-            updateSample.Mesh = GetAssetIdentifierPayload(meshSafeRef);
+            updateSample.Mesh = ctx.GetAssetIdentifierPayload(meshSafeRef);
 
-            updateSample.RootBone = GetComponentIdentifierPayload(rootBoneRef);
+            updateSample.RootBone = ctx.GetComponentIdentifierPayload(rootBoneRef);
             // A copy of the bones at each read.
             updateSample.Bones = ToPayload(objSafeRef.Component.bones, ctx);
 
             _samples.Create(objSafeRef, new SkinnedMeshRendererCreate
-                { Component = GetComponentIdentifierPayload(objSafeRef) });
+                { Component = ctx.GetComponentIdentifierPayload(objSafeRef) });
         }
 
         protected override void OnObjectMarkedDestroyed(SkinnedMeshRendererSafeRef objSafeRef, RecorderContext ctx)
@@ -67,7 +68,7 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
             base.OnObjectMarkedDestroyed(objSafeRef, ctx);
 
             _samples.Destroy(objSafeRef, new SkinnedMeshRendererDestroy
-                { Component = GetComponentIdentifierPayload(objSafeRef) });
+                { Component = ctx.GetComponentIdentifierPayload(objSafeRef) });
         }
 
         private void OnRootBoneChanged(SkinnedMeshRenderer skinnedMeshRenderer, UnityEngine.Transform rootBone,
@@ -79,7 +80,7 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
             var rootBoneSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(rootBone);
 
             var updateSample = _samples.Update(objSafeRef);
-            updateSample.RootBone = GetComponentIdentifierPayload(rootBoneSafeRef);
+            updateSample.RootBone = ctx.GetComponentIdentifierPayload(rootBoneSafeRef);
         }
 
         private void OnSharedMeshChanged(SkinnedMeshRenderer skinnedMeshRenderer, Mesh mesh, RecorderContext ctx)
@@ -88,7 +89,7 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
                 return;
 
             _samples.Update(objSafeRef).Mesh =
-                GetAssetIdentifierPayload(ctx.SafeRefProvider.GetOrCreateAssetSafeRef(mesh));
+                ctx.GetAssetIdentifierPayload(ctx.SafeRefProvider.GetOrCreateAssetSafeRef(mesh));
         }
 
         private void OnBonesChanged(SkinnedMeshRenderer skinnedMeshRenderer,
@@ -109,7 +110,7 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
                 return payload;
 
             foreach (var bone in bones)
-                payload.Ids.Add(GetComponentIdentifierPayload(ctx.SafeRefProvider.GetOrCreateComponentSafeRef(bone)));
+                payload.Ids.Add(ctx.GetComponentIdentifierPayload(bone));
             return payload;
         }
 

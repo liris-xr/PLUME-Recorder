@@ -124,7 +124,7 @@ namespace PLUME.Base.Module.Unity.VisualEffects
             if (!TryGetRecorded(effect, ctx, out _))
                 return;
 
-            sample.Component = GetComponentIdentifierPayload(effect);
+            sample.Component = ctx.GetComponentIdentifierPayload(effect);
             AddEventSample(sample);
         }
 
@@ -145,7 +145,8 @@ namespace PLUME.Base.Module.Unity.VisualEffects
             Pause = effect.pause
         };
 
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (full)
             {
@@ -159,7 +160,7 @@ namespace PLUME.Base.Module.Unity.VisualEffects
                 sample.Get().Enabled = c.Enabled;
             var assetChanged = StateDiff.Take(full, ref r.Asset, c.Asset);
             if (assetChanged)
-                sample.Get().VisualEffectAsset = GetAssetIdentifierPayload(c.Asset);
+                sample.Get().VisualEffectAsset = ctx.GetAssetIdentifierPayload(c.Asset);
             if (StateDiff.Take(full, ref r.StartSeed, c.StartSeed))
                 sample.Get().StartSeed = c.StartSeed;
             if (StateDiff.Take(full, ref r.ResetSeedOnPlay, c.ResetSeedOnPlay))
@@ -170,14 +171,15 @@ namespace PLUME.Base.Module.Unity.VisualEffects
                 sample.Get().Pause = c.Pause;
 
             // An animator writes the exposed properties without notification.
-            WriteProperties(!assetChanged && !IsAnimated, c, sample);
+            WriteProperties(!assetChanged && !IsAnimated, c, sample, ctx);
         }
 
         protected override bool TracksAnimators => true;
 
         // Every exposed property when the effect starts being recorded, changes asset or is animated, else the ones
         // set since.
-        private void WriteProperties(bool onlySetProperties, in State c, UpdateSampleBuilder sample)
+        private void WriteProperties(bool onlySetProperties, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             var effect = c.Effect;
             _setProperties.TryGetValue(effect, out var setNameIds);
@@ -196,7 +198,7 @@ namespace PLUME.Base.Module.Unity.VisualEffects
                 if (onlySetProperties && !setNameIds.Contains(property.NameId))
                     continue;
 
-                var payload = ReadProperty(effect, property, recordedValues);
+                var payload = ReadProperty(effect, property, recordedValues, ctx);
                 if (payload != null)
                     sample.Get().Properties.Add(payload);
             }
@@ -206,7 +208,7 @@ namespace PLUME.Base.Module.Unity.VisualEffects
 
         // Null when the value was already recorded.
         private static VisualEffectProperty ReadProperty(VisualEffect effect, in ExposedProperty property,
-            Dictionary<int, RecordedValue> recordedValues)
+            Dictionary<int, RecordedValue> recordedValues, RecorderContext ctx)
         {
             var id = property.NameId;
             var value = new RecordedValue();
@@ -276,10 +278,10 @@ namespace PLUME.Base.Module.Unity.VisualEffects
                     payload.Vector4Value = value.Value.ToPayload();
                     break;
                 case PropertyKind.Texture:
-                    payload.TextureValue = GetAssetIdentifierPayload(value.Object);
+                    payload.TextureValue = ctx.GetAssetIdentifierPayload(value.Object);
                     break;
                 case PropertyKind.Mesh:
-                    payload.MeshValue = GetAssetIdentifierPayload(value.Object);
+                    payload.MeshValue = ctx.GetAssetIdentifierPayload(value.Object);
                     break;
                 case PropertyKind.Matrix:
                     payload.MatrixValue = effect.GetMatrix4x4(id).ToPayload();

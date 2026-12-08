@@ -60,14 +60,14 @@ namespace PLUME.Base.Module.Unity.Lightmaps
 
                 var lightmapDataSample = new LightmapData
                 {
-                    LightmapColorTexture = GetAssetIdentifierPayload(lightmapColorTexture),
-                    LightmapDirTexture = GetAssetIdentifierPayload(lightmapDirTexture),
-                    LightmapShadowMaskTexture = GetAssetIdentifierPayload(lightmapShadowMaskTexture)
+                    LightmapColorTexture = ctx.GetAssetIdentifierPayload(lightmapColorTexture),
+                    LightmapDirTexture = ctx.GetAssetIdentifierPayload(lightmapDirTexture),
+                    LightmapShadowMaskTexture = ctx.GetAssetIdentifierPayload(lightmapShadowMaskTexture)
                 };
                 s.LightmapsData.Add(lightmapDataSample);
             }
 
-            s.LightProbes = GetAssetIdentifierPayload(safeRefProvider.GetOrCreateAssetSafeRef(LightmapSettings.lightProbes));
+            s.LightProbes = ctx.GetAssetIdentifierPayload(safeRefProvider.GetOrCreateAssetSafeRef(LightmapSettings.lightProbes));
 
             _lightmapsUpdateSample = s;
         }

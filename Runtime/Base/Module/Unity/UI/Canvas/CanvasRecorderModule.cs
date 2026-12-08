@@ -99,7 +99,7 @@ namespace PLUME.Base.Module.Unity.UI.Canvas
             if (StateDiff.Take(full, ref r.UpdateRectTransformForStandalone, c.UpdateRectTransformForStandalone))
                 sample.Get().UpdateRectTransformForStandalone = c.UpdateRectTransformForStandalone.ToPayload();
             if (StateDiff.Take(full, ref r.WorldCamera, c.WorldCamera))
-                sample.Get().WorldCamera = GetComponentIdentifierPayload(c.WorldCamera);
+                sample.Get().WorldCamera = ctx.GetComponentIdentifierPayload(c.WorldCamera);
             if (StateDiff.Take(full, ref r.NormalizedSortingGridSize, c.NormalizedSortingGridSize))
                 sample.Get().NormalizedSortingGridSize = c.NormalizedSortingGridSize;
         }

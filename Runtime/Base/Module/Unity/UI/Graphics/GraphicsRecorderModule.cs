@@ -55,7 +55,7 @@ namespace PLUME.Base.Module.Unity.UI.Graphics
             if (StateDiff.Take(full, ref r.Color, c.Color))
                 sample.Get().Color = c.Color.ToPayload();
             if (StateDiff.Take(full, ref r.Material, c.Material))
-                sample.Get().Material = GetAssetIdentifierPayload(c.Material);
+                sample.Get().Material = ctx.GetAssetIdentifierPayload(c.Material);
             if (StateDiff.Take(full, ref r.RaycastTarget, c.RaycastTarget))
                 sample.Get().RaycastTarget = c.RaycastTarget;
             if (StateDiff.Take(full, ref r.RaycastPadding, c.RaycastPadding))

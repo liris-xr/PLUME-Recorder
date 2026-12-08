@@ -4,7 +4,6 @@ using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Sample.Unity.Settings;
 using UnityEngine;
 using UnityEngine.Scripting;
-using static PLUME.Core.Utils.SampleUtils;
 
 namespace PLUME.Base.Module.Unity
 {
@@ -61,7 +60,7 @@ namespace PLUME.Base.Module.Unity
             {
                 Name = QualitySettings.names[level],
                 Level = level,
-                RenderPipelineAsset = GetAssetIdentifierPayload(QualitySettings.renderPipeline),
+                RenderPipelineAsset = ctx.GetAssetIdentifierPayload(QualitySettings.renderPipeline),
                 VSyncCount = vSyncCount
             });
         }

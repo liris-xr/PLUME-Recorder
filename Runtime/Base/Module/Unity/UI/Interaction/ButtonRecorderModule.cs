@@ -7,7 +7,6 @@ using PLUME.Sample.Unity.UI;
 using UnityEngine.Events;
 using UnityEngine.Scripting;
 using Empty = Google.Protobuf.WellKnownTypes.Empty;
-using static PLUME.Core.Utils.SampleUtils;
 
 namespace PLUME.Base.Module.Unity.UI.Interaction
 {
@@ -54,7 +53,7 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
             void OnClick()
             {
                 if (ctx.IsRecordingWith(this))
-                    AddEventSample(new ButtonClick { Component = GetComponentIdentifierPayload(objSafeRef) });
+                    AddEventSample(new ButtonClick { Component = ctx.GetComponentIdentifierPayload(objSafeRef) });
             }
 
             UnityAction listener = OnClick;

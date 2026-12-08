@@ -115,9 +115,9 @@ namespace PLUME.Base.Module.Unity.ReflectionProbe
             if (StateDiff.Take(full, ref r.CullingMask, c.CullingMask))
                 sample.Get().CullingMask = c.CullingMask;
             if (StateDiff.Take(full, ref r.CustomBakedTexture, c.CustomBakedTexture))
-                sample.Get().CustomBakedTexture = GetAssetIdentifierPayload(c.CustomBakedTexture);
+                sample.Get().CustomBakedTexture = ctx.GetAssetIdentifierPayload(c.CustomBakedTexture);
             if (StateDiff.Take(full, ref r.BakedTexture, c.BakedTexture))
-                sample.Get().BakedTexture = GetAssetIdentifierPayload(c.BakedTexture);
+                sample.Get().BakedTexture = ctx.GetAssetIdentifierPayload(c.BakedTexture);
         }
     }
 }

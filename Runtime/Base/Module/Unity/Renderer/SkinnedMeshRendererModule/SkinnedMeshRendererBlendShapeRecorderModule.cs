@@ -6,7 +6,6 @@ using PLUME.Sample.ProtoBurst.Unity;
 using Unity.Collections;
 using UnityEngine;
 using UnityEngine.Scripting;
-using static PLUME.Core.Utils.SampleUtils;
 using SkinnedMeshRendererSafeRef = PLUME.Core.Object.SafeRef.IComponentSafeRef<UnityEngine.SkinnedMeshRenderer>;
 
 namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
@@ -139,7 +138,7 @@ namespace PLUME.Base.Module.Unity.Renderer.SkinnedMeshRendererModule
 
                     updateSamples.Add(new SkinnedMeshRendererBlendShapeUpdate
                     {
-                        Component = new ComponentId(GetComponentIdentifierPayload(objSafeRef).Id),
+                        Component = new ComponentId(ctx.GetComponentIdentifierPayload(objSafeRef).Id),
                         WeightsOffset = offset,
                         WeightsCount = count
                     });

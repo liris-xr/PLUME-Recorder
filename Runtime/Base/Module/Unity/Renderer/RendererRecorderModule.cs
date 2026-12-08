@@ -131,7 +131,7 @@ namespace PLUME.Base.Module.Unity.Renderer
             if (StateDiff.Take(full, ref r.ReflectionProbeUsage, c.ReflectionProbeUsage))
                 sample.Get().ReflectionProbeUsage = c.ReflectionProbeUsage.ToPayload();
             if (StateDiff.Take(full, ref r.ProbeAnchor, c.ProbeAnchor))
-                sample.Get().ProbeAnchor = GetComponentIdentifierPayload(c.ProbeAnchor);
+                sample.Get().ProbeAnchor = ctx.GetComponentIdentifierPayload(c.ProbeAnchor);
             if (StateDiff.Take(full, ref r.SortingLayerId, c.SortingLayerId))
                 sample.Get().SortingLayerId = c.SortingLayerId;
             if (StateDiff.Take(full, ref r.SortingOrder, c.SortingOrder))
@@ -149,7 +149,7 @@ namespace PLUME.Base.Module.Unity.Renderer
             {
                 var materials = new RendererUpdate.Types.Materials();
                 foreach (var material in _materials)
-                    materials.Ids.Add(GetAssetIdentifierPayload(material));
+                    materials.Ids.Add(ctx.GetAssetIdentifierPayload(material));
                 sample.Get().Materials = materials;
             }
         }

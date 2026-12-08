@@ -36,7 +36,7 @@ namespace PLUME.Base.Module.Unity.Common
         private readonly RecordedObjectStates<bool> _changed;
         private readonly RecordedObjectStates<Behaviour> _animators;
 
-        private readonly FrameSamples<IComponentSafeRef<TC>, TCreate, TDestroy, TUpdate, TEvent> _samples;
+        private FrameSamples<IComponentSafeRef<TC>, TCreate, TDestroy, TUpdate, TEvent> _samples;
 
         private UpdateSampleBuilder _builder;
 
@@ -48,7 +48,6 @@ namespace PLUME.Base.Module.Unity.Common
 
         protected PolledComponentRecorderModule()
         {
-            _samples = new(objSafeRef => CreateUpdateSample(GetComponentIdentifierPayload(objSafeRef)));
             _recorded = CreateObjectStates<TState>();
             _changed = CreateObjectStates<bool>();
             _pollOnlyChanged = PollOnlyChanged;
@@ -133,6 +132,7 @@ namespace PLUME.Base.Module.Unity.Common
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
+            _samples = new(objSafeRef => CreateUpdateSample(ctx.GetComponentIdentifierPayload(objSafeRef)));
 
             if (PollOnlyChanged)
             {
@@ -193,7 +193,7 @@ namespace PLUME.Base.Module.Unity.Common
             base.OnObjectMarkedCreated(objSafeRef, ctx);
 
             if (RecordLifecycle)
-                _samples.Create(objSafeRef, CreateCreateSample(GetComponentIdentifierPayload(objSafeRef)));
+                _samples.Create(objSafeRef, CreateCreateSample(ctx.GetComponentIdentifierPayload(objSafeRef)));
 
             // Record the full state now rather than at the next poll, so the update lands in the creation frame.
             if (!TryGetRecordedObjectIndex(objSafeRef.Identifier, out var index))
@@ -208,7 +208,7 @@ namespace PLUME.Base.Module.Unity.Common
             base.OnObjectMarkedDestroyed(objSafeRef, ctx);
 
             if (RecordLifecycle)
-                _samples.Destroy(objSafeRef, CreateDestroySample(GetComponentIdentifierPayload(objSafeRef)));
+                _samples.Destroy(objSafeRef, CreateDestroySample(ctx.GetComponentIdentifierPayload(objSafeRef)));
             else
                 _samples.Discard(objSafeRef);
         }

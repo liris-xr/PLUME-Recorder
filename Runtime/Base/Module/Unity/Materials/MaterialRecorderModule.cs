@@ -86,15 +86,6 @@ namespace PLUME.Base.Module.Unity.Materials
             Subscribe<ObjectHooks.OnInstantiatedDelegate>(
                 h => ObjectHooks.OnInstantiated += h, h => ObjectHooks.OnInstantiated -= h,
                 (original, instance) => OnInstantiated(original, instance, ctx));
-            Subscribe<System.Action<UnityEngine.Object>>(
-                h => UnbundledAssetDeclared += h, h => UnbundledAssetDeclared -= h,
-                asset =>
-                {
-                    // Created at once, whatever its hide flags since the record uses it: a copy's source, declared by
-                    // the copy's creation, is then created before the copy.
-                    if (asset is Material material && ctx.IsRecordingWith(this) && !IsRuntimeAsset(material))
-                        RecordCreation(material, _pendingCreations.Find(creation => creation.Item1 == material).Item2);
-                });
             Subscribe<RendererHooks.OnPropertyBlockChangedDelegate>(
                 h => RendererHooks.OnPropertyBlockChanged += h, h => RendererHooks.OnPropertyBlockChanged -= h,
                 (renderer, block) => OnPropertyBlockChanged(renderer, block, -1, ctx));
@@ -218,7 +209,7 @@ namespace PLUME.Base.Module.Unity.Materials
             foreach (var material in RuntimeAssets.Keys)
             {
                 CreateSamples.Add(new MaterialCreate
-                    { Material = GetAssetIdentifierPayload(material), Shader = GetAssetIdentifierPayload(material.shader) });
+                    { Material = ctx.GetAssetIdentifierPayload(material), Shader = ctx.GetAssetIdentifierPayload(material.shader) });
                 GetPendingChanges(material).AllProperties = true;
             }
 
@@ -241,7 +232,7 @@ namespace PLUME.Base.Module.Unity.Materials
             foreach (var (material, source) in _pendingCreations)
             {
                 if (material != null && material.hideFlags == HideFlags.None)
-                    RecordCreation(material, source);
+                    RecordCreation(material, source, ctx);
             }
 
             _pendingCreations.Clear();
@@ -259,7 +250,7 @@ namespace PLUME.Base.Module.Unity.Materials
                     try
                     {
                         if (material != null)
-                            RecordChanges(material, pending);
+                            RecordChanges(material, pending, ctx);
                     }
                     catch (Exception e)
                     {
@@ -276,7 +267,7 @@ namespace PLUME.Base.Module.Unity.Materials
                 {
                     if (renderer != null)
                     {
-                        RecordPropertyBlock(renderer, index, nameIds);
+                        RecordPropertyBlock(renderer, index, nameIds, ctx);
                         _recordedBlocks.Add((renderer, index));
                     }
                 }
@@ -292,27 +283,36 @@ namespace PLUME.Base.Module.Unity.Materials
             _pendingPropertyBlocks.Clear();
         }
 
-        private void RecordCreation(Material material, Object source)
+        // Created at once, whatever its hide flags since the record uses it: a copy's source, declared by the copy's
+        // creation, is then created before the copy.
+        protected override void OnUnbundledAssetDeclared(Material material, RecorderContext ctx)
+        {
+            if (!IsRuntimeAsset(material))
+                RecordCreation(material, _pendingCreations.Find(creation => creation.Item1 == material).Item2, ctx);
+        }
+
+        private void RecordCreation(Material material, Object source, RecorderContext ctx)
         {
             // Its values may already differ from its source's: recorded with the changes of the frame, played after.
-            if (TryAddRuntimeAsset(material, source))
+            if (TryAddRuntimeAsset(material, source, ctx))
                 GetPendingChanges(material).AllProperties = true;
         }
 
-        protected override MaterialCreate CreateCreateSample(AssetIdentifier id, Material material, Object source)
+        protected override MaterialCreate CreateCreateSample(AssetIdentifier id, Material material, Object source,
+            RecorderContext ctx)
         {
             var sample = new MaterialCreate { Material = id };
 
             if (source is Material sourceMaterial)
-                sample.SourceMaterial = GetAssetIdentifierPayload(sourceMaterial);
+                sample.SourceMaterial = ctx.GetAssetIdentifierPayload(sourceMaterial);
             else
-                sample.Shader = GetAssetIdentifierPayload(source is Shader shader ? shader : material.shader);
+                sample.Shader = ctx.GetAssetIdentifierPayload(source is Shader shader ? shader : material.shader);
             return sample;
         }
 
         protected override MaterialDestroy CreateDestroySample(AssetIdentifier id) => new() { Material = id };
 
-        private void RecordChanges(Material material, PendingChanges pending)
+        private void RecordChanges(Material material, PendingChanges pending, RecorderContext ctx)
         {
             var shader = material.shader;
             var layout = _propertyBlocks.GetShaderLayout(shader);
@@ -326,11 +326,11 @@ namespace PLUME.Base.Module.Unity.Materials
 
             if (pending.AllProperties)
             {
-                GetOrCreateUpdate(material, ref sample).Shader = GetAssetIdentifierPayload(shader);
+                GetOrCreateUpdate(material, ref sample, ctx).Shader = ctx.GetAssetIdentifierPayload(shader);
                 sample.RenderQueue = material.renderQueue;
 
                 for (var i = 0; i < layout.NameIds.Length; i++)
-                    RecordMaterialProperty(material, layout, i, recordedValues, ref sample);
+                    RecordMaterialProperty(material, layout, i, recordedValues, ref sample, ctx);
 
                 // The keywords the source material or the previous shader enabled are disabled explicitly.
                 sample.EnabledKeywords.Add(material.shaderKeywords);
@@ -345,12 +345,12 @@ namespace PLUME.Base.Module.Unity.Materials
                 foreach (var nameId in pending.Properties)
                 {
                     if (layout.Indices.TryGetValue(nameId, out var index))
-                        RecordMaterialProperty(material, layout, index, recordedValues, ref sample);
+                        RecordMaterialProperty(material, layout, index, recordedValues, ref sample, ctx);
                 }
 
                 foreach (var (keyword, enabled) in pending.Keywords)
                 {
-                    var update = GetOrCreateUpdate(material, ref sample);
+                    var update = GetOrCreateUpdate(material, ref sample, ctx);
                     (enabled ? update.EnabledKeywords : update.DisabledKeywords).Add(keyword);
                 }
             }
@@ -359,11 +359,12 @@ namespace PLUME.Base.Module.Unity.Materials
                 UpdateSamples.Add(sample);
         }
 
-        private static MaterialUpdate GetOrCreateUpdate(Material material, ref MaterialUpdate sample) =>
-            sample ??= new MaterialUpdate { Material = GetAssetIdentifierPayload(material) };
+        private static MaterialUpdate GetOrCreateUpdate(Material material, ref MaterialUpdate sample,
+            RecorderContext ctx) =>
+            sample ??= new MaterialUpdate { Material = ctx.GetAssetIdentifierPayload(material) };
 
         private static void RecordMaterialProperty(Material material, ShaderLayout layout, int index,
-            Dictionary<int, RecordedValue> recordedValues, ref MaterialUpdate sample)
+            Dictionary<int, RecordedValue> recordedValues, ref MaterialUpdate sample, RecorderContext ctx)
         {
             var nameId = layout.NameIds[index];
             var value = new RecordedValue();
@@ -398,7 +399,7 @@ namespace PLUME.Base.Module.Unity.Materials
                 return;
 
             recordedValues[nameId] = value;
-            var properties = GetOrCreateUpdate(material, ref sample).Properties;
+            var properties = GetOrCreateUpdate(material, ref sample, ctx).Properties;
             var name = layout.Names[index];
 
             switch (layout.Types[index])
@@ -418,7 +419,7 @@ namespace PLUME.Base.Module.Unity.Materials
                     break;
                 case ShaderPropertyType.Texture:
                     properties.Add(new MaterialProperty
-                        { Name = name, TextureValue = GetAssetIdentifierPayload(value.Texture) });
+                        { Name = name, TextureValue = ctx.GetAssetIdentifierPayload(value.Texture) });
                     properties.Add(new MaterialProperty
                         { Name = name, TextureScaleOffsetValue = value.Value.ToPayload() });
                     break;
@@ -426,8 +427,9 @@ namespace PLUME.Base.Module.Unity.Materials
         }
 
         // Read once per frame with the block the renderer ended up with.
-        private void RecordPropertyBlock(UnityEngine.Renderer renderer, int index, HashSet<int> nameIds) =>
-            EventSamples.Add(_propertyBlocks.Read(renderer, index, nameIds));
+        private void RecordPropertyBlock(UnityEngine.Renderer renderer, int index, HashSet<int> nameIds,
+            RecorderContext ctx) =>
+            EventSamples.Add(_propertyBlocks.Read(renderer, index, nameIds, ctx));
 
         private PendingChanges GetPendingChanges(Material material)
         {

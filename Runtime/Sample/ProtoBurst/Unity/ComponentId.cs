@@ -7,7 +7,7 @@ namespace PLUME.Sample.ProtoBurst.Unity
 {
     /// <summary>
     /// A ComponentIdentifier message, for samples serialized in jobs: the component's id in the record, assigned and
-    /// declared on the main thread by SampleUtils.GetComponentIdentifierPayload. 0 is none.
+    /// declared on the main thread by RecorderContext.GetComponentIdentifierPayload. 0 is none.
     /// </summary>
     [BurstCompile]
     public readonly struct ComponentId : IProtoBurstMessage

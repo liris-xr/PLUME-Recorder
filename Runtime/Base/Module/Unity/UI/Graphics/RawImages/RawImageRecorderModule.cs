@@ -34,7 +34,7 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.RawImages
             // Render textures and runtime textures are not in the asset bundle; their identifier still tells which
             // texture was shown.
             if (StateDiff.Take(full, ref r.Texture, c.Texture))
-                sample.Get().Texture = GetAssetIdentifierPayload(c.Texture);
+                sample.Get().Texture = ctx.GetAssetIdentifierPayload(c.Texture);
             if (StateDiff.Take(full, ref r.UVRect, c.UVRect))
                 sample.Get().UvRect = c.UVRect.ToPayload();
         }

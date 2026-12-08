@@ -82,7 +82,7 @@ namespace PLUME.Base.Module.Unity.UI.Graphics.Text
             if (StateDiff.Take(full, ref r.Color, c.Color))
                 sample.Get().Color = c.Color.ToPayload();
             if (StateDiff.Take(full, ref r.Font, c.Font))
-                sample.Get().Font = GetAssetIdentifierPayload(c.Font);
+                sample.Get().Font = ctx.GetAssetIdentifierPayload(c.Font);
             if (StateDiff.Take(full, ref r.FontStyle, c.FontStyle))
                 sample.Get().FontStyle = (int)c.FontStyle;
             if (StateDiff.Take(full, ref r.FontSize, c.FontSize))

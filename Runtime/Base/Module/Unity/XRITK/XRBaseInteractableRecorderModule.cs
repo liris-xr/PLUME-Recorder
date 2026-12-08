@@ -35,14 +35,20 @@ namespace PLUME.Base.Module.Unity.XRITK
         UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable, XRBaseInteractableFrameData>
 #endif
     {
-        private readonly FrameSamples<XRBaseInteractableSafeRef, XRBaseInteractableCreate, XRBaseInteractableDestroy,
-            XRBaseInteractableUpdate, XRITKInteraction> _samples =
-            new(objSafeRef => new XRBaseInteractableUpdate { Component = GetComponentIdentifierPayload(objSafeRef) });
+        private FrameSamples<XRBaseInteractableSafeRef, XRBaseInteractableCreate, XRBaseInteractableDestroy,
+            XRBaseInteractableUpdate, XRITKInteraction> _samples;
 
         // Listeners must be removed with the delegate instances that were added: a new lambda never matches.
         private readonly Dictionary<XRBaseInteractableSafeRef, Action> _unsubscribers = new();
 
         private RecorderContext _ctx;
+
+        protected override void OnCreate(RecorderContext ctx)
+        {
+            base.OnCreate(ctx);
+            _samples = new(objSafeRef =>
+                new XRBaseInteractableUpdate { Component = ctx.GetComponentIdentifierPayload(objSafeRef) });
+        }
 
         protected override void OnStartRecording(RecorderContext ctx)
         {
@@ -107,15 +113,15 @@ namespace PLUME.Base.Module.Unity.XRITK
             base.OnObjectMarkedCreated(objSafeRef, ctx);
 
             _samples.Create(objSafeRef, new XRBaseInteractableCreate
-                { Component = GetComponentIdentifierPayload(objSafeRef) });
-            RecordInteractors(objSafeRef);
+                { Component = ctx.GetComponentIdentifierPayload(objSafeRef) });
+            RecordInteractors(objSafeRef, ctx);
         }
 
         protected override void OnObjectMarkedDestroyed(XRBaseInteractableSafeRef objSafeRef, RecorderContext ctx)
         {
             base.OnObjectMarkedDestroyed(objSafeRef, ctx);
             _samples.Destroy(objSafeRef, new XRBaseInteractableDestroy
-                { Component = GetComponentIdentifierPayload(objSafeRef) });
+                { Component = ctx.GetComponentIdentifierPayload(objSafeRef) });
         }
 
         private void OnInteraction(XRBaseInteractableSafeRef objSafeRef, object interactor,
@@ -127,31 +133,32 @@ namespace PLUME.Base.Module.Unity.XRITK
 
             _samples.Event(new XRITKInteraction
             {
-                Interactable = GetComponentIdentifierPayload(objSafeRef),
-                Interactor = GetComponentIdentifierPayload(interactor as Component),
+                Interactable = _ctx.GetComponentIdentifierPayload(objSafeRef),
+                Interactor = _ctx.GetComponentIdentifierPayload(interactor as Component),
                 Type = type
             });
 
             // Activation is momentary: it has no state.
             if (type is not (XRITKInteractionType.ActivateEnter or XRITKInteractionType.ActivateExit))
-                RecordInteractors(objSafeRef);
+                RecordInteractors(objSafeRef, _ctx);
         }
 
         // The interactors hovering and selecting it, whole: when they change, and at its creation, keyframes included.
         // XRI updates them before raising the interaction events.
-        private void RecordInteractors(XRBaseInteractableSafeRef objSafeRef)
+        private void RecordInteractors(XRBaseInteractableSafeRef objSafeRef, RecorderContext ctx)
         {
             var interactable = objSafeRef.Component;
             var update = _samples.Update(objSafeRef);
-            update.Hovering = ToPayload(interactable.interactorsHovering);
-            update.Selecting = ToPayload(interactable.interactorsSelecting);
+            update.Hovering = ToPayload(interactable.interactorsHovering, ctx);
+            update.Selecting = ToPayload(interactable.interactorsSelecting, ctx);
         }
 
-        private static XRBaseInteractableUpdate.Types.Interactors ToPayload<T>(List<T> interactors) where T : class
+        private static XRBaseInteractableUpdate.Types.Interactors ToPayload<T>(List<T> interactors,
+            RecorderContext ctx) where T : class
         {
             var payload = new XRBaseInteractableUpdate.Types.Interactors();
             foreach (var interactor in interactors)
-                payload.Ids.Add(GetComponentIdentifierPayload(interactor as Component));
+                payload.Ids.Add(ctx.GetComponentIdentifierPayload(interactor as Component));
             return payload;
         }
 

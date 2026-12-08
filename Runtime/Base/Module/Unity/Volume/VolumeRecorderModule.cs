@@ -6,7 +6,6 @@ using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.URP;
 using UnityEngine.Rendering;
 using UnityEngine.Scripting;
-using static PLUME.Core.Utils.SampleUtils;
 
 namespace PLUME.Base.Module.Unity.Volume
 {
@@ -64,7 +63,7 @@ namespace PLUME.Base.Module.Unity.Volume
             if (StateDiff.Take(full, ref r.CollidersHash, c.CollidersHash))
             {
                 sample.Get().Colliders = new VolumeUpdate.Types.Colliders();
-                sample.Get().Colliders.Ids.AddRange(c.Volume.colliders.Select(GetComponentIdentifierPayload));
+                sample.Get().Colliders.Ids.AddRange(c.Volume.colliders.Select(ctx.GetComponentIdentifierPayload));
             }
 
             if (StateDiff.Take(full, ref r.IsGlobal, c.IsGlobal))
@@ -76,9 +75,9 @@ namespace PLUME.Base.Module.Unity.Volume
             if (StateDiff.Take(full, ref r.Priority, c.Priority))
                 sample.Get().Priority = c.Priority;
             if (StateDiff.Take(full, ref r.SharedProfile, c.SharedProfile))
-                sample.Get().SharedProfile = GetAssetIdentifierPayload(c.SharedProfile);
+                sample.Get().SharedProfile = ctx.GetAssetIdentifierPayload(c.SharedProfile);
             if (StateDiff.Take(full, ref r.Profile, c.Profile))
-                sample.Get().Profile = GetAssetIdentifierPayload(c.Profile);
+                sample.Get().Profile = ctx.GetAssetIdentifierPayload(c.Profile);
 
             if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;

@@ -85,7 +85,7 @@ namespace PLUME.Base.Module.Unity.Volume
 
         protected override VolumeProfileFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
-            foreach (var objSafeRef in RecordedComponents)
+            foreach (var (_, objSafeRef) in RecordedComponents)
             {
                 try
                 {

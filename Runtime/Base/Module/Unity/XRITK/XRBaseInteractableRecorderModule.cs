@@ -122,7 +122,7 @@ namespace PLUME.Base.Module.Unity.XRITK
             XRITKInteractionType type)
         {
             // Also raised by its destruction, after its destroy sample.
-            if (!_ctx.IsRecordingWith(this) || IsStoppingRecordingObject(objSafeRef.Identifier))
+            if (!_ctx.IsRecordingWith(this) || !IsRecordingObject(objSafeRef))
                 return;
 
             _samples.Event(new XRITKInteraction

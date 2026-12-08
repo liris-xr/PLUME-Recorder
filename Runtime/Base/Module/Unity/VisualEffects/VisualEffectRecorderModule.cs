@@ -10,7 +10,6 @@ using UnityEngine;
 using UnityEngine.Scripting;
 using UnityEngine.VFX;
 using static PLUME.Core.Utils.SampleUtils;
-using Object = UnityEngine.Object;
 
 namespace PLUME.Base.Module.Unity.VisualEffects
 {
@@ -59,18 +58,8 @@ namespace PLUME.Base.Module.Unity.VisualEffects
             public PropertyKind Kind;
         }
 
-        // Matrices, curves and gradients are not compared, being only set on purpose.
-        private struct RecordedValue
-        {
-            public Vector4 Value;
-            public long Int;
-            public Object Object;
-        }
-
         private readonly Dictionary<VisualEffectAsset, List<ExposedProperty>> _exposedProperties = new();
-        private readonly Dictionary<VisualEffect, HashSet<int>> _setProperties = new();
-        private readonly Dictionary<VisualEffect, Dictionary<int, RecordedValue>> _recordedValues = new();
-        private readonly Stack<HashSet<int>> _freePropertySets = new();
+        private readonly PropertyChangeTracker<VisualEffect, PropertyChanges> _properties = new();
 
         protected override void OnCreate(RecorderContext ctx)
         {
@@ -92,31 +81,19 @@ namespace PLUME.Base.Module.Unity.VisualEffects
         {
             base.OnStopRecording(ctx);
             _exposedProperties.Clear();
-            _setProperties.Clear();
-            _recordedValues.Clear();
+            _properties.Clear();
         }
 
         protected override void OnStopRecordingObject(IComponentSafeRef<VisualEffect> objSafeRef, RecorderContext ctx)
         {
             base.OnStopRecordingObject(objSafeRef, ctx);
-            _recordedValues.Remove(objSafeRef.Component);
-
-            if (_setProperties.Remove(objSafeRef.Component, out var nameIds))
-                ReleasePropertySet(nameIds);
+            _properties.Remove(objSafeRef.Component);
         }
 
         private void OnPropertySet(VisualEffect effect, int nameId, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
-                return;
-
-            if (!_setProperties.TryGetValue(effect, out var nameIds))
-            {
-                nameIds = _freePropertySets.Count > 0 ? _freePropertySets.Pop() : new HashSet<int>();
-                _setProperties[effect] = nameIds;
-            }
-
-            nameIds.Add(nameId);
+            if (ctx.IsRecordingWith(this))
+                _properties.MarkChanged(effect, nameId);
         }
 
         private void AddEvent(VisualEffect effect, VisualEffectEvent sample, RecorderContext ctx)
@@ -152,7 +129,7 @@ namespace PLUME.Base.Module.Unity.VisualEffects
                 // Read once: its getter allocates.
                 sample.Get().InitialEventName = c.Effect.initialEventName ?? string.Empty;
                 // A full state, e.g. on a keyframe, has every property again.
-                _recordedValues.Remove(c.Effect);
+                _properties.RequestFullState(c.Effect);
             }
 
             if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
@@ -170,46 +147,37 @@ namespace PLUME.Base.Module.Unity.VisualEffects
                 sample.Get().Pause = c.Pause;
 
             // An animator writes the exposed properties without notification.
-            WriteProperties(!assetChanged && !IsAnimated, c, sample);
+            if (assetChanged || IsAnimated)
+                _properties.MarkAllChanged(c.Effect);
+            WriteProperties(c, sample);
         }
 
         protected override bool TracksAnimators => true;
 
         // Every exposed property when the effect starts being recorded, changes asset or is animated, else the ones
         // set since.
-        private void WriteProperties(bool onlySetProperties, in State c, UpdateSampleBuilder sample)
+        private void WriteProperties(in State c, UpdateSampleBuilder sample)
         {
             var effect = c.Effect;
-            _setProperties.TryGetValue(effect, out var setNameIds);
-
-            if (c.Asset == null || (onlySetProperties && (setNameIds == null || setNameIds.Count == 0)))
+            if (!_properties.TryTakeChanges(effect, out var changes) || c.Asset == null)
                 return;
-
-            if (!_recordedValues.TryGetValue(effect, out var recordedValues))
-            {
-                recordedValues = new Dictionary<int, RecordedValue>();
-                _recordedValues[effect] = recordedValues;
-            }
 
             foreach (var property in GetExposedProperties(c.Asset))
             {
-                if (onlySetProperties && !setNameIds.Contains(property.NameId))
+                if (!changes.AllProperties && !changes.Properties.Contains(property.NameId))
                     continue;
 
-                var payload = ReadProperty(effect, property, recordedValues);
+                var payload = ReadProperty(effect, property);
                 if (payload != null)
                     sample.Get().Properties.Add(payload);
             }
-
-            setNameIds?.Clear();
         }
 
         // Null when the value was already recorded.
-        private static VisualEffectProperty ReadProperty(VisualEffect effect, in ExposedProperty property,
-            Dictionary<int, RecordedValue> recordedValues)
+        private VisualEffectProperty ReadProperty(VisualEffect effect, in ExposedProperty property)
         {
             var id = property.NameId;
-            var value = new RecordedValue();
+            var value = new PropertyValue();
 
             switch (property.Kind)
             {
@@ -242,14 +210,13 @@ namespace PLUME.Base.Module.Unity.VisualEffects
                     break;
             }
 
+            // Matrices, curves and gradients are not compared, being only set on purpose.
             var compared = property.Kind is not (PropertyKind.Matrix or PropertyKind.AnimationCurve or
                 PropertyKind.Gradient);
 
-            if (compared && recordedValues.TryGetValue(id, out var recorded) && recorded.Value == value.Value &&
-                recorded.Int == value.Int && ReferenceEquals(recorded.Object, value.Object))
+            if (compared && !_properties.Take(effect, id, value))
                 return null;
 
-            recordedValues[id] = value;
             var payload = new VisualEffectProperty { Name = property.Name };
 
             switch (property.Kind)
@@ -338,12 +305,6 @@ namespace PLUME.Base.Module.Unity.VisualEffects
             if (Kinds.TryGetValue(type, out var kind))
                 return kind;
             return typeof(Texture).IsAssignableFrom(type) ? PropertyKind.Texture : PropertyKind.Unsupported;
-        }
-
-        private void ReleasePropertySet(HashSet<int> nameIds)
-        {
-            nameIds.Clear();
-            _freePropertySets.Push(nameIds);
         }
     }
 }

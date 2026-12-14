@@ -699,7 +699,7 @@ namespace Tests.Runtime
         private void StartRecording(string name)
         {
             PlumeRecorder.StartRecording(name);
-            _records.Add(PlumeRecorder.CurrentRecord.Files);
+            _records.Add(PlumeRecorder.CurrentRecordFiles);
         }
 
         // Every sample of the record with its timestamp, a frame's samples having the frame's.

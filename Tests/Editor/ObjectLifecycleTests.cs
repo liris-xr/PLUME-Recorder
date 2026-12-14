@@ -105,7 +105,7 @@ namespace Tests.Editor
         private IRecorderModule _module;
         private RecorderContext _ctx;
         private Component _recorded;
-        private int _frame;
+        private FrameStepperHarness _frames;
 
         public ObjectLifecycleTests(LifecycleCase lifecycleCase)
         {
@@ -121,7 +121,7 @@ namespace Tests.Editor
             _module.Create(_ctx);
             _module.StartRecording(_ctx);
             _ctx.Status = RecorderStatus.Recording;
-            _frame = 0;
+            _frames = new FrameStepperHarness(_ctx);
             _recorded = _case.CreateObject(_created);
         }
 
@@ -131,6 +131,7 @@ namespace Tests.Editor
             _module.StopRecording(_ctx);
             _ctx.Status = RecorderStatus.Stopped;
             _module.Destroy(_ctx);
+            _frames.Dispose();
             foreach (var obj in _created)
                 Object.DestroyImmediate(obj);
             _created.Clear();
@@ -181,19 +182,7 @@ namespace Tests.Editor
         private void StopRecordingObject() =>
             Assert.IsTrue(((IObjectRecorderModule)_module).StopRecordingObject(SafeRef, true, _ctx));
 
-        private string[] RunFrameSampleTypes()
-        {
-            var frameInfo = new FrameInfo((ulong)_frame, _frame++);
-            var module = (IFrameDataRecorderModule)_module;
-            module.BeforeEnqueueFrameData(frameInfo, _ctx);
-            _ctx.StopRecordingDestroyedObjectsIfRequested();
-            module.EnqueueFrameData(frameInfo, _ctx);
-            module.AfterEnqueueFrameData(frameInfo, _ctx);
-
-            using var output = new NativeList<byte>(Allocator.Persistent);
-            module.SerializeFrameDataTo(frameInfo, output);
-            return PLUME.Sample.Unity.Frame.Parser.ParseFrom(output.AsArray().ToArray()).Data
-                .Select(sample => sample.TypeUrl[(sample.TypeUrl.LastIndexOf('.') + 1)..]).ToArray();
-        }
+        private string[] RunFrameSampleTypes() => _frames.RunFrameSamples()
+            .Select(sample => sample.TypeUrl[(sample.TypeUrl.LastIndexOf('.') + 1)..]).ToArray();
     }
 }

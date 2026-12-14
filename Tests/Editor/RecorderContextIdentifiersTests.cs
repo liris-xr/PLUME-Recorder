@@ -155,8 +155,10 @@ namespace Tests.Editor
             module.BeforeEnqueueFrameData(frameInfo, ctx);
             module.EnqueueFrameData(frameInfo, ctx);
             module.AfterEnqueueFrameData(frameInfo, ctx);
+            using var writer = new FrameDataWriter(Allocator.Temp);
+            module.SerializeFrameData(frameInfo, writer);
             using var output = new NativeList<byte>(Allocator.Temp);
-            module.SerializeFrameDataTo(frameInfo, output);
+            writer.CopyTo(output);
             return PLUME.Sample.Unity.Frame.Parser.ParseFrom(output.AsArray().ToArray()).Data.ToList();
         }
 

@@ -20,5 +20,12 @@ namespace PLUME.Core.Recorder.Module.Frame
             objSafeRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(component);
             return IsRecordingObject(objSafeRef);
         }
+
+        private protected override bool TryGetRecordedObject(UnityEngine.Object obj, RecorderContext ctx,
+            out IComponentSafeRef<TC> objSafeRef)
+        {
+            objSafeRef = null;
+            return obj is TC component && TryGetRecorded(component, ctx, out objSafeRef);
+        }
     }
 }

@@ -187,6 +187,35 @@ namespace PLUME.Core.Recorder.Module.Frame
             StopRecordingObject(objSafeRef, false, ctx);
         }
 
+        /// <summary>
+        /// An event about an object this module records, that a handler failed on: that object stops being recorded, as
+        /// in <see cref="StopRecordingFailedObject"/>, and the module keeps recording the others.
+        /// </summary>
+        private protected override void OnHandlerFailed(Exception exception, RecorderContext ctx, params object[] args)
+        {
+            if (ctx.IsRecordingWith(this))
+            {
+                foreach (var arg in args)
+                {
+                    if (arg is UnityEngine.Object obj && obj != null && TryGetRecordedObject(obj, ctx, out var objSafeRef))
+                    {
+                        StopRecordingFailedObject(objSafeRef, EventHandlerFailure, exception, ctx);
+                        return;
+                    }
+                }
+            }
+
+            base.OnHandlerFailed(exception, ctx, args);
+        }
+
+        /// <summary>For a failed event handler: whether the object is one this module records, and its safe ref.</summary>
+        private protected virtual bool TryGetRecordedObject(UnityEngine.Object obj, RecorderContext ctx,
+            out TObjectSafeRef objSafeRef)
+        {
+            objSafeRef = default;
+            return false;
+        }
+
         Type IObjectRecorderModule.ObjectType => ObjectType;
 
         /// <summary>The type of the recorded objects, derived types included.</summary>

@@ -175,6 +175,13 @@ namespace PLUME.Base.Module.Unity.GameObject
             return IsRecordingObject(objSafeRef);
         }
 
+        private protected override bool TryGetRecordedObject(Object obj, RecorderContext ctx,
+            out GameObjectSafeRef objSafeRef)
+        {
+            objSafeRef = null;
+            return obj is UnityEngine.GameObject go && TryGetRecorded(go, ctx, out objSafeRef);
+        }
+
         protected override GameObjectFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)
         {
             var animating = new AnimatedComponents.AnimatingQuery();

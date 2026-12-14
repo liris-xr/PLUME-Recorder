@@ -117,7 +117,7 @@ namespace Tests.Editor
         {
             _module = _case.CreateModule();
             _ctx = new RecorderContext(new List<IRecorderModule> { _module }.AsReadOnly(), new SafeRefProvider(),
-                new FileSettingsProvider());
+                new InMemorySettingsProvider());
             _module.Create(_ctx);
             _module.StartRecording(_ctx);
             _ctx.Status = RecorderStatus.Recording;

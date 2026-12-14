@@ -218,7 +218,7 @@ namespace Tests.Editor
         private static List<PackedSample> RecordStreams(LslRecorderModule module, Action whileRecording)
         {
             var ctx = new RecorderContext(new List<IRecorderModule> { module }.AsReadOnly(), new SafeRefProvider(),
-                new FileSettingsProvider());
+                new InMemorySettingsProvider());
             using var record = new Record(new Clock(), new RecordMetadata("lsl", "", DateTime.UtcNow),
                 Allocator.Persistent);
             ctx.CurrentRecord = record;

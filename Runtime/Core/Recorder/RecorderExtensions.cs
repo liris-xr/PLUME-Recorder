@@ -113,7 +113,7 @@ namespace PLUME.Core.Recorder
             var recorderContext =
                 new RecorderContext(Array.AsReadOnly(recorderModules), objSafeRefProvider, settingsProvider);
 
-            HookErrors.Reporter = ErrorReporter.Report;
+            HookErrors.Reporter = (key, message, exception) => ErrorReporter.Report(key, message, exception);
             var instance = new PlumeRecorder(recorderContext, record => new FileDataWriter(record));
             Instance = instance;
             recorderContext.CallModules(nameof(IRecorderModule.Create), (module, ctx) => module.Create(ctx),

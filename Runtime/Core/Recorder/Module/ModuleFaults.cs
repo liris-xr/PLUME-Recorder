@@ -58,12 +58,14 @@ namespace PLUME.Core.Recorder.Module
         /// <summary>
         /// Logs a failure that only affects one object. The module stays enabled and skips that object.
         /// </summary>
-        public static void ReportObjectFailure(IRecorderModule module, string phase, Exception exception)
+        /// <param name="obj">The object that failed, named in the log.</param>
+        public static void ReportObjectFailure(IRecorderModule module, string phase, Exception exception,
+            UnityEngine.Object obj = null)
         {
             var moduleName = module.GetType().Name;
             ErrorReporter.Report($"{moduleName}.{phase}",
                 $"{moduleName} failed during {phase} for an object. That object is skipped, the module keeps recording.",
-                exception);
+                exception, obj);
         }
 
         /// <summary>

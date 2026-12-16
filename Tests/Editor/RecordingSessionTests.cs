@@ -162,7 +162,9 @@ namespace Tests.Editor
             Start("second");
 
             Assert.That(_module.Started, Is.EqualTo(2));
-            Assert.That(logs.Messages.Count(message => message.Contains("failed during StartRecording")),
+            // Logged in full once per recording; the health summary of the first recording quotes it again.
+            Assert.That(logs.Messages.Count(message =>
+                    message.Contains("failed during StartRecording") && !message.Contains("Recording health:")),
                 Is.EqualTo(2));
         }
 

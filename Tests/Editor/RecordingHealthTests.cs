@@ -10,13 +10,14 @@ using PLUME.Core.Recorder.Writer;
 using PLUME.Sample.Common;
 using Unity.Collections;
 using UnityEngine;
+using Object = UnityEngine.Object;
 using RecordMetadata = PLUME.Core.Recorder.RecordMetadata;
 
 namespace Tests.Editor
 {
     /// <summary>
-    /// The failures and data losses of a recording are kept with it, recorded as markers in its record and logged once,
-    /// so that a researcher knows what a trial lost without watching the console.
+    /// The failures and data losses of a recording are kept with it and logged, once each with what is needed to
+    /// investigate them, then summed up when it stops. Nothing of it is written in the record.
     /// </summary>
     [TestFixture]
     public class RecordingHealthTests
@@ -60,11 +61,38 @@ namespace Tests.Editor
             Assert.That(fault.Message, Does.Contain("disabled until the end of the recording"));
             Assert.That(fault.Time, Is.InRange(before, after));
             Assert.AreEqual(1, fault.Count);
-            Assert.That(Markers(), Is.EqualTo(new[] { (fault.Time, $"[PLUME] {fault.Key}: {fault.Message}") }));
+            Assert.That(Markers(), Is.Empty, "The health is not written in the record.");
         }
 
         [Test]
-        public void DroppedFrames_AreAllCountedButLoggedAndMarkedOnce()
+        public void ObjectFailure_IsLoggedInOneEntry_WithItsObjectRecordTimeAndException()
+        {
+            StartRecording();
+            var root = new GameObject("Root");
+            var child = new GameObject("Child");
+            child.transform.SetParent(root.transform);
+            var collider = child.AddComponent<BoxCollider>();
+            try
+            {
+                using var logs = new LogCapture();
+                ModuleFaults.ReportObjectFailure(new FailingModule(), "Update",
+                    new InvalidOperationException("Broken collider"), collider);
+
+                var entry = logs.Messages.Single(message => message.Contains("FailingModule failed during Update"));
+                Assert.That(entry, Does.Contain("Object: 'Root/Child' (BoxCollider) in scene"));
+                Assert.That(entry, Does.Contain("Record time: "));
+                Assert.That(entry, Does.Contain("InvalidOperationException: Broken collider"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+
+            Assert.That(Markers(), Is.Empty);
+        }
+
+        [Test]
+        public void DroppedFrames_AreAllCountedButLoggedOnce()
         {
             var health = StartRecording();
 
@@ -77,7 +105,27 @@ namespace Tests.Editor
             }
 
             Assert.AreEqual(3, health.Issues.Single().Count);
-            Assert.That(Markers().Select(marker => marker.Label), Has.Exactly(1).Contains(DroppedFrameKey));
+            Assert.That(Markers(), Is.Empty);
+        }
+
+        [Test]
+        public void Summary_ListsEachFailureWithItsCount_AndWhetherTheRecordWasClosedCleanly()
+        {
+            var health = StartRecording();
+            Assert.AreEqual("Recording health: no failure, the record was not closed cleanly: its end may be missing.",
+                health.Summary());
+
+            using (new LogCapture())
+            {
+                for (var i = 0; i < 3; i++)
+                    ErrorReporter.Report(DroppedFrameKey, DroppedFrameMessage, new InvalidOperationException("frame"));
+            }
+
+            health.MarkClosedCleanly();
+            var summary = health.Summary();
+            Assert.That(summary, Does.StartWith("Recording health: 1 failure(s), the record was closed cleanly."));
+            Assert.That(summary, Does.Contain($"- {DroppedFrameKey}: 3 time(s) since "));
+            Assert.That(summary, Does.Contain(DroppedFrameMessage));
         }
 
         [Test]

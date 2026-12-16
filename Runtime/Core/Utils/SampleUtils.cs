@@ -171,24 +171,7 @@ namespace PLUME.Core.Utils
         private static string DescribeConvertedObject()
         {
             var obj = _convertedObject;
-            if (obj == null)
-                return "";
-
-            var transform = obj switch
-            {
-                Component component => component.transform,
-                GameObject go => go.transform,
-                _ => null
-            };
-
-            if (transform == null)
-                return $" on '{obj.name}' ({obj.GetType().Name})";
-
-            var path = transform.name;
-            for (var parent = transform.parent; parent != null; parent = parent.parent)
-                path = $"{parent.name}/{path}";
-
-            return $" on '{path}' ({obj.GetType().Name})";
+            return obj == null ? "" : $" on {ErrorReporter.Describe(obj)}";
         }
 
         /// <summary>

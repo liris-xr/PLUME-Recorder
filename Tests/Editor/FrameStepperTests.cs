@@ -33,7 +33,7 @@ namespace Tests.Editor
         {
             _module = new LoggingModule();
             _ctx = new RecorderContext(new List<IRecorderModule> { _module }.AsReadOnly(), new SafeRefProvider(),
-                new FileSettingsProvider());
+                new InMemorySettingsProvider());
             _record = new Record(new Clock(), new RecordMetadata("frames", "", DateTime.UtcNow), Allocator.Persistent);
             _ctx.CurrentRecord = _record;
             _ctx.Status = RecorderStatus.Recording;

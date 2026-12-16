@@ -41,7 +41,7 @@ namespace Tests.Editor
 
             _module = new CountingModule();
             _ctx = new RecorderContext(new List<IRecorderModule> { new FrameRecorderModule(), _module }.AsReadOnly(),
-                new SafeRefProvider(), new FileSettingsProvider());
+                new SafeRefProvider(), new InMemorySettingsProvider());
             _ctx.CallModules(nameof(IRecorderModule.Create), (module, ctx) => module.Create(ctx));
         }
 

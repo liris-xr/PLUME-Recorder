@@ -25,7 +25,7 @@ namespace Tests.Editor
             {
                 var modules = RecorderModuleManager.InstantiateRecorderModulesFromAllAssemblies();
                 var ctx = new RecorderContext(Array.AsReadOnly(modules), new SafeRefProvider(),
-                    new FileSettingsProvider());
+                    new InMemorySettingsProvider());
 
                 foreach (var module in modules)
                     module.Create(ctx);
@@ -122,7 +122,7 @@ namespace Tests.Editor
 
         private static RecorderContext Create(params IRecorderModule[] modules)
         {
-            var ctx = new RecorderContext(Array.AsReadOnly(modules), new SafeRefProvider(), new FileSettingsProvider());
+            var ctx = new RecorderContext(Array.AsReadOnly(modules), new SafeRefProvider(), new InMemorySettingsProvider());
             foreach (var module in modules)
                 module.Create(ctx);
             return ctx;
@@ -141,7 +141,7 @@ namespace Tests.Editor
         {
             var before = HandlerCounts();
             var ctx = new RecorderContext(Array.AsReadOnly(Array.Empty<IRecorderModule>()), new SafeRefProvider(),
-                new FileSettingsProvider());
+                new InMemorySettingsProvider());
 
             ctx.Status = RecorderStatus.Recording;
             Assert.That(HandlerCounts().Values.Sum(), Is.GreaterThan(before.Values.Sum()));

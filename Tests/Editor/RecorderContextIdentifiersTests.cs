@@ -124,7 +124,7 @@ namespace Tests.Editor
 
         private RecorderContext StartRecording(params IRecorderModule[] modules)
         {
-            var ctx = new RecorderContext(Array.AsReadOnly(modules), new SafeRefProvider(), new FileSettingsProvider());
+            var ctx = new RecorderContext(Array.AsReadOnly(modules), new SafeRefProvider(), new InMemorySettingsProvider());
             var record = new Record(new Clock(), new RecordMetadata("identifiers", "", DateTime.UtcNow),
                 Allocator.Persistent);
             _recordings.Add((ctx, record));

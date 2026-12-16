@@ -23,10 +23,8 @@ using PLUME.Base.Module.Unity.UI.Graphics.Text;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
-using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Core.Settings;
 using PLUME.Sample.Unity.UI;
-using Unity.Collections;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
@@ -44,9 +42,8 @@ namespace Tests.Editor
     {
         private RecorderContext _ctx;
         private IRecorderModule _module;
-        private NativeList<byte> _out;
+        private FrameStepperHarness _frames;
         private GameObject _go;
-        private int _frame;
 
         [TearDown]
         public void TearDown()
@@ -54,7 +51,7 @@ namespace Tests.Editor
             _module.StopRecording(_ctx);
             _ctx.Status = RecorderStatus.Stopped;
             _module.Destroy(_ctx);
-            _out.Dispose();
+            _frames.Dispose();
             Object.DestroyImmediate(_go);
         }
 
@@ -63,29 +60,29 @@ namespace Tests.Editor
         {
             var text = Record<UnityEngine.UI.Text>(new TextRecorderModule());
 
-            Assert.That(RunFrame(), Is.GreaterThan(0), "Creation should be recorded.");
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "Creation should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.Zero);
 
             text.text = "changed";
-            Assert.That(RunFrame(), Is.GreaterThan(0), "Text change should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "Text change should be recorded.");
 
             text.fontSize += 2;
-            Assert.That(RunFrame(), Is.GreaterThan(0), "Font size change should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "Font size change should be recorded.");
 
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.Zero);
         }
 
         [Test]
         public void SlowChange_IsRecordedOnceItExceedsTheTolerance()
         {
             var canvasRenderer = Record<CanvasRenderer>(new CanvasRendererRecorderModule());
-            RunFrame();
+            _frames.RunFrame();
 
             var recordedFrames = 0;
             for (var i = 1; i <= 3; i++)
             {
                 canvasRenderer.SetColor(new Color(1, 1, 1, 1 - i * StateDiff.Epsilon / 2));
-                if (RunFrame() > 0)
+                if (_frames.RunFrame() > 0)
                     recordedFrames++;
             }
 
@@ -96,14 +93,14 @@ namespace Tests.Editor
         public void ChangeToAndFromNaN_IsRecorded()
         {
             var canvasRenderer = Record<CanvasRenderer>(new CanvasRendererRecorderModule());
-            RunFrame();
+            _frames.RunFrame();
 
             canvasRenderer.SetColor(new Color(float.NaN, 1, 1, 1));
-            Assert.That(RunFrame(), Is.GreaterThan(0), "A change to NaN should be recorded.");
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "A change to NaN should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.Zero);
 
             canvasRenderer.SetColor(Color.white);
-            Assert.That(RunFrame(), Is.GreaterThan(0), "A change from NaN should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "A change from NaN should be recorded.");
         }
 
         [Test]
@@ -119,7 +116,7 @@ namespace Tests.Editor
         public void ComponentChangedThenDestroyed_OnlyRecordsItsDestruction()
         {
             var canvasRenderer = Record<CanvasRenderer>(new CanvasRendererRecorderModule());
-            RunFrame();
+            _frames.RunFrame();
 
             canvasRenderer.SetColor(Color.red);
             StopRecording(canvasRenderer);
@@ -131,7 +128,7 @@ namespace Tests.Editor
         public void Frame_WritesDestructionsThenCreationsThenUpdates()
         {
             var destroyed = Record<CanvasRenderer>(new CanvasRendererRecorderModule());
-            RunFrame();
+            _frames.RunFrame();
 
             var created = new GameObject("created").AddComponent<CanvasRenderer>();
             try
@@ -154,13 +151,13 @@ namespace Tests.Editor
         {
             var camera = Record<Camera>(new CameraRecorderModule());
 
-            Assert.That(RunFrame(), Is.GreaterThan(0), "Creation should be recorded.");
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "Creation should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.Zero);
 
             camera.rect = new Rect(0, 0, 0.5f, 0.5f);
-            Assert.That(RunFrame(), Is.GreaterThan(0), "Output size change should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "Output size change should be recorded.");
 
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.Zero);
         }
 
         [Test]
@@ -168,35 +165,35 @@ namespace Tests.Editor
         {
             var sprite = Record<SpriteRenderer>(new SpriteRendererPropertiesRecorderModule());
 
-            Assert.That(RunFrame(), Is.GreaterThan(0), "Creation should be recorded.");
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "Creation should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.Zero);
 
             Fixture.SetSpriteColor(sprite, Color.red);
-            Assert.That(RunFrame(), Is.GreaterThan(0), "Color change should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "Color change should be recorded.");
 
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.Zero);
         }
 
         [Test]
         public void ChangeOfNotAnimatedComponent_IsOnlyReadWhenNotified()
         {
             var sprite = Record<SpriteRenderer>(new SpriteRendererPropertiesRecorderModule());
-            RunFrame();
+            _frames.RunFrame();
 
             // This assembly is not hooked: the change is not notified, and the sprite is not polled.
             sprite.color = Color.red;
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.Zero);
         }
 
         [Test]
         public void ChangeOfAnimatedComponent_IsRecorded()
         {
             var sprite = Record<SpriteRenderer>(new SpriteRendererPropertiesRecorderModule(), animated: true);
-            RunFrame();
+            _frames.RunFrame();
 
             // Unnotified, as an animator's writes: the sprite is polled as it can be animated.
             sprite.color = Color.red;
-            Assert.That(RunFrame(), Is.GreaterThan(0));
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0));
         }
 
         [Test]
@@ -204,13 +201,13 @@ namespace Tests.Editor
         {
             var group = Record<LODGroup>(new LODGroupRecorderModule());
 
-            Assert.That(RunFrame(), Is.GreaterThan(0), "Creation should be recorded.");
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "Creation should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.Zero);
 
             Fixture.SetLODs(group, new[] { new LOD(0.5f, new Renderer[0]) });
-            Assert.That(RunFrame(), Is.GreaterThan(0), "LODs change should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "LODs change should be recorded.");
 
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.Zero);
         }
 
 #if PARTICLE_SYSTEM_ENABLED
@@ -220,16 +217,16 @@ namespace Tests.Editor
             var system = Record<ParticleSystem>(new ParticleSystemRecorderModule());
             system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
-            Assert.That(RunFrame(), Is.GreaterThan(0), "Creation should be recorded.");
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "Creation should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.Zero);
 
             system.Play();
-            Assert.That(RunFrame(), Is.GreaterThan(0), "Play should be recorded.");
-            Assert.That(RunFrame(), Is.Zero, "A playing system records nothing.");
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "Play should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.Zero, "A playing system records nothing.");
 
             system.Pause();
-            Assert.That(RunFrame(), Is.GreaterThan(0), "Pause should be recorded.");
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "Pause should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.Zero);
         }
 #endif
 
@@ -239,16 +236,16 @@ namespace Tests.Editor
         {
             var collider = Record<BoxCollider>(new BoxColliderRecorderModule());
 
-            Assert.That(RunFrame(), Is.GreaterThan(0), "Creation should be recorded.");
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "Creation should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.Zero);
 
             Fixture.SetSize(collider, Vector3.one * 2);
-            Assert.That(RunFrame(), Is.GreaterThan(0), "Shape change should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "Shape change should be recorded.");
 
             Fixture.SetTrigger(collider, true);
-            Assert.That(RunFrame(), Is.GreaterThan(0), "Shared property change should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "Shared property change should be recorded.");
 
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.Zero);
         }
 #endif
 
@@ -260,23 +257,23 @@ namespace Tests.Editor
             var sprite = _go.AddComponent<SpriteRenderer>();
             var safeRef = _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(sprite);
             ((IObjectRecorderModule)_module).StartRecordingObject(safeRef, true, _ctx);
-            RunFrame();
+            _frames.RunFrame();
 
             // An animator without controller nor playables writes nothing: the sprite is not polled.
             sprite.color = Color.red;
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.Zero);
         }
 
         [Test]
         public void ChangeOfComponentUnderAnimatorAddedLater_IsRecorded()
         {
             var sprite = Record<SpriteRenderer>(new SpriteRendererPropertiesRecorderModule());
-            RunFrame();
+            _frames.RunFrame();
 
             Fixture.AddAnimator(_go);
             _go.GetComponent<Animator>().runtimeAnimatorController = CreateEmptyController();
             sprite.color = Color.red;
-            Assert.That(RunFrame(), Is.GreaterThan(0));
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0));
         }
 
         [Test]
@@ -284,23 +281,23 @@ namespace Tests.Editor
         {
             var renderer = Record<BillboardRenderer>(new RendererRecorderModule());
 
-            Assert.That(RunFrame(), Is.GreaterThan(0), "Shared properties should be recorded.");
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "Shared properties should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.Zero);
 
             Fixture.SetShadowCastingMode(renderer, UnityEngine.Rendering.ShadowCastingMode.TwoSided);
-            Assert.That(RunFrame(), Is.GreaterThan(0), "Shadow casting change should be recorded.");
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "Shadow casting change should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.Zero);
         }
 
         [Test]
         public void ChangeOfAnimatedRenderer_IsRecorded()
         {
             var renderer = Record<MeshRenderer>(new RendererRecorderModule(), animated: true);
-            RunFrame();
+            _frames.RunFrame();
 
             renderer.receiveShadows = !renderer.receiveShadows;
-            Assert.That(RunFrame(), Is.GreaterThan(0));
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0));
+            Assert.That(_frames.RunFrame(), Is.Zero);
         }
 
         [Test]
@@ -310,15 +307,15 @@ namespace Tests.Editor
             var shader = Shader.Find("Hidden/InternalErrorShader");
             var generated = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
             var asset = new Material(shader);
-            RunFrame();
+            _frames.RunFrame();
 
             try
             {
                 Fixture.SetSharedMaterial(renderer, generated);
-                Assert.That(RunFrame(), Is.Zero, "A generated material should not be recorded.");
+                Assert.That(_frames.RunFrame(), Is.Zero, "A generated material should not be recorded.");
 
                 Fixture.SetSharedMaterial(renderer, asset);
-                Assert.That(RunFrame(), Is.GreaterThan(0), "A material asset should be recorded.");
+                Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "A material asset should be recorded.");
             }
             finally
             {
@@ -331,12 +328,12 @@ namespace Tests.Editor
         public void ChangeOfAnimatedLight_IsRecorded()
         {
             var light = Record<Light>(new LightRecorderModule(), animated: true);
-            RunFrame();
-            Assert.That(RunFrame(), Is.Zero);
+            _frames.RunFrame();
+            Assert.That(_frames.RunFrame(), Is.Zero);
 
             light.intensity = 3;
-            Assert.That(RunFrame(), Is.GreaterThan(0));
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0));
+            Assert.That(_frames.RunFrame(), Is.Zero);
         }
 
         [Test]
@@ -345,16 +342,16 @@ namespace Tests.Editor
             StartRecording(new GameObjectRecorderModule(), animated: false);
             var safeRef = _ctx.SafeRefProvider.GetOrCreateGameObjectSafeRef(_go);
             ((IObjectRecorderModule)_module).StartRecordingObject(safeRef, true, _ctx);
-            RunFrame();
+            _frames.RunFrame();
 
             Fixture.AddAnimator(_go);
             _go.GetComponent<Animator>().runtimeAnimatorController = CreateEmptyController();
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.Zero);
 
             // Unnotified, as an animation writing m_IsActive.
             _go.SetActive(false);
-            Assert.That(RunFrame(), Is.GreaterThan(0));
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0));
+            Assert.That(_frames.RunFrame(), Is.Zero);
         }
 
         // The poll compares with the state the hook recorded: an animator starting later records it no second time.
@@ -367,13 +364,13 @@ namespace Tests.Editor
             child.transform.SetParent(_go.transform);
             ((IObjectRecorderModule)_module).StartRecordingObject(
                 _ctx.SafeRefProvider.GetOrCreateGameObjectSafeRef(child), true, _ctx);
-            RunFrame();
+            _frames.RunFrame();
 
             Fixture.SetActiveThroughMethodGroup(child, false);
-            Assert.That(RunFrame(), Is.GreaterThan(0));
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0));
 
             animator.runtimeAnimatorController = CreateEmptyController();
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.Zero);
         }
 
         // E.g. destroyed by the engine or by code the hooks do not see, as this assembly's.
@@ -410,27 +407,27 @@ namespace Tests.Editor
             animator.gameObject.AddComponent<AnimationEventReceiver>();
             animator.Rebind();
 
-            Assert.That(RunFrame(), Is.GreaterThan(0), "Initial state should be recorded.");
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "Initial state should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.Zero);
 
             animator.SetFloat("speed", 2);
-            Assert.That(RunFrame(), Is.GreaterThan(0), "Parameter change should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "Parameter change should be recorded.");
 
             // The clip lasts 1s, loops, and has an event at 0.5s.
             animator.Update(0.25f);
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.Zero);
             animator.Update(0.5f);
-            var eventSize = RunFrame();
+            var eventSize = _frames.RunFrame();
             Assert.That(eventSize, Is.GreaterThan(0), "Reached event should be recorded.");
             animator.Update(0.5f);
-            Assert.That(RunFrame(), Is.Zero);
+            Assert.That(_frames.RunFrame(), Is.Zero);
             animator.Update(2);
-            Assert.That(RunFrame(), Is.EqualTo(2 * eventSize), "Each loop should reach the event.");
+            Assert.That(_frames.RunFrame(), Is.EqualTo(2 * eventSize), "Each loop should reach the event.");
 
             // Consumed by the update before the poll: only recorded by its hook.
             Fixture.SetAnimatorTrigger(animator, "jump");
             animator.Update(0.01f);
-            Assert.That(RunFrame(), Is.GreaterThan(0), "Trigger should be recorded.");
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "Trigger should be recorded.");
         }
 
         // A controller without layer is reported invalid.
@@ -481,17 +478,17 @@ namespace Tests.Editor
 
             var failing = AddLight("failing");
             var healthy = AddLight("healthy");
-            RunFrame();
+            _frames.RunFrame();
 
             module.Failing = failing;
             using (var logs = new LogCapture())
             {
-                RunFrame();
+                _frames.RunFrame();
                 Assert.That(logs.Messages, Has.Some.Contains("FailingLightRecorderModule failed during PollComponent"));
             }
             healthy.intensity = 2;
 
-            Assert.That(RunFrame(), Is.GreaterThan(0), "The other component should still be recorded.");
+            Assert.That(_frames.RunFrame(), Is.GreaterThan(0), "The other component should still be recorded.");
             Assert.IsFalse(module.IsRecordingObject(_ctx.SafeRefProvider.GetOrCreateComponentSafeRef(failing)));
             Assert.IsFalse(_ctx.Faults.IsDisabled(module));
         }
@@ -532,8 +529,7 @@ namespace Tests.Editor
             module.Create(_ctx);
             module.StartRecording(_ctx);
             _ctx.Status = RecorderStatus.Recording;
-            _out = new NativeList<byte>(Allocator.Persistent);
-            _frame = 0;
+            _frames = new FrameStepperHarness(_ctx);
 
             _go = new GameObject("recorded", typeof(RectTransform));
             if (animated)
@@ -544,26 +540,7 @@ namespace Tests.Editor
             ((IObjectRecorderModule)_module).StopRecordingObject(
                 _ctx.SafeRefProvider.GetOrCreateComponentSafeRef(component), true, _ctx);
 
-        private string[] RunFrameSampleTypes()
-        {
-            var start = _out.Length;
-            RunFrame();
-            var data = _out.AsArray().GetSubArray(start, _out.Length - start).ToArray();
-            return PLUME.Sample.Unity.Frame.Parser.ParseFrom(data).Data
-                .Select(sample => sample.TypeUrl[(sample.TypeUrl.LastIndexOf('.') + 1)..]).ToArray();
-        }
-
-        private int RunFrame()
-        {
-            var frameInfo = new FrameInfo((ulong)_frame, _frame++);
-            var module = (IFrameDataRecorderModule)_module;
-            module.BeforeEnqueueFrameData(frameInfo, _ctx);
-            module.EnqueueFrameData(frameInfo, _ctx);
-            module.AfterEnqueueFrameData(frameInfo, _ctx);
-
-            var before = _out.Length;
-            module.SerializeFrameDataTo(frameInfo, _out);
-            return _out.Length - before;
-        }
+        private string[] RunFrameSampleTypes() => _frames.RunFrameSamples()
+            .Select(sample => sample.TypeUrl[(sample.TypeUrl.LastIndexOf('.') + 1)..]).ToArray();
     }
 }

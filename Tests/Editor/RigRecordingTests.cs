@@ -6,10 +6,8 @@ using PLUME.Base.Module.Unity.XR;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
-using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Core.Settings;
 using PLUME.Sample.Unity.XR;
-using Unity.Collections;
 using UnityEngine;
 #if INPUT_SYSTEM_ENABLED
 using UnityEngine.InputSystem;
@@ -30,7 +28,7 @@ namespace Tests.Editor
         private RecorderContext _ctx;
         private IRecorderModule _module;
         private readonly List<GameObject> _created = new();
-        private int _frame;
+        private FrameStepperHarness _frames;
 
         [TearDown]
         public void TearDown()
@@ -41,6 +39,7 @@ namespace Tests.Editor
                 _module.StopRecording(_ctx);
                 _module.Destroy(_ctx);
                 _module = null;
+                _frames.Dispose();
             }
 
             foreach (var go in _created)
@@ -100,7 +99,7 @@ namespace Tests.Editor
             module.Create(_ctx);
             module.StartRecording(_ctx);
             _ctx.Status = RecorderStatus.Recording;
-            _frame = 0;
+            _frames = new FrameStepperHarness(_ctx);
 
             var go = new GameObject("rig");
             _created.Add(go);
@@ -111,27 +110,9 @@ namespace Tests.Editor
         }
 
         // The samples of the given type in the frame the module records.
-        private List<TSample> RunFrame<TSample>() where TSample : IMessage<TSample>, new()
-        {
-            var frameInfo = new FrameInfo((ulong)_frame, _frame++);
-            var module = (IFrameDataRecorderModule)_module;
-            module.BeforeEnqueueFrameData(frameInfo, _ctx);
-            module.EnqueueFrameData(frameInfo, _ctx);
-            module.AfterEnqueueFrameData(frameInfo, _ctx);
-
-            var output = new NativeList<byte>(Allocator.Persistent);
-            try
-            {
-                module.SerializeFrameDataTo(frameInfo, output);
-                return PLUME.Sample.Unity.Frame.Parser.ParseFrom(output.AsArray().ToArray()).Data
-                    .Where(data => data.Is(new TSample().Descriptor))
-                    .Select(data => data.Unpack<TSample>())
-                    .ToList();
-            }
-            finally
-            {
-                output.Dispose();
-            }
-        }
+        private List<TSample> RunFrame<TSample>() where TSample : IMessage<TSample>, new() => _frames.RunFrameSamples()
+            .Where(data => data.Is(new TSample().Descriptor))
+            .Select(data => data.Unpack<TSample>())
+            .ToList();
     }
 }

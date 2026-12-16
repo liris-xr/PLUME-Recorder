@@ -186,6 +186,8 @@ namespace PLUME.Core.Recorder
         private void Release()
         {
             _stage = Stage.Ended;
+            // After the output closed: the summary tells whether the record was closed cleanly.
+            ErrorReporter.Health.LogSummary();
             ApplicationPauseDetector.Paused -= OnApplicationPaused;
             _ctx.Status = RecorderStatus.Stopped;
             _ctx.CurrentRecord = null;

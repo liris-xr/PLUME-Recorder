@@ -210,7 +210,7 @@ namespace PLUME.Base.Module.Unity.Materials
                     }
                     catch (Exception e)
                     {
-                        ModuleFaults.ReportObjectFailure(this, nameof(RecordChanges), e);
+                        ModuleFaults.ReportObjectFailure(this, nameof(RecordChanges), e, material);
                     }
                 }
             }
@@ -226,7 +226,7 @@ namespace PLUME.Base.Module.Unity.Materials
                 }
                 catch (Exception e)
                 {
-                    ModuleFaults.ReportObjectFailure(this, nameof(RecordPropertyBlock), e);
+                    ModuleFaults.ReportObjectFailure(this, nameof(RecordPropertyBlock), e, renderer);
                 }
             }
         }

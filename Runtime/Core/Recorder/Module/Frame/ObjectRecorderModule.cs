@@ -112,7 +112,7 @@ namespace PLUME.Core.Recorder.Module.Frame
             {
                 // Roll back so that the module never iterates over a half-registered object.
                 RemoveRecordedObject(objSafeRef.Identifier);
-                ModuleFaults.ReportObjectFailure(this, nameof(OnStartRecordingObject), e);
+                ModuleFaults.ReportObjectFailure(this, nameof(OnStartRecordingObject), e, objSafeRef.Object);
                 return false;
             }
 
@@ -125,7 +125,7 @@ namespace PLUME.Core.Recorder.Module.Frame
                 catch (Exception e)
                 {
                     // The object stays recorded: only its creation sample is missing.
-                    ModuleFaults.ReportObjectFailure(this, nameof(OnObjectMarkedCreated), e);
+                    ModuleFaults.ReportObjectFailure(this, nameof(OnObjectMarkedCreated), e, objSafeRef.Object);
                 }
             }
 
@@ -152,7 +152,7 @@ namespace PLUME.Core.Recorder.Module.Frame
                 }
                 catch (Exception e)
                 {
-                    ModuleFaults.ReportObjectFailure(this, nameof(OnObjectMarkedDestroyed), e);
+                    ModuleFaults.ReportObjectFailure(this, nameof(OnObjectMarkedDestroyed), e, objSafeRef.Object);
                 }
             }
 
@@ -183,7 +183,7 @@ namespace PLUME.Core.Recorder.Module.Frame
         protected void StopRecordingFailedObject(TObjectSafeRef objSafeRef, string phase, Exception exception,
             RecorderContext ctx)
         {
-            ModuleFaults.ReportObjectFailure(this, phase, exception);
+            ModuleFaults.ReportObjectFailure(this, phase, exception, objSafeRef.Object);
             StopRecordingObject(objSafeRef, false, ctx);
         }
 
@@ -246,7 +246,7 @@ namespace PLUME.Core.Recorder.Module.Frame
                 }
                 catch (Exception e)
                 {
-                    ModuleFaults.ReportObjectFailure(this, nameof(OnObjectMarkedCreated), e);
+                    ModuleFaults.ReportObjectFailure(this, nameof(OnObjectMarkedCreated), e, objSafeRef.Object);
                 }
             }
         }
@@ -283,7 +283,7 @@ namespace PLUME.Core.Recorder.Module.Frame
                 }
                 catch (Exception e)
                 {
-                    ModuleFaults.ReportObjectFailure(this, nameof(OnStopRecordingObject), e);
+                    ModuleFaults.ReportObjectFailure(this, nameof(OnStopRecordingObject), e, toRemove.Object);
                 }
             }
 

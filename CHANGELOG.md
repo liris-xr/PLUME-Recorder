@@ -16,8 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CanvasRenderer color (Selectable color tints, CrossFade tweens), Graphic enabled, Canvas enabled and the Image
   fill properties.
 - Recording health: the failures and data losses of a recording (module disabled, frame dropped, data not written)
-  are recorded as markers labelled `[PLUME] <site>: <consequence>` at their first occurrence, and counted in
-  `PlumeRecorder.Health` with whether the record was closed cleanly, for the host application to show.
+  are logged once each, with the object involved, the record time and the exception, counted in
+  `PlumeRecorder.Health` with whether the record was closed cleanly, and summed up in the log when the recording
+  stops. Nothing of it is written in the record.
 
 ### Fixed
 

@@ -145,7 +145,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
                 }
                 catch (Exception e)
                 {
-                    ModuleFaults.ReportObjectFailure(this, nameof(RecordData), e);
+                    ModuleFaults.ReportObjectFailure(this, nameof(RecordData), e, mesh);
                 }
             }
 

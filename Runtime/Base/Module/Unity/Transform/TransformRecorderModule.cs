@@ -295,7 +295,7 @@ namespace PLUME.Base.Module.Unity.Transform
                 }
                 catch (Exception e)
                 {
-                    ModuleFaults.ReportObjectFailure(this, nameof(UpdateMovedSiblingIndices), e);
+                    ModuleFaults.ReportObjectFailure(this, nameof(UpdateMovedSiblingIndices), e, parent);
                 }
             }
 

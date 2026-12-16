@@ -1,13 +1,13 @@
-using System;
 using System.Collections.Generic;
-using PLUME.Sample.Common;
+using System.Globalization;
+using System.Text;
 
 namespace PLUME.Core.Recorder
 {
     /// <summary>
     /// What went wrong during a recording: the failures and data losses reported, and whether the record was closed
-    /// cleanly. Each failure is also recorded in the record, at its first occurrence, as a marker labelled
-    /// "[PLUME] key: message". Thread-safe: worker threads report through it too.
+    /// cleanly. Kept for the application and logged (see <see cref="ErrorReporter"/>), never written in the record.
+    /// Thread-safe: worker threads report through it too.
     /// </summary>
     public sealed class RecordingHealth
     {
@@ -38,7 +38,7 @@ namespace PLUME.Core.Recorder
             }
         }
 
-        // Null outside a recording: failures are not timed nor recorded.
+        // Null outside a recording: failures are not timed.
         private readonly Record _record;
         private readonly List<Issue> _issues = new();
         private readonly Dictionary<string, int> _issueIndices = new();
@@ -67,13 +67,12 @@ namespace PLUME.Core.Recorder
 
         internal void MarkClosedCleanly() => _closedCleanly = true;
 
-        /// <summary>
-        /// Counts an occurrence of the failure, and records it as a marker if it is the first.
-        /// </summary>
+        /// <summary>Counts an occurrence of the failure.</summary>
+        /// <param name="time">The record time of this occurrence, in nanoseconds, or null outside a recording.</param>
         /// <returns>Whether it is the first occurrence.</returns>
-        internal bool Add(string key, string message)
+        internal bool Add(string key, string message, out ulong? time)
         {
-            var time = _record?.Time ?? 0;
+            time = _record?.Time;
 
             lock (_issues)
             {
@@ -85,20 +84,45 @@ namespace PLUME.Core.Recorder
                 }
 
                 _issueIndices[key] = _issues.Count;
-                _issues.Add(new Issue(key, message, time, 1));
-            }
-
-            // Reports come from exception boundaries, which must not throw.
-            try
-            {
-                _record?.RecordTimestampedManagedSample(new Marker { Label = $"[PLUME] {key}: {message}" }, time);
-            }
-            catch (Exception e)
-            {
-                Logger.LogException(e);
+                _issues.Add(new Issue(key, message, time ?? 0, 1));
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Sums up the recording's health in one log entry: each failure was logged in full at its first occurrence, its
+        /// later occurrences only counted.
+        /// </summary>
+        internal string Summary()
+        {
+            var issues = Issues;
+            var closing = ClosedCleanly
+                ? "the record was closed cleanly"
+                : "the record was not closed cleanly: its end may be missing";
+            if (issues.Count == 0)
+                return $"Recording health: no failure, {closing}.";
+
+            var summary = new StringBuilder($"Recording health: {issues.Count} failure(s), {closing}.");
+            foreach (var issue in issues)
+            {
+                var since = (issue.Time / 1e9).ToString("F3", CultureInfo.InvariantCulture);
+                summary.Append($"\n- {issue.Key}: {issue.Count} time(s) since {since} s. {issue.Message}");
+            }
+
+            return summary.ToString();
+        }
+
+        /// <summary>Logs <see cref="Summary"/>, as an error if the record was not closed cleanly.</summary>
+        internal void LogSummary()
+        {
+            var summary = Summary();
+            if (!ClosedCleanly)
+                Logger.LogError(summary);
+            else if (Issues.Count > 0)
+                Logger.LogWarning(summary);
+            else
+                Logger.Log(summary);
         }
     }
 }

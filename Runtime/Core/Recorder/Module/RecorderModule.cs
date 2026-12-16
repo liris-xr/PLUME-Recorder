@@ -4,8 +4,8 @@ namespace PLUME.Core.Recorder.Module
 {
     public abstract class RecorderModule : IRecorderModule
     {
-        // Reported as the phase that failed when a handler given to Subscribe throws.
-        private const string EventHandlerPhase = "an event handler";
+        // Identifies the failure of a handler given to Subscribe, which is reported once per recording.
+        private protected const string EventHandlerFailure = "EventHandler";
 
         private RecorderContext _ctx;
 
@@ -34,8 +34,10 @@ namespace PLUME.Core.Recorder.Module
         /// <summary>
         /// Subscribes a handler to a static event (e.g. a hook) until the module is destroyed: without domain reload,
         /// the modules of every previous play would otherwise still be called. The handler only runs while the module
-        /// records (see <see cref="RecorderContext.IsRecordingWith"/>). If it throws, its module is disabled and the
-        /// event's later handlers still run, whereas an event stops calling its handlers at the first exception.
+        /// records (see <see cref="RecorderContext.IsRecordingWith"/>). If it throws, the module keeps recording: an
+        /// object module stops recording the object the event is about, else the event is skipped (see
+        /// <see cref="OnHandlerFailed"/>). The event's later handlers still run, whereas an event stops calling its
+        /// handlers at the first exception.
         /// </summary>
         /// <param name="add">Subscribes the handler, e.g. <c>h => ObjectHooks.OnBeforeDestroyed += h.Invoke</c>.
         /// </param>
@@ -50,7 +52,7 @@ namespace PLUME.Core.Recorder.Module
                 if (!ShouldHandle(whileNotRecording))
                     return;
                 try { handler(); }
-                catch (Exception e) { DisableAfterHandlerFailure(e); }
+                catch (Exception e) { OnHandlerFailed(e, _ctx); }
             });
 
         /// <inheritdoc cref="Subscribe(Action{Action}, Action{Action}, Action, bool)"/>
@@ -61,7 +63,7 @@ namespace PLUME.Core.Recorder.Module
                 if (!ShouldHandle(whileNotRecording))
                     return;
                 try { handler(arg1); }
-                catch (Exception e) { DisableAfterHandlerFailure(e); }
+                catch (Exception e) { OnHandlerFailed(e, _ctx, arg1); }
             });
 
         /// <inheritdoc cref="Subscribe(Action{Action}, Action{Action}, Action, bool)"/>
@@ -72,7 +74,7 @@ namespace PLUME.Core.Recorder.Module
                 if (!ShouldHandle(whileNotRecording))
                     return;
                 try { handler(arg1, arg2); }
-                catch (Exception e) { DisableAfterHandlerFailure(e); }
+                catch (Exception e) { OnHandlerFailed(e, _ctx, arg1, arg2); }
             });
 
         /// <inheritdoc cref="Subscribe(Action{Action}, Action{Action}, Action, bool)"/>
@@ -83,7 +85,7 @@ namespace PLUME.Core.Recorder.Module
                 if (!ShouldHandle(whileNotRecording))
                     return;
                 try { handler(arg1, arg2, arg3); }
-                catch (Exception e) { DisableAfterHandlerFailure(e); }
+                catch (Exception e) { OnHandlerFailed(e, _ctx, arg1, arg2, arg3); }
             });
 
         /// <inheritdoc cref="Subscribe(Action{Action}, Action{Action}, Action, bool)"/>
@@ -95,7 +97,7 @@ namespace PLUME.Core.Recorder.Module
                 if (!ShouldHandle(whileNotRecording))
                     return;
                 try { handler(arg1, arg2, arg3, arg4, arg5); }
-                catch (Exception e) { DisableAfterHandlerFailure(e); }
+                catch (Exception e) { OnHandlerFailed(e, _ctx, arg1, arg2, arg3, arg4, arg5); }
             });
 
         private void SubscribeUntilDestroyed<THandler>(Action<THandler> add, Action<THandler> remove,
@@ -107,8 +109,18 @@ namespace PLUME.Core.Recorder.Module
 
         private bool ShouldHandle(bool whileNotRecording) => whileNotRecording || _ctx.IsRecordingWith(this);
 
-        private void DisableAfterHandlerFailure(Exception exception) =>
-            _ctx.Faults.Disable(this, EventHandlerPhase, exception);
+        /// <summary>
+        /// Handles a handler given to <see cref="Subscribe"/> that threw: the failure is reported once per recording and
+        /// the event is skipped. An event is about one object or setting: disabling the module would also stop
+        /// recording all the others.
+        /// </summary>
+        /// <param name="args">The event's arguments, e.g. the object it is about.</param>
+        private protected virtual void OnHandlerFailed(Exception exception, RecorderContext ctx, params object[] args)
+        {
+            var moduleName = GetType().Name;
+            ErrorReporter.Report($"{moduleName}.{EventHandlerFailure}",
+                $"{moduleName} failed to handle an event. That event is skipped, the module keeps recording.", exception);
+        }
 
         void IRecorderModule.Awake(RecorderContext ctx)
         {

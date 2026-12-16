@@ -8,7 +8,10 @@ using PLUME.Core;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
+using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Core.Settings;
+using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Tests.Editor
 {
@@ -39,7 +42,7 @@ namespace Tests.Editor
 
         // An event stops calling its handlers at the first exception: a failing module must not starve the next ones.
         [Test]
-        public void ThrowingHandler_DisablesOnlyItsModule_AndTheNextModulesStillHandleTheEvent()
+        public void ThrowingHandler_IsReportedOnce_AndEveryModuleKeepsHandlingTheEvent()
         {
             var failing = new ProbeModule { Throws = true };
             var healthy = new ProbeModule();
@@ -51,20 +54,64 @@ namespace Tests.Editor
                 using (var logs = new LogCapture())
                 {
                     ChangeHooks.NotifyChanged(null);
-                    Assert.That(logs.Messages, Has.Some.Contains("ProbeModule failed during an event handler"));
+                    ChangeHooks.NotifyChanged(null);
+                    Assert.That(logs.Messages.Count(message => message.Contains("ProbeModule failed to handle an event")),
+                        Is.EqualTo(1));
                 }
 
-                Assert.IsTrue(ctx.Faults.IsDisabled(failing));
-                Assert.IsFalse(ctx.Faults.IsDisabled(healthy));
-                Assert.That(healthy.Calls, Is.EqualTo(1));
-
-                ChangeHooks.NotifyChanged(null);
-                Assert.That(failing.Calls, Is.EqualTo(1), "A disabled module should not handle events.");
+                Assert.IsFalse(ctx.Faults.IsDisabled(failing));
+                Assert.That(failing.Calls, Is.EqualTo(2));
                 Assert.That(healthy.Calls, Is.EqualTo(2));
             }
             finally
             {
                 Destroy(ctx);
+            }
+        }
+
+        // As an object failing in a per-frame loop: the others keep being recorded.
+        [Test]
+        public void HandlerFailingOnARecordedObject_StopsRecordingThatObjectOnly()
+        {
+            var module = new ProbeComponentModule();
+            var ctx = Create(module);
+            ctx.Status = RecorderStatus.Recording;
+            ((IRecorderModule)module).StartRecording(ctx);
+            var frames = new FrameStepperHarness(ctx);
+            var failing = new GameObject("failing").AddComponent<BoxCollider>();
+            var healthy = new GameObject("healthy").AddComponent<BoxCollider>();
+            ErrorReporter.Reset(new RecordingHealth(null));
+            try
+            {
+                var failingRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(failing);
+                var healthyRef = ctx.SafeRefProvider.GetOrCreateComponentSafeRef(healthy);
+                ((IObjectRecorderModule)module).StartRecordingObject(failingRef, true, ctx);
+                ((IObjectRecorderModule)module).StartRecordingObject(healthyRef, true, ctx);
+                module.Failing = failing;
+
+                using (var logs = new LogCapture())
+                {
+                    ChangeHooks.NotifyChanged(failing);
+                    ChangeHooks.NotifyChanged(healthy);
+                    Assert.That(logs.Messages, Has.Some.Contains("ProbeComponentModule failed during EventHandler"));
+                }
+
+                Assert.IsFalse(ctx.Faults.IsDisabled(module));
+                Assert.IsFalse(module.IsRecordingObject(failingRef));
+                Assert.IsTrue(module.IsRecordingObject(healthyRef));
+                Assert.That(module.Handled, Is.EqualTo(new[] { healthy }));
+
+                // Its stop runs once the frame is collected, as any stop: the module cleans up after it.
+                frames.RunFrame();
+                Assert.That(module.Stopped, Is.EqualTo(new[] { failing }));
+            }
+            finally
+            {
+                ((IRecorderModule)module).StopRecording(ctx);
+                Destroy(ctx);
+                frames.Dispose();
+                Object.DestroyImmediate(failing.gameObject);
+                Object.DestroyImmediate(healthy.gameObject);
             }
         }
 
@@ -118,6 +165,31 @@ namespace Tests.Editor
                             throw new InvalidOperationException("Failing handler");
                     }, WhileNotRecording);
             }
+        }
+
+        private sealed class ProbeComponentModule : ComponentRecorderModule<BoxCollider, NoFrameData>
+        {
+            public BoxCollider Failing;
+            public readonly List<BoxCollider> Handled = new();
+            public readonly List<BoxCollider> Stopped = new();
+
+            protected override void OnCreate(RecorderContext ctx)
+            {
+                base.OnCreate(ctx);
+                Subscribe<UnityEngine.Object>(
+                    h => ChangeHooks.OnChanged += h.Invoke, h => ChangeHooks.OnChanged -= h.Invoke,
+                    obj =>
+                    {
+                        if (obj == Failing)
+                            throw new InvalidOperationException("Failing object");
+                        Handled.Add((BoxCollider)obj);
+                    });
+            }
+
+            protected override void OnStopRecordingObject(IComponentSafeRef<BoxCollider> objSafeRef,
+                RecorderContext ctx) => Stopped.Add(objSafeRef.Component);
+
+            protected override NoFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx) => new();
         }
 
         private static RecorderContext Create(params IRecorderModule[] modules)

@@ -12,6 +12,7 @@ namespace PLUME.Editor.Core.Settings
         protected const string ScriptPropertyPath = "m_Script";
         private const string ExportModePath = "renderPipelineExport";
         private const string CustomAssetsPath = "customRenderPipelineAssets";
+        private const string BuildWithPlayerPath = "buildBundleWithPlayer";
 
         public override void OnInspectorGUI()
         {
@@ -19,10 +20,13 @@ namespace PLUME.Editor.Core.Settings
 
             EditorGUILayout.LabelField("Global Settings", EditorStyles.boldLabel);
             // The render pipeline export fields get their own custom section below.
-            DrawPropertiesExcluding(serializedObject, ScriptPropertyPath, ExportModePath, CustomAssetsPath);
+            DrawPropertiesExcluding(serializedObject, ScriptPropertyPath, ExportModePath, CustomAssetsPath,
+                BuildWithPlayerPath);
 
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Asset Bundle", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(serializedObject.FindProperty(BuildWithPlayerPath),
+                new GUIContent("Build With Player"));
 
             var modeProp = serializedObject.FindProperty(ExportModePath);
             EditorGUILayout.PropertyField(modeProp, new GUIContent("Render Pipeline Export"));

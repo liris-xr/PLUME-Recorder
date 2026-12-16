@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `PlumeRecorder.Health` with whether the record was closed cleanly, and summed up in the log when the recording
   stops. Nothing of it is written in the record.
 
+### Changed
+
+- Player builds no longer build the asset bundle by default: build it from PLUME > Build Asset Bundle, or enable
+  Build With Player in the PLUME settings. Player builds still update the GUID registries before building.
+
 ### Fixed
 
 - UI state changed after creation was never recorded: RectTransform rects (layout groups, fitters), Graphic,

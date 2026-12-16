@@ -54,11 +54,11 @@ namespace PLUME.Base.Module.Unity.Volume
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
-            Subscribe<ObjectHooks.OnBeforeDestroyDelegate>(
-                h => ObjectHooks.OnBeforeDestroyed += h, h => ObjectHooks.OnBeforeDestroyed -= h,
+            Subscribe<Object, bool>(
+                h => ObjectHooks.OnBeforeDestroyed += h.Invoke, h => ObjectHooks.OnBeforeDestroyed -= h.Invoke,
                 (obj, _) =>
                 {
-                    if (obj is not VolumeProfile profile || !ctx.IsRecordingWith(this))
+                    if (obj is not VolumeProfile profile)
                         return;
     
                     _profiles.Remove(profile);

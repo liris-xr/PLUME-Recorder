@@ -43,34 +43,30 @@ namespace PLUME.Base.Module.Unity.GameObject
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
-            Subscribe<GameObjectHooks.OnCreatedDelegate>(
-                h => GameObjectHooks.OnCreated += h, h => GameObjectHooks.OnCreated -= h,
+            Subscribe<UnityEngine.GameObject>(
+                h => GameObjectHooks.OnCreated += h.Invoke, h => GameObjectHooks.OnCreated -= h.Invoke,
                 go => OnCreated(go, ctx));
-            Subscribe<GameObjectHooks.OnComponentAddedDelegate>(
-                h => GameObjectHooks.OnComponentAdded += h, h => GameObjectHooks.OnComponentAdded -= h,
-                (_, component) =>
-                {
-                    if (ctx.IsRecordingWith(this))
-                        AnimatedComponents.AssignAddedAnimator(component, RecordedObjects, _animators);
-                });
-            Subscribe<TransformHooks.OnParentChangedDelegate>(
-                h => TransformHooks.OnParentChanged += h, h => TransformHooks.OnParentChanged -= h,
+            Subscribe<UnityEngine.GameObject, Component>(
+                h => GameObjectHooks.OnComponentAdded += h.Invoke, h => GameObjectHooks.OnComponentAdded -= h.Invoke,
+                (_, component) => AnimatedComponents.AssignAddedAnimator(component, RecordedObjects, _animators));
+            Subscribe<UnityEngine.Transform, UnityEngine.Transform>(
+                h => TransformHooks.OnParentChanged += h.Invoke, h => TransformHooks.OnParentChanged -= h.Invoke,
                 (t, _) => OnParentChanged(t, ctx));
-            Subscribe<GameObjectHooks.OnActiveChangedDelegate>(
-                h => GameObjectHooks.OnActiveChanged += h, h => GameObjectHooks.OnActiveChanged -= h,
+            Subscribe<UnityEngine.GameObject, bool>(
+                h => GameObjectHooks.OnActiveChanged += h.Invoke, h => GameObjectHooks.OnActiveChanged -= h.Invoke,
                 (go, _) => OnActiveChanged(go, ctx));
-            Subscribe<GameObjectHooks.OnTagChangedDelegate>(
-                h => GameObjectHooks.OnTagChanged += h, h => GameObjectHooks.OnTagChanged -= h,
+            Subscribe<UnityEngine.GameObject, string>(
+                h => GameObjectHooks.OnTagChanged += h.Invoke, h => GameObjectHooks.OnTagChanged -= h.Invoke,
                 (go, tag) => OnTagChanged(go, tag, ctx));
-            Subscribe<ObjectHooks.OnNameChangedDelegate>(
-                h => ObjectHooks.OnNameChanged += h, h => ObjectHooks.OnNameChanged -= h,
+            Subscribe<Object, string>(
+                h => ObjectHooks.OnNameChanged += h.Invoke, h => ObjectHooks.OnNameChanged -= h.Invoke,
                 (obj, name) => OnNameChanged(obj, name, ctx));
-            Subscribe<ObjectHooks.OnBeforeDestroyDelegate>(
-                h => ObjectHooks.OnBeforeDestroyed += h, h => ObjectHooks.OnBeforeDestroyed -= h,
+            Subscribe<Object, bool>(
+                h => ObjectHooks.OnBeforeDestroyed += h.Invoke, h => ObjectHooks.OnBeforeDestroyed -= h.Invoke,
                 (obj, _) => OnBeforeDestroyed(obj, ctx));
-            Subscribe<SceneManagerHooks.OnGameObjectMovedToSceneDelegate>(
-                h => SceneManagerHooks.OnGameObjectMovedToScene += h,
-                h => SceneManagerHooks.OnGameObjectMovedToScene -= h,
+            Subscribe<UnityEngine.GameObject, UnityEngine.SceneManagement.Scene, UnityEngine.SceneManagement.Scene>(
+                h => SceneManagerHooks.OnGameObjectMovedToScene += h.Invoke,
+                h => SceneManagerHooks.OnGameObjectMovedToScene -= h.Invoke,
                 (go, _, scene) => OnMoveGameObjectToScene(go, scene, ctx));
         }
 
@@ -97,9 +93,6 @@ namespace PLUME.Base.Module.Unity.GameObject
         private void OnMoveGameObjectToScene(UnityEngine.GameObject go, UnityEngine.SceneManagement.Scene scene,
             RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
-                return;
-
             go.GetComponentsInChildren(true, _hierarchy);
             foreach (var t in _hierarchy)
             {
@@ -119,9 +112,6 @@ namespace PLUME.Base.Module.Unity.GameObject
         // Moved under another hierarchy: the animator above the moved objects may have changed.
         private void OnParentChanged(UnityEngine.Transform moved, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
-                return;
-
             moved.GetComponentsInChildren(true, _hierarchy);
             foreach (var t in _hierarchy)
             {
@@ -159,9 +149,6 @@ namespace PLUME.Base.Module.Unity.GameObject
 
         private void OnCreated(UnityEngine.GameObject go, RecorderContext ctx)
         {
-            if (!ctx.IsRecordingWith(this))
-                return;
-
             var objSafeRef = ctx.SafeRefProvider.GetOrCreateGameObjectSafeRef(go);
 
             if (IsRecordingObject(objSafeRef))
@@ -192,8 +179,8 @@ namespace PLUME.Base.Module.Unity.GameObject
         // For event handlers: whether this module records the game object, and its safe ref.
         private bool TryGetRecorded(UnityEngine.GameObject go, RecorderContext ctx, out GameObjectSafeRef objSafeRef)
         {
-            objSafeRef = ctx.IsRecordingWith(this) ? ctx.SafeRefProvider.GetOrCreateGameObjectSafeRef(go) : null;
-            return objSafeRef != null && IsRecordingObject(objSafeRef);
+            objSafeRef = ctx.SafeRefProvider.GetOrCreateGameObjectSafeRef(go);
+            return IsRecordingObject(objSafeRef);
         }
 
         protected override GameObjectFrameData CollectFrameData(FrameInfo frameInfo, RecorderContext ctx)

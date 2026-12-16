@@ -19,31 +19,23 @@ namespace PLUME.Base.Module.Unity.Lightmaps
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
-            Subscribe<System.Action>(
+            Subscribe(
                 h => RenderSettingsHooks.OnLightmapSettingsChanged += h,
                 h => RenderSettingsHooks.OnLightmapSettingsChanged -= h,
                 () => _changed = true);
+            Subscribe<UnityEngine.SceneManagement.Scene, UnityEngine.SceneManagement.LoadSceneMode>(
+                h => SceneManager.sceneLoaded += h.Invoke, h => SceneManager.sceneLoaded -= h.Invoke,
+                (_, _) => _changed = true);
+            Subscribe<UnityEngine.SceneManagement.Scene>(
+                h => SceneManager.sceneUnloaded += h.Invoke, h => SceneManager.sceneUnloaded -= h.Invoke,
+                _ => _changed = true);
         }
 
         protected override void OnStartRecording(RecorderContext ctx)
         {
             base.OnStartRecording(ctx);
-            SceneManager.sceneLoaded += OnLoadScene;
-            SceneManager.sceneUnloaded += OnUnloadScene;
             RecordLightmapsUpdate(ctx);
         }
-
-        protected override void OnStopRecording(RecorderContext ctx)
-        {
-            base.OnStopRecording(ctx);
-            SceneManager.sceneLoaded -= OnLoadScene;
-            SceneManager.sceneUnloaded -= OnUnloadScene;
-        }
-
-        private void OnLoadScene(UnityEngine.SceneManagement.Scene scene,
-            UnityEngine.SceneManagement.LoadSceneMode mode) => _changed = true;
-
-        private void OnUnloadScene(UnityEngine.SceneManagement.Scene scene) => _changed = true;
 
         private void RecordLightmapsUpdate(RecorderContext ctx)
         {

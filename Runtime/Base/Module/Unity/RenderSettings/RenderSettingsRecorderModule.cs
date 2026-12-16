@@ -21,27 +21,27 @@ namespace PLUME.Base.Module.Unity
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
-            Subscribe<System.Action>(
+            Subscribe(
                 h => RenderSettingsHooks.OnRenderSettingsChanged += h,
                 h => RenderSettingsHooks.OnRenderSettingsChanged -= h,
                 () => _changed = true);
+            Subscribe<UnityEngine.SceneManagement.Scene, LoadSceneMode>(
+                h => SceneManager.sceneLoaded += h.Invoke, h => SceneManager.sceneLoaded -= h.Invoke,
+                (_, _) => _changed = true);
+            Subscribe<UnityEngine.SceneManagement.Scene>(
+                h => SceneManager.sceneUnloaded += h.Invoke, h => SceneManager.sceneUnloaded -= h.Invoke,
+                _ => _changed = true);
         }
         
         protected override void OnStartRecording(RecorderContext ctx)
         {
             base.OnStartRecording(ctx);
-
-            SceneManager.sceneLoaded += OnLoadScene;
-            SceneManager.sceneUnloaded += OnUnloadScene;
-            
             RecordRenderSettingsUpdate(ctx);
         }
 
         protected override void OnStopRecording(RecorderContext ctx)
         {
             base.OnStopRecording(ctx);
-            SceneManager.sceneLoaded -= OnLoadScene;
-            SceneManager.sceneUnloaded -= OnUnloadScene;
             _recorded = null;
         }
 
@@ -84,10 +84,6 @@ namespace PLUME.Base.Module.Unity
             _recorded = s;
             _renderSettingsUpdateSample = s;
         }
-        
-        private void OnLoadScene(UnityEngine.SceneManagement.Scene scene, LoadSceneMode mode) => _changed = true;
-
-        private void OnUnloadScene(UnityEngine.SceneManagement.Scene scene) => _changed = true;
         
         protected override void OnKeyframe(RecorderContext ctx)
         {

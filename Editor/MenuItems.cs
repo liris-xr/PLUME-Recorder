@@ -11,7 +11,7 @@ namespace PLUME.Editor
         [MenuItem("PLUME/Build Asset Bundle", priority = 0)]
         private static void BuildAssetBundle()
         {
-            AssetBundleBuilder.BuildAssetBundle();
+            PlumeBuilder.BuildReplay(EditorBuildSettingsScene.GetActiveSceneList(EditorBuildSettings.scenes));
         }
         
         [MenuItem("PLUME/Force Recompile With Hooks", priority = 1)]

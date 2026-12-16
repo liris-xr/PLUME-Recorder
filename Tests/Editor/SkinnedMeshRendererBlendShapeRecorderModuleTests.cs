@@ -70,6 +70,7 @@ namespace Tests.Editor
             if (_ctx != null)
             {
                 ((IRecorderModule)_module).StopRecording(_ctx);
+                _ctx.Status = RecorderStatus.Stopped;
                 ((IRecorderModule)_module).Destroy(_ctx);
             }
             _frames?.Dispose();

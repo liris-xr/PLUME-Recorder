@@ -74,12 +74,10 @@ namespace PLUME.Base.Module.Unity.UI.RectTransform
             base.BeforeCollectFrameData(frameInfo, ctx);
 
             // Objects found here are appended to the list, and checked in this loop too.
-            // ReSharper disable once ForCanBeConvertedToForeach
-            for (var i = 0; i < RecordedComponents.Count; i++)
+            foreach (var (i, objSafeRef) in RecordedComponents)
             {
                 try
                 {
-                    var objSafeRef = RecordedComponents[i];
                     var rectTransform = objSafeRef.Component;
 
                     if (rectTransform == null)
@@ -99,7 +97,7 @@ namespace PLUME.Base.Module.Unity.UI.RectTransform
                 }
                 catch (Exception e)
                 {
-                    StopRecordingFailedObject(RecordedComponents[i], nameof(BeforeCollectFrameData), e, ctx);
+                    StopRecordingFailedObject(objSafeRef, nameof(BeforeCollectFrameData), e, ctx);
                 }
             }
         }

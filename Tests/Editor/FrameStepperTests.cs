@@ -162,6 +162,8 @@ namespace Tests.Editor
         {
             public readonly List<string> Calls = new();
 
+            Type IObjectRecorderModule.ObjectType => typeof(UnityEngine.GameObject);
+
             protected override void OnEarlyUpdate(ulong deltaTime, RecorderContext ctx) => Calls.Add("EarlyUpdate");
             protected override void OnPreUpdate(ulong deltaTime, RecorderContext ctx) => Calls.Add("PreUpdate");
             protected override void OnUpdate(ulong deltaTime, RecorderContext ctx) => Calls.Add("Update");

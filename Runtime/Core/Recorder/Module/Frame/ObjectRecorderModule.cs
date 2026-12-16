@@ -17,22 +17,32 @@ namespace PLUME.Core.Recorder.Module.Frame
         // Index of each recorded object in _recordedObjects, for constant-time lookup and removal.
         private readonly Dictionary<TObjectIdentifier, int> _recordedObjectIndices = new(1000);
 
-        protected IReadOnlyList<TObjectSafeRef> RecordedObjects => _recordedObjects;
-
         // Per-object states of the module, kept at the same indices as _recordedObjects.
         private readonly List<IRecordedObjectStates> _objectStates = new();
+
+        // Whether the object was asked to stop being recorded during this frame (it is until the frame is collected).
+        private readonly RecordedObjectStates<bool> _stopping;
 
         /// <summary>
         /// List of objects to remove from the recorded objects list after frame data collection.
         /// </summary>
         private readonly List<TObjectSafeRef> _objectsToStopRecording = new();
 
-        private readonly HashSet<TObjectIdentifier> _objectsToStopRecordingIdentifiers = new();
-
         // Objects destroyed without the hooks seeing it are found by checking a few of them each frame, round-robin,
         // at a constant cost whatever the number of recorded objects.
         private const int LivenessChecksPerFrame = 16;
         private int _nextLivenessCheck;
+
+        protected ObjectRecorderModule()
+        {
+            _stopping = CreateObjectStates<bool>();
+        }
+
+        /// <summary>
+        /// The recorded objects, for the per-frame work: the ones being stopped are left out, so that nothing is recorded
+        /// of an object after its destruction.
+        /// </summary>
+        protected RecordedObjectsView<TObjectSafeRef> RecordedObjects => new(_recordedObjects, _stopping);
 
         protected override void OnStopRecording(RecorderContext ctx)
         {
@@ -42,7 +52,6 @@ namespace PLUME.Core.Recorder.Module.Frame
             foreach (var states in _objectStates)
                 states.Clear();
             _objectsToStopRecording.Clear();
-            _objectsToStopRecordingIdentifiers.Clear();
         }
 
         public bool StartRecordingObject(IObjectSafeRef objSafeRef, bool markCreated, RecorderContext ctx)
@@ -76,8 +85,9 @@ namespace PLUME.Core.Recorder.Module.Frame
                 return false;
 
             // Stopped and started again in the same frame: it stays recorded, destroyed then created again.
-            if (_objectsToStopRecordingIdentifiers.Remove(objSafeRef.Identifier))
+            if (_recordedObjectIndices.TryGetValue(objSafeRef.Identifier, out var index) && _stopping[index])
             {
+                _stopping[index] = false;
                 _objectsToStopRecording.Remove(objSafeRef);
                 if (markCreated)
                     OnObjectMarkedCreated(objSafeRef, ctx);
@@ -127,11 +137,11 @@ namespace PLUME.Core.Recorder.Module.Frame
             CheckIsRecording(ctx);
 
             // Not recorded, or already stopping in this frame.
-            if (!_recordedObjectIndices.ContainsKey(objSafeRef.Identifier) ||
-                !_objectsToStopRecordingIdentifiers.Add(objSafeRef.Identifier))
+            if (!_recordedObjectIndices.TryGetValue(objSafeRef.Identifier, out var index) || _stopping[index])
                 return false;
 
             // Deferred removal (after frame data collection)
+            _stopping[index] = true;
             _objectsToStopRecording.Add(objSafeRef);
 
             if (markDestroyed)
@@ -161,6 +171,11 @@ namespace PLUME.Core.Recorder.Module.Frame
             StopRecordingObject(objSafeRef, false, ctx);
         }
 
+        Type IObjectRecorderModule.ObjectType => ObjectType;
+
+        /// <summary>The type of the recorded objects, derived types included.</summary>
+        internal abstract Type ObjectType { get; }
+
         void IObjectRecorderModule.StopRecordingDestroyedObjects(RecorderContext ctx)
         {
             // ReSharper disable once ForCanBeConvertedToForeach
@@ -177,13 +192,8 @@ namespace PLUME.Core.Recorder.Module.Frame
         {
             base.OnKeyframe(ctx);
 
-            // ReSharper disable once ForCanBeConvertedToForeach
-            for (var i = 0; i < _recordedObjects.Count; i++)
+            foreach (var (_, objSafeRef) in RecordedObjects)
             {
-                var objSafeRef = _recordedObjects[i];
-                if (IsStoppingRecordingObject(objSafeRef.Identifier))
-                    continue;
-
                 using var _ = SampleUtils.ConvertingObject(objSafeRef.Object);
                 try
                 {
@@ -206,7 +216,7 @@ namespace PLUME.Core.Recorder.Module.Frame
                 _nextLivenessCheck = (_nextLivenessCheck + 1) % _recordedObjects.Count;
                 var objSafeRef = _recordedObjects[_nextLivenessCheck];
 
-                if (IsDestroyed(objSafeRef) && !IsStoppingRecordingObject(objSafeRef.Identifier))
+                if (IsDestroyed(objSafeRef) && !_stopping[_nextLivenessCheck])
                 {
                     ctx.RequestDestroyedObjectsSweep();
                     return;
@@ -233,7 +243,6 @@ namespace PLUME.Core.Recorder.Module.Frame
             }
 
             _objectsToStopRecording.Clear();
-            _objectsToStopRecordingIdentifiers.Clear();
         }
 
         private void RemoveRecordedObject(TObjectIdentifier identifier)
@@ -274,22 +283,14 @@ namespace PLUME.Core.Recorder.Module.Frame
             return objSafeRef.Object == null;
         }
 
-        /// <summary>
-        /// Whether the object was asked to stop being recorded during this frame (it is until the frame is collected).
-        /// </summary>
-        // Checked for every object every frame: skips hashing the identifier when nothing is being stopped.
-        protected bool IsStoppingRecordingObject(TObjectIdentifier identifier)
-        {
-            return _objectsToStopRecordingIdentifiers.Count > 0 &&
-                   _objectsToStopRecordingIdentifiers.Contains(identifier);
-        }
-
         /// <summary>Whether the object is recorded and not being stopped: a stopped object records no more sample.
         /// </summary>
-        public bool IsRecordingObject(TObjectSafeRef objSafeRef)
+        public bool IsRecordingObject(TObjectSafeRef objSafeRef) => IsRecordingObject(objSafeRef.Identifier);
+
+        /// <inheritdoc cref="IsRecordingObject(TObjectSafeRef)"/>
+        protected bool IsRecordingObject(TObjectIdentifier identifier)
         {
-            return _recordedObjectIndices.ContainsKey(objSafeRef.Identifier) &&
-                   !IsStoppingRecordingObject(objSafeRef.Identifier);
+            return _recordedObjectIndices.TryGetValue(identifier, out var index) && !_stopping[index];
         }
 
         protected void CheckIsRecording(RecorderContext ctx)

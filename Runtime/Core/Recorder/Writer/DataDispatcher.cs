@@ -24,6 +24,8 @@ namespace PLUME.Core.Recorder.Writer
         // around flush and close: the output is not thread-safe and flush runs on the main thread.
         private readonly object _lock = new();
         private bool _closed;
+        // Set by the dispatcher thread once it wrote everything recorded: the record is closed cleanly only then.
+        private volatile bool _endWritten;
 
         internal DataDispatcher(Record record, IDataWriter output)
         {
@@ -66,6 +68,7 @@ namespace PLUME.Core.Recorder.Writer
                 }
 
                 DispatchData(tmpDeclarations, tmpTimelessDataChunks, tmpDataChunksTimestamped, null);
+                _endWritten = true;
             }
             catch (Exception e)
             {
@@ -123,15 +126,21 @@ namespace PLUME.Core.Recorder.Writer
                     return;
 
                 _closed = true;
+                var closedCleanly = _endWritten;
                 try
                 {
                     _output.Close();
                 }
                 catch (Exception e)
                 {
+                    closedCleanly = false;
                     ErrorReporter.Report($"{_output.GetType().Name}.{nameof(IDataWriter.Close)}",
                         "Failed to close the record output. The record file may be truncated.", e);
                 }
+
+                // The recording this output belongs to is still the current one: a new one starts after it closes.
+                if (closedCleanly)
+                    ErrorReporter.Health.MarkClosedCleanly();
             }
         }
 

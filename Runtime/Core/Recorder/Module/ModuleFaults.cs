@@ -68,13 +68,13 @@ namespace PLUME.Core.Recorder.Module
 
         /// <summary>
         /// Re-enables the modules disabled during the previous recording, keeping those that failed to initialize
-        /// disabled.
+        /// disabled and reporting them again: the new record lacks their data too.
         /// </summary>
         internal void ResetForNewRecording()
         {
+            var permanentlyDisabled = new Dictionary<IRecorderModule, bool>();
             lock (_writeLock)
             {
-                var permanentlyDisabled = new Dictionary<IRecorderModule, bool>();
                 foreach (var (module, permanently) in _disabledModules)
                 {
                     if (permanently)
@@ -82,6 +82,13 @@ namespace PLUME.Core.Recorder.Module
                 }
 
                 _disabledModules = permanentlyDisabled;
+            }
+
+            foreach (var module in permanentlyDisabled.Keys)
+            {
+                var moduleName = module.GetType().Name;
+                ErrorReporter.Warn($"{moduleName}.Disabled",
+                    $"{moduleName} failed to initialize and is disabled: it records nothing.");
             }
         }
     }

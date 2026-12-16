@@ -88,6 +88,7 @@ namespace Tests.Runtime
             yield return Wait(PlumeRecorder.StopRecording());
 
             Assert.That(_errors, Is.Empty, "Errors were logged while recording.");
+            Assert.IsTrue(PlumeRecorder.Health.ClosedCleanly);
 
             var files = _records[^1];
             var types = Payloads(files.RecordPath).Select(p => TypeName(p.Payload)).ToHashSet();

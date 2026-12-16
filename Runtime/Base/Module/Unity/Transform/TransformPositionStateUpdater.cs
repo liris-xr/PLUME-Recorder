@@ -22,7 +22,7 @@ namespace PLUME.Base.Module.Unity.Transform
         }
 
         public void UpdatePositionStates(NativeList<TransformState> alignedStates,
-            DynamicTransformAccessArray transformAccessArray, NativeQueue<int> invalidIndices)
+            TransformAccessArray transformAccessArray, NativeQueue<int> invalidIndices)
         {
             var pollTransformStatesJob = new UpdatePositionStatesJob
             {

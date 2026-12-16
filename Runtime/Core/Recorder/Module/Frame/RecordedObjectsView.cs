@@ -21,6 +21,10 @@ namespace PLUME.Core.Recorder.Module.Frame
         /// <summary>The number of recorded objects, the ones being stopped included.</summary>
         public int Count => _objects.Count;
 
+        /// <summary>The object at an index of the object states, being stopped or not: for states kept aligned with
+        /// them, e.g. read by a job.</summary>
+        public TObjectSafeRef this[int index] => _objects[index];
+
         public Enumerator GetEnumerator() => new(_objects, _stopping);
 
         public struct Enumerator

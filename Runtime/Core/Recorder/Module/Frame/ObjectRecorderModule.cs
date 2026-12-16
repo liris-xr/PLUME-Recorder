@@ -160,6 +160,22 @@ namespace PLUME.Core.Recorder.Module.Frame
         }
 
         /// <summary>
+        /// Stops recording an object at once rather than after the frame data is collected, without marking it
+        /// destroyed: for an object that must not be kept until then. Nothing more is recorded about it.
+        /// </summary>
+        protected void StopRecordingObjectNow(TObjectSafeRef objSafeRef, RecorderContext ctx)
+        {
+            if (!_recordedObjectIndices.TryGetValue(objSafeRef.Identifier, out var index))
+                return;
+
+            if (_stopping[index])
+                _objectsToStopRecording.Remove(objSafeRef);
+
+            RemoveRecordedObject(objSafeRef.Identifier);
+            OnStopRecordingObject(objSafeRef, ctx);
+        }
+
+        /// <summary>
         /// Isolates an object that failed in a per-frame loop: it stops being recorded, so that it does not fail every
         /// frame, without being marked destroyed, so that the replay keeps its last state. The others keep being
         /// recorded.
@@ -270,6 +286,15 @@ namespace PLUME.Core.Recorder.Module.Frame
             var states = new RecordedObjectStates<T>();
             _objectStates.Add(states);
             return states;
+        }
+
+        /// <summary>
+        /// Keeps a per-object store of the module's own (e.g. one read by jobs) at the recorded objects' indices. To be
+        /// called once, from the module's constructor.
+        /// </summary>
+        private protected void AddObjectStates(IRecordedObjectStates states)
+        {
+            _objectStates.Add(states);
         }
 
         /// <summary>Index of a recorded object in <see cref="RecordedObjects"/> and in the object states.</summary>

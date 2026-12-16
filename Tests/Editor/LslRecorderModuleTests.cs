@@ -9,6 +9,7 @@ using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
 using PLUME.Core.Settings;
+using PLUME.Sample;
 using PLUME.Sample.LSL;
 using Unity.Collections;
 using RecordMetadata = PLUME.Core.Recorder.RecordMetadata;
@@ -42,30 +43,11 @@ namespace Tests.Editor
         public void PulledChunk_IsRecordedWithItsChannels_AfterItsClockOffset(channel_format_t format, Array channels,
             object[] expected)
         {
-            var name = $"plume-test-{Guid.NewGuid():N}";
-            using var outlet = new StreamOutlet(new StreamInfo(name, "Test", 2, 100, format, name));
-            var resolved = Lsl.resolve_stream("name", name, 1, 5);
-            Assume.That(resolved, Is.Not.Empty, "The LSL stream was not resolved.");
+            var stream = new FakeLslStream("stream", format, channels, new[] { 10.0, 10.5 }) { ClockOffset = 0.25 };
 
-            var module = new LslRecorderModule();
-            var ctx = new RecorderContext(new List<IRecorderModule> { module }.AsReadOnly(), new SafeRefProvider(),
-                new FileSettingsProvider());
-            using var record = new Record(new Clock(), new RecordMetadata(name, "", DateTime.UtcNow),
-                Allocator.Persistent);
-            ctx.CurrentRecord = record;
-            ((IRecorderModule)module).Create(ctx);
-            var inlet = LslRecorderModule.CreateBufferedInlet(format, resolved[0], 1);
-            try
-            {
-                module.RecordStreamSampleChunk(inlet, 2, channels, new[] { 10.0, 10.5 }, ctx);
-            }
-            finally
-            {
-                inlet.Close();
-                ((IRecorderModule)module).Destroy(ctx);
-            }
+            var samples = RecordStreams(new LslRecorderModule(new FakeLslStreamSource(stream)),
+                () => Wait(() => stream.IsPulled));
 
-            var samples = record.TakeTimestampedSamples();
             var offset = samples[0].Payload.Unpack<StreamClockOffset>();
             Assert.That(offset.StreamId, Is.EqualTo("1"));
 
@@ -79,9 +61,90 @@ namespace Tests.Editor
             Assert.That(streamSamples.SelectMany(s => Values(s.Item2)), Is.EqualTo(expected));
         }
 
+        // pull_chunk waits for the stream's full info without timeout: pulling a stream gone before sending it would
+        // block the recorder thread forever.
+        [Test]
+        public void Stream_IsPulledOnlyOnceItsFullInfoIsReceived()
+        {
+            var late = new FakeLslStream("late", channel_format_t.cf_float32, new[] { 1f }, new[] { 10.0 })
+                { FullInfoReceived = false };
+            var gone = new FakeLslStream("gone", channel_format_t.cf_float32, new[] { 2f }, new[] { 10.0 })
+                { FullInfoReceived = false };
+            var source = new FakeLslStreamSource(late, gone);
+
+            var samples = RecordStreams(new LslRecorderModule(source), () =>
+            {
+                Wait(() => source.Resolutions > 2);
+                late.FullInfoReceived = true;
+                Wait(() => late.IsPulled);
+            });
+
+            Assert.IsFalse(late.PulledBeforeFullInfo);
+            Assert.IsFalse(gone.PulledBeforeFullInfo);
+            Assert.That(StreamValues(samples, "1"), Is.EqualTo(new object[] { 1f }));
+            Assert.That(StreamValues(samples, "2"), Is.Empty);
+        }
+
+        // The resolver finds the open streams again at each resolution.
+        [Test]
+        public void StreamResolvedAgain_IsRecordedOnce()
+        {
+            var stream = new FakeLslStream("stream", channel_format_t.cf_float32, new[] { 1f, 2f },
+                new[] { 10.0, 10.5 });
+            var source = new FakeLslStreamSource(stream);
+
+            var samples = RecordStreams(new LslRecorderModule(source), () => Wait(() => source.Resolutions > 2));
+
+            Assert.That(stream.OpenedInlets, Is.EqualTo(1));
+            Assert.That(StreamValues(samples, "1"), Is.EqualTo(new object[] { 1f, 2f }));
+        }
+
+        // Readers map the samples of each stream back to its own clock with the offset recorded with its first sample.
+        [Test]
+        public void ClockOffset_IsRecordedForEachStream_WithItsFirstSample()
+        {
+            var first = new FakeLslStream("first", channel_format_t.cf_float32, new[] { 1f, 2f },
+                new[] { 10.0, 10.5 }) { ClockOffset = 0.25 };
+            var second = new FakeLslStream("second", channel_format_t.cf_float32, new[] { 3f }, new[] { 20.0 })
+                { ClockOffset = -0.5 };
+
+            var samples = RecordStreams(new LslRecorderModule(new FakeLslStreamSource(first, second)),
+                () => Wait(() => first.IsPulled && second.IsPulled));
+
+            var offsets = samples.Where(s => s.Payload.Is(StreamClockOffset.Descriptor))
+                .Select(s => (s.Timestamp, s.Payload.Unpack<StreamClockOffset>()))
+                .Select(s => (s.Timestamp, s.Item2.StreamId, s.Item2.Offset));
+            Assert.That(offsets, Is.EqualTo(new[]
+            {
+                ((ulong)((10.0 + 0.25) * 1_000_000_000), "1", 0.25),
+                ((ulong)((20.0 - 0.5) * 1_000_000_000), "2", -0.5)
+            }));
+        }
+
+        // liblsl takes about half a second to measure the first clock offset of a stream: the other streams must not
+        // wait for it, and its first samples wait in its inlet meanwhile.
+        [Test]
+        public void StreamWaitingForItsClockOffset_DelaysNeitherTheOthersNorItsFirstSamples()
+        {
+            var waiting = new FakeLslStream("waiting", channel_format_t.cf_float32, new[] { 1f, 2f },
+                new[] { 10.0, 10.5 }) { ClockOffset = double.NaN };
+            var other = new FakeLslStream("other", channel_format_t.cf_float32, new[] { 3f }, new[] { 10.0 });
+
+            var samples = RecordStreams(new LslRecorderModule(new FakeLslStreamSource(waiting, other)), () =>
+            {
+                Wait(() => other.IsPulled);
+                Assert.That(waiting.PulledSamples, Is.Zero);
+                waiting.ClockOffset = 0;
+                Wait(() => waiting.IsPulled);
+            });
+
+            Assert.That(StreamValues(samples, "1"), Is.EqualTo(new object[] { 1f, 2f }));
+            Assert.That(StreamValues(samples, "2"), Is.EqualTo(new object[] { 3f }));
+        }
+
         // liblsl only sends an inlet the samples pushed once its stream is open.
         [Test]
-        public void CreatedInlet_ReceivesTheSamplesPushedBeforeItsFirstPull()
+        public void OpenedInlet_ReceivesTheSamplesPushedBeforeItsFirstPull()
         {
             var name = $"plume-test-{Guid.NewGuid():N}";
             using var outlet =
@@ -89,7 +152,7 @@ namespace Tests.Editor
             var resolved = Lsl.resolve_stream("name", name, 1, 5);
             Assume.That(resolved, Is.Not.Empty, "The LSL stream was not resolved.");
 
-            var inlet = LslRecorderModule.CreateBufferedInlet(channel_format_t.cf_float32, resolved[0], 1);
+            var inlet = new LibLslStreamInfo(resolved[0]).OpenInlet();
             try
             {
                 // Long enough to connect, then to receive the samples.
@@ -98,7 +161,7 @@ namespace Tests.Editor
                     outlet.push_sample(new[] { (float)i });
                 Thread.Sleep(200);
 
-                Assert.That(inlet.PullChunk(), Is.EqualTo(10));
+                Assert.That(inlet.PullChunk(new float[64], new double[64], 1), Is.EqualTo(10));
             }
             finally
             {
@@ -106,30 +169,8 @@ namespace Tests.Editor
             }
         }
 
-        // pull_chunk waits for the stream's full info without timeout: pulling a stream gone before sending it would
-        // block the recorder thread forever.
-        [Test]
-        public void StreamGoneBeforeSendingItsInfo_IsNotReadyToPull()
-        {
-            var name = $"plume-test-{Guid.NewGuid():N}";
-            var outlet = new StreamOutlet(new StreamInfo(name, "Test", 1, 100, channel_format_t.cf_float32, name));
-            var resolved = Lsl.resolve_stream("name", name, 1, 5);
-            Assume.That(resolved, Is.Not.Empty, "The LSL stream was not resolved.");
-
-            var inlet = LslRecorderModule.CreateBufferedInlet(channel_format_t.cf_float32, resolved[0], 1);
-            outlet.Dispose();
-            try
-            {
-                Assert.IsFalse(inlet.IsReadyToPull(true));
-            }
-            finally
-            {
-                inlet.Close();
-            }
-        }
-
-        // liblsl takes about half a second to measure the first clock offset of a stream: the other streams must not
-        // wait for it to be opened and pulled.
+        // On liblsl, which takes about half a second to measure the first clock offset of a stream: the other streams
+        // must not wait for it to be opened and pulled.
         [Test]
         public void StreamsResolvedTogether_AreRecordedFromTheSameTime()
         {
@@ -139,35 +180,27 @@ namespace Tests.Editor
                     new StreamOutlet(new StreamInfo(name, "Test", 1, 100, channel_format_t.cf_float32, name)))
                 .ToArray();
 
-            var module = new LslRecorderModule();
-            var ctx = new RecorderContext(new List<IRecorderModule> { module }.AsReadOnly(), new SafeRefProvider(),
-                new FileSettingsProvider());
-            using var record = new Record(new Clock(), new RecordMetadata("lsl", "", DateTime.UtcNow),
-                Allocator.Persistent);
-            ctx.CurrentRecord = record;
-            ((IRecorderModule)module).Create(ctx);
+            List<PackedSample> samples;
             try
             {
-                ctx.Status = RecorderStatus.Recording;
-                ((IRecorderModule)module).StartRecording(ctx);
-                var stopwatch = Stopwatch.StartNew();
-                while (stopwatch.Elapsed.TotalSeconds < 2)
+                samples = RecordStreams(new LslRecorderModule(), () =>
                 {
-                    for (var i = 0; i < outlets.Length; i++)
-                        outlets[i].push_sample(new[] { markers[i] });
-                    Thread.Sleep(10);
-                }
+                    var stopwatch = Stopwatch.StartNew();
+                    while (stopwatch.Elapsed.TotalSeconds < 2)
+                    {
+                        for (var i = 0; i < outlets.Length; i++)
+                            outlets[i].push_sample(new[] { markers[i] });
+                        Thread.Sleep(10);
+                    }
+                });
             }
             finally
             {
-                ctx.Status = RecorderStatus.Stopped;
-                ((IRecorderModule)module).StopRecording(ctx);
-                ((IRecorderModule)module).Destroy(ctx);
                 foreach (var outlet in outlets)
                     outlet.Dispose();
             }
 
-            var firstSampleTimes = record.TakeTimestampedSamples()
+            var firstSampleTimes = samples
                 .Where(s => s.Payload.Is(StreamSample.Descriptor))
                 .Select(s => (s.Timestamp, s.Payload.Unpack<StreamSample>().FloatValues))
                 .Where(s => s.FloatValues != null && markers.Contains(s.FloatValues.Value[0]))
@@ -180,6 +213,38 @@ namespace Tests.Editor
             // resolve interval (100 ms by default) later.
             Assert.That(firstSampleTimes.Max() - firstSampleTimes.Min(), Is.LessThan(0.3));
         }
+
+        // Records with the module until whileRecording returns, then takes the timestamped samples.
+        private static List<PackedSample> RecordStreams(LslRecorderModule module, Action whileRecording)
+        {
+            var ctx = new RecorderContext(new List<IRecorderModule> { module }.AsReadOnly(), new SafeRefProvider(),
+                new FileSettingsProvider());
+            using var record = new Record(new Clock(), new RecordMetadata("lsl", "", DateTime.UtcNow),
+                Allocator.Persistent);
+            ctx.CurrentRecord = record;
+            ((IRecorderModule)module).Create(ctx);
+            try
+            {
+                ctx.Status = RecorderStatus.Recording;
+                ((IRecorderModule)module).StartRecording(ctx);
+                whileRecording();
+            }
+            finally
+            {
+                ctx.Status = RecorderStatus.Stopped;
+                ((IRecorderModule)module).StopRecording(ctx);
+                ((IRecorderModule)module).Destroy(ctx);
+            }
+
+            return record.TakeTimestampedSamples();
+        }
+
+        private static void Wait(Func<bool> condition) =>
+            Assert.IsTrue(SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(5)), "Timed out.");
+
+        private static IEnumerable<object> StreamValues(IEnumerable<PackedSample> samples, string streamId) =>
+            samples.Where(s => s.Payload.Is(StreamSample.Descriptor)).Select(s => s.Payload.Unpack<StreamSample>())
+                .Where(s => s.StreamId == streamId).SelectMany(Values);
 
         private static IEnumerable<object> Values(StreamSample sample) => sample.ValuesCase switch
         {

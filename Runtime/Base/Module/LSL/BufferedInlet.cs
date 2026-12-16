@@ -3,7 +3,7 @@ using PLUME.Sample.LSL;
 
 namespace PLUME.Base.Module.LSL
 {
-    public abstract class BufferedInlet
+    internal abstract class BufferedInlet
     {
         public readonly string StreamId;
         public readonly string Name;
@@ -13,7 +13,8 @@ namespace PLUME.Base.Module.LSL
         public readonly string Uid;
         public readonly string SourceId;
         public readonly string InfoXml;
-        protected readonly StreamInlet Inlet;
+        protected readonly ILslInlet Inlet;
+        private readonly ILslStreamSource _source;
 
         // Reused for each of its samples, by the recorder thread only.
         internal readonly StreamSample Sample;
@@ -27,30 +28,20 @@ namespace PLUME.Base.Module.LSL
         private double _timeCorrection;
         private bool _returnedTimeCorrection;
 
-        protected BufferedInlet(StreamInfo info, uint streamId)
+        protected BufferedInlet(ILslStreamInfo info, uint streamId, ILslStreamSource source)
         {
             StreamId = streamId.ToString();
-            Inlet = new StreamInlet(info);
-            Name = info.name();
-            ChannelCount = info.channel_count();
-            NominalSampleRate = info.nominal_srate();
-            ChannelFormat = info.channel_format();
-            Uid = info.uid();
-            SourceId = info.source_id();
-            InfoXml = info.as_xml();
+            _source = source;
+            Name = info.Name;
+            ChannelCount = info.ChannelCount;
+            NominalSampleRate = info.NominalSampleRate;
+            ChannelFormat = info.ChannelFormat;
+            Uid = info.Uid;
+            SourceId = info.SourceId;
+            InfoXml = info.Xml;
             Sample = new StreamSample { StreamId = StreamId };
-
-            // liblsl only sends the samples pushed once the stream is open, which the first pull does otherwise. A
-            // zero timeout starts opening it in the background.
-            try
-            {
-                Inlet.open_stream(0);
-            }
-            catch (TimeoutException)
-            {
-            }
-
-            _firstTimeCorrectionDeadline = Lsl.local_clock() + FirstTimeCorrectionTimeout;
+            Inlet = info.OpenInlet();
+            _firstTimeCorrectionDeadline = source.LocalClock() + FirstTimeCorrectionTimeout;
         }
 
         public abstract int PullChunk();
@@ -75,23 +66,23 @@ namespace PLUME.Base.Module.LSL
                 // it. Both are fetched in the background if not started.
                 if (!_receivedFullInfo)
                 {
-                    using (Inlet.info(TimeoutUntilDeadline(wait)))
-                        _receivedFullInfo = true;
+                    Inlet.WaitForFullInfo(TimeoutUntilDeadline(wait));
+                    _receivedFullInfo = true;
                 }
 
-                Inlet.time_correction(TimeoutUntilDeadline(wait));
+                Inlet.TimeCorrection(TimeoutUntilDeadline(wait));
                 _readyToPull = true;
             }
             catch (TimeoutException)
             {
-                _readyToPull = _receivedFullInfo && (wait || Lsl.local_clock() >= _firstTimeCorrectionDeadline);
+                _readyToPull = _receivedFullInfo && (wait || _source.LocalClock() >= _firstTimeCorrectionDeadline);
             }
 
             return _readyToPull;
         }
 
         private double TimeoutUntilDeadline(bool wait) =>
-            wait ? Math.Max(0, _firstTimeCorrectionDeadline - Lsl.local_clock()) : 0;
+            wait ? Math.Max(0, _firstTimeCorrectionDeadline - _source.LocalClock()) : 0;
 
         /// <summary>The offset from the stream's clock to the local one, or the last known one if not available.</summary>
         /// <param name="changed">Whether it differs from the one returned before, or is the first one.</param>
@@ -104,7 +95,7 @@ namespace PLUME.Base.Module.LSL
             try
             {
                 // Does not block once a first measure is available: liblsl updates it in the background.
-                _timeCorrection = Inlet.time_correction(0);
+                _timeCorrection = Inlet.TimeCorrection(0);
             }
             catch (TimeoutException)
             {
@@ -116,11 +107,11 @@ namespace PLUME.Base.Module.LSL
 
         public void Close()
         {
-            Inlet.close_stream();
+            Inlet.Close();
         }
     }
 
-    public class BufferedInlet<T> : BufferedInlet
+    internal class BufferedInlet<T> : BufferedInlet
     {
         // Flattened buffer for all channels values interleaved by sample.
         private readonly T[] _dataBuffer;
@@ -133,11 +124,12 @@ namespace PLUME.Base.Module.LSL
          * @param info Stream information such as source_id, uid, hostname, ...
          * @param maxChunkDuration Duration, in seconds, of buffer passed to pull_chunk. This must be > than average frame interval.
          */
-        public BufferedInlet(StreamInfo info, uint streamId, double maxChunkDuration = 0.2) : base(info, streamId)
+        public BufferedInlet(ILslStreamInfo info, uint streamId, ILslStreamSource source, double maxChunkDuration = 0.2)
+            : base(info, streamId, source)
         {
             // Irregular streams (e.g. markers) have a nominal rate of 0.
-            var bufSamples = Math.Max(MinBufferSamples, (int)Math.Ceiling(info.nominal_srate() * maxChunkDuration));
-            var nChannels = info.channel_count();
+            var bufSamples = Math.Max(MinBufferSamples, (int)Math.Ceiling(NominalSampleRate * maxChunkDuration));
+            var nChannels = ChannelCount;
             _dataBuffer = new T[bufSamples * nChannels];
             _timestampBuffer = new double[bufSamples];
         }
@@ -152,7 +144,7 @@ namespace PLUME.Base.Module.LSL
         {
             try
             {
-                return Inlet.pull_chunk(_dataBuffer, _timestampBuffer, ChannelCount);
+                return Inlet.PullChunk(_dataBuffer, _timestampBuffer, ChannelCount);
             }
             catch (LostException)
             {

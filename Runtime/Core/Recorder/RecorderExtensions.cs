@@ -66,12 +66,16 @@ namespace PLUME.Core.Recorder
             Instance.RecordTimestampedSampleInternal(sample);
         }
 
+        /// <summary>
+        /// Records a sample written again at the start of every keyframe segment (see <see cref="Record"/>).
+        /// </summary>
         public static void RecordTimelessManagedSample(IMessage sample)
         {
             CheckInstantiated();
             Instance.RecordTimelessManagedSampleInternal(sample);
         }
 
+        /// <inheritdoc cref="RecordTimelessManagedSample"/>
         public static void RecordTimelessSample<T>(T sample) where T : unmanaged, IProtoBurstMessage
         {
             CheckInstantiated();

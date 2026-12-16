@@ -332,6 +332,9 @@ namespace PLUME.Core.Recorder
             return record;
         }
 
+        /// <summary>The files of the current record, for tests to read it back.</summary>
+        internal static RecordFiles CurrentRecordFiles => Instance?._context.CurrentRecord?.Files;
+
         public void Dispose()
         {
             CallModules(nameof(IRecorderModule.Destroy), (module, ctx) => module.Destroy(ctx),

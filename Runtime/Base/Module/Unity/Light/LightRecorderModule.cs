@@ -1,5 +1,6 @@
 using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Module.Unity.Common;
+using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -94,7 +95,8 @@ namespace PLUME.Base.Module.Unity.Light
 #endif
         };
 
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
@@ -149,11 +151,11 @@ namespace PLUME.Base.Module.Unity.Light
             if (StateDiff.Take(full, ref r.UseBoundingSphereOverride, c.UseBoundingSphereOverride))
                 sample.Get().UseBoundingSphereOverride = c.UseBoundingSphereOverride;
             if (StateDiff.Take(full, ref r.Cookie, c.Cookie))
-                sample.Get().Cookie = GetAssetIdentifierPayload(c.Cookie);
+                sample.Get().Cookie = ctx.GetAssetIdentifierPayload(c.Cookie);
             if (StateDiff.Take(full, ref r.CookieSize, c.CookieSize))
                 sample.Get().CookieSize = c.CookieSize;
             if (StateDiff.Take(full, ref r.Flare, c.Flare))
-                sample.Get().Flare = GetAssetIdentifierPayload(c.Flare);
+                sample.Get().Flare = ctx.GetAssetIdentifierPayload(c.Flare);
 #if UNITY_6000_0_OR_NEWER
             if (StateDiff.Take(full, ref r.LightUnit, c.LightUnit))
                 sample.Get().LightUnit = c.LightUnit.ToPayload();

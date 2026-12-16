@@ -5,13 +5,14 @@ using System.Linq;
 using PLUME.Base.Hooks;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder.Module;
+using PLUME.Core.Recorder.Module.Frame;
 using PLUME.Core.Settings;
 using UnityEngine;
 using UnityEngine.Pool;
 
 namespace PLUME.Core.Recorder
 {
-    public class RecorderContext
+    public partial class RecorderContext
     {
         public readonly ReadOnlyCollection<IRecorderModule> Modules;
         public readonly SafeRefProvider SafeRefProvider;
@@ -54,6 +55,9 @@ namespace PLUME.Core.Recorder
         // them, rather than every module checking it.
         private readonly Dictionary<Type, IObjectRecorderModule[]> _objectRecorderModulesByType = new();
 
+        // Of the modules, given the unbundled assets the record declares.
+        private readonly IUnbundledAssetRecorderModule[] _unbundledAssetRecorderModules;
+
         private bool _destroyedObjectsSweepRequested;
 
         /// <summary>
@@ -70,6 +74,7 @@ namespace PLUME.Core.Recorder
         {
             Modules = modules;
             _objectRecorderModules = modules.OfType<IObjectRecorderModule>().ToArray();
+            _unbundledAssetRecorderModules = modules.OfType<IUnbundledAssetRecorderModule>().ToArray();
             SafeRefProvider = safeRefProvider;
             SettingsProvider = settingsProvider;
         }

@@ -1,6 +1,7 @@
 #if XR_CORE_UTILS_ENABLED
 using Google.Protobuf.WellKnownTypes;
 using PLUME.Base.Module.Unity.Common;
+using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.XR;
 using Unity.XR.CoreUtils;
@@ -41,14 +42,15 @@ namespace PLUME.Base.Module.Unity.XR
             CameraYOffset = origin.CameraYOffset
         };
 
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
             if (StateDiff.Take(full, ref r.Camera, c.Camera))
-                sample.Get().Camera = GetComponentIdentifierPayload(c.Camera);
+                sample.Get().Camera = ctx.GetComponentIdentifierPayload(c.Camera);
             if (StateDiff.Take(full, ref r.CameraFloorOffsetObject, c.CameraFloorOffsetObject))
-                sample.Get().CameraFloorOffsetObject = GetGameObjectIdentifierPayload(c.CameraFloorOffsetObject);
+                sample.Get().CameraFloorOffsetObject = ctx.GetGameObjectIdentifierPayload(c.CameraFloorOffsetObject);
             if (StateDiff.Take(full, ref r.RequestedTrackingOriginMode, c.RequestedTrackingOriginMode))
                 sample.Get().RequestedTrackingOriginMode = ToPayload(c.RequestedTrackingOriginMode);
             if (StateDiff.Take(full, ref r.CameraYOffset, c.CameraYOffset))

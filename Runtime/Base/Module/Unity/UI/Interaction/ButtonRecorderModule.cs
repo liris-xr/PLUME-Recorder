@@ -7,7 +7,6 @@ using PLUME.Sample.Unity.UI;
 using UnityEngine.Events;
 using UnityEngine.Scripting;
 using Empty = Google.Protobuf.WellKnownTypes.Empty;
-using static PLUME.Core.Utils.SampleUtils;
 
 namespace PLUME.Base.Module.Unity.UI.Interaction
 {
@@ -36,7 +35,8 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
 
         protected override State ReadState(UnityEngine.UI.Button button) => default;
 
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
         }
 
@@ -53,7 +53,7 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
             void OnClick()
             {
                 if (ctx.IsRecordingWith(this))
-                    AddEventSample(new ButtonClick { Component = GetComponentIdentifierPayload(objSafeRef) });
+                    AddEventSample(new ButtonClick { Component = ctx.GetComponentIdentifierPayload(objSafeRef) });
             }
 
             UnityAction listener = OnClick;

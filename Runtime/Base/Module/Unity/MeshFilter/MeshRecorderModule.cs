@@ -78,14 +78,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
                 {
                     // Its change is read while it still can be.
                     if (!IsEngineAsset(mesh) && _changedMeshes.Remove(mesh))
-                        RecordData(mesh);
-                });
-            Subscribe<UnityEngine.Object>(
-                h => UnbundledAssetDeclared += h, h => UnbundledAssetDeclared -= h,
-                asset =>
-                {
-                    if (asset is Mesh mesh)
-                        RecordUnbundled(mesh);
+                        RecordData(mesh, ctx);
                 });
             Subscribe<UnityEngine.Object, UnityEngine.Object>(
                 h => ObjectHooks.OnInstantiated += h.Invoke, h => ObjectHooks.OnInstantiated -= h.Invoke,
@@ -108,7 +101,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
 
         // Created at once, whatever its hide flags since the record uses it: a copy's source, declared by the copy's
         // creation, is then created before the copy.
-        private void RecordUnbundled(Mesh mesh)
+        protected override void OnUnbundledAssetDeclared(Mesh mesh, RecorderContext ctx)
         {
             if (IsRuntimeAsset(mesh) || _canvasMeshes.Contains(mesh))
                 return;
@@ -119,7 +112,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             if (pending < 0)
                 _changedMeshes.Add(mesh);
 
-            TryAddRuntimeAsset(mesh, source);
+            TryAddRuntimeAsset(mesh, source, ctx);
         }
 
         protected override void OnStopRecording(RecorderContext ctx)
@@ -141,14 +134,14 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             foreach (var (mesh, source) in _pendingCreations)
             {
                 if (mesh != null && mesh.hideFlags == HideFlags.None && !_canvasMeshes.Contains(mesh))
-                    TryAddRuntimeAsset(mesh, source);
+                    TryAddRuntimeAsset(mesh, source, ctx);
             }
 
             foreach (var mesh in _changedMeshes)
             {
                 try
                 {
-                    RecordData(mesh);
+                    RecordData(mesh, ctx);
                 }
                 catch (Exception e)
                 {
@@ -164,7 +157,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             _wholeRecorded.Clear();
         }
 
-        private void RecordData(Mesh mesh)
+        private void RecordData(Mesh mesh, RecorderContext ctx)
         {
             if (mesh == null || IsEngineAsset(mesh) || _canvasMeshes.Contains(mesh))
                 return;
@@ -177,7 +170,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
                 return;
             }
 
-            var data = ReadMesh(mesh);
+            var data = ReadMesh(mesh, ctx);
             var changes = !_keyframe && _recordedData.TryGetValue(mesh, out var previous) ? Changes(previous, data) : null;
             _recordedData[mesh] = data;
 
@@ -261,11 +254,12 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             return changes;
         }
 
-        protected override MeshCreate CreateCreateSample(AssetIdentifier id, Mesh mesh, Mesh source)
+        protected override MeshCreate CreateCreateSample(AssetIdentifier id, Mesh mesh, Mesh source,
+            RecorderContext ctx)
         {
             var sample = new MeshCreate { Mesh = id };
             if (source != null)
-                sample.Source = GetAssetIdentifierPayload(source);
+                sample.Source = ctx.GetAssetIdentifierPayload(source);
             return sample;
         }
 
@@ -281,7 +275,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             foreach (var (mesh, (source, id)) in RuntimeAssets)
             {
                 if (mesh != null)
-                    CreateSamples.Add(CreateCreateSample(id, mesh, source));
+                    CreateSamples.Add(CreateCreateSample(id, mesh, source, ctx));
             }
 
             // Destroyed without the hook, e.g. with their scene.
@@ -306,7 +300,7 @@ namespace PLUME.Base.Module.Unity.MeshFilter
                 }
                 else
                     EventSamples.Add(new AssetDataReference
-                        { Asset = GetAssetIdentifierPayload(mesh), Time = _dataTimes[mesh] });
+                        { Asset = ctx.GetAssetIdentifierPayload(mesh), Time = _dataTimes[mesh] });
             }
         }
 
@@ -316,9 +310,10 @@ namespace PLUME.Base.Module.Unity.MeshFilter
             _keyframe = false;
         }
 
-        private MeshUpdate ReadMesh(Mesh mesh)
+        private MeshUpdate ReadMesh(Mesh mesh, RecorderContext ctx)
         {
-            var sample = new MeshUpdate { Mesh = GetAssetIdentifierPayload(mesh), Bounds = mesh.bounds.ToPayload() };
+            var sample = new MeshUpdate
+                { Mesh = ctx.GetAssetIdentifierPayload(mesh), Bounds = mesh.bounds.ToPayload() };
 
             using var meshData = Mesh.AcquireReadOnlyMeshData(mesh);
             var data = meshData[0];

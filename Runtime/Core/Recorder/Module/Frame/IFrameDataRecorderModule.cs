@@ -41,10 +41,16 @@ namespace PLUME.Core.Recorder.Module.Frame
 
     /// <summary>
     /// Records the data of the assets the record declares without a bundle path (see
-    /// <see cref="Utils.SampleUtils.UnbundledAssetDeclared"/>): its frame data is collected after the other modules',
-    /// so that the assets they declare in a frame are recorded in that frame.
+    /// <see cref="RecorderContext.GetAssetIdentifierPayload(Object.SafeRef.IAssetSafeRef)"/>): its frame data is
+    /// collected after the other modules', so that the assets they declare in a frame are recorded in that frame.
     /// </summary>
-    public interface IUnbundledAssetRecorderModule
+    public interface IUnbundledAssetRecorderModule : IFrameDataRecorderModule
     {
+        /// <summary>
+        /// Called, while the module records, when the record declares an asset (of any type) that the viewer cannot
+        /// load from the bundle: created at runtime, embedded in a scene or generated (e.g. by a package, in the
+        /// editor or at build time).
+        /// </summary>
+        internal void OnUnbundledAssetDeclared(UnityEngine.Object asset, RecorderContext ctx);
     }
 }

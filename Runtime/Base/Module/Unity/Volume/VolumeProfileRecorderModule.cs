@@ -153,7 +153,7 @@ namespace PLUME.Base.Module.Unity.Volume
             if (_bundledProfiles.Contains(profile))
                 return;
 
-            var profileId = GetAssetIdentifierPayload(profile);
+            var profileId = ctx.GetAssetIdentifierPayload(profile);
 
             if (!_profiles.TryGetValue(profile, out var components))
             {
@@ -170,21 +170,21 @@ namespace PLUME.Base.Module.Unity.Volume
 
                 var sample = new VolumeProfileCreate { Profile = profileId };
                 if (volume.HasInstantiatedProfile() && volume.sharedProfile != null)
-                    sample.Source = GetAssetIdentifierPayload(volume.sharedProfile);
+                    sample.Source = ctx.GetAssetIdentifierPayload(volume.sharedProfile);
                 _createSamples.Add(sample);
             }
 
             foreach (var component in profile.components)
             {
                 if (component != null)
-                    PollComponent(profileId, component, components);
+                    PollComponent(profileId, component, components, ctx);
             }
         }
 
         // shortcut: a component removed from a runtime profile stays in the replayed one, upgrade with a
         // VolumeComponentRemove sample if scripts remove overrides at runtime.
         private void PollComponent(Sample.Unity.AssetIdentifier profileId, VolumeComponent component,
-            Dictionary<VolumeComponent, RecordedComponent> components)
+            Dictionary<VolumeComponent, RecordedComponent> components, RecorderContext ctx)
         {
             var hash = component.GetHashCode();
             var parameters = component.parameters;
@@ -215,7 +215,7 @@ namespace PLUME.Base.Module.Unity.Volume
                     continue;
 
                 recorded.ParameterHashes[i] = parameterHash;
-                sample.Parameters.Add(ToPayload(recorded.ParameterNames[i], parameters[i]));
+                sample.Parameters.Add(ToPayload(recorded.ParameterNames[i], parameters[i], ctx));
             }
 
             recorded.Hash = hash;
@@ -251,7 +251,8 @@ namespace PLUME.Base.Module.Unity.Volume
             }
         }
 
-        private static ParameterSample ToPayload(string name, UnityEngine.Rendering.VolumeParameter parameter)
+        private static ParameterSample ToPayload(string name, UnityEngine.Rendering.VolumeParameter parameter,
+            RecorderContext ctx)
         {
             var type = parameter.GetType();
             if (!ValueProperties.TryGetValue(type, out var valueProperty))
@@ -290,7 +291,7 @@ namespace PLUME.Base.Module.Unity.Volume
                     sample.VectorValue = value.ToPayload();
                     break;
                 case Object value:
-                    sample.ObjectValue = GetAssetIdentifierPayload(value);
+                    sample.ObjectValue = ctx.GetAssetIdentifierPayload(value);
                     break;
             }
 

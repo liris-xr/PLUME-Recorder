@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -27,7 +28,8 @@ namespace PLUME.Base.Module.Unity.Materials
         private readonly MaterialPropertyBlock _block = new();
 
         /// <summary>The block of the material index, or of every material for -1, as a full snapshot.</summary>
-        public RendererPropertyBlockUpdate Read(UnityEngine.Renderer renderer, int index, HashSet<int> nameIds)
+        public RendererPropertyBlockUpdate Read(UnityEngine.Renderer renderer, int index, HashSet<int> nameIds,
+            RecorderContext ctx)
         {
             if (index < 0)
                 renderer.GetPropertyBlock(_block);
@@ -36,7 +38,7 @@ namespace PLUME.Base.Module.Unity.Materials
 
             var sample = new RendererPropertyBlockUpdate
             {
-                Component = GetComponentIdentifierPayload(renderer),
+                Component = ctx.GetComponentIdentifierPayload(renderer),
                 MaterialIndex = index
             };
 
@@ -49,7 +51,7 @@ namespace PLUME.Base.Module.Unity.Materials
             for (var i = 0; i < _materials.Count; i++)
             {
                 if ((index < 0 || i == index) && _materials[i] != null)
-                    AddBlockProperties(sample.Properties, GetShaderLayout(_materials[i].shader), nameIds);
+                    AddBlockProperties(sample.Properties, GetShaderLayout(_materials[i].shader), nameIds, ctx);
             }
 
             return sample;
@@ -125,23 +127,24 @@ namespace PLUME.Base.Module.Unity.Materials
         }
 
         private void AddBlockProperties(ICollection<MaterialProperty> properties, ShaderLayout layout,
-            HashSet<int> nameIds)
+            HashSet<int> nameIds, RecorderContext ctx)
         {
             if (nameIds == null)
             {
                 for (var i = 0; i < layout.NameIds.Length; i++)
-                    AddBlockProperty(properties, layout, i);
+                    AddBlockProperty(properties, layout, i, ctx);
                 return;
             }
 
             foreach (var nameId in nameIds)
             {
                 if (layout.Indices.TryGetValue(nameId, out var index))
-                    AddBlockProperty(properties, layout, index);
+                    AddBlockProperty(properties, layout, index, ctx);
             }
         }
 
-        private void AddBlockProperty(ICollection<MaterialProperty> properties, ShaderLayout layout, int i)
+        private void AddBlockProperty(ICollection<MaterialProperty> properties, ShaderLayout layout, int i,
+            RecorderContext ctx)
         {
             var nameId = layout.NameIds[i];
 
@@ -168,7 +171,7 @@ namespace PLUME.Base.Module.Unity.Materials
                     break;
                 case ShaderPropertyType.Texture when _block.HasTexture(nameId):
                     properties.Add(new MaterialProperty
-                        { Name = name, TextureValue = GetAssetIdentifierPayload(_block.GetTexture(nameId)) });
+                        { Name = name, TextureValue = ctx.GetAssetIdentifierPayload(_block.GetTexture(nameId)) });
                     break;
             }
         }

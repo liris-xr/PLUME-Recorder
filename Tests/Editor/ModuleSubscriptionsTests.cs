@@ -9,7 +9,6 @@ using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
 using PLUME.Core.Settings;
-using PLUME.Core.Utils;
 
 namespace Tests.Editor
 {
@@ -151,11 +150,11 @@ namespace Tests.Editor
             Assert.That(HandlerCounts(), Is.EqualTo(before));
         }
 
-        // The number of handlers of every static event of the hooks, and of the unbundled asset declarations.
+        // The number of handlers of every static event of the hooks.
         private static Dictionary<string, int> HandlerCounts()
         {
             var counts = new Dictionary<string, int>();
-            foreach (var type in typeof(ObjectHooks).Assembly.GetTypes().Append(typeof(SampleUtils)))
+            foreach (var type in typeof(ObjectHooks).Assembly.GetTypes())
             {
                 foreach (var e in type.GetEvents(BindingFlags.Public | BindingFlags.Static))
                 {

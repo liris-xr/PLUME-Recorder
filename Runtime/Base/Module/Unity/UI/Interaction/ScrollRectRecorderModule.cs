@@ -1,4 +1,5 @@
 using PLUME.Base.Module.Unity.Common;
+using PLUME.Core.Recorder;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.UI;
 using UnityEngine;
@@ -42,7 +43,8 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
             Viewport = scrollRect.viewport
         };
 
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
@@ -53,9 +55,9 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
             if (StateDiff.Take(full, ref r.Vertical, c.Vertical))
                 sample.Get().Vertical = c.Vertical;
             if (StateDiff.Take(full, ref r.Content, c.Content))
-                sample.Get().Content = GetComponentIdentifierPayload(c.Content);
+                sample.Get().Content = ctx.GetComponentIdentifierPayload(c.Content);
             if (StateDiff.Take(full, ref r.Viewport, c.Viewport))
-                sample.Get().Viewport = GetComponentIdentifierPayload(c.Viewport);
+                sample.Get().Viewport = ctx.GetComponentIdentifierPayload(c.Viewport);
         }
     }
 }

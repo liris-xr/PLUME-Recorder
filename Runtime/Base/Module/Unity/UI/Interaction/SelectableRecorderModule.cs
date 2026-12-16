@@ -1,3 +1,4 @@
+using PLUME.Core.Recorder;
 using System;
 using System.Reflection;
 using PLUME.Base.Module.Unity.Common;
@@ -6,7 +7,6 @@ using PLUME.Sample.Unity.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.Scripting;
 using Empty = Google.Protobuf.WellKnownTypes.Empty;
-using static PLUME.Core.Utils.SampleUtils;
 
 namespace PLUME.Base.Module.Unity.UI.Interaction
 {
@@ -47,7 +47,8 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
             TargetGraphic = selectable.targetGraphic
         };
 
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Enabled, c.Enabled))
                 sample.Get().Enabled = c.Enabled;
@@ -58,7 +59,7 @@ namespace PLUME.Base.Module.Unity.UI.Interaction
             if (StateDiff.Take(full, ref r.Transition, c.Transition))
                 sample.Get().Transition = (SelectableTransition)c.Transition;
             if (StateDiff.Take(full, ref r.TargetGraphic, c.TargetGraphic))
-                sample.Get().TargetGraphic = GetComponentIdentifierPayload(c.TargetGraphic);
+                sample.Get().TargetGraphic = ctx.GetComponentIdentifierPayload(c.TargetGraphic);
         }
 
         private static int GetSelectionState(UnityEngine.UI.Selectable selectable)

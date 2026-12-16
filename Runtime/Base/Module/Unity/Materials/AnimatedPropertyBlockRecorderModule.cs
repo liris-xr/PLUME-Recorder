@@ -45,10 +45,11 @@ namespace PLUME.Base.Module.Unity.Materials
             new() { Renderer = renderer, Hash = _propertyBlocks.ReadHash(renderer) };
 
         // Fully, e.g. at a keyframe, an empty block is not recorded.
-        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample)
+        protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
+            RecorderContext ctx)
         {
             if (StateDiff.Take(full, ref r.Hash, c.Hash) && !(full && c.Hash == 0))
-                sample.Get().MergeFrom(_propertyBlocks.Read(c.Renderer, -1, null));
+                sample.Get().MergeFrom(_propertyBlocks.Read(c.Renderer, -1, null, ctx));
         }
     }
 }

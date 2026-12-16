@@ -60,7 +60,8 @@ namespace PLUME.Core.Scripts
 
         public static void EnsureExists()
         {
-            if (_instance != null) return;
+            // Pauses only happen in play mode: recording in edit mode (e.g. tests) leaves no object in the scene.
+            if (_instance != null || !Application.isPlaying) return;
             var go = new GameObject("ApplicationPauseDetector");
             go.AddComponent<ApplicationPauseDetector>();
         }

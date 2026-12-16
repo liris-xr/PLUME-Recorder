@@ -37,6 +37,8 @@ namespace PLUME.Core.Settings
 
         public IReadOnlyList<RenderPipelineAsset> CustomRenderPipelineAssets => customRenderPipelineAssets;
 
+        public bool BuildBundleWithPlayer => buildBundleWithPlayer;
+
         [SerializeField] [Tooltip("If true, the recorder will start recording as soon as the game starts.")]
         private bool startOnPlay = true;
 
@@ -53,6 +55,11 @@ namespace PLUME.Core.Settings
         [SerializeField]
         [Tooltip("Render pipeline assets to include when Render Pipeline Export is set to Custom.")]
         private List<RenderPipelineAsset> customRenderPipelineAssets = new();
+
+        [SerializeField]
+        [Tooltip("If true, every player build first builds the asset bundle. Otherwise, build it from " +
+                 "PLUME > Build Asset Bundle. Player builds update the GUID registries either way.")]
+        private bool buildBundleWithPlayer;
 
         internal override string GetSettingsFileName()
         {

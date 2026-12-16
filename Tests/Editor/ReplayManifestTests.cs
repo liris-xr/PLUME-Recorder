@@ -200,6 +200,19 @@ namespace Tests.Editor
 #endif
         }
 
+        // What a player build does unless the recorder settings ask for the bundle too.
+        [Test]
+        public void UpdatingTheRegistries_FillsThemFromTheManifest_WithoutExportingNorBuildingTheBundle()
+        {
+            var manifest = PlumeBuilder.UpdateRegistries(new[] { ScenePath }, NoRenderPipelines);
+
+            Assert.That(manifest.BundledAssetPaths, Does.Contain(MaterialPath));
+            Assert.IsTrue(AssetsGuidRegistry.GetOrCreate().TryGetEntry(Material, out var entry));
+            Assert.That(entry.assetBundlePath, Is.Not.Empty, "Registered as bundled, for the bundle built later.");
+            if (!_generatedFolderExisted)
+                Assert.IsFalse(AssetDatabase.IsValidFolder(GeneratedFolder), "The particle systems are exported.");
+        }
+
         [Test]
         public void Build_Fails_WhenTheBundleLacksARegisteredAsset()
         {

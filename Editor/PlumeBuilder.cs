@@ -19,8 +19,9 @@ namespace PLUME.Editor
 {
     /// <summary>
     /// Builds what a replay loads from one <see cref="ReplayManifest"/>: the GUID registries, which the recorder reads,
-    /// and the asset bundle, which the viewer loads. Every player build, from the Build window or a script, builds them
-    /// first (<see cref="PlumeBuildPlayerProcessor"/>), and so does PLUME > Build Asset Bundle.
+    /// and the asset bundle, which the viewer loads. PLUME > Build Asset Bundle builds both. Every player build, from
+    /// the Build window or a script, updates the registries first, and builds the bundle too if the recorder settings
+    /// ask for it (<see cref="PlumeBuildPlayerProcessor"/>).
     /// </summary>
     [InitializeOnLoad]
     public static class PlumeBuilder
@@ -51,11 +52,21 @@ namespace PLUME.Editor
         /// the user's consent, and the editor's scenes are restored afterwards.
         /// </summary>
         /// <returns>Whether the bundle was built, agreeing with the registries.</returns>
-        public static bool BuildReplay(IEnumerable<string> scenePaths)
+        public static bool BuildReplay(IEnumerable<string> scenePaths) => Prepare(scenePaths, true);
+
+        /// <summary>
+        /// Updates the GUID registries of the given scenes, without building the asset bundle: what a player build does
+        /// unless the recorder settings ask for the bundle too. Opens each scene, as <see cref="BuildReplay"/>.
+        /// </summary>
+        /// <returns>Whether the registries were updated.</returns>
+        public static bool UpdateRegistries(IEnumerable<string> scenePaths) => Prepare(scenePaths, false);
+
+        private static bool Prepare(IEnumerable<string> scenePaths, bool buildBundle)
         {
+            var what = buildBundle ? "Asset bundle not built" : "GUID registries not updated";
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
-                Logger.LogWarning("Asset bundle not built: the modified scenes were not saved.");
+                Logger.LogWarning($"{what}: the modified scenes were not saved.");
                 return false;
             }
 
@@ -68,6 +79,14 @@ namespace PLUME.Editor
                 var renderPipelineNames = renderPipelines.Count > 0
                     ? string.Join(", ", renderPipelines.Select(renderPipeline => renderPipeline.name))
                     : "(none)";
+                if (!buildBundle)
+                {
+                    Logger.Log("Updating the GUID registries. The asset bundle is not built with the player: build " +
+                               "it from PLUME > Build Asset Bundle, or enable Build With Player in the PLUME settings.");
+                    UpdateRegistries(scenePaths, renderPipelines);
+                    return true;
+                }
+
                 Logger.Log($"Building asset bundle. Render pipeline export mode: {settings.RenderPipelineExport}. " +
                            $"Exporting render pipeline assets: {renderPipelineNames}.");
 
@@ -77,7 +96,7 @@ namespace PLUME.Editor
             }
             catch (Exception e)
             {
-                Logger.LogError("Failed to build asset bundle.");
+                Logger.LogError(buildBundle ? "Failed to build asset bundle." : "Failed to update the GUID registries.");
                 Logger.LogException(e);
                 return false;
             }
@@ -103,13 +122,7 @@ namespace PLUME.Editor
         internal static void Build(IEnumerable<string> scenePaths, IEnumerable<RenderPipelineAsset> renderPipelines,
             Func<ReplayManifest, IReadOnlyCollection<string>, ICollection<string>> buildBundle)
         {
-            var selectedScenePaths = ReplayManifest.SelectScenePaths(scenePaths);
-            // First: computing the scenes' dependencies opens them for a player build, and the update saves the scenes
-            // it updates, which must be saved as the editor has them.
-            GuidRegistryUpdater.UpdateScenesGuidRegistry(selectedScenePaths);
-
-            var manifest = ReplayManifest.Compute(selectedScenePaths, renderPipelines);
-            UpdateAssetsRegistry(manifest);
+            var manifest = UpdateRegistries(scenePaths, renderPipelines);
 
 #if PARTICLE_SYSTEM_ENABLED
             var bundleOnlyAssetPaths = ParticleSystemSettingsExporter.Export(manifest.ScenePaths);
@@ -129,6 +142,23 @@ namespace PLUME.Editor
                 throw new InvalidOperationException(
                     "The asset bundle and the assets GUID registry disagree, so records would not replay:\n" +
                     string.Join("\n", disagreements));
+        }
+
+        /// <summary>
+        /// Updates the scenes' registries, computes the manifest and fills the assets registry from it. The scenes must
+        /// be saved, and are not restored.
+        /// </summary>
+        internal static ReplayManifest UpdateRegistries(IEnumerable<string> scenePaths,
+            IEnumerable<RenderPipelineAsset> renderPipelines)
+        {
+            var selectedScenePaths = ReplayManifest.SelectScenePaths(scenePaths);
+            // First: computing the scenes' dependencies opens them for a player build, and the update saves the scenes
+            // it updates, which must be saved as the editor has them.
+            GuidRegistryUpdater.UpdateScenesGuidRegistry(selectedScenePaths);
+
+            var manifest = ReplayManifest.Compute(selectedScenePaths, renderPipelines);
+            UpdateAssetsRegistry(manifest);
+            return manifest;
         }
 
         /// <summary>
@@ -176,17 +206,26 @@ namespace PLUME.Editor
     }
 
     /// <summary>
-    /// Builds the GUID registries and the asset bundle of every player build, from the Build window or a script (e.g.
-    /// continuous integration), before the build starts, when bundles can still be built: the player's recorder reads
-    /// the registries, and a player without its bundle cannot be replayed.
+    /// Updates the GUID registries of every player build, from the Build window or a script (e.g. continuous
+    /// integration), before the build starts: the player ships the registries its recorder reads. Builds the asset
+    /// bundle too if the recorder settings ask for it, as bundles can only be built before the player's build.
     /// </summary>
     internal class PlumeBuildPlayerProcessor : BuildPlayerProcessor
     {
         public override void PrepareForBuild(BuildPlayerContext buildPlayerContext)
         {
-            if (!PlumeBuilder.BuildReplay(buildPlayerContext.BuildPlayerOptions.scenes ?? Array.Empty<string>()))
+            var scenePaths = buildPlayerContext.BuildPlayerOptions.scenes ?? Array.Empty<string>();
+            if (SettingsEditor.GetSettings<RecorderSettings>().BuildBundleWithPlayer)
+            {
+                if (!PlumeBuilder.BuildReplay(scenePaths))
+                    throw new BuildFailedException(
+                        "PLUME's asset bundle failed to build, see the console. The player is not built.");
+            }
+            else if (!PlumeBuilder.UpdateRegistries(scenePaths))
+            {
                 throw new BuildFailedException(
-                    "PLUME's asset bundle failed to build, see the console. The player is not built.");
+                    "PLUME's GUID registries failed to update, see the console. The player is not built.");
+            }
         }
     }
 

@@ -34,7 +34,7 @@ namespace PLUME.Sample.Unity {
             "EkUKCWNvbXBvbmVudBgBIAEoCzInLnBsdW1lLnNhbXBsZS51bml0eS5Db21w",
             "b25lbnRJZGVudGlmaWVyUgljb21wb25lbnQiVgoNQ2FtZXJhRGVzdHJveRJF",
             "Cgljb21wb25lbnQYASABKAsyJy5wbHVtZS5zYW1wbGUudW5pdHkuQ29tcG9u",
-            "ZW50SWRlbnRpZmllclIJY29tcG9uZW50IsAcCgxDYW1lcmFVcGRhdGUSRQoJ",
+            "ZW50SWRlbnRpZmllclIJY29tcG9uZW50Iu4bCgxDYW1lcmFVcGRhdGUSRQoJ",
             "Y29tcG9uZW50GAEgASgLMicucGx1bWUuc2FtcGxlLnVuaXR5LkNvbXBvbmVu",
             "dElkZW50aWZpZXJSCWNvbXBvbmVudBIdCgdlbmFibGVkGCwgASgISABSB2Vu",
             "YWJsZWSIAQESKwoPbmVhcl9jbGlwX3BsYW5lGAIgASgCSAFSDW5lYXJDbGlw",
@@ -90,32 +90,37 @@ namespace PLUME.Sample.Unity {
             "cGxlLmNvbW1vbi5NYXRyaXg0eDRIJlIbbm9uSml0dGVyZWRQcm9qZWN0aW9u",
             "TWF0cml4iAEBEnkKOHVzZV9qaXR0ZXJlZF9wcm9qZWN0aW9uX21hdHJpeF9m",
             "b3JfdHJhbnNwYXJlbnRfcmVuZGVyaW5nGCggASgISCdSMnVzZUppdHRlcmVk",
-            "UHJvamVjdGlvbk1hdHJpeEZvclRyYW5zcGFyZW50UmVuZGVyaW5niAEBEjAK",
-            "EXN0ZXJlb19zZXBhcmF0aW9uGCkgASgCSChSEHN0ZXJlb1NlcGFyYXRpb26I",
-            "AQESMgoSc3RlcmVvX2NvbnZlcmdlbmNlGCogASgCSClSEXN0ZXJlb0NvbnZl",
-            "cmdlbmNliAEBEl4KEXN0ZXJlb190YXJnZXRfZXllGCsgASgOMi0ucGx1bWUu",
-            "c2FtcGxlLnVuaXR5LkNhbWVyYVN0ZXJlb1RhcmdldEV5ZU1hc2tIKlIPc3Rl",
-            "cmVvVGFyZ2V0RXlliAEBQgoKCF9lbmFibGVkQhIKEF9uZWFyX2NsaXBfcGxh",
-            "bmVCEQoPX2Zhcl9jbGlwX3BsYW5lQhAKDl9maWVsZF9vZl92aWV3QhEKD19y",
-            "ZW5kZXJpbmdfcGF0aEIMCgpfYWxsb3dfaGRyQg0KC19hbGxvd19tc2FhQhsK",
-            "GV9hbGxvd19keW5hbWljX3Jlc29sdXRpb25CHAoaX2ZvcmNlX2ludG9fcmVu",
-            "ZGVyX3RleHR1cmVCFAoSX29ydGhvZ3JhcGhpY19zaXplQg8KDV9vcnRob2dy",
-            "YXBoaWNCEwoRX29wYXF1ZV9zb3J0X21vZGVCGQoXX3RyYW5zcGFyZW5jeV9z",
-            "b3J0X21vZGVCGQoXX3RyYW5zcGFyZW5jeV9zb3J0X2F4aXNCCAoGX2RlcHRo",
-            "QgkKB19hc3BlY3RCDwoNX2N1bGxpbmdfbWFza0INCgtfZXZlbnRfbWFza0IX",
-            "ChVfbGF5ZXJfY3VsbF9zcGhlcmljYWxCDgoMX2NhbWVyYV90eXBlQhcKFV9s",
-            "YXllcl9jdWxsX2Rpc3RhbmNlc0IYChZfdXNlX29jY2x1c2lvbl9jdWxsaW5n",
-            "QhEKD19jdWxsaW5nX21hdHJpeEITChFfYmFja2dyb3VuZF9jb2xvckIOCgxf",
-            "Y2xlYXJfZmxhZ3NCFQoTX2RlcHRoX3RleHR1cmVfbW9kZUIkCiJfY2xlYXJf",
-            "c3RlbmNpbF9hZnRlcl9saWdodGluZ19wYXNzQhoKGF91c2VfcGh5c2ljYWxf",
-            "cHJvcGVydGllc0IOCgxfc2Vuc29yX3NpemVCDQoLX2xlbnNfc2hpZnRCDwoN",
-            "X2ZvY2FsX2xlbmd0aEILCglfZ2F0ZV9maXRCBwoFX3JlY3RCDQoLX3BpeGVs",
-            "X3JlY3RCEQoPX3RhcmdldF90ZXh0dXJlQhEKD190YXJnZXRfZGlzcGxheUIZ",
-            "Chdfd29ybGRfdG9fY2FtZXJhX21hdHJpeEIUChJfcHJvamVjdGlvbl9tYXRy",
-            "aXhCIQofX25vbl9qaXR0ZXJlZF9wcm9qZWN0aW9uX21hdHJpeEI7CjlfdXNl",
-            "X2ppdHRlcmVkX3Byb2plY3Rpb25fbWF0cml4X2Zvcl90cmFuc3BhcmVudF9y",
-            "ZW5kZXJpbmdCFAoSX3N0ZXJlb19zZXBhcmF0aW9uQhUKE19zdGVyZW9fY29u",
-            "dmVyZ2VuY2VCFAoSX3N0ZXJlb190YXJnZXRfZXllIjgKGENhbWVyYUxheWVy",
+            "UHJvamVjdGlvbk1hdHJpeEZvclRyYW5zcGFyZW50UmVuZGVyaW5niAEBEj8K",
+            "CWV5ZV92aWV3cxgpIAEoCzIiLnBsdW1lLnNhbXBsZS51bml0eS5DYW1lcmFF",
+            "eWVWaWV3c1IIZXllVmlld3MSXgoRc3RlcmVvX3RhcmdldF9leWUYKyABKA4y",
+            "LS5wbHVtZS5zYW1wbGUudW5pdHkuQ2FtZXJhU3RlcmVvVGFyZ2V0RXllTWFz",
+            "a0goUg9zdGVyZW9UYXJnZXRFeWWIAQFCCgoIX2VuYWJsZWRCEgoQX25lYXJf",
+            "Y2xpcF9wbGFuZUIRCg9fZmFyX2NsaXBfcGxhbmVCEAoOX2ZpZWxkX29mX3Zp",
+            "ZXdCEQoPX3JlbmRlcmluZ19wYXRoQgwKCl9hbGxvd19oZHJCDQoLX2FsbG93",
+            "X21zYWFCGwoZX2FsbG93X2R5bmFtaWNfcmVzb2x1dGlvbkIcChpfZm9yY2Vf",
+            "aW50b19yZW5kZXJfdGV4dHVyZUIUChJfb3J0aG9ncmFwaGljX3NpemVCDwoN",
+            "X29ydGhvZ3JhcGhpY0ITChFfb3BhcXVlX3NvcnRfbW9kZUIZChdfdHJhbnNw",
+            "YXJlbmN5X3NvcnRfbW9kZUIZChdfdHJhbnNwYXJlbmN5X3NvcnRfYXhpc0II",
+            "CgZfZGVwdGhCCQoHX2FzcGVjdEIPCg1fY3VsbGluZ19tYXNrQg0KC19ldmVu",
+            "dF9tYXNrQhcKFV9sYXllcl9jdWxsX3NwaGVyaWNhbEIOCgxfY2FtZXJhX3R5",
+            "cGVCFwoVX2xheWVyX2N1bGxfZGlzdGFuY2VzQhgKFl91c2Vfb2NjbHVzaW9u",
+            "X2N1bGxpbmdCEQoPX2N1bGxpbmdfbWF0cml4QhMKEV9iYWNrZ3JvdW5kX2Nv",
+            "bG9yQg4KDF9jbGVhcl9mbGFnc0IVChNfZGVwdGhfdGV4dHVyZV9tb2RlQiQK",
+            "Il9jbGVhcl9zdGVuY2lsX2FmdGVyX2xpZ2h0aW5nX3Bhc3NCGgoYX3VzZV9w",
+            "aHlzaWNhbF9wcm9wZXJ0aWVzQg4KDF9zZW5zb3Jfc2l6ZUINCgtfbGVuc19z",
+            "aGlmdEIPCg1fZm9jYWxfbGVuZ3RoQgsKCV9nYXRlX2ZpdEIHCgVfcmVjdEIN",
+            "CgtfcGl4ZWxfcmVjdEIRCg9fdGFyZ2V0X3RleHR1cmVCEQoPX3RhcmdldF9k",
+            "aXNwbGF5QhkKF193b3JsZF90b19jYW1lcmFfbWF0cml4QhQKEl9wcm9qZWN0",
+            "aW9uX21hdHJpeEIhCh9fbm9uX2ppdHRlcmVkX3Byb2plY3Rpb25fbWF0cml4",
+            "QjsKOV91c2Vfaml0dGVyZWRfcHJvamVjdGlvbl9tYXRyaXhfZm9yX3RyYW5z",
+            "cGFyZW50X3JlbmRlcmluZ0IUChJfc3RlcmVvX3RhcmdldF9leWUigAEKDkNh",
+            "bWVyYUV5ZVZpZXdzEjUKBGxlZnQYASABKAsyIS5wbHVtZS5zYW1wbGUudW5p",
+            "dHkuQ2FtZXJhRXllVmlld1IEbGVmdBI3CgVyaWdodBgCIAEoCzIhLnBsdW1l",
+            "LnNhbXBsZS51bml0eS5DYW1lcmFFeWVWaWV3UgVyaWdodCKtAQoNQ2FtZXJh",
+            "RXllVmlldxJPChRjYW1lcmFfdG9fZXllX21hdHJpeBgBIAEoCzIeLnBsdW1l",
+            "LnNhbXBsZS5jb21tb24uTWF0cml4NHg0UhFjYW1lcmFUb0V5ZU1hdHJpeBJL",
+            "ChFwcm9qZWN0aW9uX21hdHJpeBgCIAEoCzIeLnBsdW1lLnNhbXBsZS5jb21t",
+            "b24uTWF0cml4NHg0UhBwcm9qZWN0aW9uTWF0cml4IjgKGENhbWVyYUxheWVy",
             "Q3VsbERpc3RhbmNlcxIcCglkaXN0YW5jZXMYASADKAJSCWRpc3RhbmNlcyrr",
             "AQoRQ2FtZXJhR2F0ZUZpdE1vZGUSHQoZQ0FNRVJBX0dBVEVfRklUX01PREVf",
             "Tk9ORRAAEi0KIENBTUVSQV9HQVRFX0ZJVF9NT0RFX1VOU1BFQ0lGSUVEEP//",
@@ -134,7 +139,9 @@ namespace PLUME.Sample.Unity {
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.CameraGateFitMode), typeof(global::PLUME.Sample.Unity.CameraStereoTargetEyeMask), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.CameraCreate), global::PLUME.Sample.Unity.CameraCreate.Parser, new[]{ "Component" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.CameraDestroy), global::PLUME.Sample.Unity.CameraDestroy.Parser, new[]{ "Component" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.CameraUpdate), global::PLUME.Sample.Unity.CameraUpdate.Parser, new[]{ "Component", "Enabled", "NearClipPlane", "FarClipPlane", "FieldOfView", "RenderingPath", "AllowHdr", "AllowMsaa", "AllowDynamicResolution", "ForceIntoRenderTexture", "OrthographicSize", "Orthographic", "OpaqueSortMode", "TransparencySortMode", "TransparencySortAxis", "Depth", "Aspect", "CullingMask", "EventMask", "LayerCullSpherical", "CameraType", "LayerCullDistances", "UseOcclusionCulling", "CullingMatrix", "BackgroundColor", "ClearFlags", "DepthTextureMode", "ClearStencilAfterLightingPass", "UsePhysicalProperties", "SensorSize", "LensShift", "FocalLength", "GateFit", "Rect", "PixelRect", "TargetTexture", "TargetDisplay", "WorldToCameraMatrix", "ProjectionMatrix", "NonJitteredProjectionMatrix", "UseJitteredProjectionMatrixForTransparentRendering", "StereoSeparation", "StereoConvergence", "StereoTargetEye" }, new[]{ "Enabled", "NearClipPlane", "FarClipPlane", "FieldOfView", "RenderingPath", "AllowHdr", "AllowMsaa", "AllowDynamicResolution", "ForceIntoRenderTexture", "OrthographicSize", "Orthographic", "OpaqueSortMode", "TransparencySortMode", "TransparencySortAxis", "Depth", "Aspect", "CullingMask", "EventMask", "LayerCullSpherical", "CameraType", "LayerCullDistances", "UseOcclusionCulling", "CullingMatrix", "BackgroundColor", "ClearFlags", "DepthTextureMode", "ClearStencilAfterLightingPass", "UsePhysicalProperties", "SensorSize", "LensShift", "FocalLength", "GateFit", "Rect", "PixelRect", "TargetTexture", "TargetDisplay", "WorldToCameraMatrix", "ProjectionMatrix", "NonJitteredProjectionMatrix", "UseJitteredProjectionMatrixForTransparentRendering", "StereoSeparation", "StereoConvergence", "StereoTargetEye" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.CameraUpdate), global::PLUME.Sample.Unity.CameraUpdate.Parser, new[]{ "Component", "Enabled", "NearClipPlane", "FarClipPlane", "FieldOfView", "RenderingPath", "AllowHdr", "AllowMsaa", "AllowDynamicResolution", "ForceIntoRenderTexture", "OrthographicSize", "Orthographic", "OpaqueSortMode", "TransparencySortMode", "TransparencySortAxis", "Depth", "Aspect", "CullingMask", "EventMask", "LayerCullSpherical", "CameraType", "LayerCullDistances", "UseOcclusionCulling", "CullingMatrix", "BackgroundColor", "ClearFlags", "DepthTextureMode", "ClearStencilAfterLightingPass", "UsePhysicalProperties", "SensorSize", "LensShift", "FocalLength", "GateFit", "Rect", "PixelRect", "TargetTexture", "TargetDisplay", "WorldToCameraMatrix", "ProjectionMatrix", "NonJitteredProjectionMatrix", "UseJitteredProjectionMatrixForTransparentRendering", "EyeViews", "StereoTargetEye" }, new[]{ "Enabled", "NearClipPlane", "FarClipPlane", "FieldOfView", "RenderingPath", "AllowHdr", "AllowMsaa", "AllowDynamicResolution", "ForceIntoRenderTexture", "OrthographicSize", "Orthographic", "OpaqueSortMode", "TransparencySortMode", "TransparencySortAxis", "Depth", "Aspect", "CullingMask", "EventMask", "LayerCullSpherical", "CameraType", "LayerCullDistances", "UseOcclusionCulling", "CullingMatrix", "BackgroundColor", "ClearFlags", "DepthTextureMode", "ClearStencilAfterLightingPass", "UsePhysicalProperties", "SensorSize", "LensShift", "FocalLength", "GateFit", "Rect", "PixelRect", "TargetTexture", "TargetDisplay", "WorldToCameraMatrix", "ProjectionMatrix", "NonJitteredProjectionMatrix", "UseJitteredProjectionMatrixForTransparentRendering", "StereoTargetEye" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.CameraEyeViews), global::PLUME.Sample.Unity.CameraEyeViews.Parser, new[]{ "Left", "Right" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.CameraEyeView), global::PLUME.Sample.Unity.CameraEyeView.Parser, new[]{ "CameraToEyeMatrix", "ProjectionMatrix" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.CameraLayerCullDistances), global::PLUME.Sample.Unity.CameraLayerCullDistances.Parser, new[]{ "Distances" }, null, null, null, null)
           }));
     }
@@ -654,8 +661,7 @@ namespace PLUME.Sample.Unity {
       projectionMatrix_ = other.projectionMatrix_ != null ? other.projectionMatrix_.Clone() : null;
       nonJitteredProjectionMatrix_ = other.nonJitteredProjectionMatrix_ != null ? other.nonJitteredProjectionMatrix_.Clone() : null;
       useJitteredProjectionMatrixForTransparentRendering_ = other.useJitteredProjectionMatrixForTransparentRendering_;
-      stereoSeparation_ = other.stereoSeparation_;
-      stereoConvergence_ = other.stereoConvergence_;
+      eyeViews_ = other.eyeViews_ != null ? other.eyeViews_.Clone() : null;
       stereoTargetEye_ = other.stereoTargetEye_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
@@ -686,9 +692,9 @@ namespace PLUME.Sample.Unity {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool Enabled {
-      get { if ((_hasBits0 & 1073741824) != 0) { return enabled_; } else { return EnabledDefaultValue; } }
+      get { if ((_hasBits0 & 268435456) != 0) { return enabled_; } else { return EnabledDefaultValue; } }
       set {
-        _hasBits0 |= 1073741824;
+        _hasBits0 |= 268435456;
         enabled_ = value;
       }
     }
@@ -696,13 +702,13 @@ namespace PLUME.Sample.Unity {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool HasEnabled {
-      get { return (_hasBits0 & 1073741824) != 0; }
+      get { return (_hasBits0 & 268435456) != 0; }
     }
     /// <summary>Clears the value of the "enabled" field</summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public void ClearEnabled() {
-      _hasBits0 &= ~1073741824;
+      _hasBits0 &= ~268435456;
     }
 
     /// <summary>Field number for the "near_clip_plane" field.</summary>
@@ -1578,58 +1584,21 @@ namespace PLUME.Sample.Unity {
       _hasBits0 &= ~67108864;
     }
 
-    /// <summary>Field number for the "stereo_separation" field.</summary>
-    public const int StereoSeparationFieldNumber = 41;
-    private readonly static float StereoSeparationDefaultValue = 0F;
-
-    private float stereoSeparation_;
+    /// <summary>Field number for the "eye_views" field.</summary>
+    public const int EyeViewsFieldNumber = 41;
+    private global::PLUME.Sample.Unity.CameraEyeViews eyeViews_;
+    /// <summary>
+    /// What each eye of the XR display saw through this camera: empty while the camera renders to no XR display
+    /// (stereo_target_eye NONE, a target texture, or no XR display running). Recorded when it changes, e.g. XR starts,
+    /// or the IPD or the field of view changes.
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public float StereoSeparation {
-      get { if ((_hasBits0 & 134217728) != 0) { return stereoSeparation_; } else { return StereoSeparationDefaultValue; } }
+    public global::PLUME.Sample.Unity.CameraEyeViews EyeViews {
+      get { return eyeViews_; }
       set {
-        _hasBits0 |= 134217728;
-        stereoSeparation_ = value;
+        eyeViews_ = value;
       }
-    }
-    /// <summary>Gets whether the "stereo_separation" field is set</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool HasStereoSeparation {
-      get { return (_hasBits0 & 134217728) != 0; }
-    }
-    /// <summary>Clears the value of the "stereo_separation" field</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void ClearStereoSeparation() {
-      _hasBits0 &= ~134217728;
-    }
-
-    /// <summary>Field number for the "stereo_convergence" field.</summary>
-    public const int StereoConvergenceFieldNumber = 42;
-    private readonly static float StereoConvergenceDefaultValue = 0F;
-
-    private float stereoConvergence_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public float StereoConvergence {
-      get { if ((_hasBits0 & 268435456) != 0) { return stereoConvergence_; } else { return StereoConvergenceDefaultValue; } }
-      set {
-        _hasBits0 |= 268435456;
-        stereoConvergence_ = value;
-      }
-    }
-    /// <summary>Gets whether the "stereo_convergence" field is set</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool HasStereoConvergence {
-      get { return (_hasBits0 & 268435456) != 0; }
-    }
-    /// <summary>Clears the value of the "stereo_convergence" field</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void ClearStereoConvergence() {
-      _hasBits0 &= ~268435456;
     }
 
     /// <summary>Field number for the "stereo_target_eye" field.</summary>
@@ -1640,9 +1609,9 @@ namespace PLUME.Sample.Unity {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::PLUME.Sample.Unity.CameraStereoTargetEyeMask StereoTargetEye {
-      get { if ((_hasBits0 & 536870912) != 0) { return stereoTargetEye_; } else { return StereoTargetEyeDefaultValue; } }
+      get { if ((_hasBits0 & 134217728) != 0) { return stereoTargetEye_; } else { return StereoTargetEyeDefaultValue; } }
       set {
-        _hasBits0 |= 536870912;
+        _hasBits0 |= 134217728;
         stereoTargetEye_ = value;
       }
     }
@@ -1650,13 +1619,13 @@ namespace PLUME.Sample.Unity {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool HasStereoTargetEye {
-      get { return (_hasBits0 & 536870912) != 0; }
+      get { return (_hasBits0 & 134217728) != 0; }
     }
     /// <summary>Clears the value of the "stereo_target_eye" field</summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public void ClearStereoTargetEye() {
-      _hasBits0 &= ~536870912;
+      _hasBits0 &= ~134217728;
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1715,8 +1684,7 @@ namespace PLUME.Sample.Unity {
       if (!object.Equals(ProjectionMatrix, other.ProjectionMatrix)) return false;
       if (!object.Equals(NonJitteredProjectionMatrix, other.NonJitteredProjectionMatrix)) return false;
       if (UseJitteredProjectionMatrixForTransparentRendering != other.UseJitteredProjectionMatrixForTransparentRendering) return false;
-      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(StereoSeparation, other.StereoSeparation)) return false;
-      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(StereoConvergence, other.StereoConvergence)) return false;
+      if (!object.Equals(EyeViews, other.EyeViews)) return false;
       if (StereoTargetEye != other.StereoTargetEye) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -1766,8 +1734,7 @@ namespace PLUME.Sample.Unity {
       if (projectionMatrix_ != null) hash ^= ProjectionMatrix.GetHashCode();
       if (nonJitteredProjectionMatrix_ != null) hash ^= NonJitteredProjectionMatrix.GetHashCode();
       if (HasUseJitteredProjectionMatrixForTransparentRendering) hash ^= UseJitteredProjectionMatrixForTransparentRendering.GetHashCode();
-      if (HasStereoSeparation) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(StereoSeparation);
-      if (HasStereoConvergence) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(StereoConvergence);
+      if (eyeViews_ != null) hash ^= EyeViews.GetHashCode();
       if (HasStereoTargetEye) hash ^= StereoTargetEye.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -1947,13 +1914,9 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(192, 2);
         output.WriteBool(UseJitteredProjectionMatrixForTransparentRendering);
       }
-      if (HasStereoSeparation) {
-        output.WriteRawTag(205, 2);
-        output.WriteFloat(StereoSeparation);
-      }
-      if (HasStereoConvergence) {
-        output.WriteRawTag(213, 2);
-        output.WriteFloat(StereoConvergence);
+      if (eyeViews_ != null) {
+        output.WriteRawTag(202, 2);
+        output.WriteMessage(EyeViews);
       }
       if (HasStereoTargetEye) {
         output.WriteRawTag(216, 2);
@@ -2133,13 +2096,9 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(192, 2);
         output.WriteBool(UseJitteredProjectionMatrixForTransparentRendering);
       }
-      if (HasStereoSeparation) {
-        output.WriteRawTag(205, 2);
-        output.WriteFloat(StereoSeparation);
-      }
-      if (HasStereoConvergence) {
-        output.WriteRawTag(213, 2);
-        output.WriteFloat(StereoConvergence);
+      if (eyeViews_ != null) {
+        output.WriteRawTag(202, 2);
+        output.WriteMessage(EyeViews);
       }
       if (HasStereoTargetEye) {
         output.WriteRawTag(216, 2);
@@ -2282,11 +2241,8 @@ namespace PLUME.Sample.Unity {
       if (HasUseJitteredProjectionMatrixForTransparentRendering) {
         size += 2 + 1;
       }
-      if (HasStereoSeparation) {
-        size += 2 + 4;
-      }
-      if (HasStereoConvergence) {
-        size += 2 + 4;
+      if (eyeViews_ != null) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(EyeViews);
       }
       if (HasStereoTargetEye) {
         size += 2 + pb::CodedOutputStream.ComputeEnumSize((int) StereoTargetEye);
@@ -2465,11 +2421,11 @@ namespace PLUME.Sample.Unity {
       if (other.HasUseJitteredProjectionMatrixForTransparentRendering) {
         UseJitteredProjectionMatrixForTransparentRendering = other.UseJitteredProjectionMatrixForTransparentRendering;
       }
-      if (other.HasStereoSeparation) {
-        StereoSeparation = other.StereoSeparation;
-      }
-      if (other.HasStereoConvergence) {
-        StereoConvergence = other.StereoConvergence;
+      if (other.eyeViews_ != null) {
+        if (eyeViews_ == null) {
+          EyeViews = new global::PLUME.Sample.Unity.CameraEyeViews();
+        }
+        EyeViews.MergeFrom(other.EyeViews);
       }
       if (other.HasStereoTargetEye) {
         StereoTargetEye = other.StereoTargetEye;
@@ -2692,12 +2648,11 @@ namespace PLUME.Sample.Unity {
             UseJitteredProjectionMatrixForTransparentRendering = input.ReadBool();
             break;
           }
-          case 333: {
-            StereoSeparation = input.ReadFloat();
-            break;
-          }
-          case 341: {
-            StereoConvergence = input.ReadFloat();
+          case 330: {
+            if (eyeViews_ == null) {
+              EyeViews = new global::PLUME.Sample.Unity.CameraEyeViews();
+            }
+            input.ReadMessage(EyeViews);
             break;
           }
           case 344: {
@@ -2926,12 +2881,11 @@ namespace PLUME.Sample.Unity {
             UseJitteredProjectionMatrixForTransparentRendering = input.ReadBool();
             break;
           }
-          case 333: {
-            StereoSeparation = input.ReadFloat();
-            break;
-          }
-          case 341: {
-            StereoConvergence = input.ReadFloat();
+          case 330: {
+            if (eyeViews_ == null) {
+              EyeViews = new global::PLUME.Sample.Unity.CameraEyeViews();
+            }
+            input.ReadMessage(EyeViews);
             break;
           }
           case 344: {
@@ -2940,6 +2894,521 @@ namespace PLUME.Sample.Unity {
           }
           case 352: {
             Enabled = input.ReadBool();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class CameraEyeViews : pb::IMessage<CameraEyeViews>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<CameraEyeViews> _parser = new pb::MessageParser<CameraEyeViews>(() => new CameraEyeViews());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<CameraEyeViews> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::PLUME.Sample.Unity.CameraReflection.Descriptor.MessageTypes[3]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public CameraEyeViews() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public CameraEyeViews(CameraEyeViews other) : this() {
+      left_ = other.left_ != null ? other.left_.Clone() : null;
+      right_ = other.right_ != null ? other.right_.Clone() : null;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public CameraEyeViews Clone() {
+      return new CameraEyeViews(this);
+    }
+
+    /// <summary>Field number for the "left" field.</summary>
+    public const int LeftFieldNumber = 1;
+    private global::PLUME.Sample.Unity.CameraEyeView left_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.CameraEyeView Left {
+      get { return left_; }
+      set {
+        left_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "right" field.</summary>
+    public const int RightFieldNumber = 2;
+    private global::PLUME.Sample.Unity.CameraEyeView right_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.CameraEyeView Right {
+      get { return right_; }
+      set {
+        right_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as CameraEyeViews);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(CameraEyeViews other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (!object.Equals(Left, other.Left)) return false;
+      if (!object.Equals(Right, other.Right)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (left_ != null) hash ^= Left.GetHashCode();
+      if (right_ != null) hash ^= Right.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (left_ != null) {
+        output.WriteRawTag(10);
+        output.WriteMessage(Left);
+      }
+      if (right_ != null) {
+        output.WriteRawTag(18);
+        output.WriteMessage(Right);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (left_ != null) {
+        output.WriteRawTag(10);
+        output.WriteMessage(Left);
+      }
+      if (right_ != null) {
+        output.WriteRawTag(18);
+        output.WriteMessage(Right);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (left_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Left);
+      }
+      if (right_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Right);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(CameraEyeViews other) {
+      if (other == null) {
+        return;
+      }
+      if (other.left_ != null) {
+        if (left_ == null) {
+          Left = new global::PLUME.Sample.Unity.CameraEyeView();
+        }
+        Left.MergeFrom(other.Left);
+      }
+      if (other.right_ != null) {
+        if (right_ == null) {
+          Right = new global::PLUME.Sample.Unity.CameraEyeView();
+        }
+        Right.MergeFrom(other.Right);
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            if (left_ == null) {
+              Left = new global::PLUME.Sample.Unity.CameraEyeView();
+            }
+            input.ReadMessage(Left);
+            break;
+          }
+          case 18: {
+            if (right_ == null) {
+              Right = new global::PLUME.Sample.Unity.CameraEyeView();
+            }
+            input.ReadMessage(Right);
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            if (left_ == null) {
+              Left = new global::PLUME.Sample.Unity.CameraEyeView();
+            }
+            input.ReadMessage(Left);
+            break;
+          }
+          case 18: {
+            if (right_ == null) {
+              Right = new global::PLUME.Sample.Unity.CameraEyeView();
+            }
+            input.ReadMessage(Right);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class CameraEyeView : pb::IMessage<CameraEyeView>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<CameraEyeView> _parser = new pb::MessageParser<CameraEyeView>(() => new CameraEyeView());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<CameraEyeView> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::PLUME.Sample.Unity.CameraReflection.Descriptor.MessageTypes[4]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public CameraEyeView() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public CameraEyeView(CameraEyeView other) : this() {
+      cameraToEyeMatrix_ = other.cameraToEyeMatrix_ != null ? other.cameraToEyeMatrix_.Clone() : null;
+      projectionMatrix_ = other.projectionMatrix_ != null ? other.projectionMatrix_.Clone() : null;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public CameraEyeView Clone() {
+      return new CameraEyeView(this);
+    }
+
+    /// <summary>Field number for the "camera_to_eye_matrix" field.</summary>
+    public const int CameraToEyeMatrixFieldNumber = 1;
+    private global::PLUME.Sample.Common.Matrix4x4 cameraToEyeMatrix_;
+    /// <summary>
+    /// From the camera's view space to this eye's view space, both in Unity's view convention (camera looking down
+    /// -Z). The eye's world-to-view matrix is camera_to_eye_matrix * Camera.worldToCameraMatrix, the latter derived
+    /// from the camera's transform.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Common.Matrix4x4 CameraToEyeMatrix {
+      get { return cameraToEyeMatrix_; }
+      set {
+        cameraToEyeMatrix_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "projection_matrix" field.</summary>
+    public const int ProjectionMatrixFieldNumber = 2;
+    private global::PLUME.Sample.Common.Matrix4x4 projectionMatrix_;
+    /// <summary>
+    /// This eye's projection matrix, in the convention of Camera.projectionMatrix (OpenGL-like, not GPU-adjusted).
+    /// Usually an asymmetric frustum.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Common.Matrix4x4 ProjectionMatrix {
+      get { return projectionMatrix_; }
+      set {
+        projectionMatrix_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as CameraEyeView);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(CameraEyeView other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (!object.Equals(CameraToEyeMatrix, other.CameraToEyeMatrix)) return false;
+      if (!object.Equals(ProjectionMatrix, other.ProjectionMatrix)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (cameraToEyeMatrix_ != null) hash ^= CameraToEyeMatrix.GetHashCode();
+      if (projectionMatrix_ != null) hash ^= ProjectionMatrix.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (cameraToEyeMatrix_ != null) {
+        output.WriteRawTag(10);
+        output.WriteMessage(CameraToEyeMatrix);
+      }
+      if (projectionMatrix_ != null) {
+        output.WriteRawTag(18);
+        output.WriteMessage(ProjectionMatrix);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (cameraToEyeMatrix_ != null) {
+        output.WriteRawTag(10);
+        output.WriteMessage(CameraToEyeMatrix);
+      }
+      if (projectionMatrix_ != null) {
+        output.WriteRawTag(18);
+        output.WriteMessage(ProjectionMatrix);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (cameraToEyeMatrix_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(CameraToEyeMatrix);
+      }
+      if (projectionMatrix_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(ProjectionMatrix);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(CameraEyeView other) {
+      if (other == null) {
+        return;
+      }
+      if (other.cameraToEyeMatrix_ != null) {
+        if (cameraToEyeMatrix_ == null) {
+          CameraToEyeMatrix = new global::PLUME.Sample.Common.Matrix4x4();
+        }
+        CameraToEyeMatrix.MergeFrom(other.CameraToEyeMatrix);
+      }
+      if (other.projectionMatrix_ != null) {
+        if (projectionMatrix_ == null) {
+          ProjectionMatrix = new global::PLUME.Sample.Common.Matrix4x4();
+        }
+        ProjectionMatrix.MergeFrom(other.ProjectionMatrix);
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            if (cameraToEyeMatrix_ == null) {
+              CameraToEyeMatrix = new global::PLUME.Sample.Common.Matrix4x4();
+            }
+            input.ReadMessage(CameraToEyeMatrix);
+            break;
+          }
+          case 18: {
+            if (projectionMatrix_ == null) {
+              ProjectionMatrix = new global::PLUME.Sample.Common.Matrix4x4();
+            }
+            input.ReadMessage(ProjectionMatrix);
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            if (cameraToEyeMatrix_ == null) {
+              CameraToEyeMatrix = new global::PLUME.Sample.Common.Matrix4x4();
+            }
+            input.ReadMessage(CameraToEyeMatrix);
+            break;
+          }
+          case 18: {
+            if (projectionMatrix_ == null) {
+              ProjectionMatrix = new global::PLUME.Sample.Common.Matrix4x4();
+            }
+            input.ReadMessage(ProjectionMatrix);
             break;
           }
         }
@@ -2964,7 +3433,7 @@ namespace PLUME.Sample.Unity {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::PLUME.Sample.Unity.CameraReflection.Descriptor.MessageTypes[3]; }
+      get { return global::PLUME.Sample.Unity.CameraReflection.Descriptor.MessageTypes[5]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

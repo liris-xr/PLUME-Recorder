@@ -5,6 +5,10 @@ using PLUME.Sample.Unity;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Scripting;
+#if VR_MODULE_ENABLED
+using System.Collections.Generic;
+using UnityEngine.XR;
+#endif
 using static PLUME.Core.Utils.SampleUtils;
 
 namespace PLUME.Base.Module.Unity.Camera
@@ -12,7 +16,8 @@ namespace PLUME.Base.Module.Unity.Camera
     /// <summary>
     /// Records a camera when it may have changed, and when its output size changes with the window or the XR display.
     /// Its matrices, derived from its transform and lens or jittered every frame by some render pipelines, are only
-    /// recorded when it starts being recorded.
+    /// recorded when it starts being recorded. The view and projection of each eye of the XR display are recorded
+    /// when they change.
     /// </summary>
     [Preserve]
     public class CameraRecorderModule : PolledComponentRecorderModule<UnityEngine.Camera, CameraRecorderModule.State,
@@ -56,10 +61,52 @@ namespace PLUME.Base.Module.Unity.Camera
             public RenderTexture TargetTexture;
             public int TargetDisplay;
             public bool UseJitteredProjectionMatrixForTransparentRendering;
-            public float StereoSeparation;
-            public float StereoConvergence;
             public UnityEngine.StereoTargetEyeMask StereoTargetEye;
+            public EyeViews EyeViews;
         }
+
+        public struct EyeView
+        {
+            public Matrix4x4 CameraToEye;
+            public Matrix4x4 Projection;
+
+            internal static bool Changed(in EyeView recorded, in EyeView current) =>
+                StateDiff.Changed(recorded.CameraToEye, current.CameraToEye) ||
+                StateDiff.Changed(recorded.Projection, current.Projection);
+
+            internal CameraEyeView ToPayload() => new()
+            {
+                CameraToEyeMatrix = CameraToEye.ToPayload(),
+                ProjectionMatrix = Projection.ToPayload()
+            };
+        }
+
+        /// <summary>The eyes of the XR display a camera renders to, left then right.</summary>
+        public struct EyeViews
+        {
+            // 0 when the camera renders to no XR display.
+            public int Count;
+            public EyeView Left;
+            public EyeView Right;
+
+            internal static bool Changed(in EyeViews recorded, in EyeViews current) =>
+                recorded.Count != current.Count || EyeView.Changed(recorded.Left, current.Left) ||
+                EyeView.Changed(recorded.Right, current.Right);
+
+            internal CameraEyeViews ToPayload()
+            {
+                var payload = new CameraEyeViews();
+                if (Count > 0)
+                    payload.Left = Left.ToPayload();
+                if (Count > 1)
+                    payload.Right = Right.ToPayload();
+                return payload;
+            }
+        }
+
+#if VR_MODULE_ENABLED
+        private static readonly List<XRDisplaySubsystem> Displays = new();
+#endif
 
         protected override bool PollOnlyChanged => true;
 
@@ -74,7 +121,45 @@ namespace PLUME.Base.Module.Unity.Camera
             camera != null && (camera.pixelRect != recorded.PixelRect ||
                                StateDiff.Changed(recorded.FieldOfView, camera.fieldOfView) ||
                                StateDiff.Changed(recorded.Aspect, camera.aspect) ||
-                               StateDiff.Changed(recorded.StereoSeparation, camera.stereoSeparation));
+                               EyeViews.Changed(recorded.EyeViews, ReadEyeViews(camera)));
+
+        /// <summary>
+        /// Reads the eyes from the running XR display, which every render pipeline renders them from (SRP's XRSystem
+        /// through the same render parameters). <see cref="UnityEngine.Camera.GetStereoViewMatrix"/> is not set by
+        /// SRPs.
+        /// </summary>
+        internal static EyeViews ReadEyeViews(UnityEngine.Camera camera)
+        {
+            var views = new EyeViews();
+#if VR_MODULE_ENABLED
+            // As SRP's XRLayout: a camera rendering to a texture does not render to the XR display.
+            if (camera.stereoTargetEye == StereoTargetEyeMask.None || camera.targetTexture != null)
+                return views;
+
+            SubsystemManager.GetSubsystems(Displays);
+            var display = Displays.Find(subsystem => subsystem.running);
+            if (display == null)
+                return views;
+
+            var cameraToWorld = camera.cameraToWorldMatrix;
+            // One pass per eye in multi-pass, one pass of both eyes in single-pass.
+            for (var pass = 0; pass < display.GetRenderPassCount() && views.Count < 2; pass++)
+            {
+                display.GetRenderPass(pass, out var renderPass);
+                for (var i = 0; i < renderPass.GetRenderParameterCount() && views.Count < 2; i++)
+                {
+                    renderPass.GetRenderParameter(camera, i, out var parameter);
+                    var view = new EyeView
+                        { CameraToEye = parameter.view * cameraToWorld, Projection = parameter.projection };
+                    if (views.Count++ == 0)
+                        views.Left = view;
+                    else
+                        views.Right = view;
+                }
+            }
+#endif
+            return views;
+        }
 
         protected override State ReadState(UnityEngine.Camera camera) => new()
         {
@@ -115,9 +200,8 @@ namespace PLUME.Base.Module.Unity.Camera
             TargetDisplay = camera.targetDisplay,
             UseJitteredProjectionMatrixForTransparentRendering =
                 camera.useJitteredProjectionMatrixForTransparentRendering,
-            StereoSeparation = camera.stereoSeparation,
-            StereoConvergence = camera.stereoConvergence,
-            StereoTargetEye = camera.stereoTargetEye
+            StereoTargetEye = camera.stereoTargetEye,
+            EyeViews = ReadEyeViews(camera)
         };
 
         protected override void WriteChanges(bool full, ref State r, in State c, UpdateSampleBuilder sample,
@@ -206,12 +290,13 @@ namespace PLUME.Base.Module.Unity.Camera
                     c.UseJitteredProjectionMatrixForTransparentRendering))
                 sample.Get().UseJitteredProjectionMatrixForTransparentRendering =
                     c.UseJitteredProjectionMatrixForTransparentRendering;
-            if (StateDiff.Take(full, ref r.StereoSeparation, c.StereoSeparation))
-                sample.Get().StereoSeparation = c.StereoSeparation;
-            if (StateDiff.Take(full, ref r.StereoConvergence, c.StereoConvergence))
-                sample.Get().StereoConvergence = c.StereoConvergence;
             if (StateDiff.Take(full, ref r.StereoTargetEye, c.StereoTargetEye))
                 sample.Get().StereoTargetEye = c.StereoTargetEye.ToPayload();
+            if (full || EyeViews.Changed(r.EyeViews, c.EyeViews))
+            {
+                r.EyeViews = c.EyeViews;
+                sample.Get().EyeViews = c.EyeViews.ToPayload();
+            }
         }
     }
 }

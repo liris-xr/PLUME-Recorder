@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- PLUME keeps its assets in a single folder, Assets/PLUME: a folder spelled with another casing (e.g. Assets/Plume)
+  is renamed to it once, keeping its assets and their GUIDs.
 - UI state changed after creation was never recorded: RectTransform rects (layout groups, fitters), Graphic,
   Image, TMP text, CanvasRenderer and Canvas properties are now polled every frame and recorded when they change.
 - TextMeshPro was not recorded in Unity 6, where it ships inside `com.unity.ugui` 2.x instead of

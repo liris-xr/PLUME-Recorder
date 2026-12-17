@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
+using PLUME.Core;
 using PLUME.Core.Hooks;
 using Unity.CompilationPipeline.Common.Diagnostics;
 using Unity.CompilationPipeline.Common.ILPostProcessing;
@@ -21,7 +22,7 @@ namespace PLUME.Editor.CodeGen
     /// </summary>
     internal sealed class HooksILPostProcessor : ILPostProcessor
     {
-        private const string HooksSettingsAssetPath = "Assets/PLUME/Resources/Settings/HooksSettings.asset";
+        private const string HooksSettingsAssetPath = PlumeAssetFolders.Resources + "/Settings/HooksSettings.asset";
 
         // Until moved by LegacyFilesMigration.
         private const string LegacyHooksSettingsAssetPath = "Assets/Resources/Settings/PLUME/HooksSettings.asset";

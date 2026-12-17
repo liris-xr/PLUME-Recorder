@@ -12,7 +12,7 @@ namespace PLUME.Core.Settings
     {
         // Relative to a Resources folder: PLUME's, in its folder of the project.
         public const string BasePath = "Settings";
-        public const string Folder = "Assets/PLUME/Resources/" + BasePath;
+        public const string Folder = PlumeAssetFolders.Resources + "/" + BasePath;
 
         // Where earlier versions created them, in Assets/Resources: read until moved (see LegacyFilesMigration).
         internal const string LegacyBasePath = "Settings/PLUME";

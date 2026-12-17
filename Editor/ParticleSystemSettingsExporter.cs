@@ -4,6 +4,7 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using PLUME.Core;
 using UnityRuntimeGuid;
 using Logger = PLUME.Core.Logger;
 
@@ -16,7 +17,7 @@ namespace PLUME.Editor
     /// </summary>
     public static class ParticleSystemSettingsExporter
     {
-        public const string Folder = "Assets/PLUME/Generated/ParticleSystems";
+        public const string Folder = PlumeAssetFolders.Generated + "/ParticleSystems";
 
         /// <summary>Exports the systems of the given scenes and returns the paths of the exported prefabs.</summary>
         public static List<string> Export(IEnumerable<string> scenePaths)

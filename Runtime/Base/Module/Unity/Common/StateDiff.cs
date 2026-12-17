@@ -87,6 +87,11 @@ namespace PLUME.Base.Module.Unity.Common
             Changed(recorded.x, current.x) || Changed(recorded.y, current.y) ||
             Changed(recorded.width, current.width) || Changed(recorded.height, current.height);
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static bool Changed(Matrix4x4 recorded, Matrix4x4 current) =>
+            Changed(recorded.GetColumn(0), current.GetColumn(0)) || Changed(recorded.GetColumn(1), current.GetColumn(1)) ||
+            Changed(recorded.GetColumn(2), current.GetColumn(2)) || Changed(recorded.GetColumn(3), current.GetColumn(3));
+
         public static Vector4 ToVector4(RectOffset offset) =>
             offset == null ? Vector4.zero : new Vector4(offset.left, offset.bottom, offset.right, offset.top);
 

@@ -1,6 +1,7 @@
 #if INPUT_SYSTEM_ENABLED
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using Google.Protobuf;
@@ -9,9 +10,12 @@ using PLUME.Base.Module.Unity.Input;
 using PLUME.Core.Object.SafeRef;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
+using PLUME.Core.Recorder.Writer;
 using PLUME.Core.Settings;
+using PLUME.Sample;
 using PLUME.Sample.Unity;
 using PLUME.Sample.Unity.Settings;
+using Unity.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Layouts;
@@ -331,6 +335,91 @@ namespace Tests.Editor
             Assert.That(settings[0].PollingFrequency, Is.EqualTo(InputSystem.pollingFrequency));
             Assert.That((settings[^1].UpdateMode, settings[^1].BackgroundBehavior),
                 Is.EqualTo((InputUpdateMode.Manual, InputBackgroundBehavior.IgnoreFocus)));
+        }
+
+        [Test]
+        public void ActionSamples_ReferToADescriptionDeclaredOnce_AgainWhenRebound()
+        {
+            var gamepad = InputSystem.AddDevice<Gamepad>();
+            var map = new InputActionMap("Player");
+            var fire = map.AddAction("Fire", UnityEngine.InputSystem.InputActionType.Button, "<Gamepad>/buttonSouth");
+            map.Enable();
+            try
+            {
+                Start(new InputActionsRecorderModule());
+                Press(gamepad.buttonSouth);
+                Release(gamepad.buttonSouth);
+                fire.ApplyBindingOverride("<Gamepad>/buttonEast");
+                Press(gamepad.buttonEast);
+
+                using var declarations = new DataChunks(Allocator.Temp);
+                using var timeless = new DataChunks(Allocator.Temp);
+                using var timestamped = new DataChunksTimestamped(Allocator.Temp);
+                _frames.Record.RemoveSamplesToWrite(declarations, timeless, timestamped, null);
+                using var declared = new MemoryStream(declarations.GetDataSpan().ToArray());
+                var descriptions = new List<InputActionDescription>();
+                while (declared.Position < declared.Length)
+                    descriptions.Add(PackedSample.Parser.ParseDelimitedFrom(declared).Payload
+                        .Unpack<InputActionDescription>());
+                using var recorded = new MemoryStream(timestamped.GetDataSpan(0, timestamped.ChunksCount).ToArray());
+                var actions = RecordReader.ReadSamples(recorded).Where(s => s.Payload.Is(InputActionSample.Descriptor))
+                    .Select(s => s.Payload.Unpack<InputActionSample>()).ToList();
+
+                Assert.That(descriptions.Select(d => (d.Id, d.Name, string.Join(";", d.BindingPaths), d.Type)),
+                    Is.EqualTo(new[]
+                    {
+                        (1u, "Player/Fire", "<Gamepad>/buttonSouth", PLUME.Sample.Unity.InputActionType.Button),
+                        (2u, "Player/Fire", "<Gamepad>/buttonEast", PLUME.Sample.Unity.InputActionType.Button)
+                    }));
+                Assert.That(actions.Select(a => a.Action).Distinct(), Is.EqualTo(new[] { 1u, 2u }));
+                Assert.That(actions.Select(a => a.Name + string.Join(";", a.BindingPaths)), Is.All.Empty);
+            }
+            finally
+            {
+                map.Disable();
+            }
+        }
+
+        [Test]
+        public void RawValues_ReferToTheLayoutOfTheirType_RecordedOnce()
+        {
+            InputSystem.AddDevice<Touchscreen>();
+            var touch = new UnityEngine.InputSystem.InputAction("Touch",
+                UnityEngine.InputSystem.InputActionType.PassThrough, "<Touchscreen>/primaryTouch");
+            touch.Enable();
+            try
+            {
+                Start(new InputActionsRecorderModule());
+                BeginTouch(1, new UnityEngine.Vector2(10, 20));
+                EndTouch(1, new UnityEngine.Vector2(10, 20));
+
+                using var declarations = new DataChunks(Allocator.Temp);
+                using var timeless = new DataChunks(Allocator.Temp);
+                using var timestamped = new DataChunksTimestamped(Allocator.Temp);
+                _frames.Record.RemoveSamplesToWrite(declarations, timeless, timestamped, null);
+                using var timelessStream = new MemoryStream(timeless.GetDataSpan().ToArray());
+                var layouts = new List<RawValueLayout>();
+                while (timelessStream.Position < timelessStream.Length)
+                {
+                    var payload = PackedSample.Parser.ParseDelimitedFrom(timelessStream).Payload;
+                    if (payload.Is(RawValueLayout.Descriptor))
+                        layouts.Add(payload.Unpack<RawValueLayout>());
+                }
+
+                using var recorded = new MemoryStream(timestamped.GetDataSpan(0, timestamped.ChunksCount).ToArray());
+                var raws = RecordReader.ReadSamples(recorded).Where(s => s.Payload.Is(InputActionSample.Descriptor))
+                    .Select(s => s.Payload.Unpack<InputActionSample>().Raw).Where(raw => raw != null).ToList();
+
+                var layout = layouts.Single();
+                Assert.That((layout.Id, layout.Type), Is.EqualTo((1u, typeof(TouchState).FullName)));
+                Assert.That(raws, Is.Not.Empty);
+                Assert.That(raws.Select(raw => (raw.Layout, raw.Type, raw.Data.Length)),
+                    Is.All.EqualTo((1u, "", (int)layout.Size)));
+            }
+            finally
+            {
+                touch.Disable();
+            }
         }
 
         // The fixture's runtime stands for the native one: the devices it reports are native, as the XR runtime's.

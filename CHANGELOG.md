@@ -39,6 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The raw listener mix (WAV file) is renamed Record Listener Mix in the audio settings, still off by default: it is
   the fallback for the audio no audio source plays (procedural audio, microphone or voice chat, VideoPlayer audio,
   FMOD or Wwise). The audio settings are recorded at the start, at keyframes and when they change, instead of once.
+- Input actions are described once, by a declaration that their samples refer to by id, as are the layouts of
+  their raw values: a sample no longer repeats the action's name, bindings and type, nor its raw value's type.
 - Player builds no longer build the asset bundle by default: build it from PLUME > Build Asset Bundle, or enable
   Build With Player in the PLUME settings. Player builds still update the GUID registries before building.
 

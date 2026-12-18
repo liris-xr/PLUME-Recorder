@@ -23,7 +23,8 @@ namespace PLUME.Base.Module.Unity.Input
 {
     /// <summary>
     /// Records the input actions when they are triggered, and the controls each one is bound to: when it starts being
-    /// recorded, when they change and at each keyframe.
+    /// recorded, when they change and at each keyframe. Each action is described once, by a declaration that its
+    /// samples refer to by id, and again when its name, bindings or type change.
     /// </summary>
     [Preserve]
     public class InputActionsRecorderModule : FrameDataRecorderModule<NoFrameData>
@@ -31,7 +32,12 @@ namespace PLUME.Base.Module.Unity.Input
         private RecorderContext _ctx;
         private readonly HashSet<InputAction> _subscribedActions = new();
 
-        private readonly HashSet<Type> _recordedLayouts = new();
+        // The id of each raw value type's layout, recorded before its first value.
+        private readonly Dictionary<Type, uint> _layoutIds = new();
+
+        // The description each action's samples refer to, as last declared.
+        private readonly Dictionary<InputAction, InputActionDescription> _descriptions = new();
+        private uint _lastDescriptionId;
 
         // Record time minus Input System time, in seconds. Measured before each input update rather than per callback,
         // so that the callbacks of one event (e.g. started and performed) get the same timestamp, and kept close to the
@@ -114,7 +120,9 @@ namespace PLUME.Base.Module.Unity.Input
             }
 
             _subscribedActions.Clear();
-            _recordedLayouts.Clear();
+            _layoutIds.Clear();
+            _descriptions.Clear();
+            _lastDescriptionId = 0;
             _valueDevices.Clear();
             _deviceUpdateTimes.Clear();
         }
@@ -252,14 +260,10 @@ namespace PLUME.Base.Module.Unity.Input
             // Called by the Input System: an exception escaping it would skip the application's own callbacks.
             try
             {
-                var sample = CreateSample(context, phase);
+                var sample = CreateSample(context, phase, Describe(context.action));
 
-                if (sample.ValueCase == Sample.Unity.InputAction.ValueOneofCase.Raw &&
-                    !_recordedLayouts.Contains(context.valueType))
-                {
-                    _ctx.CurrentRecord.RecordTimelessManagedSample(RawValueLayouts.Get(context.valueType));
-                    _recordedLayouts.Add(context.valueType);
-                }
+                if (sample.ValueCase == Sample.Unity.InputAction.ValueOneofCase.Raw)
+                    sample.Raw.Layout = GetLayoutId(context.valueType);
 
                 ulong timestamp;
                 if (IsReset(context))
@@ -314,6 +318,64 @@ namespace PLUME.Base.Module.Unity.Input
             return recordTime;
         }
 
+        private uint GetLayoutId(Type valueType)
+        {
+            if (_layoutIds.TryGetValue(valueType, out var id))
+                return id;
+
+            id = (uint)_layoutIds.Count + 1;
+            var layout = RawValueLayouts.Get(valueType).Clone();
+            layout.Id = id;
+            _ctx.CurrentRecord.RecordTimelessManagedSample(layout);
+            _layoutIds.Add(valueType, id);
+            return id;
+        }
+
+        // The id of the action's description, declared first if the action is new or changed since: compared without
+        // allocating, as an action triggers up to every frame.
+        private uint Describe(InputAction action)
+        {
+            if (_descriptions.TryGetValue(action, out var description) && Describes(description, action))
+                return description.Id;
+
+            description = new InputActionDescription
+                { Id = ++_lastDescriptionId, Name = GetActionName(action), Type = ToPayload(action.type) };
+            // The path in effect, which a runtime rebinding overrides.
+            foreach (var binding in action.bindings)
+                description.BindingPaths.Add(binding.effectivePath ?? "");
+            _ctx.CurrentRecord.RecordDeclaration(description);
+            _descriptions[action] = description;
+            return description.Id;
+        }
+
+        internal static bool Describes(InputActionDescription description, InputAction action)
+        {
+            var bindings = action.bindings;
+            if (description.Type != ToPayload(action.type) || description.BindingPaths.Count != bindings.Count)
+                return false;
+
+            for (var i = 0; i < bindings.Count; i++)
+            {
+                if (description.BindingPaths[i] != (bindings[i].effectivePath ?? ""))
+                    return false;
+            }
+
+            return IsNameOf(description.Name, action);
+        }
+
+        // Whether the name is the action's (see GetActionName), without building it.
+        private static bool IsNameOf(string name, InputAction action)
+        {
+            var mapName = action.actionMap?.name;
+            var actionName = action.name ?? "";
+            if (string.IsNullOrEmpty(mapName))
+                return name == actionName;
+
+            return name.Length == mapName.Length + 1 + actionName.Length &&
+                   name.StartsWith(mapName, StringComparison.Ordinal) && name[mapName.Length] == '/' &&
+                   name.EndsWith(actionName, StringComparison.Ordinal);
+        }
+
         private void OnBeforeInputUpdate() => _inputClockOffset = MeasureInputClockOffset();
 
         private double MeasureInputClockOffset() => _ctx.CurrentRecord.Time / 1e9 - InputState.currentTime;
@@ -327,22 +389,19 @@ namespace PLUME.Base.Module.Unity.Input
         private static bool IsReset(InputAction.CallbackContext context) =>
             context.phase is InputActionPhase.Waiting or InputActionPhase.Disabled;
 
-        internal static Sample.Unity.InputAction CreateSample(InputAction.CallbackContext context,
-            Sample.Unity.InputActionPhase phase)
+        private static Sample.Unity.InputActionType ToPayload(InputActionType type) => type switch
         {
-            var sample = new Sample.Unity.InputAction { Name = GetActionName(context.action), Phase = phase };
+            InputActionType.Value => Sample.Unity.InputActionType.Value,
+            InputActionType.Button => Sample.Unity.InputActionType.Button,
+            InputActionType.PassThrough => Sample.Unity.InputActionType.Passthrough,
+            _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
+        };
 
-            // The path in effect, which a runtime rebinding overrides.
-            foreach (var binding in context.action.bindings)
-                sample.BindingPaths.Add(binding.effectivePath ?? "");
-
-            sample.Type = context.action.type switch
-            {
-                InputActionType.Value => Sample.Unity.InputActionType.Value,
-                InputActionType.Button => Sample.Unity.InputActionType.Button,
-                InputActionType.PassThrough => Sample.Unity.InputActionType.Passthrough,
-                _ => throw new ArgumentOutOfRangeException()
-            };
+        /// <param name="action">The id of the action's description.</param>
+        internal static Sample.Unity.InputAction CreateSample(InputAction.CallbackContext context,
+            Sample.Unity.InputActionPhase phase, uint action)
+        {
+            var sample = new Sample.Unity.InputAction { Action = action, Phase = phase };
 
             if (IsReset(context))
                 return sample;
@@ -386,7 +445,7 @@ namespace PLUME.Base.Module.Unity.Input
                     context.ReadValue(buffer, data.Length);
             }
 
-            return new RawValue { Type = layout.Type, Data = UnsafeByteOperations.UnsafeWrap(data) };
+            return new RawValue { Data = UnsafeByteOperations.UnsafeWrap(data) };
         }
     }
 }

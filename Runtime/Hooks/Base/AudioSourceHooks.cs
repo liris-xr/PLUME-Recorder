@@ -116,8 +116,11 @@ namespace PLUME.Base.Hooks
 
         public static void PauseAndNotify(AudioSource source)
         {
+            // Pausing a source that does not play does nothing: UnPause does not start it.
+            var playing = source.isPlaying;
             source.Pause();
-            NotifyCommand(source, Command.Pause);
+            if (playing)
+                NotifyCommand(source, Command.Pause);
         }
 
         public static void UnPauseAndNotify(AudioSource source)

@@ -64,6 +64,10 @@ namespace PLUME.Base.Module.Unity.Audio
         // The sources whose custom curves were set since their last poll.
         private readonly HashSet<AudioSource> _curvesSet = new();
 
+        // The sources paused and not played, stopped or unpaused since. A source not playing otherwise has the position
+        // last set (a clip that ended keeps it), where its next play starts: not where it is paused.
+        private readonly HashSet<AudioSource> _paused = new();
+
         protected override void OnCreate(RecorderContext ctx)
         {
             base.OnCreate(ctx);
@@ -92,11 +96,18 @@ namespace PLUME.Base.Module.Unity.Audio
         {
             base.OnStopRecording(ctx);
             _curvesSet.Clear();
+            _paused.Clear();
         }
 
         private void OnCommand(AudioSource source, AudioSourceHooks.Command command, double time,
             RecorderContext ctx)
         {
+            if (command == AudioSourceHooks.Command.Pause)
+                _paused.Add(source);
+            else if (command is AudioSourceHooks.Command.Play or AudioSourceHooks.Command.PlayScheduled or
+                     AudioSourceHooks.Command.Stop or AudioSourceHooks.Command.UnPause)
+                _paused.Remove(source);
+
             var sample = new AudioSourceEvent();
             // The scheduled commands take effect this long after the event, on the record clock.
             var scheduledDelay = time - AudioSettings.dspTime;
@@ -197,13 +208,9 @@ namespace PLUME.Base.Module.Unity.Audio
             if (StateDiff.Take(full, ref r.IsPlaying, c.IsPlaying))
                 sample.Get().IsPlaying = c.IsPlaying;
             // Only in full updates (keyframes, creation), for a replay starting there: it changes every frame. Also
-            // when paused, which Stop tells apart by rewinding to 0.
-            if (full)
-            {
-                var timeSamples = c.Source.timeSamples;
-                if (c.IsPlaying || timeSamples > 0)
-                    sample.Get().TimeSamples = timeSamples;
-            }
+            // when paused.
+            if (full && (c.IsPlaying || _paused.Contains(c.Source)))
+                sample.Get().TimeSamples = c.Source.timeSamples;
             if (StateDiff.Take(full, ref r.PlayOnAwake, c.PlayOnAwake))
                 sample.Get().PlayOnAwake = c.PlayOnAwake;
             if (StateDiff.Take(full, ref r.Mute, c.Mute))

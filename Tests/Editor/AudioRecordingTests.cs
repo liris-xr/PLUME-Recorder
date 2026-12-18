@@ -126,17 +126,35 @@ namespace Tests.Editor
             source.clip = _clip = AudioClip.Create("clip", 441000, 1, 44100, false);
             source.Play();
             source.timeSamples = 22050;
-            source.Pause();
-            Assume.That(source.isPlaying, Is.False);
+            Assume.That(source.isPlaying, Is.True, "The audio should play in the editor.");
+            AudioSourceHooks.PauseAndNotify(source);
             _frames.RunFrame();
 
             var paused = Updates<AudioSourceUpdate>(_frames.RunFrameSamples(true)).Single();
             Assert.That(paused.IsPlaying, Is.False);
             Assert.That(paused.TimeSamples, Is.EqualTo(source.timeSamples).And.GreaterThanOrEqualTo(22050));
 
-            source.Stop();
-            Assume.That(source.timeSamples, Is.Zero, "Stop should rewind the clip.");
+            AudioSourceHooks.StopAndNotify(source);
             Assert.That(Updates<AudioSourceUpdate>(_frames.RunFrameSamples(true)).Single().HasTimeSamples, Is.False);
+        }
+
+        // A source that does not play keeps the position last set, e.g. a clip that ended, and its next play starts
+        // there: it is not paused there.
+        [Test]
+        public void Keyframe_DoesNotRecordThePositionOfAClipThatIsNotPaused()
+        {
+            var source = Record<AudioSource>(new AudioSourceRecorderModule());
+            source.clip = _clip = AudioClip.Create("clip", 441000, 1, 44100, false);
+            source.timeSamples = 22050;
+            Assume.That(source.isPlaying, Is.False);
+            Assume.That(source.timeSamples, Is.EqualTo(22050));
+            _frames.RunFrame();
+
+            Assert.That(Updates<AudioSourceUpdate>(_frames.RunFrameSamples(true)).Single().HasTimeSamples, Is.False);
+
+            AudioSourceHooks.PauseAndNotify(source);
+            Assert.That(Updates<AudioSourceUpdate>(_frames.RunFrameSamples(true)).Single().HasTimeSamples, Is.False,
+                "Pausing a source that does not play should not pause it.");
         }
 
         [Test]

@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   listener volume and pause, velocity update mode), and the seeks (`time`, `timeSamples`) and scheduled commands
   (`PlayScheduled`, `SetScheduledStartTime`, `SetScheduledEndTime`) of audio sources, and where each playing or
   paused clip is at keyframes (`timeSamples`), for a replay starting from a keyframe.
+- The age of the device state each input action sample reports (`device_update_age`), when another device than the
+  one read triggers it: e.g. a fallback composite reporting the eye gaze again as the head is updated before
+  rendering. A reader tells such a re-report, of the same device time, from a new measure.
 
 ### Changed
 

@@ -27,7 +27,7 @@ namespace PLUME.Sample.Unity {
             "CiVwbHVtZS9zYW1wbGUvdW5pdHkvaW5wdXRfYWN0aW9uLnByb3RvEhJwbHVt",
             "ZS5zYW1wbGUudW5pdHkaIXBsdW1lL3NhbXBsZS9jb21tb24vdmVjdG9yMi5w",
             "cm90bxohcGx1bWUvc2FtcGxlL2NvbW1vbi92ZWN0b3IzLnByb3RvGiRwbHVt",
-            "ZS9zYW1wbGUvY29tbW9uL3F1YXRlcm5pb24ucHJvdG8i0wQKC0lucHV0QWN0",
+            "ZS9zYW1wbGUvY29tbW9uL3F1YXRlcm5pb24ucHJvdG8i/wQKC0lucHV0QWN0",
             "aW9uEhIKBG5hbWUYASABKAlSBG5hbWUSIwoNYmluZGluZ19wYXRocxgCIAMo",
             "CVIMYmluZGluZ1BhdGhzEjcKBHR5cGUYAyABKA4yIy5wbHVtZS5zYW1wbGUu",
             "dW5pdHkuSW5wdXRBY3Rpb25UeXBlUgR0eXBlEjoKBXBoYXNlGA0gASgOMiQu",
@@ -40,46 +40,47 @@ namespace PLUME.Sample.Unity {
             "YXRlcm5pb24YCiABKAsyHy5wbHVtZS5zYW1wbGUuY29tbW9uLlF1YXRlcm5p",
             "b25IAFIKcXVhdGVybmlvbhIwCgNyYXcYDCABKAsyHC5wbHVtZS5zYW1wbGUu",
             "dW5pdHkuUmF3VmFsdWVIAFIDcmF3EiQKC3ByZXNzX3BvaW50GA4gASgCSAFS",
-            "CnByZXNzUG9pbnSIAQFCBwoFdmFsdWVCDgoMX3ByZXNzX3BvaW50SgQICxAM",
-            "InEKE0lucHV0QWN0aW9uQ29udHJvbHMSFgoGYWN0aW9uGAEgASgJUgZhY3Rp",
-            "b24SQgoIY29udHJvbHMYAiADKAsyJi5wbHVtZS5zYW1wbGUudW5pdHkuSW5w",
-            "dXRBY3Rpb25Db250cm9sUghjb250cm9scyKxAQoSSW5wdXRBY3Rpb25Db250",
-            "cm9sEhIKBHBhdGgYASABKAlSBHBhdGgSIwoNYmluZGluZ19pbmRleBgCIAEo",
-            "DVIMYmluZGluZ0luZGV4EhYKBmRldmljZRgDIAEoDVIGZGV2aWNlEjYKBXNw",
-            "YWNlGAQgASgOMiAucGx1bWUuc2FtcGxlLnVuaXR5LkNvbnRyb2xTcGFjZVIF",
-            "c3BhY2USEgoEcGFydBgFIAEoCVIEcGFydCIyCghSYXdWYWx1ZRISCgR0eXBl",
-            "GAEgASgJUgR0eXBlEhIKBGRhdGEYAiABKAxSBGRhdGEicwoOUmF3VmFsdWVM",
-            "YXlvdXQSEgoEdHlwZRgBIAEoCVIEdHlwZRISCgRzaXplGAIgASgNUgRzaXpl",
-            "EjkKBmZpZWxkcxgDIAMoCzIhLnBsdW1lLnNhbXBsZS51bml0eS5SYXdWYWx1",
-            "ZUZpZWxkUgZmaWVsZHMizAEKDVJhd1ZhbHVlRmllbGQSEgoEbmFtZRgBIAEo",
-            "CVIEbmFtZRIWCgZvZmZzZXQYAiABKA1SBm9mZnNldBIyCgR0eXBlGAMgASgO",
-            "Mh4ucGx1bWUuc2FtcGxlLnVuaXR5LlNjYWxhclR5cGVSBHR5cGUSFAoFY291",
-            "bnQYBCABKA1SBWNvdW50EkUKC2VudW1lcmF0aW9uGAUgASgLMiMucGx1bWUu",
-            "c2FtcGxlLnVuaXR5LkVudW1EZXNjcmlwdGlvblILZW51bWVyYXRpb24iYQoP",
-            "RW51bURlc2NyaXB0aW9uEhQKBWZsYWdzGAEgASgIUgVmbGFncxI4CgdtZW1i",
-            "ZXJzGAIgAygLMh4ucGx1bWUuc2FtcGxlLnVuaXR5LkVudW1NZW1iZXJSB21l",
-            "bWJlcnMiNgoKRW51bU1lbWJlchISCgRuYW1lGAEgASgJUgRuYW1lEhQKBXZh",
-            "bHVlGAIgASgDUgV2YWx1ZSpFCgxDb250cm9sU3BhY2USGQoVQ09OVFJPTF9T",
-            "UEFDRV9VTktOT1dOEAASGgoWQ09OVFJPTF9TUEFDRV9UUkFDS0lORxABKsMC",
-            "CgpTY2FsYXJUeXBlEhsKF1NDQUxBUl9UWVBFX1VOU1BFQ0lGSUVEEAASFAoQ",
-            "U0NBTEFSX1RZUEVfQk9PTBABEhQKEFNDQUxBUl9UWVBFX0lOVDgQAhIVChFT",
-            "Q0FMQVJfVFlQRV9VSU5UOBADEhUKEVNDQUxBUl9UWVBFX0lOVDE2EAQSFgoS",
-            "U0NBTEFSX1RZUEVfVUlOVDE2EAUSFQoRU0NBTEFSX1RZUEVfSU5UMzIQBhIW",
-            "ChJTQ0FMQVJfVFlQRV9VSU5UMzIQBxIVChFTQ0FMQVJfVFlQRV9JTlQ2NBAI",
-            "EhYKElNDQUxBUl9UWVBFX1VJTlQ2NBAJEhcKE1NDQUxBUl9UWVBFX0ZMT0FU",
-            "MzIQChIXChNTQ0FMQVJfVFlQRV9GTE9BVDY0EAsSFgoSU0NBTEFSX1RZUEVf",
-            "Q0hBUjE2EAwqmQEKEElucHV0QWN0aW9uUGhhc2USIgoeSU5QVVRfQUNUSU9O",
-            "X1BIQVNFX1VOU1BFQ0lGSUVEEAASHgoaSU5QVVRfQUNUSU9OX1BIQVNFX1NU",
-            "QVJURUQQARIgChxJTlBVVF9BQ1RJT05fUEhBU0VfUEVSRk9STUVEEAISHwob",
-            "SU5QVVRfQUNUSU9OX1BIQVNFX0NBTkNFTEVEEAMqmwEKD0lucHV0QWN0aW9u",
-            "VHlwZRIbChdJTlBVVF9BQ1RJT05fVFlQRV9WQUxVRRAAEioKHUlOUFVUX0FD",
-            "VElPTl9UWVBFX1VOU1BFQ0lGSUVEEP///////////wESHAoYSU5QVVRfQUNU",
-            "SU9OX1RZUEVfQlVUVE9OEAESIQodSU5QVVRfQUNUSU9OX1RZUEVfUEFTU1RI",
-            "Uk9VR0gQAkIVqgISUExVTUUuU2FtcGxlLlVuaXR5YgZwcm90bzM="));
+            "CnByZXNzUG9pbnSIAQESKgoRZGV2aWNlX3VwZGF0ZV9hZ2UYDyABKARSD2Rl",
+            "dmljZVVwZGF0ZUFnZUIHCgV2YWx1ZUIOCgxfcHJlc3NfcG9pbnRKBAgLEAwi",
+            "cQoTSW5wdXRBY3Rpb25Db250cm9scxIWCgZhY3Rpb24YASABKAlSBmFjdGlv",
+            "bhJCCghjb250cm9scxgCIAMoCzImLnBsdW1lLnNhbXBsZS51bml0eS5JbnB1",
+            "dEFjdGlvbkNvbnRyb2xSCGNvbnRyb2xzIrEBChJJbnB1dEFjdGlvbkNvbnRy",
+            "b2wSEgoEcGF0aBgBIAEoCVIEcGF0aBIjCg1iaW5kaW5nX2luZGV4GAIgASgN",
+            "UgxiaW5kaW5nSW5kZXgSFgoGZGV2aWNlGAMgASgNUgZkZXZpY2USNgoFc3Bh",
+            "Y2UYBCABKA4yIC5wbHVtZS5zYW1wbGUudW5pdHkuQ29udHJvbFNwYWNlUgVz",
+            "cGFjZRISCgRwYXJ0GAUgASgJUgRwYXJ0IjIKCFJhd1ZhbHVlEhIKBHR5cGUY",
+            "ASABKAlSBHR5cGUSEgoEZGF0YRgCIAEoDFIEZGF0YSJzCg5SYXdWYWx1ZUxh",
+            "eW91dBISCgR0eXBlGAEgASgJUgR0eXBlEhIKBHNpemUYAiABKA1SBHNpemUS",
+            "OQoGZmllbGRzGAMgAygLMiEucGx1bWUuc2FtcGxlLnVuaXR5LlJhd1ZhbHVl",
+            "RmllbGRSBmZpZWxkcyLMAQoNUmF3VmFsdWVGaWVsZBISCgRuYW1lGAEgASgJ",
+            "UgRuYW1lEhYKBm9mZnNldBgCIAEoDVIGb2Zmc2V0EjIKBHR5cGUYAyABKA4y",
+            "Hi5wbHVtZS5zYW1wbGUudW5pdHkuU2NhbGFyVHlwZVIEdHlwZRIUCgVjb3Vu",
+            "dBgEIAEoDVIFY291bnQSRQoLZW51bWVyYXRpb24YBSABKAsyIy5wbHVtZS5z",
+            "YW1wbGUudW5pdHkuRW51bURlc2NyaXB0aW9uUgtlbnVtZXJhdGlvbiJhCg9F",
+            "bnVtRGVzY3JpcHRpb24SFAoFZmxhZ3MYASABKAhSBWZsYWdzEjgKB21lbWJl",
+            "cnMYAiADKAsyHi5wbHVtZS5zYW1wbGUudW5pdHkuRW51bU1lbWJlclIHbWVt",
+            "YmVycyI2CgpFbnVtTWVtYmVyEhIKBG5hbWUYASABKAlSBG5hbWUSFAoFdmFs",
+            "dWUYAiABKANSBXZhbHVlKkUKDENvbnRyb2xTcGFjZRIZChVDT05UUk9MX1NQ",
+            "QUNFX1VOS05PV04QABIaChZDT05UUk9MX1NQQUNFX1RSQUNLSU5HEAEqwwIK",
+            "ClNjYWxhclR5cGUSGwoXU0NBTEFSX1RZUEVfVU5TUEVDSUZJRUQQABIUChBT",
+            "Q0FMQVJfVFlQRV9CT09MEAESFAoQU0NBTEFSX1RZUEVfSU5UOBACEhUKEVND",
+            "QUxBUl9UWVBFX1VJTlQ4EAMSFQoRU0NBTEFSX1RZUEVfSU5UMTYQBBIWChJT",
+            "Q0FMQVJfVFlQRV9VSU5UMTYQBRIVChFTQ0FMQVJfVFlQRV9JTlQzMhAGEhYK",
+            "ElNDQUxBUl9UWVBFX1VJTlQzMhAHEhUKEVNDQUxBUl9UWVBFX0lOVDY0EAgS",
+            "FgoSU0NBTEFSX1RZUEVfVUlOVDY0EAkSFwoTU0NBTEFSX1RZUEVfRkxPQVQz",
+            "MhAKEhcKE1NDQUxBUl9UWVBFX0ZMT0FUNjQQCxIWChJTQ0FMQVJfVFlQRV9D",
+            "SEFSMTYQDCqZAQoQSW5wdXRBY3Rpb25QaGFzZRIiCh5JTlBVVF9BQ1RJT05f",
+            "UEhBU0VfVU5TUEVDSUZJRUQQABIeChpJTlBVVF9BQ1RJT05fUEhBU0VfU1RB",
+            "UlRFRBABEiAKHElOUFVUX0FDVElPTl9QSEFTRV9QRVJGT1JNRUQQAhIfChtJ",
+            "TlBVVF9BQ1RJT05fUEhBU0VfQ0FOQ0VMRUQQAyqbAQoPSW5wdXRBY3Rpb25U",
+            "eXBlEhsKF0lOUFVUX0FDVElPTl9UWVBFX1ZBTFVFEAASKgodSU5QVVRfQUNU",
+            "SU9OX1RZUEVfVU5TUEVDSUZJRUQQ////////////ARIcChhJTlBVVF9BQ1RJ",
+            "T05fVFlQRV9CVVRUT04QARIhCh1JTlBVVF9BQ1RJT05fVFlQRV9QQVNTVEhS",
+            "T1VHSBACQhWqAhJQTFVNRS5TYW1wbGUuVW5pdHliBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Common.Vector2Reflection.Descriptor, global::PLUME.Sample.Common.Vector3Reflection.Descriptor, global::PLUME.Sample.Common.QuaternionReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.ControlSpace), typeof(global::PLUME.Sample.Unity.ScalarType), typeof(global::PLUME.Sample.Unity.InputActionPhase), typeof(global::PLUME.Sample.Unity.InputActionType), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.InputAction), global::PLUME.Sample.Unity.InputAction.Parser, new[]{ "Name", "BindingPaths", "Type", "Phase", "Boolean", "Integer", "Float", "Double", "Vector2", "Vector3", "Quaternion", "Raw", "PressPoint" }, new[]{ "Value", "PressPoint" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.InputAction), global::PLUME.Sample.Unity.InputAction.Parser, new[]{ "Name", "BindingPaths", "Type", "Phase", "Boolean", "Integer", "Float", "Double", "Vector2", "Vector3", "Quaternion", "Raw", "PressPoint", "DeviceUpdateAge" }, new[]{ "Value", "PressPoint" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.InputActionControls), global::PLUME.Sample.Unity.InputActionControls.Parser, new[]{ "Action", "Controls" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.InputActionControl), global::PLUME.Sample.Unity.InputActionControl.Parser, new[]{ "Path", "BindingIndex", "Device", "Space", "Part" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.RawValue), global::PLUME.Sample.Unity.RawValue.Parser, new[]{ "Type", "Data" }, null, null, null, null),
@@ -191,6 +192,7 @@ namespace PLUME.Sample.Unity {
       type_ = other.type_;
       phase_ = other.phase_;
       pressPoint_ = other.pressPoint_;
+      deviceUpdateAge_ = other.deviceUpdateAge_;
       switch (other.ValueCase) {
         case ValueOneofCase.Boolean:
           Boolean = other.Boolean;
@@ -462,6 +464,28 @@ namespace PLUME.Sample.Unity {
       _hasBits0 &= ~1;
     }
 
+    /// <summary>Field number for the "device_update_age" field.</summary>
+    public const int DeviceUpdateAgeFieldNumber = 15;
+    private ulong deviceUpdateAge_;
+    /// <summary>
+    /// How long before the sample's timestamp, in nanoseconds of the record clock, the device that the value is read
+    /// from was last updated (InputDevice.lastUpdateTime): the device state the sample reports is from the timestamp
+    /// minus this age. 0 when it is the state that triggered the action, at the timestamp. Set when the action is
+    /// triggered by another device than the one its value is read from: a composite reads its first bound part (as the
+    /// XR Interaction Toolkit's fallback composites read the eye gaze, before the head), and an update of another part
+    /// (e.g. the head, also updated before rendering) reports that state again. Two samples of an action reporting the
+    /// same device time report the same device state: the later is no new measure. The age is relative to the sample
+    /// rather than a time of its own so that it costs nothing in the common case.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong DeviceUpdateAge {
+      get { return deviceUpdateAge_; }
+      set {
+        deviceUpdateAge_ = value;
+      }
+    }
+
     private object value_;
     /// <summary>Enum of possible cases for the "value" oneof.</summary>
     public enum ValueOneofCase {
@@ -517,6 +541,7 @@ namespace PLUME.Sample.Unity {
       if (!object.Equals(Quaternion, other.Quaternion)) return false;
       if (!object.Equals(Raw, other.Raw)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(PressPoint, other.PressPoint)) return false;
+      if (DeviceUpdateAge != other.DeviceUpdateAge) return false;
       if (ValueCase != other.ValueCase) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -538,6 +563,7 @@ namespace PLUME.Sample.Unity {
       if (valueCase_ == ValueOneofCase.Quaternion) hash ^= Quaternion.GetHashCode();
       if (valueCase_ == ValueOneofCase.Raw) hash ^= Raw.GetHashCode();
       if (HasPressPoint) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(PressPoint);
+      if (DeviceUpdateAge != 0UL) hash ^= DeviceUpdateAge.GetHashCode();
       hash ^= (int) valueCase_;
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -606,6 +632,10 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(117);
         output.WriteFloat(PressPoint);
       }
+      if (DeviceUpdateAge != 0UL) {
+        output.WriteRawTag(120);
+        output.WriteUInt64(DeviceUpdateAge);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -665,6 +695,10 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(117);
         output.WriteFloat(PressPoint);
       }
+      if (DeviceUpdateAge != 0UL) {
+        output.WriteRawTag(120);
+        output.WriteUInt64(DeviceUpdateAge);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -712,6 +746,9 @@ namespace PLUME.Sample.Unity {
       if (HasPressPoint) {
         size += 1 + 4;
       }
+      if (DeviceUpdateAge != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(DeviceUpdateAge);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -736,6 +773,9 @@ namespace PLUME.Sample.Unity {
       }
       if (other.HasPressPoint) {
         PressPoint = other.PressPoint;
+      }
+      if (other.DeviceUpdateAge != 0UL) {
+        DeviceUpdateAge = other.DeviceUpdateAge;
       }
       switch (other.ValueCase) {
         case ValueOneofCase.Boolean:
@@ -867,6 +907,10 @@ namespace PLUME.Sample.Unity {
             PressPoint = input.ReadFloat();
             break;
           }
+          case 120: {
+            DeviceUpdateAge = input.ReadUInt64();
+            break;
+          }
         }
       }
     #endif
@@ -956,6 +1000,10 @@ namespace PLUME.Sample.Unity {
           }
           case 117: {
             PressPoint = input.ReadFloat();
+            break;
+          }
+          case 120: {
+            DeviceUpdateAge = input.ReadUInt64();
             break;
           }
         }

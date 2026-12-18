@@ -25,20 +25,22 @@ namespace PLUME.Sample.Unity {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Ch9wbHVtZS9zYW1wbGUvdW5pdHkvc2NyZWVuLnByb3RvEhJwbHVtZS5zYW1w",
-            "bGUudW5pdHkirQEKDFNjcmVlblVwZGF0ZRIUCgV3aWR0aBgBIAEoDVIFd2lk",
+            "bGUudW5pdHki9QEKDFNjcmVlblVwZGF0ZRIUCgV3aWR0aBgBIAEoDVIFd2lk",
             "dGgSFgoGaGVpZ2h0GAIgASgNUgZoZWlnaHQSIQoMcmVmcmVzaF9yYXRlGAMg",
             "ASgBUgtyZWZyZXNoUmF0ZRJMChBmdWxsX3NjcmVlbl9tb2RlGAQgASgOMiIu",
             "cGx1bWUuc2FtcGxlLnVuaXR5LkZ1bGxTY3JlZW5Nb2RlUg5mdWxsU2NyZWVu",
-            "TW9kZSrWAQoORnVsbFNjcmVlbk1vZGUSKgomRlVMTF9TQ1JFRU5fTU9ERV9F",
-            "WENMVVNJVkVfRlVMTF9TQ1JFRU4QABIpChxGVUxMX1NDUkVFTl9NT0RFX1VO",
-            "U1BFQ0lGSUVEEP///////////wESJwojRlVMTF9TQ1JFRU5fTU9ERV9GVUxM",
-            "X1NDUkVFTl9XSU5ET1cQARIlCiFGVUxMX1NDUkVFTl9NT0RFX01BWElNSVpF",
-            "RF9XSU5ET1cQAhIdChlGVUxMX1NDUkVFTl9NT0RFX1dJTkRPV0VEEANCFaoC",
-            "ElBMVU1FLlNhbXBsZS5Vbml0eWIGcHJvdG8z"));
+            "TW9kZRIhCgx3aW5kb3dfd2lkdGgYBSABKA1SC3dpbmRvd1dpZHRoEiMKDXdp",
+            "bmRvd19oZWlnaHQYBiABKA1SDHdpbmRvd0hlaWdodCrWAQoORnVsbFNjcmVl",
+            "bk1vZGUSKgomRlVMTF9TQ1JFRU5fTU9ERV9FWENMVVNJVkVfRlVMTF9TQ1JF",
+            "RU4QABIpChxGVUxMX1NDUkVFTl9NT0RFX1VOU1BFQ0lGSUVEEP//////////",
+            "/wESJwojRlVMTF9TQ1JFRU5fTU9ERV9GVUxMX1NDUkVFTl9XSU5ET1cQARIl",
+            "CiFGVUxMX1NDUkVFTl9NT0RFX01BWElNSVpFRF9XSU5ET1cQAhIdChlGVUxM",
+            "X1NDUkVFTl9NT0RFX1dJTkRPV0VEEANCFaoCElBMVU1FLlNhbXBsZS5Vbml0",
+            "eWIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.FullScreenMode), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.ScreenUpdate), global::PLUME.Sample.Unity.ScreenUpdate.Parser, new[]{ "Width", "Height", "RefreshRate", "FullScreenMode" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.ScreenUpdate), global::PLUME.Sample.Unity.ScreenUpdate.Parser, new[]{ "Width", "Height", "RefreshRate", "FullScreenMode", "WindowWidth", "WindowHeight" }, null, null, null, null)
           }));
     }
     #endregion
@@ -99,6 +101,8 @@ namespace PLUME.Sample.Unity {
       height_ = other.height_;
       refreshRate_ = other.refreshRate_;
       fullScreenMode_ = other.fullScreenMode_;
+      windowWidth_ = other.windowWidth_;
+      windowHeight_ = other.windowHeight_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -162,6 +166,33 @@ namespace PLUME.Sample.Unity {
       }
     }
 
+    /// <summary>Field number for the "window_width" field.</summary>
+    public const int WindowWidthFieldNumber = 5;
+    private uint windowWidth_;
+    /// <summary>
+    /// The application's window (Screen.width and height), in pixels: with XR, the window mirroring the headset
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint WindowWidth {
+      get { return windowWidth_; }
+      set {
+        windowWidth_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "window_height" field.</summary>
+    public const int WindowHeightFieldNumber = 6;
+    private uint windowHeight_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint WindowHeight {
+      get { return windowHeight_; }
+      set {
+        windowHeight_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -181,6 +212,8 @@ namespace PLUME.Sample.Unity {
       if (Height != other.Height) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.Equals(RefreshRate, other.RefreshRate)) return false;
       if (FullScreenMode != other.FullScreenMode) return false;
+      if (WindowWidth != other.WindowWidth) return false;
+      if (WindowHeight != other.WindowHeight) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -192,6 +225,8 @@ namespace PLUME.Sample.Unity {
       if (Height != 0) hash ^= Height.GetHashCode();
       if (RefreshRate != 0D) hash ^= pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.GetHashCode(RefreshRate);
       if (FullScreenMode != global::PLUME.Sample.Unity.FullScreenMode.ExclusiveFullScreen) hash ^= FullScreenMode.GetHashCode();
+      if (WindowWidth != 0) hash ^= WindowWidth.GetHashCode();
+      if (WindowHeight != 0) hash ^= WindowHeight.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -226,6 +261,14 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(32);
         output.WriteEnum((int) FullScreenMode);
       }
+      if (WindowWidth != 0) {
+        output.WriteRawTag(40);
+        output.WriteUInt32(WindowWidth);
+      }
+      if (WindowHeight != 0) {
+        output.WriteRawTag(48);
+        output.WriteUInt32(WindowHeight);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -252,6 +295,14 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(32);
         output.WriteEnum((int) FullScreenMode);
       }
+      if (WindowWidth != 0) {
+        output.WriteRawTag(40);
+        output.WriteUInt32(WindowWidth);
+      }
+      if (WindowHeight != 0) {
+        output.WriteRawTag(48);
+        output.WriteUInt32(WindowHeight);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -273,6 +324,12 @@ namespace PLUME.Sample.Unity {
       }
       if (FullScreenMode != global::PLUME.Sample.Unity.FullScreenMode.ExclusiveFullScreen) {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) FullScreenMode);
+      }
+      if (WindowWidth != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(WindowWidth);
+      }
+      if (WindowHeight != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(WindowHeight);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -297,6 +354,12 @@ namespace PLUME.Sample.Unity {
       }
       if (other.FullScreenMode != global::PLUME.Sample.Unity.FullScreenMode.ExclusiveFullScreen) {
         FullScreenMode = other.FullScreenMode;
+      }
+      if (other.WindowWidth != 0) {
+        WindowWidth = other.WindowWidth;
+      }
+      if (other.WindowHeight != 0) {
+        WindowHeight = other.WindowHeight;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -333,6 +396,14 @@ namespace PLUME.Sample.Unity {
             FullScreenMode = (global::PLUME.Sample.Unity.FullScreenMode) input.ReadEnum();
             break;
           }
+          case 40: {
+            WindowWidth = input.ReadUInt32();
+            break;
+          }
+          case 48: {
+            WindowHeight = input.ReadUInt32();
+            break;
+          }
         }
       }
     #endif
@@ -366,6 +437,14 @@ namespace PLUME.Sample.Unity {
           }
           case 32: {
             FullScreenMode = (global::PLUME.Sample.Unity.FullScreenMode) input.ReadEnum();
+            break;
+          }
+          case 40: {
+            WindowWidth = input.ReadUInt32();
+            break;
+          }
+          case 48: {
+            WindowHeight = input.ReadUInt32();
             break;
           }
         }

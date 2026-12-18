@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using Google.Protobuf.WellKnownTypes;
 using PLUME.Sample;
@@ -42,7 +43,8 @@ namespace PLUME.Core.Recorder
                 StartTime = Timestamp.FromDateTime(StartTime),
                 RecorderVersion = PlumeRecorder.Version.Clone(),
                 Application = ApplicationInfo,
-                System = SystemInfo
+                System = SystemInfo,
+                UtcOffset = (int)TimeZoneInfo.Local.GetUtcOffset(StartTime).TotalMinutes
             };
         }
 
@@ -74,7 +76,8 @@ namespace PLUME.Core.Recorder
             GraphicsDeviceVendor = UnityEngine.SystemInfo.graphicsDeviceVendor,
             GraphicsDeviceType = UnityEngine.SystemInfo.graphicsDeviceType.ToString(),
             GraphicsDeviceVersion = UnityEngine.SystemInfo.graphicsDeviceVersion,
-            GraphicsMemorySize = UnityEngine.SystemInfo.graphicsMemorySize
+            GraphicsMemorySize = UnityEngine.SystemInfo.graphicsMemorySize,
+            Locale = CultureInfo.CurrentCulture.Name
         };
     }
 }

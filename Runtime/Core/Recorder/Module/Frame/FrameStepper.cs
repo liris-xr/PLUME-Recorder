@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Linq;
 
 namespace PLUME.Core.Recorder.Module.Frame
@@ -28,6 +29,12 @@ namespace PLUME.Core.Recorder.Module.Frame
         private ulong _lastUpdateTime; // in nanoseconds
         private ulong _deltaTime; // in nanoseconds
         private bool _shouldRunUpdate;
+
+        /// <summary>
+        /// The main thread time that the recorded frames took so far, in <see cref="Stopwatch"/> ticks: the recorder's
+        /// own cost.
+        /// </summary>
+        internal long MainThreadTicks { get; private set; }
 
         /// <param name="frameQueue">Where the recorded frames are queued for serialization.</param>
         /// <param name="clock">The time of the current record, in nanoseconds, which timestamps the frames.</param>
@@ -129,7 +136,9 @@ namespace PLUME.Core.Recorder.Module.Frame
             if (!_shouldRunUpdate || !_ctx.IsRecording)
                 return;
 
+            var start = Stopwatch.GetTimestamp();
             RunPhase(Phase.EarlyUpdate, _deltaTime, default);
+            MainThreadTicks += Stopwatch.GetTimestamp() - start;
         }
 
         // Records a frame per update interval, keeping the remainder so that the recorded rate converges to the update
@@ -159,7 +168,9 @@ namespace PLUME.Core.Recorder.Module.Frame
             if (!_shouldRunUpdate || !_ctx.IsRecording)
                 return;
 
+            var start = Stopwatch.GetTimestamp();
             RunPhase(Phase.PreUpdate, _deltaTime, default);
+            MainThreadTicks += Stopwatch.GetTimestamp() - start;
         }
 
         internal void Update()
@@ -167,7 +178,9 @@ namespace PLUME.Core.Recorder.Module.Frame
             if (!_shouldRunUpdate || !_ctx.IsRecording)
                 return;
 
+            var start = Stopwatch.GetTimestamp();
             RunPhase(Phase.Update, _deltaTime, default);
+            MainThreadTicks += Stopwatch.GetTimestamp() - start;
         }
 
         internal void PreLateUpdate()
@@ -175,7 +188,9 @@ namespace PLUME.Core.Recorder.Module.Frame
             if (!_shouldRunUpdate || !_ctx.IsRecording)
                 return;
 
+            var start = Stopwatch.GetTimestamp();
             RunPhase(Phase.PreLateUpdate, _deltaTime, default);
+            MainThreadTicks += Stopwatch.GetTimestamp() - start;
         }
 
         /// <summary>Ends a Unity frame: when recorded, its frame is queued.</summary>
@@ -184,8 +199,10 @@ namespace PLUME.Core.Recorder.Module.Frame
             if (!_shouldRunUpdate || !_ctx.IsRecording)
                 return;
 
+            var start = Stopwatch.GetTimestamp();
             RunPhase(Phase.PostLateUpdate, _deltaTime, default);
             PushFrame(_clock(), frameNumber);
+            MainThreadTicks += Stopwatch.GetTimestamp() - start;
         }
 
         /// <summary>Records the changes made since the last recorded frame, when the recording stops.</summary>

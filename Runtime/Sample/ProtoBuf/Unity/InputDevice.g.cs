@@ -36,24 +36,28 @@ namespace PLUME.Sample.Unity {
             "WFJEZXZpY2VDaGFyYWN0ZXJpc3RpY1IReHJDaGFyYWN0ZXJpc3RpY3MiagoY",
             "SW5wdXREZXZpY2VUcmFja2luZ1N0YXRlEhYKBmRldmljZRgBIAEoDVIGZGV2",
             "aWNlEhoKCHBvc2l0aW9uGAIgASgIUghwb3NpdGlvbhIaCghyb3RhdGlvbhgD",
-            "IAEoCFIIcm90YXRpb24qjAQKFlhSRGV2aWNlQ2hhcmFjdGVyaXN0aWMSIQod",
-            "WFJfREVWSUNFX0NIQVJBQ1RFUklTVElDX05PTkUQABIpCiVYUl9ERVZJQ0Vf",
-            "Q0hBUkFDVEVSSVNUSUNfSEVBRF9NT1VOVEVEEAESIwofWFJfREVWSUNFX0NI",
-            "QVJBQ1RFUklTVElDX0NBTUVSQRACEikKJVhSX0RFVklDRV9DSEFSQUNURVJJ",
-            "U1RJQ19IRUxEX0lOX0hBTkQQBBIqCiZYUl9ERVZJQ0VfQ0hBUkFDVEVSSVNU",
-            "SUNfSEFORF9UUkFDS0lORxAIEikKJVhSX0RFVklDRV9DSEFSQUNURVJJU1RJ",
-            "Q19FWUVfVFJBQ0tJTkcQEBIrCidYUl9ERVZJQ0VfQ0hBUkFDVEVSSVNUSUNf",
-            "VFJBQ0tFRF9ERVZJQ0UQIBInCiNYUl9ERVZJQ0VfQ0hBUkFDVEVSSVNUSUNf",
-            "Q09OVFJPTExFUhBAEjAKK1hSX0RFVklDRV9DSEFSQUNURVJJU1RJQ19UUkFD",
-            "S0lOR19SRUZFUkVOQ0UQgAESIgodWFJfREVWSUNFX0NIQVJBQ1RFUklTVElD",
-            "X0xFRlQQgAISIwoeWFJfREVWSUNFX0NIQVJBQ1RFUklTVElDX1JJR0hUEIAE",
-            "EiwKJ1hSX0RFVklDRV9DSEFSQUNURVJJU1RJQ19TSU1VTEFURURfNkRPRhCA",
-            "CEIVqgISUExVTUUuU2FtcGxlLlVuaXR5YgZwcm90bzM="));
+            "IAEoCFIIcm90YXRpb24iewoNSGFwdGljSW1wdWxzZRIWCgZkZXZpY2UYASAB",
+            "KA1SBmRldmljZRIYCgdjaGFubmVsGAIgASgNUgdjaGFubmVsEhwKCWFtcGxp",
+            "dHVkZRgDIAEoAlIJYW1wbGl0dWRlEhoKCGR1cmF0aW9uGAQgASgCUghkdXJh",
+            "dGlvbiqMBAoWWFJEZXZpY2VDaGFyYWN0ZXJpc3RpYxIhCh1YUl9ERVZJQ0Vf",
+            "Q0hBUkFDVEVSSVNUSUNfTk9ORRAAEikKJVhSX0RFVklDRV9DSEFSQUNURVJJ",
+            "U1RJQ19IRUFEX01PVU5URUQQARIjCh9YUl9ERVZJQ0VfQ0hBUkFDVEVSSVNU",
+            "SUNfQ0FNRVJBEAISKQolWFJfREVWSUNFX0NIQVJBQ1RFUklTVElDX0hFTERf",
+            "SU5fSEFORBAEEioKJlhSX0RFVklDRV9DSEFSQUNURVJJU1RJQ19IQU5EX1RS",
+            "QUNLSU5HEAgSKQolWFJfREVWSUNFX0NIQVJBQ1RFUklTVElDX0VZRV9UUkFD",
+            "S0lORxAQEisKJ1hSX0RFVklDRV9DSEFSQUNURVJJU1RJQ19UUkFDS0VEX0RF",
+            "VklDRRAgEicKI1hSX0RFVklDRV9DSEFSQUNURVJJU1RJQ19DT05UUk9MTEVS",
+            "EEASMAorWFJfREVWSUNFX0NIQVJBQ1RFUklTVElDX1RSQUNLSU5HX1JFRkVS",
+            "RU5DRRCAARIiCh1YUl9ERVZJQ0VfQ0hBUkFDVEVSSVNUSUNfTEVGVBCAAhIj",
+            "Ch5YUl9ERVZJQ0VfQ0hBUkFDVEVSSVNUSUNfUklHSFQQgAQSLAonWFJfREVW",
+            "SUNFX0NIQVJBQ1RFUklTVElDX1NJTVVMQVRFRF82RE9GEIAIQhWqAhJQTFVN",
+            "RS5TYW1wbGUuVW5pdHliBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.XRDeviceCharacteristic), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.InputDevice), global::PLUME.Sample.Unity.InputDevice.Parser, new[]{ "Id", "Connected", "Layout", "BaseLayouts", "Native", "InterfaceName", "Product", "Manufacturer", "Version", "Usages", "XrCharacteristics" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.InputDeviceTrackingState), global::PLUME.Sample.Unity.InputDeviceTrackingState.Parser, new[]{ "Device", "Position", "Rotation" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.InputDeviceTrackingState), global::PLUME.Sample.Unity.InputDeviceTrackingState.Parser, new[]{ "Device", "Position", "Rotation" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.HapticImpulse), global::PLUME.Sample.Unity.HapticImpulse.Parser, new[]{ "Device", "Channel", "Amplitude", "Duration" }, null, null, null, null)
           }));
     }
     #endregion
@@ -920,6 +924,332 @@ namespace PLUME.Sample.Unity {
           }
           case 24: {
             Rotation = input.ReadBool();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// A haptic impulse that the application sent to a device (a SendHapticImpulseCommand of the Input System, e.g.
+  /// XRControllerWithRumble.SendImpulse), recorded when sent. Not those of the OpenXR plugin's haptic actions
+  /// (OpenXRInput.SendHapticImpulse), which go straight to the runtime.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class HapticImpulse : pb::IMessage<HapticImpulse>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<HapticImpulse> _parser = new pb::MessageParser<HapticImpulse>(() => new HapticImpulse());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<HapticImpulse> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::PLUME.Sample.Unity.InputDeviceReflection.Descriptor.MessageTypes[2]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public HapticImpulse() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public HapticImpulse(HapticImpulse other) : this() {
+      device_ = other.device_;
+      channel_ = other.channel_;
+      amplitude_ = other.amplitude_;
+      duration_ = other.duration_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public HapticImpulse Clone() {
+      return new HapticImpulse(this);
+    }
+
+    /// <summary>Field number for the "device" field.</summary>
+    public const int DeviceFieldNumber = 1;
+    private uint device_;
+    /// <summary>
+    /// InputDevice.id
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint Device {
+      get { return device_; }
+      set {
+        device_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "channel" field.</summary>
+    public const int ChannelFieldNumber = 2;
+    private uint channel_;
+    /// <summary>
+    /// The motor
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint Channel {
+      get { return channel_; }
+      set {
+        channel_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "amplitude" field.</summary>
+    public const int AmplitudeFieldNumber = 3;
+    private float amplitude_;
+    /// <summary>
+    /// From 0 to 1
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float Amplitude {
+      get { return amplitude_; }
+      set {
+        amplitude_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "duration" field.</summary>
+    public const int DurationFieldNumber = 4;
+    private float duration_;
+    /// <summary>
+    /// In seconds
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float Duration {
+      get { return duration_; }
+      set {
+        duration_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as HapticImpulse);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(HapticImpulse other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Device != other.Device) return false;
+      if (Channel != other.Channel) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Amplitude, other.Amplitude)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Duration, other.Duration)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Device != 0) hash ^= Device.GetHashCode();
+      if (Channel != 0) hash ^= Channel.GetHashCode();
+      if (Amplitude != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Amplitude);
+      if (Duration != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Duration);
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Device != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(Device);
+      }
+      if (Channel != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(Channel);
+      }
+      if (Amplitude != 0F) {
+        output.WriteRawTag(29);
+        output.WriteFloat(Amplitude);
+      }
+      if (Duration != 0F) {
+        output.WriteRawTag(37);
+        output.WriteFloat(Duration);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Device != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(Device);
+      }
+      if (Channel != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(Channel);
+      }
+      if (Amplitude != 0F) {
+        output.WriteRawTag(29);
+        output.WriteFloat(Amplitude);
+      }
+      if (Duration != 0F) {
+        output.WriteRawTag(37);
+        output.WriteFloat(Duration);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Device != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Device);
+      }
+      if (Channel != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Channel);
+      }
+      if (Amplitude != 0F) {
+        size += 1 + 4;
+      }
+      if (Duration != 0F) {
+        size += 1 + 4;
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(HapticImpulse other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Device != 0) {
+        Device = other.Device;
+      }
+      if (other.Channel != 0) {
+        Channel = other.Channel;
+      }
+      if (other.Amplitude != 0F) {
+        Amplitude = other.Amplitude;
+      }
+      if (other.Duration != 0F) {
+        Duration = other.Duration;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            Device = input.ReadUInt32();
+            break;
+          }
+          case 16: {
+            Channel = input.ReadUInt32();
+            break;
+          }
+          case 29: {
+            Amplitude = input.ReadFloat();
+            break;
+          }
+          case 37: {
+            Duration = input.ReadFloat();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            Device = input.ReadUInt32();
+            break;
+          }
+          case 16: {
+            Channel = input.ReadUInt32();
+            break;
+          }
+          case 29: {
+            Amplitude = input.ReadFloat();
+            break;
+          }
+          case 37: {
+            Duration = input.ReadFloat();
             break;
           }
         }

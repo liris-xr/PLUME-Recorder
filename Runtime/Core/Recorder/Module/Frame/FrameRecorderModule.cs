@@ -22,6 +22,9 @@ namespace PLUME.Core.Recorder.Module.Frame
     {
         private FrameStepper _stepper;
 
+        /// <inheritdoc cref="FrameStepper.MainThreadTicks"/>
+        internal long MainThreadTicks => _stepper.MainThreadTicks;
+
         private Thread _serializationThread;
         private volatile bool _shouldSerialize; // Read by the serialization thread.
 

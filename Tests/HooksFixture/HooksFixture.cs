@@ -56,6 +56,10 @@ namespace Tests.HooksFixture
 
         public static void SetAnimatorTrigger(Animator animator, string name) => animator.SetTrigger(name);
 
+        public static void SetListenerVolume(float volume) => AudioListener.volume = volume;
+
+        public static void SetAudioSourceTime(AudioSource source, float time) => source.time = time;
+
         public static void AddAnimator(GameObject go) => go.AddComponent<Animator>();
 
         public static void CombineStaticBatch(GameObject root) => StaticBatchingUtility.Combine(root);

@@ -19,9 +19,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   are logged once each, with the object involved, the record time and the exception, counted in
   `PlumeRecorder.Health` with whether the record was closed cleanly, and summed up in the log when the recording
   stops. Nothing of it is written in the record.
+- Parametric audio, to replay the audio without recording it: the audio listeners (enabled, velocity update mode),
+  `AudioListener.volume` and `AudioListener.pause`, the audio configuration and project audio settings (sample
+  rate, DSP buffer size, voice counts, speaker mode, spatializer, Doppler factor, rolloff
+  scale), the audio source settings not recorded yet (play on awake, spatialize, spatialize post effects, ignore
+  listener volume and pause, velocity update mode), and the seeks (`time`, `timeSamples`) and scheduled commands
+  (`PlayScheduled`, `SetScheduledStartTime`, `SetScheduledEndTime`) of audio sources, and where each playing or
+  paused clip is at keyframes (`timeSamples`), for a replay starting from a keyframe.
+- The age of the device state each input action sample reports (`device_update_age`), when another device than the
+  one read triggers it: e.g. a fallback composite reporting the eye gaze again as the head is updated before
+  rendering. A reader tells such a re-report, of the same device time, from a new measure.
+- Session context: whether the headset is worn and the XR session focused, and whether the window is focused (on
+  change); frame durations, CPU/GPU and recorder times (1 Hz mean/max); the battery level (on change); the XR
+  performance notifications of OpenXR; haptic impulses sent through the Input System; the Input System settings;
+  the window size, the play area, the UTC offset of the start time and the system locale.
 
 ### Changed
 
+- The raw listener mix (WAV file) is renamed Record Listener Mix in the audio settings, still off by default: it is
+  the fallback for the audio no audio source plays (procedural audio, microphone or voice chat, VideoPlayer audio,
+  FMOD or Wwise). The audio settings are recorded at the start, at keyframes and when they change, instead of once.
 - Input actions are described once, by a declaration that their samples refer to by id, as are the layouts of
   their raw values: a sample no longer repeats the action's name, bindings and type, nor its raw value's type.
 - Player builds no longer build the asset bundle by default: build it from PLUME > Build Asset Bundle, or enable

@@ -16,6 +16,7 @@ using UnityEngine.Scripting;
 using InputAction = UnityEngine.InputSystem.InputAction;
 using InputActionPhase = UnityEngine.InputSystem.InputActionPhase;
 using InputActionType = UnityEngine.InputSystem.InputActionType;
+using InputDevice = UnityEngine.InputSystem.InputDevice;
 using Logger = PLUME.Core.Logger;
 
 namespace PLUME.Base.Module.Unity.Input
@@ -42,6 +43,14 @@ namespace PLUME.Base.Module.Unity.Input
         // so that the callbacks of one event (e.g. started and performed) get the same timestamp, and kept close to the
         // clocks' drift. Null until the first update of the recording, as the record clock starts after the modules.
         private double? _inputClockOffset;
+
+        // For each action with a composite whose parts are on several devices: the device its value is read from (the
+        // composite's first bound part) by the control of another device that triggers it.
+        private readonly Dictionary<InputAction, Dictionary<InputControl, InputDevice>> _valueDevices = new();
+
+        // The last update time of each device that a sample reported, and the record time it was recorded at: a
+        // sample reporting the same update again reports the same record time, though the clocks' offset changes.
+        private readonly Dictionary<InputDevice, (double InputTime, ulong RecordTime)> _deviceUpdateTimes = new();
 
         // One callback per phase: the phase is wiped from the action's state when it is reset (see IsReset).
         private readonly Action<InputAction.CallbackContext> _onStarted;
@@ -114,6 +123,8 @@ namespace PLUME.Base.Module.Unity.Input
             _layoutIds.Clear();
             _descriptions.Clear();
             _lastDescriptionId = 0;
+            _valueDevices.Clear();
+            _deviceUpdateTimes.Clear();
         }
 
         protected override void OnKeyframe(RecorderContext ctx)
@@ -174,10 +185,36 @@ namespace PLUME.Base.Module.Unity.Input
         private void RecordControls(InputAction action)
         {
             var sample = new InputActionControls { Action = GetActionName(action) };
+            if (_valueDevices.TryGetValue(action, out var valueDevices))
+                valueDevices.Clear();
+            var composite = -1;
+            InputDevice compositeDevice = null;
+
             foreach (var control in action.controls)
             {
                 var bindingIndex = action.GetBindingIndexForControl(control);
                 var binding = action.bindings[bindingIndex];
+
+                // The controls follow their bindings' order: a composite's first control is its first bound part's.
+                if (binding.isPartOfComposite)
+                {
+                    var compositeIndex = bindingIndex;
+                    while (!action.bindings[compositeIndex].isComposite)
+                        compositeIndex--;
+
+                    if (compositeIndex != composite)
+                    {
+                        composite = compositeIndex;
+                        compositeDevice = control.device;
+                    }
+                    else if (control.device != compositeDevice)
+                    {
+                        if (valueDevices == null)
+                            _valueDevices[action] = valueDevices = new Dictionary<InputControl, InputDevice>();
+                        valueDevices[control] = compositeDevice;
+                    }
+                }
+
                 sample.Controls.Add(new InputActionControl
                 {
                     Path = control.path,
@@ -228,9 +265,21 @@ namespace PLUME.Base.Module.Unity.Input
                 if (sample.ValueCase == Sample.Unity.InputAction.ValueOneofCase.Raw)
                     sample.Raw.Layout = GetLayoutId(context.valueType);
 
-                var timestamp = IsReset(context)
-                    ? _ctx.CurrentRecord.Time
-                    : ToRecordTime(context.time, _inputClockOffset ?? MeasureInputClockOffset());
+                ulong timestamp;
+                if (IsReset(context))
+                {
+                    timestamp = _ctx.CurrentRecord.Time;
+                }
+                else
+                {
+                    var inputClockOffset = _inputClockOffset ?? MeasureInputClockOffset();
+                    timestamp = ToRecordTime(context.time, inputClockOffset);
+                    // The device time of an earlier update can only come after the timestamp by the drift of the
+                    // clocks' offset, measured again in between.
+                    sample.DeviceUpdateAge =
+                        timestamp - Math.Min(timestamp, DeviceUpdateTime(context, timestamp, inputClockOffset));
+                }
+
                 _ctx.CurrentRecord.RecordTimestampedManagedSample(sample, timestamp);
             }
             catch (Exception e)
@@ -238,6 +287,35 @@ namespace PLUME.Base.Module.Unity.Input
                 ErrorReporter.Report($"{nameof(InputActionsRecorderModule)}.{nameof(OnActionTriggered)}",
                     "Failed to record an input action. That action is missing from the record.", e);
             }
+        }
+
+        /// <summary>
+        /// When the device that the action's value is read from was last updated, on the record clock: the timestamp
+        /// when it triggered the action, else its last update (e.g. the eye gaze a fallback composite reads first,
+        /// reported again as the head, another part, is updated).
+        /// </summary>
+        private ulong DeviceUpdateTime(InputAction.CallbackContext context, ulong timestamp, double inputClockOffset)
+        {
+            // shortcut: a composite combining parts of several devices (e.g. a modifier and a button) is told the age
+            // of its first part's device; tell which parts it read if a reader needs it.
+            var device = context.control.device;
+            // The triggering device's last update time is set after the event that triggers the action is processed.
+            var inputTime = context.time;
+            var triggered = true;
+            if (_valueDevices.TryGetValue(context.action, out var valueDevices) &&
+                valueDevices.TryGetValue(context.control, out var valueDevice))
+            {
+                device = valueDevice;
+                inputTime = valueDevice.lastUpdateTime;
+                triggered = false;
+            }
+
+            if (_deviceUpdateTimes.TryGetValue(device, out var recorded) && recorded.InputTime == inputTime)
+                return recorded.RecordTime;
+
+            var recordTime = triggered ? timestamp : ToRecordTime(inputTime, inputClockOffset);
+            _deviceUpdateTimes[device] = (inputTime, recordTime);
+            return recordTime;
         }
 
         private uint GetLayoutId(Type valueType)

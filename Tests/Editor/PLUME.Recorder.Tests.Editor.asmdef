@@ -16,6 +16,7 @@
         "Unity.InputSystem",
         "Unity.InputSystem.TestFramework",
         "Unity.XR.CoreUtils",
+        "Unity.XR.OpenXR",
         "Unity.RenderPipelines.Universal.Runtime",
         "Unity.RenderPipelines.Core.Runtime"
     ],
@@ -77,6 +78,11 @@
             "name": "com.unity.inputsystem",
             "expression": "0",
             "define": "INPUT_SYSTEM_ENABLED"
+        },
+        {
+            "name": "com.unity.xr.openxr",
+            "expression": "1.11.0",
+            "define": "OPENXR_1_11_ENABLED"
         },
         {
             "name": "com.unity.modules.vr",

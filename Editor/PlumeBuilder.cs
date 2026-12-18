@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using PLUME.Base.Settings;
 using PLUME.Core.Settings;
 using PLUME.Editor.Core.Settings;
 using UnityEditor;
@@ -240,6 +241,9 @@ namespace PLUME.Editor
             {
                 settings.OnValidate();
             }
+
+            // The player records them, but cannot read them from the project settings.
+            SettingsEditor.GetSettings<AudioRecorderModuleSettings>().CopyProjectAudioSettings();
 
             if (report.summary.platform == BuildTarget.Android)
             {

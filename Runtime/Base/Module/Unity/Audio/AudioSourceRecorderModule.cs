@@ -14,8 +14,8 @@ using AudioVelocityUpdateMode = UnityEngine.AudioVelocityUpdateMode;
 namespace PLUME.Base.Module.Unity.Audio
 {
     /// <summary>
-    /// Records the audio sources' settings, playback state, commands and seeks, so that a replay plays the same clips
-    /// with the same parameters without the raw audio.
+    /// Records the audio sources' settings, playback state, commands and seeks, and where the playing clips are at each
+    /// keyframe, so that a replay plays the same clips with the same parameters without the raw audio.
     /// </summary>
     [Preserve]
     public class AudioSourceRecorderModule : PolledComponentRecorderModule<AudioSource,
@@ -196,6 +196,9 @@ namespace PLUME.Base.Module.Unity.Audio
                 sample.Get().AudioMixerGroup = ctx.GetAssetIdentifierPayload(c.MixerGroup);
             if (StateDiff.Take(full, ref r.IsPlaying, c.IsPlaying))
                 sample.Get().IsPlaying = c.IsPlaying;
+            // Only in full updates (keyframes, creation), for a replay starting there: it changes every frame.
+            if (full && c.IsPlaying)
+                sample.Get().TimeSamples = c.Source.timeSamples;
             if (StateDiff.Take(full, ref r.PlayOnAwake, c.PlayOnAwake))
                 sample.Get().PlayOnAwake = c.PlayOnAwake;
             if (StateDiff.Take(full, ref r.Mute, c.Mute))

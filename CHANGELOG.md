@@ -24,7 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   rate, DSP buffer size, voice counts, speaker mode, spatializer, Doppler factor, rolloff
   scale), the audio source settings not recorded yet (play on awake, spatialize, spatialize post effects, ignore
   listener volume and pause, velocity update mode), and the seeks (`time`, `timeSamples`) and scheduled commands
-  (`PlayScheduled`, `SetScheduledStartTime`, `SetScheduledEndTime`) of audio sources.
+  (`PlayScheduled`, `SetScheduledStartTime`, `SetScheduledEndTime`) of audio sources, and where each playing clip
+  is at keyframes (`timeSamples`), for a replay starting from a keyframe.
 
 ### Changed
 

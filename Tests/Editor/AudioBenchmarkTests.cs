@@ -17,21 +17,23 @@ namespace Tests.Editor
 {
     /// <summary>
     /// Cost per frame of the parametric audio recording (sources, listener, settings) in a scene with many audio
-    /// sources, half of them playing: idle, or with a quarter of them changing volume and pitch every frame and one
-    /// restarted (stop and play commands). The changes are notified as hooked code notifies them. Explicit: run on
-    /// demand.
+    /// sources, half or all of them playing: idle, or with a quarter of them changing volume and pitch every frame and
+    /// one restarted (stop and play commands). The changes are notified as hooked code notifies them. Then the cost of
+    /// a keyframe, which records every source in full. Explicit: run on demand.
     /// </summary>
     [TestFixture, Explicit("Benchmark")]
     public class AudioBenchmarkTests
     {
         private const int Frames = 900; // 10 s at 90 Hz
         private const int FramesPerMinute = 90 * 60;
+        private const int Keyframes = 10;
 
         [TestCase(50, false)]
         [TestCase(50, true)]
         [TestCase(200, false)]
         [TestCase(200, true)]
-        public void AudioSources(int count, bool changing)
+        [TestCase(200, false, true)]
+        public void AudioSources(int count, bool changing, bool allPlaying = false)
         {
             var modules = new List<IRecorderModule>
                 { new AudioSourceRecorderModule(), new AudioListenerRecorderModule(), new AudioSettingsRecorderModule() };
@@ -57,7 +59,7 @@ namespace Tests.Editor
                     sources[i] = go.AddComponent<AudioSource>();
                     sources[i].clip = clip;
                     sources[i].loop = true;
-                    if (i % 2 == 0)
+                    if (allPlaying || i % 2 == 0)
                         sources[i].Play();
                     StartRecording(modules[0], sources[i], ctx);
                 }
@@ -110,10 +112,24 @@ namespace Tests.Editor
                 foreach (var sample in frames.Record.TakeTimestampedSamples())
                     bytes += sample.Payload.CalculateSize();
 
-                Debug.Log($"[AudioBenchmark] {count} sources, {(changing ? "changing" : "idle")}: " +
-                          $"{stopwatch.Elapsed.TotalMilliseconds / Frames:0.000} ms/frame, " +
+                var frameMs = stopwatch.Elapsed.TotalMilliseconds / Frames;
+                var keyframeBytes = 0L;
+                allocations.enabled = true;
+                stopwatch.Restart();
+                for (var k = 0; k < Keyframes; k++)
+                    keyframeBytes += frames.RunFrame(true);
+                stopwatch.Stop();
+                allocations.enabled = false;
+                allocations.CollectFromAllThreads();
+                frames.Record.TakeTimestampedSamples();
+
+                Debug.Log($"[AudioBenchmark] {count} sources, {(allPlaying ? "all" : "half")} playing, " +
+                          $"{(changing ? "changing" : "idle")}: {frameMs:0.000} ms/frame, " +
                           $"{(double)allocated / Frames:0.00} allocations/frame, " +
-                          $"{bytes * FramesPerMinute / Frames / 1024.0:0.0} KiB/min at 90 Hz");
+                          $"{bytes * FramesPerMinute / Frames / 1024.0:0.0} KiB/min at 90 Hz; keyframe: " +
+                          $"{stopwatch.Elapsed.TotalMilliseconds / Keyframes:0.000} ms, " +
+                          $"{(double)allocations.sampleBlockCount / Keyframes:0} allocations, " +
+                          $"{keyframeBytes / Keyframes / 1024.0:0.0} KiB");
 
                 if (!changing)
                     Assert.That(allocated, Is.Zero, "An idle scene should allocate nothing.");

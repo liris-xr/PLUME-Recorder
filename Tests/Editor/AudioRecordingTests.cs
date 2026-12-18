@@ -101,6 +101,25 @@ namespace Tests.Editor
         }
 
         [Test]
+        public void Keyframe_RecordsWhereAPlayingClipIs()
+        {
+            var source = Record<AudioSource>(new AudioSourceRecorderModule());
+            source.clip = _clip = AudioClip.Create("clip", 441000, 1, 44100, false);
+            source.Play();
+            source.timeSamples = 22050;
+            Assume.That(source.isPlaying, Is.True, "The audio should play in the editor.");
+            Assert.That(Updates<AudioSourceUpdate>(_frames.RunFrameSamples()).Single().IsPlaying, Is.True);
+
+            ChangeHooks.NotifyChanged(source);
+            Assert.That(Updates<AudioSourceUpdate>(_frames.RunFrameSamples()).All(u => !u.HasTimeSamples), Is.True,
+                "The position should only be recorded at keyframes.");
+
+            var keyframe = Updates<AudioSourceUpdate>(_frames.RunFrameSamples(true)).Single();
+            Assert.That(keyframe.HasTimeSamples, Is.True);
+            Assert.That(keyframe.TimeSamples, Is.InRange(22050, source.timeSamples));
+        }
+
+        [Test]
         public void ScheduledCommands_AreRecordedWithTheirDelayAfterTheEvent()
         {
             var source = Record<AudioSource>(new AudioSourceRecorderModule());

@@ -59,7 +59,7 @@ namespace PLUME.Sample.Unity {
             "YXkaSAoVU2V0U2NoZWR1bGVkU3RhcnRUaW1lEhkKCGRzcF90aW1lGAEgASgB",
             "Ugdkc3BUaW1lEhQKBWRlbGF5GAIgASgBUgVkZWxheRpGChNTZXRTY2hlZHVs",
             "ZWRFbmRUaW1lEhkKCGRzcF90aW1lGAEgASgBUgdkc3BUaW1lEhQKBWRlbGF5",
-            "GAIgASgBUgVkZWxheUIHCgVldmVudCLGDwoRQXVkaW9Tb3VyY2VVcGRhdGUS",
+            "GAIgASgBUgVkZWxheUIHCgVldmVudCL/DwoRQXVkaW9Tb3VyY2VVcGRhdGUS",
             "RQoJY29tcG9uZW50GAEgASgLMicucGx1bWUuc2FtcGxlLnVuaXR5LkNvbXBv",
             "bmVudElkZW50aWZpZXJSCWNvbXBvbmVudBIdCgdlbmFibGVkGAIgASgISABS",
             "B2VuYWJsZWSIAQESRwoKYXVkaW9fY2xpcBgDIAEoCzIjLnBsdW1lLnNhbXBs",
@@ -93,26 +93,27 @@ namespace PLUME.Sample.Unity {
             "cHJlYWQYGyABKAsyIy5wbHVtZS5zYW1wbGUuY29tbW9uLkFuaW1hdGlvbkN1",
             "cnZlSBlSBnNwcmVhZIgBARJPCg52b2x1bWVfcm9sbG9mZhgcIAEoCzIjLnBs",
             "dW1lLnNhbXBsZS5jb21tb24uQW5pbWF0aW9uQ3VydmVIGlINdm9sdW1lUm9s",
-            "bG9mZogBAUIKCghfZW5hYmxlZEINCgtfYXVkaW9fY2xpcEIUChJfYXVkaW9f",
-            "bWl4ZXJfZ3JvdXBCDQoLX2lzX3BsYXlpbmdCEAoOX3BsYXlfb25fYXdha2VC",
-            "BwoFX2xvb3BCBwoFX211dGVCCQoHX3ZvbHVtZUIICgZfcGl0Y2hCDQoLX3N0",
-            "ZXJlb19wYW5CCwoJX3ByaW9yaXR5QhEKD19ieXBhc3NfZWZmZWN0c0IaChhf",
-            "YnlwYXNzX2xpc3RlbmVyX2VmZmVjdHNCFgoUX2J5cGFzc19yZXZlcmJfem9u",
-            "ZXNCGQoXX2lnbm9yZV9saXN0ZW5lcl92b2x1bWVCGAoWX2lnbm9yZV9saXN0",
-            "ZW5lcl9wYXVzZUINCgtfc3BhdGlhbGl6ZUIaChhfc3BhdGlhbGl6ZV9wb3N0",
-            "X2VmZmVjdHNCEAoOX2RvcHBsZXJfbGV2ZWxCFwoVX3ZlbG9jaXR5X3VwZGF0",
-            "ZV9tb2RlQg8KDV9yb2xsb2ZmX21vZGVCDwoNX21pbl9kaXN0YW5jZUIPCg1f",
-            "bWF4X2Rpc3RhbmNlQhAKDl9zcGF0aWFsX2JsZW5kQhIKEF9yZXZlcmJfem9u",
-            "ZV9taXhCCQoHX3NwcmVhZEIRCg9fdm9sdW1lX3JvbGxvZmYqoQEKEEF1ZGlv",
-            "Um9sbG9mZk1vZGUSIgoeQVVESU9fUk9MTE9GRl9NT0RFX0xPR0FSSVRITUlD",
-            "EAASKwoeQVVESU9fUk9MTE9GRl9NT0RFX1VOU1BFQ0lGSUVEEP//////////",
-            "/wESHQoZQVVESU9fUk9MTE9GRl9NT0RFX0xJTkVBUhABEh0KGUFVRElPX1JP",
-            "TExPRkZfTU9ERV9DVVNUT00QAirBAQoXQXVkaW9WZWxvY2l0eVVwZGF0ZU1v",
-            "ZGUSIwofQVVESU9fVkVMT0NJVFlfVVBEQVRFX01PREVfQVVUTxAAEjMKJkFV",
-            "RElPX1ZFTE9DSVRZX1VQREFURV9NT0RFX1VOU1BFQ0lGSUVEEP//////////",
-            "/wESJAogQVVESU9fVkVMT0NJVFlfVVBEQVRFX01PREVfRklYRUQQARImCiJB",
-            "VURJT19WRUxPQ0lUWV9VUERBVEVfTU9ERV9EWU5BTUlDEAJCFaoCElBMVU1F",
-            "LlNhbXBsZS5Vbml0eWIGcHJvdG8z"));
+            "bG9mZogBARImCgx0aW1lX3NhbXBsZXMYHSABKAVIG1ILdGltZVNhbXBsZXOI",
+            "AQFCCgoIX2VuYWJsZWRCDQoLX2F1ZGlvX2NsaXBCFAoSX2F1ZGlvX21peGVy",
+            "X2dyb3VwQg0KC19pc19wbGF5aW5nQhAKDl9wbGF5X29uX2F3YWtlQgcKBV9s",
+            "b29wQgcKBV9tdXRlQgkKB192b2x1bWVCCAoGX3BpdGNoQg0KC19zdGVyZW9f",
+            "cGFuQgsKCV9wcmlvcml0eUIRCg9fYnlwYXNzX2VmZmVjdHNCGgoYX2J5cGFz",
+            "c19saXN0ZW5lcl9lZmZlY3RzQhYKFF9ieXBhc3NfcmV2ZXJiX3pvbmVzQhkK",
+            "F19pZ25vcmVfbGlzdGVuZXJfdm9sdW1lQhgKFl9pZ25vcmVfbGlzdGVuZXJf",
+            "cGF1c2VCDQoLX3NwYXRpYWxpemVCGgoYX3NwYXRpYWxpemVfcG9zdF9lZmZl",
+            "Y3RzQhAKDl9kb3BwbGVyX2xldmVsQhcKFV92ZWxvY2l0eV91cGRhdGVfbW9k",
+            "ZUIPCg1fcm9sbG9mZl9tb2RlQg8KDV9taW5fZGlzdGFuY2VCDwoNX21heF9k",
+            "aXN0YW5jZUIQCg5fc3BhdGlhbF9ibGVuZEISChBfcmV2ZXJiX3pvbmVfbWl4",
+            "QgkKB19zcHJlYWRCEQoPX3ZvbHVtZV9yb2xsb2ZmQg8KDV90aW1lX3NhbXBs",
+            "ZXMqoQEKEEF1ZGlvUm9sbG9mZk1vZGUSIgoeQVVESU9fUk9MTE9GRl9NT0RF",
+            "X0xPR0FSSVRITUlDEAASKwoeQVVESU9fUk9MTE9GRl9NT0RFX1VOU1BFQ0lG",
+            "SUVEEP///////////wESHQoZQVVESU9fUk9MTE9GRl9NT0RFX0xJTkVBUhAB",
+            "Eh0KGUFVRElPX1JPTExPRkZfTU9ERV9DVVNUT00QAirBAQoXQXVkaW9WZWxv",
+            "Y2l0eVVwZGF0ZU1vZGUSIwofQVVESU9fVkVMT0NJVFlfVVBEQVRFX01PREVf",
+            "QVVUTxAAEjMKJkFVRElPX1ZFTE9DSVRZX1VQREFURV9NT0RFX1VOU1BFQ0lG",
+            "SUVEEP///////////wESJAogQVVESU9fVkVMT0NJVFlfVVBEQVRFX01PREVf",
+            "RklYRUQQARImCiJBVURJT19WRUxPQ0lUWV9VUERBVEVfTU9ERV9EWU5BTUlD",
+            "EAJCFaoCElBMVU1FLlNhbXBsZS5Vbml0eWIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Common.AnimationCurveReflection.Descriptor, global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.AudioRolloffMode), typeof(global::PLUME.Sample.Unity.AudioVelocityUpdateMode), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -127,7 +128,7 @@ namespace PLUME.Sample.Unity {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceEvent.Types.PlayScheduled), global::PLUME.Sample.Unity.AudioSourceEvent.Types.PlayScheduled.Parser, new[]{ "DspTime", "Delay" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledStartTime), global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledStartTime.Parser, new[]{ "DspTime", "Delay" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledEndTime), global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledEndTime.Parser, new[]{ "DspTime", "Delay" }, null, null, null, null)}),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceUpdate), global::PLUME.Sample.Unity.AudioSourceUpdate.Parser, new[]{ "Component", "Enabled", "AudioClip", "AudioMixerGroup", "IsPlaying", "PlayOnAwake", "Loop", "Mute", "Volume", "Pitch", "StereoPan", "Priority", "BypassEffects", "BypassListenerEffects", "BypassReverbZones", "IgnoreListenerVolume", "IgnoreListenerPause", "Spatialize", "SpatializePostEffects", "DopplerLevel", "VelocityUpdateMode", "RolloffMode", "MinDistance", "MaxDistance", "SpatialBlend", "ReverbZoneMix", "Spread", "VolumeRolloff" }, new[]{ "Enabled", "AudioClip", "AudioMixerGroup", "IsPlaying", "PlayOnAwake", "Loop", "Mute", "Volume", "Pitch", "StereoPan", "Priority", "BypassEffects", "BypassListenerEffects", "BypassReverbZones", "IgnoreListenerVolume", "IgnoreListenerPause", "Spatialize", "SpatializePostEffects", "DopplerLevel", "VelocityUpdateMode", "RolloffMode", "MinDistance", "MaxDistance", "SpatialBlend", "ReverbZoneMix", "Spread", "VolumeRolloff" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceUpdate), global::PLUME.Sample.Unity.AudioSourceUpdate.Parser, new[]{ "Component", "Enabled", "AudioClip", "AudioMixerGroup", "IsPlaying", "PlayOnAwake", "Loop", "Mute", "Volume", "Pitch", "StereoPan", "Priority", "BypassEffects", "BypassListenerEffects", "BypassReverbZones", "IgnoreListenerVolume", "IgnoreListenerPause", "Spatialize", "SpatializePostEffects", "DopplerLevel", "VelocityUpdateMode", "RolloffMode", "MinDistance", "MaxDistance", "SpatialBlend", "ReverbZoneMix", "Spread", "VolumeRolloff", "TimeSamples" }, new[]{ "Enabled", "AudioClip", "AudioMixerGroup", "IsPlaying", "PlayOnAwake", "Loop", "Mute", "Volume", "Pitch", "StereoPan", "Priority", "BypassEffects", "BypassListenerEffects", "BypassReverbZones", "IgnoreListenerVolume", "IgnoreListenerPause", "Spatialize", "SpatializePostEffects", "DopplerLevel", "VelocityUpdateMode", "RolloffMode", "MinDistance", "MaxDistance", "SpatialBlend", "ReverbZoneMix", "Spread", "VolumeRolloff", "TimeSamples" }, null, null, null)
           }));
     }
     #endregion
@@ -3257,6 +3258,7 @@ namespace PLUME.Sample.Unity {
       reverbZoneMix_ = other.reverbZoneMix_ != null ? other.reverbZoneMix_.Clone() : null;
       spread_ = other.spread_ != null ? other.spread_.Clone() : null;
       volumeRolloff_ = other.volumeRolloff_ != null ? other.volumeRolloff_.Clone() : null;
+      timeSamples_ = other.timeSamples_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -3986,6 +3988,39 @@ namespace PLUME.Sample.Unity {
       }
     }
 
+    /// <summary>Field number for the "time_samples" field.</summary>
+    public const int TimeSamplesFieldNumber = 29;
+    private readonly static int TimeSamplesDefaultValue = 0;
+
+    private int timeSamples_;
+    /// <summary>
+    /// Where the clip plays, in samples of the clip (AudioClip.frequency per second, as AudioSource.timeSamples), only
+    /// in the full update of a playing source (at a keyframe or its creation): a replay starting from a keyframe resumes
+    /// the clip there, advancing it from the keyframe as the later updates and events say. Between keyframes the
+    /// position follows from the playback commands, seeks and pitch.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int TimeSamples {
+      get { if ((_hasBits0 & 2097152) != 0) { return timeSamples_; } else { return TimeSamplesDefaultValue; } }
+      set {
+        _hasBits0 |= 2097152;
+        timeSamples_ = value;
+      }
+    }
+    /// <summary>Gets whether the "time_samples" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasTimeSamples {
+      get { return (_hasBits0 & 2097152) != 0; }
+    }
+    /// <summary>Clears the value of the "time_samples" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearTimeSamples() {
+      _hasBits0 &= ~2097152;
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -4029,6 +4064,7 @@ namespace PLUME.Sample.Unity {
       if (!object.Equals(ReverbZoneMix, other.ReverbZoneMix)) return false;
       if (!object.Equals(Spread, other.Spread)) return false;
       if (!object.Equals(VolumeRolloff, other.VolumeRolloff)) return false;
+      if (TimeSamples != other.TimeSamples) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -4064,6 +4100,7 @@ namespace PLUME.Sample.Unity {
       if (reverbZoneMix_ != null) hash ^= ReverbZoneMix.GetHashCode();
       if (spread_ != null) hash ^= Spread.GetHashCode();
       if (volumeRolloff_ != null) hash ^= VolumeRolloff.GetHashCode();
+      if (HasTimeSamples) hash ^= TimeSamples.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -4194,6 +4231,10 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(226, 1);
         output.WriteMessage(VolumeRolloff);
       }
+      if (HasTimeSamples) {
+        output.WriteRawTag(232, 1);
+        output.WriteInt32(TimeSamples);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -4316,6 +4357,10 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(226, 1);
         output.WriteMessage(VolumeRolloff);
       }
+      if (HasTimeSamples) {
+        output.WriteRawTag(232, 1);
+        output.WriteInt32(TimeSamples);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -4409,6 +4454,9 @@ namespace PLUME.Sample.Unity {
       }
       if (volumeRolloff_ != null) {
         size += 2 + pb::CodedOutputStream.ComputeMessageSize(VolumeRolloff);
+      }
+      if (HasTimeSamples) {
+        size += 2 + pb::CodedOutputStream.ComputeInt32Size(TimeSamples);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -4526,6 +4574,9 @@ namespace PLUME.Sample.Unity {
           VolumeRolloff = new global::PLUME.Sample.Common.AnimationCurve();
         }
         VolumeRolloff.MergeFrom(other.VolumeRolloff);
+      }
+      if (other.HasTimeSamples) {
+        TimeSamples = other.TimeSamples;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -4679,6 +4730,10 @@ namespace PLUME.Sample.Unity {
             input.ReadMessage(VolumeRolloff);
             break;
           }
+          case 232: {
+            TimeSamples = input.ReadInt32();
+            break;
+          }
         }
       }
     #endif
@@ -4829,6 +4884,10 @@ namespace PLUME.Sample.Unity {
               VolumeRolloff = new global::PLUME.Sample.Common.AnimationCurve();
             }
             input.ReadMessage(VolumeRolloff);
+            break;
+          }
+          case 232: {
+            TimeSamples = input.ReadInt32();
             break;
           }
         }

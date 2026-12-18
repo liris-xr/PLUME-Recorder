@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   are logged once each, with the object involved, the record time and the exception, counted in
   `PlumeRecorder.Health` with whether the record was closed cleanly, and summed up in the log when the recording
   stops. Nothing of it is written in the record.
+- Session context: whether the headset is worn and the XR session focused, and whether the window is focused (on
+  change); frame durations, CPU/GPU and recorder times (1 Hz mean/max); the battery level (on change); the XR
+  performance notifications of OpenXR; haptic impulses sent through the Input System; the Input System settings;
+  the window size, the play area, the UTC offset of the start time and the system locale.
 
 ### Changed
 

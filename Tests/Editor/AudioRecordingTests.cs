@@ -120,6 +120,26 @@ namespace Tests.Editor
         }
 
         [Test]
+        public void Keyframe_RecordsWhereAPausedClipIs_NotAStoppedOne()
+        {
+            var source = Record<AudioSource>(new AudioSourceRecorderModule());
+            source.clip = _clip = AudioClip.Create("clip", 441000, 1, 44100, false);
+            source.Play();
+            source.timeSamples = 22050;
+            source.Pause();
+            Assume.That(source.isPlaying, Is.False);
+            _frames.RunFrame();
+
+            var paused = Updates<AudioSourceUpdate>(_frames.RunFrameSamples(true)).Single();
+            Assert.That(paused.IsPlaying, Is.False);
+            Assert.That(paused.TimeSamples, Is.EqualTo(source.timeSamples).And.GreaterThanOrEqualTo(22050));
+
+            source.Stop();
+            Assume.That(source.timeSamples, Is.Zero, "Stop should rewind the clip.");
+            Assert.That(Updates<AudioSourceUpdate>(_frames.RunFrameSamples(true)).Single().HasTimeSamples, Is.False);
+        }
+
+        [Test]
         public void ScheduledCommands_AreRecordedWithTheirDelayAfterTheEvent()
         {
             var source = Record<AudioSource>(new AudioSourceRecorderModule());

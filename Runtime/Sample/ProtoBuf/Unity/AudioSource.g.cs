@@ -3994,10 +3994,11 @@ namespace PLUME.Sample.Unity {
 
     private int timeSamples_;
     /// <summary>
-    /// Where the clip plays, in samples of the clip (AudioClip.frequency per second, as AudioSource.timeSamples), only
-    /// in the full update of a playing source (at a keyframe or its creation): a replay starting from a keyframe resumes
-    /// the clip there, advancing it from the keyframe as the later updates and events say. Between keyframes the
-    /// position follows from the playback commands, seeks and pitch.
+    /// Where the clip is, in samples of the clip (AudioClip.frequency per second, as AudioSource.timeSamples), only in
+    /// the full update (at a keyframe or its creation) of a source playing or away from the start: a replay starting
+    /// from a keyframe resumes a playing clip there, and a paused one from there once unpaused (is_playing false: a
+    /// stopped source rewinds to 0, a paused one keeps its position). Between keyframes the position follows from the
+    /// playback commands, seeks and pitch.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

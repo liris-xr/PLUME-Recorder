@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Input actions are described once, by a declaration that their samples refer to by id, as are the layouts of
+  their raw values: a sample no longer repeats the action's name, bindings and type, nor its raw value's type.
 - Player builds no longer build the asset bundle by default: build it from PLUME > Build Asset Bundle, or enable
   Build With Player in the PLUME settings. Player builds still update the GUID registries before building.
 

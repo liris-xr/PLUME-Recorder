@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using PLUME.Core;
 using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module.Frame;
+using PLUME.Core.Utils;
 using PLUME.Sample.Unity.Settings;
 using UnityEngine;
 using UnityEngine.Scripting;
@@ -21,7 +22,8 @@ namespace PLUME.Base.Module.Unity.XR
     /// <summary>
     /// Records the XR setup while an XR display or input subsystem runs: at the start, at keyframes, each time the
     /// input subsystem updates its tracking origin (e.g. a recenter), and when the rest changes. XR notifies none of
-    /// the other changes (e.g. XR started, the display's refresh rate): they are checked every second.
+    /// the other changes (e.g. XR started, the display's refresh rate, the play area): they are checked every
+    /// second.
     /// </summary>
     [Preserve]
     public class XRSettingsRecorderModule : FrameDataRecorderModule<NoFrameData>
@@ -30,6 +32,7 @@ namespace PLUME.Base.Module.Unity.XR
 
         private readonly List<XRDisplaySubsystem> _displays = new();
         private readonly List<XRInputSubsystem> _inputs = new();
+        private readonly List<Vector3> _boundaryPoints = new();
 
         private RecorderContext _ctx;
         private XRDisplaySubsystem _display;
@@ -169,6 +172,12 @@ namespace PLUME.Base.Module.Unity.XR
                     : ToPayload(_input.GetTrackingOriginMode()),
                 TrackingOriginUpdates = _trackingOriginUpdates
             };
+            if (_input != null && _input.TryGetBoundaryPoints(_boundaryPoints))
+            {
+                foreach (var point in _boundaryPoints)
+                    sample.BoundaryPoints.Add(point.ToPayload());
+            }
+
 #if OPENXR_ENABLED
             sample.OpenxrRuntimeName = _openXRRuntimeName;
             sample.OpenxrRuntimeVersion = _openXRRuntimeVersion;

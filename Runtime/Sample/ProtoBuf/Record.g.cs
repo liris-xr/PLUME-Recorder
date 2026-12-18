@@ -28,44 +28,45 @@ namespace PLUME.Sample {
             "b2dsZS9wcm90b2J1Zi90aW1lc3RhbXAucHJvdG8iZwoPUmVjb3JkZXJWZXJz",
             "aW9uEhIKBG5hbWUYASABKAlSBG5hbWUSFAoFbWFqb3IYAiABKAlSBW1ham9y",
             "EhQKBW1pbm9yGAMgASgJUgVtaW5vchIUCgVwYXRjaBgEIAEoCVIFcGF0Y2gi",
-            "wwIKDlJlY29yZE1ldGFkYXRhEkgKEHJlY29yZGVyX3ZlcnNpb24YASABKAsy",
+            "9gIKDlJlY29yZE1ldGFkYXRhEkgKEHJlY29yZGVyX3ZlcnNpb24YASABKAsy",
             "HS5wbHVtZS5zYW1wbGUuUmVjb3JkZXJWZXJzaW9uUg9yZWNvcmRlclZlcnNp",
             "b24SOQoKc3RhcnRfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1l",
             "c3RhbXBSCXN0YXJ0VGltZRISCgRuYW1lGAMgASgJUgRuYW1lEiUKDmV4dHJh",
             "X21ldGFkYXRhGAQgASgJUg1leHRyYU1ldGFkYXRhEj8KC2FwcGxpY2F0aW9u",
             "GAUgASgLMh0ucGx1bWUuc2FtcGxlLkFwcGxpY2F0aW9uSW5mb1ILYXBwbGlj",
             "YXRpb24SMAoGc3lzdGVtGAYgASgLMhgucGx1bWUuc2FtcGxlLlN5c3RlbUlu",
-            "Zm9SBnN5c3RlbSLuAQoPQXBwbGljYXRpb25JbmZvEiEKDHByb2R1Y3RfbmFt",
-            "ZRgBIAEoCVILcHJvZHVjdE5hbWUSGAoHdmVyc2lvbhgCIAEoCVIHdmVyc2lv",
-            "bhIjCg11bml0eV92ZXJzaW9uGAMgASgJUgx1bml0eVZlcnNpb24SGgoIcGxh",
-            "dGZvcm0YBCABKAlSCHBsYXRmb3JtEisKEXNjcmlwdGluZ19iYWNrZW5kGAUg",
-            "ASgJUhBzY3JpcHRpbmdCYWNrZW5kEjAKFGlucHV0X3Rlc3RfZnJhbWV3b3Jr",
-            "GAYgASgIUhJpbnB1dFRlc3RGcmFtZXdvcmsijQQKClN5c3RlbUluZm8SKQoQ",
-            "b3BlcmF0aW5nX3N5c3RlbRgBIAEoCVIPb3BlcmF0aW5nU3lzdGVtEiEKDGRl",
-            "dmljZV9tb2RlbBgCIAEoCVILZGV2aWNlTW9kZWwSJQoOcHJvY2Vzc29yX3R5",
-            "cGUYAyABKAlSDXByb2Nlc3NvclR5cGUSJwoPcHJvY2Vzc29yX2NvdW50GAQg",
-            "ASgFUg5wcm9jZXNzb3JDb3VudBIvChNwcm9jZXNzb3JfZnJlcXVlbmN5GAUg",
-            "ASgFUhJwcm9jZXNzb3JGcmVxdWVuY3kSLAoSc3lzdGVtX21lbW9yeV9zaXpl",
-            "GAYgASgFUhBzeXN0ZW1NZW1vcnlTaXplEjAKFGdyYXBoaWNzX2RldmljZV9u",
-            "YW1lGAcgASgJUhJncmFwaGljc0RldmljZU5hbWUSNAoWZ3JhcGhpY3NfZGV2",
-            "aWNlX3ZlbmRvchgIIAEoCVIUZ3JhcGhpY3NEZXZpY2VWZW5kb3ISMAoUZ3Jh",
-            "cGhpY3NfZGV2aWNlX3R5cGUYCSABKAlSEmdyYXBoaWNzRGV2aWNlVHlwZRI2",
-            "ChdncmFwaGljc19kZXZpY2VfdmVyc2lvbhgKIAEoCVIVZ3JhcGhpY3NEZXZp",
-            "Y2VWZXJzaW9uEjAKFGdyYXBoaWNzX21lbW9yeV9zaXplGAsgASgFUhJncmFw",
-            "aGljc01lbW9yeVNpemUijAEKDVJlY29yZE1ldHJpY3MSIwoNaXNfc2VxdWVu",
-            "dGlhbBgBIAEoCFIMaXNTZXF1ZW50aWFsEhoKCGR1cmF0aW9uGAIgASgEUghk",
-            "dXJhdGlvbhI0CglrZXlmcmFtZXMYBCADKAsyFi5wbHVtZS5zYW1wbGUuS2V5",
-            "ZnJhbWVSCWtleWZyYW1lc0oECAMQBCJjCghLZXlmcmFtZRIcCgl0aW1lc3Rh",
-            "bXAYASABKARSCXRpbWVzdGFtcBIhCgxmcmFtZV9udW1iZXIYAiABKAVSC2Zy",
-            "YW1lTnVtYmVyEhYKBm9mZnNldBgDIAEoBFIGb2Zmc2V0Qg+qAgxQTFVNRS5T",
-            "YW1wbGViBnByb3RvMw=="));
+            "Zm9SBnN5c3RlbRIiCgp1dGNfb2Zmc2V0GAcgASgRSABSCXV0Y09mZnNldIgB",
+            "AUINCgtfdXRjX29mZnNldCLuAQoPQXBwbGljYXRpb25JbmZvEiEKDHByb2R1",
+            "Y3RfbmFtZRgBIAEoCVILcHJvZHVjdE5hbWUSGAoHdmVyc2lvbhgCIAEoCVIH",
+            "dmVyc2lvbhIjCg11bml0eV92ZXJzaW9uGAMgASgJUgx1bml0eVZlcnNpb24S",
+            "GgoIcGxhdGZvcm0YBCABKAlSCHBsYXRmb3JtEisKEXNjcmlwdGluZ19iYWNr",
+            "ZW5kGAUgASgJUhBzY3JpcHRpbmdCYWNrZW5kEjAKFGlucHV0X3Rlc3RfZnJh",
+            "bWV3b3JrGAYgASgIUhJpbnB1dFRlc3RGcmFtZXdvcmsipQQKClN5c3RlbUlu",
+            "Zm8SKQoQb3BlcmF0aW5nX3N5c3RlbRgBIAEoCVIPb3BlcmF0aW5nU3lzdGVt",
+            "EiEKDGRldmljZV9tb2RlbBgCIAEoCVILZGV2aWNlTW9kZWwSJQoOcHJvY2Vz",
+            "c29yX3R5cGUYAyABKAlSDXByb2Nlc3NvclR5cGUSJwoPcHJvY2Vzc29yX2Nv",
+            "dW50GAQgASgFUg5wcm9jZXNzb3JDb3VudBIvChNwcm9jZXNzb3JfZnJlcXVl",
+            "bmN5GAUgASgFUhJwcm9jZXNzb3JGcmVxdWVuY3kSLAoSc3lzdGVtX21lbW9y",
+            "eV9zaXplGAYgASgFUhBzeXN0ZW1NZW1vcnlTaXplEjAKFGdyYXBoaWNzX2Rl",
+            "dmljZV9uYW1lGAcgASgJUhJncmFwaGljc0RldmljZU5hbWUSNAoWZ3JhcGhp",
+            "Y3NfZGV2aWNlX3ZlbmRvchgIIAEoCVIUZ3JhcGhpY3NEZXZpY2VWZW5kb3IS",
+            "MAoUZ3JhcGhpY3NfZGV2aWNlX3R5cGUYCSABKAlSEmdyYXBoaWNzRGV2aWNl",
+            "VHlwZRI2ChdncmFwaGljc19kZXZpY2VfdmVyc2lvbhgKIAEoCVIVZ3JhcGhp",
+            "Y3NEZXZpY2VWZXJzaW9uEjAKFGdyYXBoaWNzX21lbW9yeV9zaXplGAsgASgF",
+            "UhJncmFwaGljc01lbW9yeVNpemUSFgoGbG9jYWxlGAwgASgJUgZsb2NhbGUi",
+            "jAEKDVJlY29yZE1ldHJpY3MSIwoNaXNfc2VxdWVudGlhbBgBIAEoCFIMaXNT",
+            "ZXF1ZW50aWFsEhoKCGR1cmF0aW9uGAIgASgEUghkdXJhdGlvbhI0CglrZXlm",
+            "cmFtZXMYBCADKAsyFi5wbHVtZS5zYW1wbGUuS2V5ZnJhbWVSCWtleWZyYW1l",
+            "c0oECAMQBCJjCghLZXlmcmFtZRIcCgl0aW1lc3RhbXAYASABKARSCXRpbWVz",
+            "dGFtcBIhCgxmcmFtZV9udW1iZXIYAiABKAVSC2ZyYW1lTnVtYmVyEhYKBm9m",
+            "ZnNldBgDIAEoBFIGb2Zmc2V0Qg+qAgxQTFVNRS5TYW1wbGViBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.RecorderVersion), global::PLUME.Sample.RecorderVersion.Parser, new[]{ "Name", "Major", "Minor", "Patch" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.RecordMetadata), global::PLUME.Sample.RecordMetadata.Parser, new[]{ "RecorderVersion", "StartTime", "Name", "ExtraMetadata", "Application", "System" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.RecordMetadata), global::PLUME.Sample.RecordMetadata.Parser, new[]{ "RecorderVersion", "StartTime", "Name", "ExtraMetadata", "Application", "System", "UtcOffset" }, new[]{ "UtcOffset" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.ApplicationInfo), global::PLUME.Sample.ApplicationInfo.Parser, new[]{ "ProductName", "Version", "UnityVersion", "Platform", "ScriptingBackend", "InputTestFramework" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.SystemInfo), global::PLUME.Sample.SystemInfo.Parser, new[]{ "OperatingSystem", "DeviceModel", "ProcessorType", "ProcessorCount", "ProcessorFrequency", "SystemMemorySize", "GraphicsDeviceName", "GraphicsDeviceVendor", "GraphicsDeviceType", "GraphicsDeviceVersion", "GraphicsMemorySize" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.SystemInfo), global::PLUME.Sample.SystemInfo.Parser, new[]{ "OperatingSystem", "DeviceModel", "ProcessorType", "ProcessorCount", "ProcessorFrequency", "SystemMemorySize", "GraphicsDeviceName", "GraphicsDeviceVendor", "GraphicsDeviceType", "GraphicsDeviceVersion", "GraphicsMemorySize", "Locale" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.RecordMetrics), global::PLUME.Sample.RecordMetrics.Parser, new[]{ "IsSequential", "Duration", "Keyframes" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Keyframe), global::PLUME.Sample.Keyframe.Parser, new[]{ "Timestamp", "FrameNumber", "Offset" }, null, null, null, null)
           }));
@@ -391,6 +392,7 @@ namespace PLUME.Sample {
   {
     private static readonly pb::MessageParser<RecordMetadata> _parser = new pb::MessageParser<RecordMetadata>(() => new RecordMetadata());
     private pb::UnknownFieldSet _unknownFields;
+    private int _hasBits0;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pb::MessageParser<RecordMetadata> Parser { get { return _parser; } }
@@ -418,12 +420,14 @@ namespace PLUME.Sample {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public RecordMetadata(RecordMetadata other) : this() {
+      _hasBits0 = other._hasBits0;
       recorderVersion_ = other.recorderVersion_ != null ? other.recorderVersion_.Clone() : null;
       startTime_ = other.startTime_ != null ? other.startTime_.Clone() : null;
       name_ = other.name_;
       extraMetadata_ = other.extraMetadata_;
       application_ = other.application_ != null ? other.application_.Clone() : null;
       system_ = other.system_ != null ? other.system_.Clone() : null;
+      utcOffset_ = other.utcOffset_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -508,6 +512,36 @@ namespace PLUME.Sample {
       }
     }
 
+    /// <summary>Field number for the "utc_offset" field.</summary>
+    public const int UtcOffsetFieldNumber = 7;
+    private readonly static int UtcOffsetDefaultValue = 0;
+
+    private int utcOffset_;
+    /// <summary>
+    /// The offset of the local time from UTC at start_time, in minutes, e.g. 60 for UTC+01:00
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int UtcOffset {
+      get { if ((_hasBits0 & 1) != 0) { return utcOffset_; } else { return UtcOffsetDefaultValue; } }
+      set {
+        _hasBits0 |= 1;
+        utcOffset_ = value;
+      }
+    }
+    /// <summary>Gets whether the "utc_offset" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasUtcOffset {
+      get { return (_hasBits0 & 1) != 0; }
+    }
+    /// <summary>Clears the value of the "utc_offset" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearUtcOffset() {
+      _hasBits0 &= ~1;
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -529,6 +563,7 @@ namespace PLUME.Sample {
       if (ExtraMetadata != other.ExtraMetadata) return false;
       if (!object.Equals(Application, other.Application)) return false;
       if (!object.Equals(System, other.System)) return false;
+      if (UtcOffset != other.UtcOffset) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -542,6 +577,7 @@ namespace PLUME.Sample {
       if (ExtraMetadata.Length != 0) hash ^= ExtraMetadata.GetHashCode();
       if (application_ != null) hash ^= Application.GetHashCode();
       if (system_ != null) hash ^= System.GetHashCode();
+      if (HasUtcOffset) hash ^= UtcOffset.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -584,6 +620,10 @@ namespace PLUME.Sample {
         output.WriteRawTag(50);
         output.WriteMessage(System);
       }
+      if (HasUtcOffset) {
+        output.WriteRawTag(56);
+        output.WriteSInt32(UtcOffset);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -618,6 +658,10 @@ namespace PLUME.Sample {
         output.WriteRawTag(50);
         output.WriteMessage(System);
       }
+      if (HasUtcOffset) {
+        output.WriteRawTag(56);
+        output.WriteSInt32(UtcOffset);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -645,6 +689,9 @@ namespace PLUME.Sample {
       }
       if (system_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(System);
+      }
+      if (HasUtcOffset) {
+        size += 1 + pb::CodedOutputStream.ComputeSInt32Size(UtcOffset);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -687,6 +734,9 @@ namespace PLUME.Sample {
           System = new global::PLUME.Sample.SystemInfo();
         }
         System.MergeFrom(other.System);
+      }
+      if (other.HasUtcOffset) {
+        UtcOffset = other.UtcOffset;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -743,6 +793,10 @@ namespace PLUME.Sample {
             input.ReadMessage(System);
             break;
           }
+          case 56: {
+            UtcOffset = input.ReadSInt32();
+            break;
+          }
         }
       }
     #endif
@@ -796,6 +850,10 @@ namespace PLUME.Sample {
               System = new global::PLUME.Sample.SystemInfo();
             }
             input.ReadMessage(System);
+            break;
+          }
+          case 56: {
+            UtcOffset = input.ReadSInt32();
             break;
           }
         }
@@ -1257,6 +1315,7 @@ namespace PLUME.Sample {
       graphicsDeviceType_ = other.graphicsDeviceType_;
       graphicsDeviceVersion_ = other.graphicsDeviceVersion_;
       graphicsMemorySize_ = other.graphicsMemorySize_;
+      locale_ = other.locale_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1419,6 +1478,21 @@ namespace PLUME.Sample {
       }
     }
 
+    /// <summary>Field number for the "locale" field.</summary>
+    public const int LocaleFieldNumber = 12;
+    private string locale_ = "";
+    /// <summary>
+    /// The culture of the system (CultureInfo.CurrentCulture.Name), e.g. "fr-FR": how it writes dates and numbers
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Locale {
+      get { return locale_; }
+      set {
+        locale_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1445,6 +1519,7 @@ namespace PLUME.Sample {
       if (GraphicsDeviceType != other.GraphicsDeviceType) return false;
       if (GraphicsDeviceVersion != other.GraphicsDeviceVersion) return false;
       if (GraphicsMemorySize != other.GraphicsMemorySize) return false;
+      if (Locale != other.Locale) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1463,6 +1538,7 @@ namespace PLUME.Sample {
       if (GraphicsDeviceType.Length != 0) hash ^= GraphicsDeviceType.GetHashCode();
       if (GraphicsDeviceVersion.Length != 0) hash ^= GraphicsDeviceVersion.GetHashCode();
       if (GraphicsMemorySize != 0) hash ^= GraphicsMemorySize.GetHashCode();
+      if (Locale.Length != 0) hash ^= Locale.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1525,6 +1601,10 @@ namespace PLUME.Sample {
         output.WriteRawTag(88);
         output.WriteInt32(GraphicsMemorySize);
       }
+      if (Locale.Length != 0) {
+        output.WriteRawTag(98);
+        output.WriteString(Locale);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1579,6 +1659,10 @@ namespace PLUME.Sample {
         output.WriteRawTag(88);
         output.WriteInt32(GraphicsMemorySize);
       }
+      if (Locale.Length != 0) {
+        output.WriteRawTag(98);
+        output.WriteString(Locale);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1621,6 +1705,9 @@ namespace PLUME.Sample {
       }
       if (GraphicsMemorySize != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(GraphicsMemorySize);
+      }
+      if (Locale.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Locale);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1666,6 +1753,9 @@ namespace PLUME.Sample {
       }
       if (other.GraphicsMemorySize != 0) {
         GraphicsMemorySize = other.GraphicsMemorySize;
+      }
+      if (other.Locale.Length != 0) {
+        Locale = other.Locale;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1730,6 +1820,10 @@ namespace PLUME.Sample {
             GraphicsMemorySize = input.ReadInt32();
             break;
           }
+          case 98: {
+            Locale = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -1791,6 +1885,10 @@ namespace PLUME.Sample {
           }
           case 88: {
             GraphicsMemorySize = input.ReadInt32();
+            break;
+          }
+          case 98: {
+            Locale = input.ReadString();
             break;
           }
         }

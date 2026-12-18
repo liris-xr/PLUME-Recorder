@@ -25,38 +25,40 @@ namespace PLUME.Sample.Unity.Settings {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Ci1wbHVtZS9zYW1wbGUvdW5pdHkvc2V0dGluZ3MveHJfc2V0dGluZ3MucHJv",
-            "dG8SG3BsdW1lLnNhbXBsZS51bml0eS5zZXR0aW5ncyK4BQoQWFJTZXR0aW5n",
-            "c1VwZGF0ZRIWCgZsb2FkZXIYASABKAlSBmxvYWRlchIrChFkaXNwbGF5X3N1",
-            "YnN5c3RlbRgCIAEoCVIQZGlzcGxheVN1YnN5c3RlbRIwChRkaXNwbGF5X3Jl",
-            "ZnJlc2hfcmF0ZRgDIAEoAlISZGlzcGxheVJlZnJlc2hSYXRlEioKEWV5ZV90",
-            "ZXh0dXJlX3dpZHRoGAQgASgNUg9leWVUZXh0dXJlV2lkdGgSLAoSZXllX3Rl",
-            "eHR1cmVfaGVpZ2h0GAUgASgNUhBleWVUZXh0dXJlSGVpZ2h0Ej8KHGV5ZV90",
-            "ZXh0dXJlX3Jlc29sdXRpb25fc2NhbGUYBiABKAJSGWV5ZVRleHR1cmVSZXNv",
-            "bHV0aW9uU2NhbGUSZAoVc3RlcmVvX3JlbmRlcmluZ19tb2RlGAcgASgOMjAu",
-            "cGx1bWUuc2FtcGxlLnVuaXR5LnNldHRpbmdzLlN0ZXJlb1JlbmRlcmluZ01v",
-            "ZGVSE3N0ZXJlb1JlbmRlcmluZ01vZGUSYQoUdHJhY2tpbmdfb3JpZ2luX21v",
-            "ZGUYCCABKA4yLy5wbHVtZS5zYW1wbGUudW5pdHkuc2V0dGluZ3MuVHJhY2tp",
-            "bmdPcmlnaW5Nb2RlUhJ0cmFja2luZ09yaWdpbk1vZGUSNgoXdHJhY2tpbmdf",
-            "b3JpZ2luX3VwZGF0ZXMYCSABKA1SFXRyYWNraW5nT3JpZ2luVXBkYXRlcxIu",
-            "ChNvcGVueHJfcnVudGltZV9uYW1lGAogASgJUhFvcGVueHJSdW50aW1lTmFt",
-            "ZRI0ChZvcGVueHJfcnVudGltZV92ZXJzaW9uGAsgASgJUhRvcGVueHJSdW50",
-            "aW1lVmVyc2lvbhIrChFvcGVueHJfZXh0ZW5zaW9ucxgMIAMoCVIQb3Blbnhy",
-            "RXh0ZW5zaW9ucyr0AQoTU3RlcmVvUmVuZGVyaW5nTW9kZRIkCiBTVEVSRU9f",
-            "UkVOREVSSU5HX01PREVfTVVMVElfUEFTUxAAEi4KIVNURVJFT19SRU5ERVJJ",
-            "TkdfTU9ERV9VTlNQRUNJRklFRBD///////////8BEiUKIVNURVJFT19SRU5E",
-            "RVJJTkdfTU9ERV9TSU5HTEVfUEFTUxABEi8KK1NURVJFT19SRU5ERVJJTkdf",
-            "TU9ERV9TSU5HTEVfUEFTU19JTlNUQU5DRUQQAhIvCitTVEVSRU9fUkVOREVS",
-            "SU5HX01PREVfU0lOR0xFX1BBU1NfTVVMVElWSUVXEAMqyAEKElRyYWNraW5n",
-            "T3JpZ2luTW9kZRIgChxUUkFDS0lOR19PUklHSU5fTU9ERV9VTktOT1dOEAAS",
-            "HwobVFJBQ0tJTkdfT1JJR0lOX01PREVfREVWSUNFEAESHgoaVFJBQ0tJTkdf",
-            "T1JJR0lOX01PREVfRkxPT1IQAhIrCidUUkFDS0lOR19PUklHSU5fTU9ERV9U",
-            "UkFDS0lOR19SRUZFUkVOQ0UQBBIiCh5UUkFDS0lOR19PUklHSU5fTU9ERV9V",
-            "TkJPVU5ERUQQCEIeqgIbUExVTUUuU2FtcGxlLlVuaXR5LlNldHRpbmdzYgZw",
-            "cm90bzM="));
+            "dG8SG3BsdW1lLnNhbXBsZS51bml0eS5zZXR0aW5ncxohcGx1bWUvc2FtcGxl",
+            "L2NvbW1vbi92ZWN0b3IzLnByb3RvIv8FChBYUlNldHRpbmdzVXBkYXRlEhYK",
+            "BmxvYWRlchgBIAEoCVIGbG9hZGVyEisKEWRpc3BsYXlfc3Vic3lzdGVtGAIg",
+            "ASgJUhBkaXNwbGF5U3Vic3lzdGVtEjAKFGRpc3BsYXlfcmVmcmVzaF9yYXRl",
+            "GAMgASgCUhJkaXNwbGF5UmVmcmVzaFJhdGUSKgoRZXllX3RleHR1cmVfd2lk",
+            "dGgYBCABKA1SD2V5ZVRleHR1cmVXaWR0aBIsChJleWVfdGV4dHVyZV9oZWln",
+            "aHQYBSABKA1SEGV5ZVRleHR1cmVIZWlnaHQSPwocZXllX3RleHR1cmVfcmVz",
+            "b2x1dGlvbl9zY2FsZRgGIAEoAlIZZXllVGV4dHVyZVJlc29sdXRpb25TY2Fs",
+            "ZRJkChVzdGVyZW9fcmVuZGVyaW5nX21vZGUYByABKA4yMC5wbHVtZS5zYW1w",
+            "bGUudW5pdHkuc2V0dGluZ3MuU3RlcmVvUmVuZGVyaW5nTW9kZVITc3RlcmVv",
+            "UmVuZGVyaW5nTW9kZRJhChR0cmFja2luZ19vcmlnaW5fbW9kZRgIIAEoDjIv",
+            "LnBsdW1lLnNhbXBsZS51bml0eS5zZXR0aW5ncy5UcmFja2luZ09yaWdpbk1v",
+            "ZGVSEnRyYWNraW5nT3JpZ2luTW9kZRI2Chd0cmFja2luZ19vcmlnaW5fdXBk",
+            "YXRlcxgJIAEoDVIVdHJhY2tpbmdPcmlnaW5VcGRhdGVzEi4KE29wZW54cl9y",
+            "dW50aW1lX25hbWUYCiABKAlSEW9wZW54clJ1bnRpbWVOYW1lEjQKFm9wZW54",
+            "cl9ydW50aW1lX3ZlcnNpb24YCyABKAlSFG9wZW54clJ1bnRpbWVWZXJzaW9u",
+            "EisKEW9wZW54cl9leHRlbnNpb25zGAwgAygJUhBvcGVueHJFeHRlbnNpb25z",
+            "EkUKD2JvdW5kYXJ5X3BvaW50cxgNIAMoCzIcLnBsdW1lLnNhbXBsZS5jb21t",
+            "b24uVmVjdG9yM1IOYm91bmRhcnlQb2ludHMq9AEKE1N0ZXJlb1JlbmRlcmlu",
+            "Z01vZGUSJAogU1RFUkVPX1JFTkRFUklOR19NT0RFX01VTFRJX1BBU1MQABIu",
+            "CiFTVEVSRU9fUkVOREVSSU5HX01PREVfVU5TUEVDSUZJRUQQ////////////",
+            "ARIlCiFTVEVSRU9fUkVOREVSSU5HX01PREVfU0lOR0xFX1BBU1MQARIvCitT",
+            "VEVSRU9fUkVOREVSSU5HX01PREVfU0lOR0xFX1BBU1NfSU5TVEFOQ0VEEAIS",
+            "LworU1RFUkVPX1JFTkRFUklOR19NT0RFX1NJTkdMRV9QQVNTX01VTFRJVklF",
+            "VxADKsgBChJUcmFja2luZ09yaWdpbk1vZGUSIAocVFJBQ0tJTkdfT1JJR0lO",
+            "X01PREVfVU5LTk9XThAAEh8KG1RSQUNLSU5HX09SSUdJTl9NT0RFX0RFVklD",
+            "RRABEh4KGlRSQUNLSU5HX09SSUdJTl9NT0RFX0ZMT09SEAISKwonVFJBQ0tJ",
+            "TkdfT1JJR0lOX01PREVfVFJBQ0tJTkdfUkVGRVJFTkNFEAQSIgoeVFJBQ0tJ",
+            "TkdfT1JJR0lOX01PREVfVU5CT1VOREVEEAhCHqoCG1BMVU1FLlNhbXBsZS5V",
+            "bml0eS5TZXR0aW5nc2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-          new pbr::FileDescriptor[] { },
+          new pbr::FileDescriptor[] { global::PLUME.Sample.Common.Vector3Reflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.Settings.StereoRenderingMode), typeof(global::PLUME.Sample.Unity.Settings.TrackingOriginMode), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.Settings.XRSettingsUpdate), global::PLUME.Sample.Unity.Settings.XRSettingsUpdate.Parser, new[]{ "Loader", "DisplaySubsystem", "DisplayRefreshRate", "EyeTextureWidth", "EyeTextureHeight", "EyeTextureResolutionScale", "StereoRenderingMode", "TrackingOriginMode", "TrackingOriginUpdates", "OpenxrRuntimeName", "OpenxrRuntimeVersion", "OpenxrExtensions" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.Settings.XRSettingsUpdate), global::PLUME.Sample.Unity.Settings.XRSettingsUpdate.Parser, new[]{ "Loader", "DisplaySubsystem", "DisplayRefreshRate", "EyeTextureWidth", "EyeTextureHeight", "EyeTextureResolutionScale", "StereoRenderingMode", "TrackingOriginMode", "TrackingOriginUpdates", "OpenxrRuntimeName", "OpenxrRuntimeVersion", "OpenxrExtensions", "BoundaryPoints" }, null, null, null, null)
           }));
     }
     #endregion
@@ -137,6 +139,7 @@ namespace PLUME.Sample.Unity.Settings {
       openxrRuntimeName_ = other.openxrRuntimeName_;
       openxrRuntimeVersion_ = other.openxrRuntimeVersion_;
       openxrExtensions_ = other.openxrExtensions_.Clone();
+      boundaryPoints_ = other.boundaryPoints_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -314,6 +317,21 @@ namespace PLUME.Sample.Unity.Settings {
       get { return openxrExtensions_; }
     }
 
+    /// <summary>Field number for the "boundary_points" field.</summary>
+    public const int BoundaryPointsFieldNumber = 13;
+    private static readonly pb::FieldCodec<global::PLUME.Sample.Common.Vector3> _repeated_boundaryPoints_codec
+        = pb::FieldCodec.ForMessage(106, global::PLUME.Sample.Common.Vector3.Parser);
+    private readonly pbc::RepeatedField<global::PLUME.Sample.Common.Vector3> boundaryPoints_ = new pbc::RepeatedField<global::PLUME.Sample.Common.Vector3>();
+    /// <summary>
+    /// The play area that the user set up (XRInputSubsystem.TryGetBoundaryPoints), in the tracking space: with the
+    /// OpenXR plugin, the 4 corners of its rectangle. Empty when the runtime gives none.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::PLUME.Sample.Common.Vector3> BoundaryPoints {
+      get { return boundaryPoints_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -341,6 +359,7 @@ namespace PLUME.Sample.Unity.Settings {
       if (OpenxrRuntimeName != other.OpenxrRuntimeName) return false;
       if (OpenxrRuntimeVersion != other.OpenxrRuntimeVersion) return false;
       if(!openxrExtensions_.Equals(other.openxrExtensions_)) return false;
+      if(!boundaryPoints_.Equals(other.boundaryPoints_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -360,6 +379,7 @@ namespace PLUME.Sample.Unity.Settings {
       if (OpenxrRuntimeName.Length != 0) hash ^= OpenxrRuntimeName.GetHashCode();
       if (OpenxrRuntimeVersion.Length != 0) hash ^= OpenxrRuntimeVersion.GetHashCode();
       hash ^= openxrExtensions_.GetHashCode();
+      hash ^= boundaryPoints_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -423,6 +443,7 @@ namespace PLUME.Sample.Unity.Settings {
         output.WriteString(OpenxrRuntimeVersion);
       }
       openxrExtensions_.WriteTo(output, _repeated_openxrExtensions_codec);
+      boundaryPoints_.WriteTo(output, _repeated_boundaryPoints_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -478,6 +499,7 @@ namespace PLUME.Sample.Unity.Settings {
         output.WriteString(OpenxrRuntimeVersion);
       }
       openxrExtensions_.WriteTo(ref output, _repeated_openxrExtensions_codec);
+      boundaryPoints_.WriteTo(ref output, _repeated_boundaryPoints_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -522,6 +544,7 @@ namespace PLUME.Sample.Unity.Settings {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(OpenxrRuntimeVersion);
       }
       size += openxrExtensions_.CalculateSize(_repeated_openxrExtensions_codec);
+      size += boundaryPoints_.CalculateSize(_repeated_boundaryPoints_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -568,6 +591,7 @@ namespace PLUME.Sample.Unity.Settings {
         OpenxrRuntimeVersion = other.OpenxrRuntimeVersion;
       }
       openxrExtensions_.Add(other.openxrExtensions_);
+      boundaryPoints_.Add(other.boundaryPoints_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -635,6 +659,10 @@ namespace PLUME.Sample.Unity.Settings {
             openxrExtensions_.AddEntriesFrom(input, _repeated_openxrExtensions_codec);
             break;
           }
+          case 106: {
+            boundaryPoints_.AddEntriesFrom(input, _repeated_boundaryPoints_codec);
+            break;
+          }
         }
       }
     #endif
@@ -700,6 +728,10 @@ namespace PLUME.Sample.Unity.Settings {
           }
           case 98: {
             openxrExtensions_.AddEntriesFrom(ref input, _repeated_openxrExtensions_codec);
+            break;
+          }
+          case 106: {
+            boundaryPoints_.AddEntriesFrom(ref input, _repeated_boundaryPoints_codec);
             break;
           }
         }

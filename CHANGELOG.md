@@ -29,6 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The age of the device state each input action sample reports (`device_update_age`), when another device than the
   one read triggers it: e.g. a fallback composite reporting the eye gaze again as the head is updated before
   rendering. A reader tells such a re-report, of the same device time, from a new measure.
+- Session context: whether the headset is worn and the XR session focused, and whether the window is focused (on
+  change); frame durations, CPU/GPU and recorder times (1 Hz mean/max); the battery level (on change); the XR
+  performance notifications of OpenXR; haptic impulses sent through the Input System; the Input System settings;
+  the window size, the play area, the UTC offset of the start time and the system locale.
 
 ### Changed
 

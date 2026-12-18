@@ -64,7 +64,9 @@ namespace PLUME.Base.Module.Unity
                 Width = (uint)resolution.width,
                 Height = (uint)resolution.height,
                 RefreshRate = resolution.refreshRateRatio.value,
-                FullScreenMode = UnityEngine.Screen.fullScreenMode.ToPayload()
+                FullScreenMode = UnityEngine.Screen.fullScreenMode.ToPayload(),
+                WindowWidth = (uint)UnityEngine.Screen.width,
+                WindowHeight = (uint)UnityEngine.Screen.height
             };
         }
     }

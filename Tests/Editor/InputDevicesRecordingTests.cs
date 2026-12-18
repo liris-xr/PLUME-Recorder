@@ -11,6 +11,7 @@ using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
 using PLUME.Core.Settings;
 using PLUME.Sample.Unity;
+using PLUME.Sample.Unity.Settings;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Layouts;
@@ -298,6 +299,38 @@ namespace Tests.Editor
             // clocks drifting apart, the recorder measuring their offset again before each update.
             currentTime += 0.0001;
             CallRuntime("Update", new[] { typeof(InputUpdateType) }, update);
+        }
+
+        [Test]
+        public void HapticImpulse_IsRecordedWhenSent_OtherCommandsAreNot()
+        {
+            var gamepad = InputSystem.AddDevice<Gamepad>();
+            Start(new HapticsRecorderModule());
+
+            var impulse = UnityEngine.InputSystem.XR.Haptics.SendHapticImpulseCommand.Create(1, 0.5f, 0.25f);
+            gamepad.ExecuteCommand(ref impulse);
+            gamepad.SetMotorSpeeds(0.1f, 0.2f);
+
+            var sample = Recorded<HapticImpulse>().Single();
+            Assert.That((sample.Device, sample.Channel, sample.Amplitude, sample.Duration),
+                Is.EqualTo(((uint)gamepad.deviceId, 1u, 0.5f, 0.25f)));
+        }
+
+        [Test]
+        public void InputSystemSettings_AreRecordedAtTheStartAndAtKeyframes()
+        {
+            Start(new InputSystemSettingsRecorderModule());
+            InputSystem.settings.updateMode = InputSettings.UpdateMode.ProcessEventsManually;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            _frames.RunFrame(keyframe: true);
+
+            var settings = Recorded<InputSystemSettingsUpdate>();
+            Assert.That((settings[0].UpdateMode, settings[0].BackgroundBehavior),
+                Is.EqualTo((InputUpdateMode.DynamicUpdate,
+                    InputBackgroundBehavior.ResetAndDisableNonBackgroundDevices)));
+            Assert.That(settings[0].PollingFrequency, Is.EqualTo(InputSystem.pollingFrequency));
+            Assert.That((settings[^1].UpdateMode, settings[^1].BackgroundBehavior),
+                Is.EqualTo((InputUpdateMode.Manual, InputBackgroundBehavior.IgnoreFocus)));
         }
 
         // The fixture's runtime stands for the native one: the devices it reports are native, as the XR runtime's.

@@ -57,6 +57,9 @@ namespace Tests.Editor
             Assert.That(metadata.System.DeviceModel, Is.EqualTo(SystemInfo.deviceModel));
             Assert.That(metadata.System.ProcessorCount, Is.EqualTo(SystemInfo.processorCount));
             Assert.That(metadata.System.GraphicsDeviceType, Is.EqualTo(SystemInfo.graphicsDeviceType.ToString()));
+            Assert.That(metadata.System.Locale, Is.EqualTo(System.Globalization.CultureInfo.CurrentCulture.Name));
+            Assert.That(metadata.UtcOffset,
+                Is.EqualTo((int)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalMinutes));
 
             Assume.That(SystemInfo.deviceName, Is.Not.Empty);
             Assume.That(SystemInfo.deviceUniqueIdentifier, Is.Not.Empty);
@@ -127,6 +130,8 @@ namespace Tests.Editor
             var screens = Recorded<ScreenUpdate>();
             Assert.That(screens, Has.Count.EqualTo(2));
             Assert.That(screens, Is.All.EqualTo(ScreenRecorderModule.GetScreen()));
+            Assert.That((screens[0].WindowWidth, screens[0].WindowHeight),
+                Is.EqualTo(((uint)Screen.width, (uint)Screen.height)));
         }
 
 #if VR_MODULE_ENABLED

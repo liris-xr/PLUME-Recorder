@@ -31,7 +31,7 @@ namespace PLUME.Sample.Unity {
             "MicucGx1bWUuc2FtcGxlLnVuaXR5LkNvbXBvbmVudElkZW50aWZpZXJSCWNv",
             "bXBvbmVudCJbChJBdWRpb1NvdXJjZURlc3Ryb3kSRQoJY29tcG9uZW50GAEg",
             "ASgLMicucGx1bWUuc2FtcGxlLnVuaXR5LkNvbXBvbmVudElkZW50aWZpZXJS",
-            "CWNvbXBvbmVudCLwBAoQQXVkaW9Tb3VyY2VFdmVudBJFCgljb21wb25lbnQY",
+            "CWNvbXBvbmVudCL1CQoQQXVkaW9Tb3VyY2VFdmVudBJFCgljb21wb25lbnQY",
             "ASABKAsyJy5wbHVtZS5zYW1wbGUudW5pdHkuQ29tcG9uZW50SWRlbnRpZmll",
             "clIJY29tcG9uZW50Ej8KBHBsYXkYAiABKAsyKS5wbHVtZS5zYW1wbGUudW5p",
             "dHkuQXVkaW9Tb3VyY2VFdmVudC5QbGF5SABSBHBsYXkSPwoEc3RvcBgDIAEo",
@@ -41,61 +41,128 @@ namespace PLUME.Sample.Unity {
             "ASgLMiwucGx1bWUuc2FtcGxlLnVuaXR5LkF1ZGlvU291cmNlRXZlbnQuVW5Q",
             "YXVzZUgAUgd1blBhdXNlElYKDXBsYXlfb25lX3Nob3QYBiABKAsyMC5wbHVt",
             "ZS5zYW1wbGUudW5pdHkuQXVkaW9Tb3VyY2VFdmVudC5QbGF5T25lU2hvdEgA",
-            "UgtwbGF5T25lU2hvdBocCgRQbGF5EhQKBWRlbGF5GAEgASgBUgVkZWxheRoG",
-            "CgRTdG9wGgcKBVBhdXNlGgkKB1VuUGF1c2UaaQoLUGxheU9uZVNob3QSNwoE",
-            "Y2xpcBgBIAEoCzIjLnBsdW1lLnNhbXBsZS51bml0eS5Bc3NldElkZW50aWZp",
-            "ZXJSBGNsaXASIQoMdm9sdW1lX3NjYWxlGAIgASgCUgt2b2x1bWVTY2FsZUIH",
-            "CgVldmVudCLrCwoRQXVkaW9Tb3VyY2VVcGRhdGUSRQoJY29tcG9uZW50GAEg",
-            "ASgLMicucGx1bWUuc2FtcGxlLnVuaXR5LkNvbXBvbmVudElkZW50aWZpZXJS",
-            "CWNvbXBvbmVudBIdCgdlbmFibGVkGBcgASgISABSB2VuYWJsZWSIAQESRwoK",
-            "YXVkaW9fY2xpcBgCIAEoCzIjLnBsdW1lLnNhbXBsZS51bml0eS5Bc3NldElk",
-            "ZW50aWZpZXJIAVIJYXVkaW9DbGlwiAEBElQKEWF1ZGlvX21peGVyX2dyb3Vw",
-            "GAMgASgLMiMucGx1bWUuc2FtcGxlLnVuaXR5LkFzc2V0SWRlbnRpZmllckgC",
-            "Ug9hdWRpb01peGVyR3JvdXCIAQESIgoKaXNfcGxheWluZxgEIAEoCEgDUglp",
-            "c1BsYXlpbmeIAQESJgoMdGltZV9zYW1wbGVzGAUgASgFSARSC3RpbWVTYW1w",
-            "bGVziAEBEhcKBG11dGUYBiABKAhIBVIEbXV0ZYgBARIqCg5ieXBhc3NfZWZm",
-            "ZWN0cxgHIAEoCEgGUg1ieXBhc3NFZmZlY3RziAEBEjsKF2J5cGFzc19saXN0",
-            "ZW5lcl9lZmZlY3RzGAggASgISAdSFWJ5cGFzc0xpc3RlbmVyRWZmZWN0c4gB",
-            "ARIzChNieXBhc3NfcmV2ZXJiX3pvbmVzGAkgASgISAhSEWJ5cGFzc1JldmVy",
-            "YlpvbmVziAEBEh8KCHByaW9yaXR5GAogASgFSAlSCHByaW9yaXR5iAEBEhsK",
-            "BnZvbHVtZRgLIAEoAkgKUgZ2b2x1bWWIAQESGQoFcGl0Y2gYDCABKAJIC1IF",
-            "cGl0Y2iIAQESIgoKc3RlcmVvX3BhbhgNIAEoAkgMUglzdGVyZW9QYW6IAQES",
-            "TQoNc3BhdGlhbF9ibGVuZBgOIAEoCzIjLnBsdW1lLnNhbXBsZS5jb21tb24u",
-            "QW5pbWF0aW9uQ3VydmVIDVIMc3BhdGlhbEJsZW5kiAEBElAKD3JldmVyYl96",
-            "b25lX21peBgPIAEoCzIjLnBsdW1lLnNhbXBsZS5jb21tb24uQW5pbWF0aW9u",
-            "Q3VydmVIDlINcmV2ZXJiWm9uZU1peIgBARIoCg1kb3BwbGVyX2xldmVsGBAg",
-            "ASgCSA9SDGRvcHBsZXJMZXZlbIgBARJACgZzcHJlYWQYESABKAsyIy5wbHVt",
-            "ZS5zYW1wbGUuY29tbW9uLkFuaW1hdGlvbkN1cnZlSBBSBnNwcmVhZIgBARJP",
-            "Cg52b2x1bWVfcm9sbG9mZhgSIAEoCzIjLnBsdW1lLnNhbXBsZS5jb21tb24u",
-            "QW5pbWF0aW9uQ3VydmVIEVINdm9sdW1lUm9sbG9mZogBARIXCgRsb29wGBMg",
-            "ASgISBJSBGxvb3CIAQESJgoMcm9sbG9mZl9tb2RlGBQgASgFSBNSC3JvbGxv",
-            "ZmZNb2RliAEBEiYKDG1pbl9kaXN0YW5jZRgVIAEoAkgUUgttaW5EaXN0YW5j",
-            "ZYgBARImCgxtYXhfZGlzdGFuY2UYFiABKAJIFVILbWF4RGlzdGFuY2WIAQFC",
-            "CgoIX2VuYWJsZWRCDQoLX2F1ZGlvX2NsaXBCFAoSX2F1ZGlvX21peGVyX2dy",
-            "b3VwQg0KC19pc19wbGF5aW5nQg8KDV90aW1lX3NhbXBsZXNCBwoFX211dGVC",
-            "EQoPX2J5cGFzc19lZmZlY3RzQhoKGF9ieXBhc3NfbGlzdGVuZXJfZWZmZWN0",
-            "c0IWChRfYnlwYXNzX3JldmVyYl96b25lc0ILCglfcHJpb3JpdHlCCQoHX3Zv",
-            "bHVtZUIICgZfcGl0Y2hCDQoLX3N0ZXJlb19wYW5CEAoOX3NwYXRpYWxfYmxl",
-            "bmRCEgoQX3JldmVyYl96b25lX21peEIQCg5fZG9wcGxlcl9sZXZlbEIJCgdf",
-            "c3ByZWFkQhEKD192b2x1bWVfcm9sbG9mZkIHCgVfbG9vcEIPCg1fcm9sbG9m",
-            "Zl9tb2RlQg8KDV9taW5fZGlzdGFuY2VCDwoNX21heF9kaXN0YW5jZUIVqgIS",
-            "UExVTUUuU2FtcGxlLlVuaXR5YgZwcm90bzM="));
+            "UgtwbGF5T25lU2hvdBI/CgRzZWVrGAcgASgLMikucGx1bWUuc2FtcGxlLnVu",
+            "aXR5LkF1ZGlvU291cmNlRXZlbnQuU2Vla0gAUgRzZWVrElsKDnBsYXlfc2No",
+            "ZWR1bGVkGAggASgLMjIucGx1bWUuc2FtcGxlLnVuaXR5LkF1ZGlvU291cmNl",
+            "RXZlbnQuUGxheVNjaGVkdWxlZEgAUg1wbGF5U2NoZWR1bGVkEnUKGHNldF9z",
+            "Y2hlZHVsZWRfc3RhcnRfdGltZRgJIAEoCzI6LnBsdW1lLnNhbXBsZS51bml0",
+            "eS5BdWRpb1NvdXJjZUV2ZW50LlNldFNjaGVkdWxlZFN0YXJ0VGltZUgAUhVz",
+            "ZXRTY2hlZHVsZWRTdGFydFRpbWUSbwoWc2V0X3NjaGVkdWxlZF9lbmRfdGlt",
+            "ZRgKIAEoCzI4LnBsdW1lLnNhbXBsZS51bml0eS5BdWRpb1NvdXJjZUV2ZW50",
+            "LlNldFNjaGVkdWxlZEVuZFRpbWVIAFITc2V0U2NoZWR1bGVkRW5kVGltZRoc",
+            "CgRQbGF5EhQKBWRlbGF5GAEgASgBUgVkZWxheRoGCgRTdG9wGgcKBVBhdXNl",
+            "GgkKB1VuUGF1c2UaaQoLUGxheU9uZVNob3QSNwoEY2xpcBgBIAEoCzIjLnBs",
+            "dW1lLnNhbXBsZS51bml0eS5Bc3NldElkZW50aWZpZXJSBGNsaXASIQoMdm9s",
+            "dW1lX3NjYWxlGAIgASgCUgt2b2x1bWVTY2FsZRopCgRTZWVrEiEKDHRpbWVf",
+            "c2FtcGxlcxgBIAEoBVILdGltZVNhbXBsZXMaQAoNUGxheVNjaGVkdWxlZBIZ",
+            "Cghkc3BfdGltZRgBIAEoAVIHZHNwVGltZRIUCgVkZWxheRgCIAEoAVIFZGVs",
+            "YXkaSAoVU2V0U2NoZWR1bGVkU3RhcnRUaW1lEhkKCGRzcF90aW1lGAEgASgB",
+            "Ugdkc3BUaW1lEhQKBWRlbGF5GAIgASgBUgVkZWxheRpGChNTZXRTY2hlZHVs",
+            "ZWRFbmRUaW1lEhkKCGRzcF90aW1lGAEgASgBUgdkc3BUaW1lEhQKBWRlbGF5",
+            "GAIgASgBUgVkZWxheUIHCgVldmVudCL/DwoRQXVkaW9Tb3VyY2VVcGRhdGUS",
+            "RQoJY29tcG9uZW50GAEgASgLMicucGx1bWUuc2FtcGxlLnVuaXR5LkNvbXBv",
+            "bmVudElkZW50aWZpZXJSCWNvbXBvbmVudBIdCgdlbmFibGVkGAIgASgISABS",
+            "B2VuYWJsZWSIAQESRwoKYXVkaW9fY2xpcBgDIAEoCzIjLnBsdW1lLnNhbXBs",
+            "ZS51bml0eS5Bc3NldElkZW50aWZpZXJIAVIJYXVkaW9DbGlwiAEBElQKEWF1",
+            "ZGlvX21peGVyX2dyb3VwGAQgASgLMiMucGx1bWUuc2FtcGxlLnVuaXR5LkFz",
+            "c2V0SWRlbnRpZmllckgCUg9hdWRpb01peGVyR3JvdXCIAQESIgoKaXNfcGxh",
+            "eWluZxgFIAEoCEgDUglpc1BsYXlpbmeIAQESJwoNcGxheV9vbl9hd2FrZRgG",
+            "IAEoCEgEUgtwbGF5T25Bd2FrZYgBARIXCgRsb29wGAcgASgISAVSBGxvb3CI",
+            "AQESFwoEbXV0ZRgIIAEoCEgGUgRtdXRliAEBEhsKBnZvbHVtZRgJIAEoAkgH",
+            "UgZ2b2x1bWWIAQESGQoFcGl0Y2gYCiABKAJICFIFcGl0Y2iIAQESIgoKc3Rl",
+            "cmVvX3BhbhgLIAEoAkgJUglzdGVyZW9QYW6IAQESHwoIcHJpb3JpdHkYDCAB",
+            "KAVIClIIcHJpb3JpdHmIAQESKgoOYnlwYXNzX2VmZmVjdHMYDSABKAhIC1IN",
+            "YnlwYXNzRWZmZWN0c4gBARI7ChdieXBhc3NfbGlzdGVuZXJfZWZmZWN0cxgO",
+            "IAEoCEgMUhVieXBhc3NMaXN0ZW5lckVmZmVjdHOIAQESMwoTYnlwYXNzX3Jl",
+            "dmVyYl96b25lcxgPIAEoCEgNUhFieXBhc3NSZXZlcmJab25lc4gBARI5ChZp",
+            "Z25vcmVfbGlzdGVuZXJfdm9sdW1lGBAgASgISA5SFGlnbm9yZUxpc3RlbmVy",
+            "Vm9sdW1liAEBEjcKFWlnbm9yZV9saXN0ZW5lcl9wYXVzZRgRIAEoCEgPUhNp",
+            "Z25vcmVMaXN0ZW5lclBhdXNliAEBEiMKCnNwYXRpYWxpemUYEiABKAhIEFIK",
+            "c3BhdGlhbGl6ZYgBARI7ChdzcGF0aWFsaXplX3Bvc3RfZWZmZWN0cxgTIAEo",
+            "CEgRUhVzcGF0aWFsaXplUG9zdEVmZmVjdHOIAQESKAoNZG9wcGxlcl9sZXZl",
+            "bBgUIAEoAkgSUgxkb3BwbGVyTGV2ZWyIAQESYgoUdmVsb2NpdHlfdXBkYXRl",
+            "X21vZGUYFSABKA4yKy5wbHVtZS5zYW1wbGUudW5pdHkuQXVkaW9WZWxvY2l0",
+            "eVVwZGF0ZU1vZGVIE1ISdmVsb2NpdHlVcGRhdGVNb2RliAEBEkwKDHJvbGxv",
+            "ZmZfbW9kZRgWIAEoDjIkLnBsdW1lLnNhbXBsZS51bml0eS5BdWRpb1JvbGxv",
+            "ZmZNb2RlSBRSC3JvbGxvZmZNb2RliAEBEiYKDG1pbl9kaXN0YW5jZRgXIAEo",
+            "AkgVUgttaW5EaXN0YW5jZYgBARImCgxtYXhfZGlzdGFuY2UYGCABKAJIFlIL",
+            "bWF4RGlzdGFuY2WIAQESTQoNc3BhdGlhbF9ibGVuZBgZIAEoCzIjLnBsdW1l",
+            "LnNhbXBsZS5jb21tb24uQW5pbWF0aW9uQ3VydmVIF1IMc3BhdGlhbEJsZW5k",
+            "iAEBElAKD3JldmVyYl96b25lX21peBgaIAEoCzIjLnBsdW1lLnNhbXBsZS5j",
+            "b21tb24uQW5pbWF0aW9uQ3VydmVIGFINcmV2ZXJiWm9uZU1peIgBARJACgZz",
+            "cHJlYWQYGyABKAsyIy5wbHVtZS5zYW1wbGUuY29tbW9uLkFuaW1hdGlvbkN1",
+            "cnZlSBlSBnNwcmVhZIgBARJPCg52b2x1bWVfcm9sbG9mZhgcIAEoCzIjLnBs",
+            "dW1lLnNhbXBsZS5jb21tb24uQW5pbWF0aW9uQ3VydmVIGlINdm9sdW1lUm9s",
+            "bG9mZogBARImCgx0aW1lX3NhbXBsZXMYHSABKAVIG1ILdGltZVNhbXBsZXOI",
+            "AQFCCgoIX2VuYWJsZWRCDQoLX2F1ZGlvX2NsaXBCFAoSX2F1ZGlvX21peGVy",
+            "X2dyb3VwQg0KC19pc19wbGF5aW5nQhAKDl9wbGF5X29uX2F3YWtlQgcKBV9s",
+            "b29wQgcKBV9tdXRlQgkKB192b2x1bWVCCAoGX3BpdGNoQg0KC19zdGVyZW9f",
+            "cGFuQgsKCV9wcmlvcml0eUIRCg9fYnlwYXNzX2VmZmVjdHNCGgoYX2J5cGFz",
+            "c19saXN0ZW5lcl9lZmZlY3RzQhYKFF9ieXBhc3NfcmV2ZXJiX3pvbmVzQhkK",
+            "F19pZ25vcmVfbGlzdGVuZXJfdm9sdW1lQhgKFl9pZ25vcmVfbGlzdGVuZXJf",
+            "cGF1c2VCDQoLX3NwYXRpYWxpemVCGgoYX3NwYXRpYWxpemVfcG9zdF9lZmZl",
+            "Y3RzQhAKDl9kb3BwbGVyX2xldmVsQhcKFV92ZWxvY2l0eV91cGRhdGVfbW9k",
+            "ZUIPCg1fcm9sbG9mZl9tb2RlQg8KDV9taW5fZGlzdGFuY2VCDwoNX21heF9k",
+            "aXN0YW5jZUIQCg5fc3BhdGlhbF9ibGVuZEISChBfcmV2ZXJiX3pvbmVfbWl4",
+            "QgkKB19zcHJlYWRCEQoPX3ZvbHVtZV9yb2xsb2ZmQg8KDV90aW1lX3NhbXBs",
+            "ZXMqoQEKEEF1ZGlvUm9sbG9mZk1vZGUSIgoeQVVESU9fUk9MTE9GRl9NT0RF",
+            "X0xPR0FSSVRITUlDEAASKwoeQVVESU9fUk9MTE9GRl9NT0RFX1VOU1BFQ0lG",
+            "SUVEEP///////////wESHQoZQVVESU9fUk9MTE9GRl9NT0RFX0xJTkVBUhAB",
+            "Eh0KGUFVRElPX1JPTExPRkZfTU9ERV9DVVNUT00QAirBAQoXQXVkaW9WZWxv",
+            "Y2l0eVVwZGF0ZU1vZGUSIwofQVVESU9fVkVMT0NJVFlfVVBEQVRFX01PREVf",
+            "QVVUTxAAEjMKJkFVRElPX1ZFTE9DSVRZX1VQREFURV9NT0RFX1VOU1BFQ0lG",
+            "SUVEEP///////////wESJAogQVVESU9fVkVMT0NJVFlfVVBEQVRFX01PREVf",
+            "RklYRUQQARImCiJBVURJT19WRUxPQ0lUWV9VUERBVEVfTU9ERV9EWU5BTUlD",
+            "EAJCFaoCElBMVU1FLlNhbXBsZS5Vbml0eWIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PLUME.Sample.Common.AnimationCurveReflection.Descriptor, global::PLUME.Sample.Unity.IdentifiersReflection.Descriptor, },
-          new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
+          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.AudioRolloffMode), typeof(global::PLUME.Sample.Unity.AudioVelocityUpdateMode), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceCreate), global::PLUME.Sample.Unity.AudioSourceCreate.Parser, new[]{ "Component" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceDestroy), global::PLUME.Sample.Unity.AudioSourceDestroy.Parser, new[]{ "Component" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceEvent), global::PLUME.Sample.Unity.AudioSourceEvent.Parser, new[]{ "Component", "Play", "Stop", "Pause", "UnPause", "PlayOneShot" }, new[]{ "Event" }, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceEvent.Types.Play), global::PLUME.Sample.Unity.AudioSourceEvent.Types.Play.Parser, new[]{ "Delay" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceEvent), global::PLUME.Sample.Unity.AudioSourceEvent.Parser, new[]{ "Component", "Play", "Stop", "Pause", "UnPause", "PlayOneShot", "Seek", "PlayScheduled", "SetScheduledStartTime", "SetScheduledEndTime" }, new[]{ "Event" }, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceEvent.Types.Play), global::PLUME.Sample.Unity.AudioSourceEvent.Types.Play.Parser, new[]{ "Delay" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceEvent.Types.Stop), global::PLUME.Sample.Unity.AudioSourceEvent.Types.Stop.Parser, null, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceEvent.Types.Pause), global::PLUME.Sample.Unity.AudioSourceEvent.Types.Pause.Parser, null, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceEvent.Types.UnPause), global::PLUME.Sample.Unity.AudioSourceEvent.Types.UnPause.Parser, null, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceEvent.Types.PlayOneShot), global::PLUME.Sample.Unity.AudioSourceEvent.Types.PlayOneShot.Parser, new[]{ "Clip", "VolumeScale" }, null, null, null, null)}),
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceUpdate), global::PLUME.Sample.Unity.AudioSourceUpdate.Parser, new[]{ "Component", "Enabled", "AudioClip", "AudioMixerGroup", "IsPlaying", "TimeSamples", "Mute", "BypassEffects", "BypassListenerEffects", "BypassReverbZones", "Priority", "Volume", "Pitch", "StereoPan", "SpatialBlend", "ReverbZoneMix", "DopplerLevel", "Spread", "VolumeRolloff", "Loop", "RolloffMode", "MinDistance", "MaxDistance" }, new[]{ "Enabled", "AudioClip", "AudioMixerGroup", "IsPlaying", "TimeSamples", "Mute", "BypassEffects", "BypassListenerEffects", "BypassReverbZones", "Priority", "Volume", "Pitch", "StereoPan", "SpatialBlend", "ReverbZoneMix", "DopplerLevel", "Spread", "VolumeRolloff", "Loop", "RolloffMode", "MinDistance", "MaxDistance" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceEvent.Types.PlayOneShot), global::PLUME.Sample.Unity.AudioSourceEvent.Types.PlayOneShot.Parser, new[]{ "Clip", "VolumeScale" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceEvent.Types.Seek), global::PLUME.Sample.Unity.AudioSourceEvent.Types.Seek.Parser, new[]{ "TimeSamples" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceEvent.Types.PlayScheduled), global::PLUME.Sample.Unity.AudioSourceEvent.Types.PlayScheduled.Parser, new[]{ "DspTime", "Delay" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledStartTime), global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledStartTime.Parser, new[]{ "DspTime", "Delay" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledEndTime), global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledEndTime.Parser, new[]{ "DspTime", "Delay" }, null, null, null, null)}),
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.AudioSourceUpdate), global::PLUME.Sample.Unity.AudioSourceUpdate.Parser, new[]{ "Component", "Enabled", "AudioClip", "AudioMixerGroup", "IsPlaying", "PlayOnAwake", "Loop", "Mute", "Volume", "Pitch", "StereoPan", "Priority", "BypassEffects", "BypassListenerEffects", "BypassReverbZones", "IgnoreListenerVolume", "IgnoreListenerPause", "Spatialize", "SpatializePostEffects", "DopplerLevel", "VelocityUpdateMode", "RolloffMode", "MinDistance", "MaxDistance", "SpatialBlend", "ReverbZoneMix", "Spread", "VolumeRolloff", "TimeSamples" }, new[]{ "Enabled", "AudioClip", "AudioMixerGroup", "IsPlaying", "PlayOnAwake", "Loop", "Mute", "Volume", "Pitch", "StereoPan", "Priority", "BypassEffects", "BypassListenerEffects", "BypassReverbZones", "IgnoreListenerVolume", "IgnoreListenerPause", "Spatialize", "SpatializePostEffects", "DopplerLevel", "VelocityUpdateMode", "RolloffMode", "MinDistance", "MaxDistance", "SpatialBlend", "ReverbZoneMix", "Spread", "VolumeRolloff", "TimeSamples" }, null, null, null)
           }));
     }
     #endregion
 
   }
+  #region Enums
+  public enum AudioRolloffMode {
+    [pbr::OriginalName("AUDIO_ROLLOFF_MODE_LOGARITHMIC")] Logarithmic = 0,
+    [pbr::OriginalName("AUDIO_ROLLOFF_MODE_UNSPECIFIED")] Unspecified = -1,
+    [pbr::OriginalName("AUDIO_ROLLOFF_MODE_LINEAR")] Linear = 1,
+    /// <summary>
+    /// Follows AudioSourceUpdate.volume_rolloff
+    /// </summary>
+    [pbr::OriginalName("AUDIO_ROLLOFF_MODE_CUSTOM")] Custom = 2,
+  }
+
+  public enum AudioVelocityUpdateMode {
+    /// <summary>
+    /// Fixed if the object has a rigidbody, dynamic otherwise
+    /// </summary>
+    [pbr::OriginalName("AUDIO_VELOCITY_UPDATE_MODE_AUTO")] Auto = 0,
+    [pbr::OriginalName("AUDIO_VELOCITY_UPDATE_MODE_UNSPECIFIED")] Unspecified = -1,
+    /// <summary>
+    /// At each fixed update (physics step)
+    /// </summary>
+    [pbr::OriginalName("AUDIO_VELOCITY_UPDATE_MODE_FIXED")] Fixed = 1,
+    /// <summary>
+    /// At each frame
+    /// </summary>
+    [pbr::OriginalName("AUDIO_VELOCITY_UPDATE_MODE_DYNAMIC")] Dynamic = 2,
+  }
+
+  #endregion
+
   #region Messages
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class AudioSourceCreate : pb::IMessage<AudioSourceCreate>
@@ -512,7 +579,13 @@ namespace PLUME.Sample.Unity {
   }
 
   /// <summary>
-  /// Playback commands, which the state cannot tell apart (e.g. a clip played and stopped between two polls).
+  /// Playback commands and seeks, which the polled state cannot tell apart (e.g. a clip played and stopped between two
+  /// polls, or restarted). Recorded at the record time of the call.
+  ///
+  /// Scheduled commands are given on the audio DSP clock (AudioSettings.dspTime, in seconds), which is not the record
+  /// clock. Each one also holds its delay: the DSP time it targets minus AudioSettings.dspTime at the call. The command
+  /// takes effect at the record time of the event plus that delay. The DSP clock advances by whole DSP buffers, so this
+  /// mapping is precise to about one buffer (see AudioSettingsUpdate.dsp_buffer_size).
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class AudioSourceEvent : pb::IMessage<AudioSourceEvent>
@@ -565,6 +638,18 @@ namespace PLUME.Sample.Unity {
           break;
         case EventOneofCase.PlayOneShot:
           PlayOneShot = other.PlayOneShot.Clone();
+          break;
+        case EventOneofCase.Seek:
+          Seek = other.Seek.Clone();
+          break;
+        case EventOneofCase.PlayScheduled:
+          PlayScheduled = other.PlayScheduled.Clone();
+          break;
+        case EventOneofCase.SetScheduledStartTime:
+          SetScheduledStartTime = other.SetScheduledStartTime.Clone();
+          break;
+        case EventOneofCase.SetScheduledEndTime:
+          SetScheduledEndTime = other.SetScheduledEndTime.Clone();
           break;
       }
 
@@ -649,6 +734,54 @@ namespace PLUME.Sample.Unity {
       }
     }
 
+    /// <summary>Field number for the "seek" field.</summary>
+    public const int SeekFieldNumber = 7;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.AudioSourceEvent.Types.Seek Seek {
+      get { return eventCase_ == EventOneofCase.Seek ? (global::PLUME.Sample.Unity.AudioSourceEvent.Types.Seek) event_ : null; }
+      set {
+        event_ = value;
+        eventCase_ = value == null ? EventOneofCase.None : EventOneofCase.Seek;
+      }
+    }
+
+    /// <summary>Field number for the "play_scheduled" field.</summary>
+    public const int PlayScheduledFieldNumber = 8;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.AudioSourceEvent.Types.PlayScheduled PlayScheduled {
+      get { return eventCase_ == EventOneofCase.PlayScheduled ? (global::PLUME.Sample.Unity.AudioSourceEvent.Types.PlayScheduled) event_ : null; }
+      set {
+        event_ = value;
+        eventCase_ = value == null ? EventOneofCase.None : EventOneofCase.PlayScheduled;
+      }
+    }
+
+    /// <summary>Field number for the "set_scheduled_start_time" field.</summary>
+    public const int SetScheduledStartTimeFieldNumber = 9;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledStartTime SetScheduledStartTime {
+      get { return eventCase_ == EventOneofCase.SetScheduledStartTime ? (global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledStartTime) event_ : null; }
+      set {
+        event_ = value;
+        eventCase_ = value == null ? EventOneofCase.None : EventOneofCase.SetScheduledStartTime;
+      }
+    }
+
+    /// <summary>Field number for the "set_scheduled_end_time" field.</summary>
+    public const int SetScheduledEndTimeFieldNumber = 10;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledEndTime SetScheduledEndTime {
+      get { return eventCase_ == EventOneofCase.SetScheduledEndTime ? (global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledEndTime) event_ : null; }
+      set {
+        event_ = value;
+        eventCase_ = value == null ? EventOneofCase.None : EventOneofCase.SetScheduledEndTime;
+      }
+    }
+
     private object event_;
     /// <summary>Enum of possible cases for the "event" oneof.</summary>
     public enum EventOneofCase {
@@ -658,6 +791,10 @@ namespace PLUME.Sample.Unity {
       Pause = 4,
       UnPause = 5,
       PlayOneShot = 6,
+      Seek = 7,
+      PlayScheduled = 8,
+      SetScheduledStartTime = 9,
+      SetScheduledEndTime = 10,
     }
     private EventOneofCase eventCase_ = EventOneofCase.None;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -694,6 +831,10 @@ namespace PLUME.Sample.Unity {
       if (!object.Equals(Pause, other.Pause)) return false;
       if (!object.Equals(UnPause, other.UnPause)) return false;
       if (!object.Equals(PlayOneShot, other.PlayOneShot)) return false;
+      if (!object.Equals(Seek, other.Seek)) return false;
+      if (!object.Equals(PlayScheduled, other.PlayScheduled)) return false;
+      if (!object.Equals(SetScheduledStartTime, other.SetScheduledStartTime)) return false;
+      if (!object.Equals(SetScheduledEndTime, other.SetScheduledEndTime)) return false;
       if (EventCase != other.EventCase) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -708,6 +849,10 @@ namespace PLUME.Sample.Unity {
       if (eventCase_ == EventOneofCase.Pause) hash ^= Pause.GetHashCode();
       if (eventCase_ == EventOneofCase.UnPause) hash ^= UnPause.GetHashCode();
       if (eventCase_ == EventOneofCase.PlayOneShot) hash ^= PlayOneShot.GetHashCode();
+      if (eventCase_ == EventOneofCase.Seek) hash ^= Seek.GetHashCode();
+      if (eventCase_ == EventOneofCase.PlayScheduled) hash ^= PlayScheduled.GetHashCode();
+      if (eventCase_ == EventOneofCase.SetScheduledStartTime) hash ^= SetScheduledStartTime.GetHashCode();
+      if (eventCase_ == EventOneofCase.SetScheduledEndTime) hash ^= SetScheduledEndTime.GetHashCode();
       hash ^= (int) eventCase_;
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -751,6 +896,22 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(50);
         output.WriteMessage(PlayOneShot);
       }
+      if (eventCase_ == EventOneofCase.Seek) {
+        output.WriteRawTag(58);
+        output.WriteMessage(Seek);
+      }
+      if (eventCase_ == EventOneofCase.PlayScheduled) {
+        output.WriteRawTag(66);
+        output.WriteMessage(PlayScheduled);
+      }
+      if (eventCase_ == EventOneofCase.SetScheduledStartTime) {
+        output.WriteRawTag(74);
+        output.WriteMessage(SetScheduledStartTime);
+      }
+      if (eventCase_ == EventOneofCase.SetScheduledEndTime) {
+        output.WriteRawTag(82);
+        output.WriteMessage(SetScheduledEndTime);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -785,6 +946,22 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(50);
         output.WriteMessage(PlayOneShot);
       }
+      if (eventCase_ == EventOneofCase.Seek) {
+        output.WriteRawTag(58);
+        output.WriteMessage(Seek);
+      }
+      if (eventCase_ == EventOneofCase.PlayScheduled) {
+        output.WriteRawTag(66);
+        output.WriteMessage(PlayScheduled);
+      }
+      if (eventCase_ == EventOneofCase.SetScheduledStartTime) {
+        output.WriteRawTag(74);
+        output.WriteMessage(SetScheduledStartTime);
+      }
+      if (eventCase_ == EventOneofCase.SetScheduledEndTime) {
+        output.WriteRawTag(82);
+        output.WriteMessage(SetScheduledEndTime);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -812,6 +989,18 @@ namespace PLUME.Sample.Unity {
       }
       if (eventCase_ == EventOneofCase.PlayOneShot) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(PlayOneShot);
+      }
+      if (eventCase_ == EventOneofCase.Seek) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Seek);
+      }
+      if (eventCase_ == EventOneofCase.PlayScheduled) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(PlayScheduled);
+      }
+      if (eventCase_ == EventOneofCase.SetScheduledStartTime) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(SetScheduledStartTime);
+      }
+      if (eventCase_ == EventOneofCase.SetScheduledEndTime) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(SetScheduledEndTime);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -861,6 +1050,30 @@ namespace PLUME.Sample.Unity {
             PlayOneShot = new global::PLUME.Sample.Unity.AudioSourceEvent.Types.PlayOneShot();
           }
           PlayOneShot.MergeFrom(other.PlayOneShot);
+          break;
+        case EventOneofCase.Seek:
+          if (Seek == null) {
+            Seek = new global::PLUME.Sample.Unity.AudioSourceEvent.Types.Seek();
+          }
+          Seek.MergeFrom(other.Seek);
+          break;
+        case EventOneofCase.PlayScheduled:
+          if (PlayScheduled == null) {
+            PlayScheduled = new global::PLUME.Sample.Unity.AudioSourceEvent.Types.PlayScheduled();
+          }
+          PlayScheduled.MergeFrom(other.PlayScheduled);
+          break;
+        case EventOneofCase.SetScheduledStartTime:
+          if (SetScheduledStartTime == null) {
+            SetScheduledStartTime = new global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledStartTime();
+          }
+          SetScheduledStartTime.MergeFrom(other.SetScheduledStartTime);
+          break;
+        case EventOneofCase.SetScheduledEndTime:
+          if (SetScheduledEndTime == null) {
+            SetScheduledEndTime = new global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledEndTime();
+          }
+          SetScheduledEndTime.MergeFrom(other.SetScheduledEndTime);
           break;
       }
 
@@ -935,6 +1148,42 @@ namespace PLUME.Sample.Unity {
             PlayOneShot = subBuilder;
             break;
           }
+          case 58: {
+            global::PLUME.Sample.Unity.AudioSourceEvent.Types.Seek subBuilder = new global::PLUME.Sample.Unity.AudioSourceEvent.Types.Seek();
+            if (eventCase_ == EventOneofCase.Seek) {
+              subBuilder.MergeFrom(Seek);
+            }
+            input.ReadMessage(subBuilder);
+            Seek = subBuilder;
+            break;
+          }
+          case 66: {
+            global::PLUME.Sample.Unity.AudioSourceEvent.Types.PlayScheduled subBuilder = new global::PLUME.Sample.Unity.AudioSourceEvent.Types.PlayScheduled();
+            if (eventCase_ == EventOneofCase.PlayScheduled) {
+              subBuilder.MergeFrom(PlayScheduled);
+            }
+            input.ReadMessage(subBuilder);
+            PlayScheduled = subBuilder;
+            break;
+          }
+          case 74: {
+            global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledStartTime subBuilder = new global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledStartTime();
+            if (eventCase_ == EventOneofCase.SetScheduledStartTime) {
+              subBuilder.MergeFrom(SetScheduledStartTime);
+            }
+            input.ReadMessage(subBuilder);
+            SetScheduledStartTime = subBuilder;
+            break;
+          }
+          case 82: {
+            global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledEndTime subBuilder = new global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledEndTime();
+            if (eventCase_ == EventOneofCase.SetScheduledEndTime) {
+              subBuilder.MergeFrom(SetScheduledEndTime);
+            }
+            input.ReadMessage(subBuilder);
+            SetScheduledEndTime = subBuilder;
+            break;
+          }
         }
       }
     #endif
@@ -1006,6 +1255,42 @@ namespace PLUME.Sample.Unity {
             PlayOneShot = subBuilder;
             break;
           }
+          case 58: {
+            global::PLUME.Sample.Unity.AudioSourceEvent.Types.Seek subBuilder = new global::PLUME.Sample.Unity.AudioSourceEvent.Types.Seek();
+            if (eventCase_ == EventOneofCase.Seek) {
+              subBuilder.MergeFrom(Seek);
+            }
+            input.ReadMessage(subBuilder);
+            Seek = subBuilder;
+            break;
+          }
+          case 66: {
+            global::PLUME.Sample.Unity.AudioSourceEvent.Types.PlayScheduled subBuilder = new global::PLUME.Sample.Unity.AudioSourceEvent.Types.PlayScheduled();
+            if (eventCase_ == EventOneofCase.PlayScheduled) {
+              subBuilder.MergeFrom(PlayScheduled);
+            }
+            input.ReadMessage(subBuilder);
+            PlayScheduled = subBuilder;
+            break;
+          }
+          case 74: {
+            global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledStartTime subBuilder = new global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledStartTime();
+            if (eventCase_ == EventOneofCase.SetScheduledStartTime) {
+              subBuilder.MergeFrom(SetScheduledStartTime);
+            }
+            input.ReadMessage(subBuilder);
+            SetScheduledStartTime = subBuilder;
+            break;
+          }
+          case 82: {
+            global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledEndTime subBuilder = new global::PLUME.Sample.Unity.AudioSourceEvent.Types.SetScheduledEndTime();
+            if (eventCase_ == EventOneofCase.SetScheduledEndTime) {
+              subBuilder.MergeFrom(SetScheduledEndTime);
+            }
+            input.ReadMessage(subBuilder);
+            SetScheduledEndTime = subBuilder;
+            break;
+          }
         }
       }
     }
@@ -1016,6 +1301,9 @@ namespace PLUME.Sample.Unity {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static partial class Types {
+      /// <summary>
+      /// Play() or PlayDelayed(delay): plays the clip from the start, after the delay.
+      /// </summary>
       [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
       public sealed partial class Play : pb::IMessage<Play>
       #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1065,7 +1353,7 @@ namespace PLUME.Sample.Unity {
         public const int DelayFieldNumber = 1;
         private double delay_;
         /// <summary>
-        /// Delay in seconds before playing
+        /// In seconds after the event
         /// </summary>
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -1217,6 +1505,9 @@ namespace PLUME.Sample.Unity {
 
       }
 
+      /// <summary>
+      /// Stop(): stops the clip and rewinds it.
+      /// </summary>
       [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
       public sealed partial class Stop : pb::IMessage<Stop>
       #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1378,6 +1669,9 @@ namespace PLUME.Sample.Unity {
 
       }
 
+      /// <summary>
+      /// Pause(): pauses the clip, keeping its position.
+      /// </summary>
       [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
       public sealed partial class Pause : pb::IMessage<Pause>
       #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1539,6 +1833,9 @@ namespace PLUME.Sample.Unity {
 
       }
 
+      /// <summary>
+      /// UnPause(): resumes a paused clip from its position.
+      /// </summary>
       [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
       public sealed partial class UnPause : pb::IMessage<UnPause>
       #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1700,6 +1997,9 @@ namespace PLUME.Sample.Unity {
 
       }
 
+      /// <summary>
+      /// PlayOneShot(clip, volumeScale): plays the clip once over what the source plays, with the source's settings.
+      /// </summary>
       [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
       public sealed partial class PlayOneShot : pb::IMessage<PlayOneShot>
       #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1761,6 +2061,9 @@ namespace PLUME.Sample.Unity {
         /// <summary>Field number for the "volume_scale" field.</summary>
         public const int VolumeScaleFieldNumber = 2;
         private float volumeScale_;
+        /// <summary>
+        /// Multiplies the source's volume, in [0, 1]
+        /// </summary>
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public float VolumeScale {
@@ -1944,11 +2247,952 @@ namespace PLUME.Sample.Unity {
 
       }
 
+      /// <summary>
+      /// The application set the playback position (AudioSource.time or AudioSource.timeSamples).
+      /// </summary>
+      [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+      public sealed partial class Seek : pb::IMessage<Seek>
+      #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          , pb::IBufferMessage
+      #endif
+      {
+        private static readonly pb::MessageParser<Seek> _parser = new pb::MessageParser<Seek>(() => new Seek());
+        private pb::UnknownFieldSet _unknownFields;
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static pb::MessageParser<Seek> Parser { get { return _parser; } }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static pbr::MessageDescriptor Descriptor {
+          get { return global::PLUME.Sample.Unity.AudioSourceEvent.Descriptor.NestedTypes[5]; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        pbr::MessageDescriptor pb::IMessage.Descriptor {
+          get { return Descriptor; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public Seek() {
+          OnConstruction();
+        }
+
+        partial void OnConstruction();
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public Seek(Seek other) : this() {
+          timeSamples_ = other.timeSamples_;
+          _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public Seek Clone() {
+          return new Seek(this);
+        }
+
+        /// <summary>Field number for the "time_samples" field.</summary>
+        public const int TimeSamplesFieldNumber = 1;
+        private int timeSamples_;
+        /// <summary>
+        /// The position set, in samples of the clip (AudioClip.frequency per second), as the source took it
+        /// (AudioSource.timeSamples read back)
+        /// </summary>
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int TimeSamples {
+          get { return timeSamples_; }
+          set {
+            timeSamples_ = value;
+          }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override bool Equals(object other) {
+          return Equals(other as Seek);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public bool Equals(Seek other) {
+          if (ReferenceEquals(other, null)) {
+            return false;
+          }
+          if (ReferenceEquals(other, this)) {
+            return true;
+          }
+          if (TimeSamples != other.TimeSamples) return false;
+          return Equals(_unknownFields, other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override int GetHashCode() {
+          int hash = 1;
+          if (TimeSamples != 0) hash ^= TimeSamples.GetHashCode();
+          if (_unknownFields != null) {
+            hash ^= _unknownFields.GetHashCode();
+          }
+          return hash;
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override string ToString() {
+          return pb::JsonFormatter.ToDiagnosticString(this);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void WriteTo(pb::CodedOutputStream output) {
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          output.WriteRawMessage(this);
+        #else
+          if (TimeSamples != 0) {
+            output.WriteRawTag(8);
+            output.WriteInt32(TimeSamples);
+          }
+          if (_unknownFields != null) {
+            _unknownFields.WriteTo(output);
+          }
+        #endif
+        }
+
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+          if (TimeSamples != 0) {
+            output.WriteRawTag(8);
+            output.WriteInt32(TimeSamples);
+          }
+          if (_unknownFields != null) {
+            _unknownFields.WriteTo(ref output);
+          }
+        }
+        #endif
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize() {
+          int size = 0;
+          if (TimeSamples != 0) {
+            size += 1 + pb::CodedOutputStream.ComputeInt32Size(TimeSamples);
+          }
+          if (_unknownFields != null) {
+            size += _unknownFields.CalculateSize();
+          }
+          return size;
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void MergeFrom(Seek other) {
+          if (other == null) {
+            return;
+          }
+          if (other.TimeSamples != 0) {
+            TimeSamples = other.TimeSamples;
+          }
+          _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void MergeFrom(pb::CodedInputStream input) {
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          input.ReadRawMessage(this);
+        #else
+          uint tag;
+          while ((tag = input.ReadTag()) != 0) {
+          if ((tag & 7) == 4) {
+            // Abort on any end group tag.
+            return;
+          }
+          switch(tag) {
+              default:
+                _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+                break;
+              case 8: {
+                TimeSamples = input.ReadInt32();
+                break;
+              }
+            }
+          }
+        #endif
+        }
+
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+          uint tag;
+          while ((tag = input.ReadTag()) != 0) {
+          if ((tag & 7) == 4) {
+            // Abort on any end group tag.
+            return;
+          }
+          switch(tag) {
+              default:
+                _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+                break;
+              case 8: {
+                TimeSamples = input.ReadInt32();
+                break;
+              }
+            }
+          }
+        }
+        #endif
+
+      }
+
+      /// <summary>
+      /// PlayScheduled(time): plays the clip from the start at a DSP time.
+      /// </summary>
+      [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+      public sealed partial class PlayScheduled : pb::IMessage<PlayScheduled>
+      #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          , pb::IBufferMessage
+      #endif
+      {
+        private static readonly pb::MessageParser<PlayScheduled> _parser = new pb::MessageParser<PlayScheduled>(() => new PlayScheduled());
+        private pb::UnknownFieldSet _unknownFields;
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static pb::MessageParser<PlayScheduled> Parser { get { return _parser; } }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static pbr::MessageDescriptor Descriptor {
+          get { return global::PLUME.Sample.Unity.AudioSourceEvent.Descriptor.NestedTypes[6]; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        pbr::MessageDescriptor pb::IMessage.Descriptor {
+          get { return Descriptor; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public PlayScheduled() {
+          OnConstruction();
+        }
+
+        partial void OnConstruction();
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public PlayScheduled(PlayScheduled other) : this() {
+          dspTime_ = other.dspTime_;
+          delay_ = other.delay_;
+          _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public PlayScheduled Clone() {
+          return new PlayScheduled(this);
+        }
+
+        /// <summary>Field number for the "dsp_time" field.</summary>
+        public const int DspTimeFieldNumber = 1;
+        private double dspTime_;
+        /// <summary>
+        /// On the DSP clock, in seconds
+        /// </summary>
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public double DspTime {
+          get { return dspTime_; }
+          set {
+            dspTime_ = value;
+          }
+        }
+
+        /// <summary>Field number for the "delay" field.</summary>
+        public const int DelayFieldNumber = 2;
+        private double delay_;
+        /// <summary>
+        /// In seconds after the event, negative if the DSP time had passed
+        /// </summary>
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public double Delay {
+          get { return delay_; }
+          set {
+            delay_ = value;
+          }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override bool Equals(object other) {
+          return Equals(other as PlayScheduled);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public bool Equals(PlayScheduled other) {
+          if (ReferenceEquals(other, null)) {
+            return false;
+          }
+          if (ReferenceEquals(other, this)) {
+            return true;
+          }
+          if (!pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.Equals(DspTime, other.DspTime)) return false;
+          if (!pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.Equals(Delay, other.Delay)) return false;
+          return Equals(_unknownFields, other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override int GetHashCode() {
+          int hash = 1;
+          if (DspTime != 0D) hash ^= pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.GetHashCode(DspTime);
+          if (Delay != 0D) hash ^= pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.GetHashCode(Delay);
+          if (_unknownFields != null) {
+            hash ^= _unknownFields.GetHashCode();
+          }
+          return hash;
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override string ToString() {
+          return pb::JsonFormatter.ToDiagnosticString(this);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void WriteTo(pb::CodedOutputStream output) {
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          output.WriteRawMessage(this);
+        #else
+          if (DspTime != 0D) {
+            output.WriteRawTag(9);
+            output.WriteDouble(DspTime);
+          }
+          if (Delay != 0D) {
+            output.WriteRawTag(17);
+            output.WriteDouble(Delay);
+          }
+          if (_unknownFields != null) {
+            _unknownFields.WriteTo(output);
+          }
+        #endif
+        }
+
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+          if (DspTime != 0D) {
+            output.WriteRawTag(9);
+            output.WriteDouble(DspTime);
+          }
+          if (Delay != 0D) {
+            output.WriteRawTag(17);
+            output.WriteDouble(Delay);
+          }
+          if (_unknownFields != null) {
+            _unknownFields.WriteTo(ref output);
+          }
+        }
+        #endif
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize() {
+          int size = 0;
+          if (DspTime != 0D) {
+            size += 1 + 8;
+          }
+          if (Delay != 0D) {
+            size += 1 + 8;
+          }
+          if (_unknownFields != null) {
+            size += _unknownFields.CalculateSize();
+          }
+          return size;
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void MergeFrom(PlayScheduled other) {
+          if (other == null) {
+            return;
+          }
+          if (other.DspTime != 0D) {
+            DspTime = other.DspTime;
+          }
+          if (other.Delay != 0D) {
+            Delay = other.Delay;
+          }
+          _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void MergeFrom(pb::CodedInputStream input) {
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          input.ReadRawMessage(this);
+        #else
+          uint tag;
+          while ((tag = input.ReadTag()) != 0) {
+          if ((tag & 7) == 4) {
+            // Abort on any end group tag.
+            return;
+          }
+          switch(tag) {
+              default:
+                _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+                break;
+              case 9: {
+                DspTime = input.ReadDouble();
+                break;
+              }
+              case 17: {
+                Delay = input.ReadDouble();
+                break;
+              }
+            }
+          }
+        #endif
+        }
+
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+          uint tag;
+          while ((tag = input.ReadTag()) != 0) {
+          if ((tag & 7) == 4) {
+            // Abort on any end group tag.
+            return;
+          }
+          switch(tag) {
+              default:
+                _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+                break;
+              case 9: {
+                DspTime = input.ReadDouble();
+                break;
+              }
+              case 17: {
+                Delay = input.ReadDouble();
+                break;
+              }
+            }
+          }
+        }
+        #endif
+
+      }
+
+      /// <summary>
+      /// SetScheduledStartTime(time): changes the DSP time a scheduled play starts at.
+      /// </summary>
+      [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+      public sealed partial class SetScheduledStartTime : pb::IMessage<SetScheduledStartTime>
+      #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          , pb::IBufferMessage
+      #endif
+      {
+        private static readonly pb::MessageParser<SetScheduledStartTime> _parser = new pb::MessageParser<SetScheduledStartTime>(() => new SetScheduledStartTime());
+        private pb::UnknownFieldSet _unknownFields;
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static pb::MessageParser<SetScheduledStartTime> Parser { get { return _parser; } }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static pbr::MessageDescriptor Descriptor {
+          get { return global::PLUME.Sample.Unity.AudioSourceEvent.Descriptor.NestedTypes[7]; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        pbr::MessageDescriptor pb::IMessage.Descriptor {
+          get { return Descriptor; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public SetScheduledStartTime() {
+          OnConstruction();
+        }
+
+        partial void OnConstruction();
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public SetScheduledStartTime(SetScheduledStartTime other) : this() {
+          dspTime_ = other.dspTime_;
+          delay_ = other.delay_;
+          _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public SetScheduledStartTime Clone() {
+          return new SetScheduledStartTime(this);
+        }
+
+        /// <summary>Field number for the "dsp_time" field.</summary>
+        public const int DspTimeFieldNumber = 1;
+        private double dspTime_;
+        /// <summary>
+        /// On the DSP clock, in seconds
+        /// </summary>
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public double DspTime {
+          get { return dspTime_; }
+          set {
+            dspTime_ = value;
+          }
+        }
+
+        /// <summary>Field number for the "delay" field.</summary>
+        public const int DelayFieldNumber = 2;
+        private double delay_;
+        /// <summary>
+        /// In seconds after the event, negative if the DSP time had passed
+        /// </summary>
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public double Delay {
+          get { return delay_; }
+          set {
+            delay_ = value;
+          }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override bool Equals(object other) {
+          return Equals(other as SetScheduledStartTime);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public bool Equals(SetScheduledStartTime other) {
+          if (ReferenceEquals(other, null)) {
+            return false;
+          }
+          if (ReferenceEquals(other, this)) {
+            return true;
+          }
+          if (!pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.Equals(DspTime, other.DspTime)) return false;
+          if (!pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.Equals(Delay, other.Delay)) return false;
+          return Equals(_unknownFields, other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override int GetHashCode() {
+          int hash = 1;
+          if (DspTime != 0D) hash ^= pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.GetHashCode(DspTime);
+          if (Delay != 0D) hash ^= pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.GetHashCode(Delay);
+          if (_unknownFields != null) {
+            hash ^= _unknownFields.GetHashCode();
+          }
+          return hash;
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override string ToString() {
+          return pb::JsonFormatter.ToDiagnosticString(this);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void WriteTo(pb::CodedOutputStream output) {
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          output.WriteRawMessage(this);
+        #else
+          if (DspTime != 0D) {
+            output.WriteRawTag(9);
+            output.WriteDouble(DspTime);
+          }
+          if (Delay != 0D) {
+            output.WriteRawTag(17);
+            output.WriteDouble(Delay);
+          }
+          if (_unknownFields != null) {
+            _unknownFields.WriteTo(output);
+          }
+        #endif
+        }
+
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+          if (DspTime != 0D) {
+            output.WriteRawTag(9);
+            output.WriteDouble(DspTime);
+          }
+          if (Delay != 0D) {
+            output.WriteRawTag(17);
+            output.WriteDouble(Delay);
+          }
+          if (_unknownFields != null) {
+            _unknownFields.WriteTo(ref output);
+          }
+        }
+        #endif
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize() {
+          int size = 0;
+          if (DspTime != 0D) {
+            size += 1 + 8;
+          }
+          if (Delay != 0D) {
+            size += 1 + 8;
+          }
+          if (_unknownFields != null) {
+            size += _unknownFields.CalculateSize();
+          }
+          return size;
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void MergeFrom(SetScheduledStartTime other) {
+          if (other == null) {
+            return;
+          }
+          if (other.DspTime != 0D) {
+            DspTime = other.DspTime;
+          }
+          if (other.Delay != 0D) {
+            Delay = other.Delay;
+          }
+          _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void MergeFrom(pb::CodedInputStream input) {
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          input.ReadRawMessage(this);
+        #else
+          uint tag;
+          while ((tag = input.ReadTag()) != 0) {
+          if ((tag & 7) == 4) {
+            // Abort on any end group tag.
+            return;
+          }
+          switch(tag) {
+              default:
+                _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+                break;
+              case 9: {
+                DspTime = input.ReadDouble();
+                break;
+              }
+              case 17: {
+                Delay = input.ReadDouble();
+                break;
+              }
+            }
+          }
+        #endif
+        }
+
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+          uint tag;
+          while ((tag = input.ReadTag()) != 0) {
+          if ((tag & 7) == 4) {
+            // Abort on any end group tag.
+            return;
+          }
+          switch(tag) {
+              default:
+                _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+                break;
+              case 9: {
+                DspTime = input.ReadDouble();
+                break;
+              }
+              case 17: {
+                Delay = input.ReadDouble();
+                break;
+              }
+            }
+          }
+        }
+        #endif
+
+      }
+
+      /// <summary>
+      /// SetScheduledEndTime(time): stops the clip at a DSP time.
+      /// </summary>
+      [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+      public sealed partial class SetScheduledEndTime : pb::IMessage<SetScheduledEndTime>
+      #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          , pb::IBufferMessage
+      #endif
+      {
+        private static readonly pb::MessageParser<SetScheduledEndTime> _parser = new pb::MessageParser<SetScheduledEndTime>(() => new SetScheduledEndTime());
+        private pb::UnknownFieldSet _unknownFields;
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static pb::MessageParser<SetScheduledEndTime> Parser { get { return _parser; } }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static pbr::MessageDescriptor Descriptor {
+          get { return global::PLUME.Sample.Unity.AudioSourceEvent.Descriptor.NestedTypes[8]; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        pbr::MessageDescriptor pb::IMessage.Descriptor {
+          get { return Descriptor; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public SetScheduledEndTime() {
+          OnConstruction();
+        }
+
+        partial void OnConstruction();
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public SetScheduledEndTime(SetScheduledEndTime other) : this() {
+          dspTime_ = other.dspTime_;
+          delay_ = other.delay_;
+          _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public SetScheduledEndTime Clone() {
+          return new SetScheduledEndTime(this);
+        }
+
+        /// <summary>Field number for the "dsp_time" field.</summary>
+        public const int DspTimeFieldNumber = 1;
+        private double dspTime_;
+        /// <summary>
+        /// On the DSP clock, in seconds
+        /// </summary>
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public double DspTime {
+          get { return dspTime_; }
+          set {
+            dspTime_ = value;
+          }
+        }
+
+        /// <summary>Field number for the "delay" field.</summary>
+        public const int DelayFieldNumber = 2;
+        private double delay_;
+        /// <summary>
+        /// In seconds after the event, negative if the DSP time had passed
+        /// </summary>
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public double Delay {
+          get { return delay_; }
+          set {
+            delay_ = value;
+          }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override bool Equals(object other) {
+          return Equals(other as SetScheduledEndTime);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public bool Equals(SetScheduledEndTime other) {
+          if (ReferenceEquals(other, null)) {
+            return false;
+          }
+          if (ReferenceEquals(other, this)) {
+            return true;
+          }
+          if (!pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.Equals(DspTime, other.DspTime)) return false;
+          if (!pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.Equals(Delay, other.Delay)) return false;
+          return Equals(_unknownFields, other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override int GetHashCode() {
+          int hash = 1;
+          if (DspTime != 0D) hash ^= pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.GetHashCode(DspTime);
+          if (Delay != 0D) hash ^= pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.GetHashCode(Delay);
+          if (_unknownFields != null) {
+            hash ^= _unknownFields.GetHashCode();
+          }
+          return hash;
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override string ToString() {
+          return pb::JsonFormatter.ToDiagnosticString(this);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void WriteTo(pb::CodedOutputStream output) {
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          output.WriteRawMessage(this);
+        #else
+          if (DspTime != 0D) {
+            output.WriteRawTag(9);
+            output.WriteDouble(DspTime);
+          }
+          if (Delay != 0D) {
+            output.WriteRawTag(17);
+            output.WriteDouble(Delay);
+          }
+          if (_unknownFields != null) {
+            _unknownFields.WriteTo(output);
+          }
+        #endif
+        }
+
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+          if (DspTime != 0D) {
+            output.WriteRawTag(9);
+            output.WriteDouble(DspTime);
+          }
+          if (Delay != 0D) {
+            output.WriteRawTag(17);
+            output.WriteDouble(Delay);
+          }
+          if (_unknownFields != null) {
+            _unknownFields.WriteTo(ref output);
+          }
+        }
+        #endif
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize() {
+          int size = 0;
+          if (DspTime != 0D) {
+            size += 1 + 8;
+          }
+          if (Delay != 0D) {
+            size += 1 + 8;
+          }
+          if (_unknownFields != null) {
+            size += _unknownFields.CalculateSize();
+          }
+          return size;
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void MergeFrom(SetScheduledEndTime other) {
+          if (other == null) {
+            return;
+          }
+          if (other.DspTime != 0D) {
+            DspTime = other.DspTime;
+          }
+          if (other.Delay != 0D) {
+            Delay = other.Delay;
+          }
+          _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void MergeFrom(pb::CodedInputStream input) {
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          input.ReadRawMessage(this);
+        #else
+          uint tag;
+          while ((tag = input.ReadTag()) != 0) {
+          if ((tag & 7) == 4) {
+            // Abort on any end group tag.
+            return;
+          }
+          switch(tag) {
+              default:
+                _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+                break;
+              case 9: {
+                DspTime = input.ReadDouble();
+                break;
+              }
+              case 17: {
+                Delay = input.ReadDouble();
+                break;
+              }
+            }
+          }
+        #endif
+        }
+
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+          uint tag;
+          while ((tag = input.ReadTag()) != 0) {
+          if ((tag & 7) == 4) {
+            // Abort on any end group tag.
+            return;
+          }
+          switch(tag) {
+              default:
+                _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+                break;
+              case 9: {
+                DspTime = input.ReadDouble();
+                break;
+              }
+              case 17: {
+                Delay = input.ReadDouble();
+                break;
+              }
+            }
+          }
+        }
+        #endif
+
+      }
+
     }
     #endregion
 
   }
 
+  /// <summary>
+  /// The settings of an audio source, and whether it plays. Each field is only set when it changed since the last update
+  /// of the source; the first update of a source sets every field.
+  /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class AudioSourceUpdate : pb::IMessage<AudioSourceUpdate>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1991,24 +3235,30 @@ namespace PLUME.Sample.Unity {
       audioClip_ = other.audioClip_ != null ? other.audioClip_.Clone() : null;
       audioMixerGroup_ = other.audioMixerGroup_ != null ? other.audioMixerGroup_.Clone() : null;
       isPlaying_ = other.isPlaying_;
-      timeSamples_ = other.timeSamples_;
+      playOnAwake_ = other.playOnAwake_;
+      loop_ = other.loop_;
       mute_ = other.mute_;
-      bypassEffects_ = other.bypassEffects_;
-      bypassListenerEffects_ = other.bypassListenerEffects_;
-      bypassReverbZones_ = other.bypassReverbZones_;
-      priority_ = other.priority_;
       volume_ = other.volume_;
       pitch_ = other.pitch_;
       stereoPan_ = other.stereoPan_;
-      spatialBlend_ = other.spatialBlend_ != null ? other.spatialBlend_.Clone() : null;
-      reverbZoneMix_ = other.reverbZoneMix_ != null ? other.reverbZoneMix_.Clone() : null;
+      priority_ = other.priority_;
+      bypassEffects_ = other.bypassEffects_;
+      bypassListenerEffects_ = other.bypassListenerEffects_;
+      bypassReverbZones_ = other.bypassReverbZones_;
+      ignoreListenerVolume_ = other.ignoreListenerVolume_;
+      ignoreListenerPause_ = other.ignoreListenerPause_;
+      spatialize_ = other.spatialize_;
+      spatializePostEffects_ = other.spatializePostEffects_;
       dopplerLevel_ = other.dopplerLevel_;
-      spread_ = other.spread_ != null ? other.spread_.Clone() : null;
-      volumeRolloff_ = other.volumeRolloff_ != null ? other.volumeRolloff_.Clone() : null;
-      loop_ = other.loop_;
+      velocityUpdateMode_ = other.velocityUpdateMode_;
       rolloffMode_ = other.rolloffMode_;
       minDistance_ = other.minDistance_;
       maxDistance_ = other.maxDistance_;
+      spatialBlend_ = other.spatialBlend_ != null ? other.spatialBlend_.Clone() : null;
+      reverbZoneMix_ = other.reverbZoneMix_ != null ? other.reverbZoneMix_.Clone() : null;
+      spread_ = other.spread_ != null ? other.spread_.Clone() : null;
+      volumeRolloff_ = other.volumeRolloff_ != null ? other.volumeRolloff_.Clone() : null;
+      timeSamples_ = other.timeSamples_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -2031,16 +3281,16 @@ namespace PLUME.Sample.Unity {
     }
 
     /// <summary>Field number for the "enabled" field.</summary>
-    public const int EnabledFieldNumber = 23;
+    public const int EnabledFieldNumber = 2;
     private readonly static bool EnabledDefaultValue = false;
 
     private bool enabled_;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool Enabled {
-      get { if ((_hasBits0 & 32768) != 0) { return enabled_; } else { return EnabledDefaultValue; } }
+      get { if ((_hasBits0 & 1) != 0) { return enabled_; } else { return EnabledDefaultValue; } }
       set {
-        _hasBits0 |= 32768;
+        _hasBits0 |= 1;
         enabled_ = value;
       }
     }
@@ -2048,18 +3298,21 @@ namespace PLUME.Sample.Unity {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool HasEnabled {
-      get { return (_hasBits0 & 32768) != 0; }
+      get { return (_hasBits0 & 1) != 0; }
     }
     /// <summary>Clears the value of the "enabled" field</summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public void ClearEnabled() {
-      _hasBits0 &= ~32768;
+      _hasBits0 &= ~1;
     }
 
     /// <summary>Field number for the "audio_clip" field.</summary>
-    public const int AudioClipFieldNumber = 2;
+    public const int AudioClipFieldNumber = 3;
     private global::PLUME.Sample.Unity.AssetIdentifier audioClip_;
+    /// <summary>
+    /// The clip played by Play and PlayScheduled
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::PLUME.Sample.Unity.AssetIdentifier AudioClip {
@@ -2070,8 +3323,11 @@ namespace PLUME.Sample.Unity {
     }
 
     /// <summary>Field number for the "audio_mixer_group" field.</summary>
-    public const int AudioMixerGroupFieldNumber = 3;
+    public const int AudioMixerGroupFieldNumber = 4;
     private global::PLUME.Sample.Unity.AssetIdentifier audioMixerGroup_;
+    /// <summary>
+    /// The mixer group the source outputs to, none for the listener directly
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::PLUME.Sample.Unity.AssetIdentifier AudioMixerGroup {
@@ -2082,16 +3338,20 @@ namespace PLUME.Sample.Unity {
     }
 
     /// <summary>Field number for the "is_playing" field.</summary>
-    public const int IsPlayingFieldNumber = 4;
+    public const int IsPlayingFieldNumber = 5;
     private readonly static bool IsPlayingDefaultValue = false;
 
     private bool isPlaying_;
+    /// <summary>
+    /// Whether the source plays (AudioSource.isPlaying): false once paused, stopped or at the end of a clip not looping.
+    /// A play started by enabling a source with play_on_awake is only seen here.
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool IsPlaying {
-      get { if ((_hasBits0 & 1) != 0) { return isPlaying_; } else { return IsPlayingDefaultValue; } }
+      get { if ((_hasBits0 & 2) != 0) { return isPlaying_; } else { return IsPlayingDefaultValue; } }
       set {
-        _hasBits0 |= 1;
+        _hasBits0 |= 2;
         isPlaying_ = value;
       }
     }
@@ -2099,53 +3359,86 @@ namespace PLUME.Sample.Unity {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool HasIsPlaying {
-      get { return (_hasBits0 & 1) != 0; }
+      get { return (_hasBits0 & 2) != 0; }
     }
     /// <summary>Clears the value of the "is_playing" field</summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public void ClearIsPlaying() {
-      _hasBits0 &= ~1;
-    }
-
-    /// <summary>Field number for the "time_samples" field.</summary>
-    public const int TimeSamplesFieldNumber = 5;
-    private readonly static int TimeSamplesDefaultValue = 0;
-
-    private int timeSamples_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int TimeSamples {
-      get { if ((_hasBits0 & 2) != 0) { return timeSamples_; } else { return TimeSamplesDefaultValue; } }
-      set {
-        _hasBits0 |= 2;
-        timeSamples_ = value;
-      }
-    }
-    /// <summary>Gets whether the "time_samples" field is set</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool HasTimeSamples {
-      get { return (_hasBits0 & 2) != 0; }
-    }
-    /// <summary>Clears the value of the "time_samples" field</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void ClearTimeSamples() {
       _hasBits0 &= ~2;
     }
 
+    /// <summary>Field number for the "play_on_awake" field.</summary>
+    public const int PlayOnAwakeFieldNumber = 6;
+    private readonly static bool PlayOnAwakeDefaultValue = false;
+
+    private bool playOnAwake_;
+    /// <summary>
+    /// Plays the clip when the source is enabled
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool PlayOnAwake {
+      get { if ((_hasBits0 & 4) != 0) { return playOnAwake_; } else { return PlayOnAwakeDefaultValue; } }
+      set {
+        _hasBits0 |= 4;
+        playOnAwake_ = value;
+      }
+    }
+    /// <summary>Gets whether the "play_on_awake" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasPlayOnAwake {
+      get { return (_hasBits0 & 4) != 0; }
+    }
+    /// <summary>Clears the value of the "play_on_awake" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearPlayOnAwake() {
+      _hasBits0 &= ~4;
+    }
+
+    /// <summary>Field number for the "loop" field.</summary>
+    public const int LoopFieldNumber = 7;
+    private readonly static bool LoopDefaultValue = false;
+
+    private bool loop_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Loop {
+      get { if ((_hasBits0 & 8) != 0) { return loop_; } else { return LoopDefaultValue; } }
+      set {
+        _hasBits0 |= 8;
+        loop_ = value;
+      }
+    }
+    /// <summary>Gets whether the "loop" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasLoop {
+      get { return (_hasBits0 & 8) != 0; }
+    }
+    /// <summary>Clears the value of the "loop" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearLoop() {
+      _hasBits0 &= ~8;
+    }
+
     /// <summary>Field number for the "mute" field.</summary>
-    public const int MuteFieldNumber = 6;
+    public const int MuteFieldNumber = 8;
     private readonly static bool MuteDefaultValue = false;
 
     private bool mute_;
+    /// <summary>
+    /// Silences the source, which keeps playing
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool Mute {
-      get { if ((_hasBits0 & 4) != 0) { return mute_; } else { return MuteDefaultValue; } }
+      get { if ((_hasBits0 & 16) != 0) { return mute_; } else { return MuteDefaultValue; } }
       set {
-        _hasBits0 |= 4;
+        _hasBits0 |= 16;
         mute_ = value;
       }
     }
@@ -2153,134 +3446,29 @@ namespace PLUME.Sample.Unity {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool HasMute {
-      get { return (_hasBits0 & 4) != 0; }
+      get { return (_hasBits0 & 16) != 0; }
     }
     /// <summary>Clears the value of the "mute" field</summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public void ClearMute() {
-      _hasBits0 &= ~4;
-    }
-
-    /// <summary>Field number for the "bypass_effects" field.</summary>
-    public const int BypassEffectsFieldNumber = 7;
-    private readonly static bool BypassEffectsDefaultValue = false;
-
-    private bool bypassEffects_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool BypassEffects {
-      get { if ((_hasBits0 & 8) != 0) { return bypassEffects_; } else { return BypassEffectsDefaultValue; } }
-      set {
-        _hasBits0 |= 8;
-        bypassEffects_ = value;
-      }
-    }
-    /// <summary>Gets whether the "bypass_effects" field is set</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool HasBypassEffects {
-      get { return (_hasBits0 & 8) != 0; }
-    }
-    /// <summary>Clears the value of the "bypass_effects" field</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void ClearBypassEffects() {
-      _hasBits0 &= ~8;
-    }
-
-    /// <summary>Field number for the "bypass_listener_effects" field.</summary>
-    public const int BypassListenerEffectsFieldNumber = 8;
-    private readonly static bool BypassListenerEffectsDefaultValue = false;
-
-    private bool bypassListenerEffects_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool BypassListenerEffects {
-      get { if ((_hasBits0 & 16) != 0) { return bypassListenerEffects_; } else { return BypassListenerEffectsDefaultValue; } }
-      set {
-        _hasBits0 |= 16;
-        bypassListenerEffects_ = value;
-      }
-    }
-    /// <summary>Gets whether the "bypass_listener_effects" field is set</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool HasBypassListenerEffects {
-      get { return (_hasBits0 & 16) != 0; }
-    }
-    /// <summary>Clears the value of the "bypass_listener_effects" field</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void ClearBypassListenerEffects() {
       _hasBits0 &= ~16;
     }
 
-    /// <summary>Field number for the "bypass_reverb_zones" field.</summary>
-    public const int BypassReverbZonesFieldNumber = 9;
-    private readonly static bool BypassReverbZonesDefaultValue = false;
-
-    private bool bypassReverbZones_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool BypassReverbZones {
-      get { if ((_hasBits0 & 32) != 0) { return bypassReverbZones_; } else { return BypassReverbZonesDefaultValue; } }
-      set {
-        _hasBits0 |= 32;
-        bypassReverbZones_ = value;
-      }
-    }
-    /// <summary>Gets whether the "bypass_reverb_zones" field is set</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool HasBypassReverbZones {
-      get { return (_hasBits0 & 32) != 0; }
-    }
-    /// <summary>Clears the value of the "bypass_reverb_zones" field</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void ClearBypassReverbZones() {
-      _hasBits0 &= ~32;
-    }
-
-    /// <summary>Field number for the "priority" field.</summary>
-    public const int PriorityFieldNumber = 10;
-    private readonly static int PriorityDefaultValue = 0;
-
-    private int priority_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int Priority {
-      get { if ((_hasBits0 & 64) != 0) { return priority_; } else { return PriorityDefaultValue; } }
-      set {
-        _hasBits0 |= 64;
-        priority_ = value;
-      }
-    }
-    /// <summary>Gets whether the "priority" field is set</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool HasPriority {
-      get { return (_hasBits0 & 64) != 0; }
-    }
-    /// <summary>Clears the value of the "priority" field</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void ClearPriority() {
-      _hasBits0 &= ~64;
-    }
-
     /// <summary>Field number for the "volume" field.</summary>
-    public const int VolumeFieldNumber = 11;
+    public const int VolumeFieldNumber = 9;
     private readonly static float VolumeDefaultValue = 0F;
 
     private float volume_;
+    /// <summary>
+    /// Linear gain, in [0, 1]
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public float Volume {
-      get { if ((_hasBits0 & 128) != 0) { return volume_; } else { return VolumeDefaultValue; } }
+      get { if ((_hasBits0 & 32) != 0) { return volume_; } else { return VolumeDefaultValue; } }
       set {
-        _hasBits0 |= 128;
+        _hasBits0 |= 32;
         volume_ = value;
       }
     }
@@ -2288,26 +3476,29 @@ namespace PLUME.Sample.Unity {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool HasVolume {
-      get { return (_hasBits0 & 128) != 0; }
+      get { return (_hasBits0 & 32) != 0; }
     }
     /// <summary>Clears the value of the "volume" field</summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public void ClearVolume() {
-      _hasBits0 &= ~128;
+      _hasBits0 &= ~32;
     }
 
     /// <summary>Field number for the "pitch" field.</summary>
-    public const int PitchFieldNumber = 12;
+    public const int PitchFieldNumber = 10;
     private readonly static float PitchDefaultValue = 0F;
 
     private float pitch_;
+    /// <summary>
+    /// Playback speed and pitch multiplier, 1 for the clip's own, negative to play backwards
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public float Pitch {
-      get { if ((_hasBits0 & 256) != 0) { return pitch_; } else { return PitchDefaultValue; } }
+      get { if ((_hasBits0 & 64) != 0) { return pitch_; } else { return PitchDefaultValue; } }
       set {
-        _hasBits0 |= 256;
+        _hasBits0 |= 64;
         pitch_ = value;
       }
     }
@@ -2315,26 +3506,29 @@ namespace PLUME.Sample.Unity {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool HasPitch {
-      get { return (_hasBits0 & 256) != 0; }
+      get { return (_hasBits0 & 64) != 0; }
     }
     /// <summary>Clears the value of the "pitch" field</summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public void ClearPitch() {
-      _hasBits0 &= ~256;
+      _hasBits0 &= ~64;
     }
 
     /// <summary>Field number for the "stereo_pan" field.</summary>
-    public const int StereoPanFieldNumber = 13;
+    public const int StereoPanFieldNumber = 11;
     private readonly static float StereoPanDefaultValue = 0F;
 
     private float stereoPan_;
+    /// <summary>
+    /// Pan of a 2D sound, from -1 (left) to 1 (right)
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public float StereoPan {
-      get { if ((_hasBits0 & 512) != 0) { return stereoPan_; } else { return StereoPanDefaultValue; } }
+      get { if ((_hasBits0 & 128) != 0) { return stereoPan_; } else { return StereoPanDefaultValue; } }
       set {
-        _hasBits0 |= 512;
+        _hasBits0 |= 128;
         stereoPan_ = value;
       }
     }
@@ -2342,18 +3536,404 @@ namespace PLUME.Sample.Unity {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool HasStereoPan {
-      get { return (_hasBits0 & 512) != 0; }
+      get { return (_hasBits0 & 128) != 0; }
     }
     /// <summary>Clears the value of the "stereo_pan" field</summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public void ClearStereoPan() {
+      _hasBits0 &= ~128;
+    }
+
+    /// <summary>Field number for the "priority" field.</summary>
+    public const int PriorityFieldNumber = 12;
+    private readonly static int PriorityDefaultValue = 0;
+
+    private int priority_;
+    /// <summary>
+    /// Priority among the sources when there are more than the real voices, from 0 (highest) to 256 (lowest)
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int Priority {
+      get { if ((_hasBits0 & 256) != 0) { return priority_; } else { return PriorityDefaultValue; } }
+      set {
+        _hasBits0 |= 256;
+        priority_ = value;
+      }
+    }
+    /// <summary>Gets whether the "priority" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasPriority {
+      get { return (_hasBits0 & 256) != 0; }
+    }
+    /// <summary>Clears the value of the "priority" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearPriority() {
+      _hasBits0 &= ~256;
+    }
+
+    /// <summary>Field number for the "bypass_effects" field.</summary>
+    public const int BypassEffectsFieldNumber = 13;
+    private readonly static bool BypassEffectsDefaultValue = false;
+
+    private bool bypassEffects_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool BypassEffects {
+      get { if ((_hasBits0 & 512) != 0) { return bypassEffects_; } else { return BypassEffectsDefaultValue; } }
+      set {
+        _hasBits0 |= 512;
+        bypassEffects_ = value;
+      }
+    }
+    /// <summary>Gets whether the "bypass_effects" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasBypassEffects {
+      get { return (_hasBits0 & 512) != 0; }
+    }
+    /// <summary>Clears the value of the "bypass_effects" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearBypassEffects() {
       _hasBits0 &= ~512;
     }
 
+    /// <summary>Field number for the "bypass_listener_effects" field.</summary>
+    public const int BypassListenerEffectsFieldNumber = 14;
+    private readonly static bool BypassListenerEffectsDefaultValue = false;
+
+    private bool bypassListenerEffects_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool BypassListenerEffects {
+      get { if ((_hasBits0 & 1024) != 0) { return bypassListenerEffects_; } else { return BypassListenerEffectsDefaultValue; } }
+      set {
+        _hasBits0 |= 1024;
+        bypassListenerEffects_ = value;
+      }
+    }
+    /// <summary>Gets whether the "bypass_listener_effects" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasBypassListenerEffects {
+      get { return (_hasBits0 & 1024) != 0; }
+    }
+    /// <summary>Clears the value of the "bypass_listener_effects" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearBypassListenerEffects() {
+      _hasBits0 &= ~1024;
+    }
+
+    /// <summary>Field number for the "bypass_reverb_zones" field.</summary>
+    public const int BypassReverbZonesFieldNumber = 15;
+    private readonly static bool BypassReverbZonesDefaultValue = false;
+
+    private bool bypassReverbZones_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool BypassReverbZones {
+      get { if ((_hasBits0 & 2048) != 0) { return bypassReverbZones_; } else { return BypassReverbZonesDefaultValue; } }
+      set {
+        _hasBits0 |= 2048;
+        bypassReverbZones_ = value;
+      }
+    }
+    /// <summary>Gets whether the "bypass_reverb_zones" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasBypassReverbZones {
+      get { return (_hasBits0 & 2048) != 0; }
+    }
+    /// <summary>Clears the value of the "bypass_reverb_zones" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearBypassReverbZones() {
+      _hasBits0 &= ~2048;
+    }
+
+    /// <summary>Field number for the "ignore_listener_volume" field.</summary>
+    public const int IgnoreListenerVolumeFieldNumber = 16;
+    private readonly static bool IgnoreListenerVolumeDefaultValue = false;
+
+    private bool ignoreListenerVolume_;
+    /// <summary>
+    /// Unaffected by AudioListener.volume
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool IgnoreListenerVolume {
+      get { if ((_hasBits0 & 4096) != 0) { return ignoreListenerVolume_; } else { return IgnoreListenerVolumeDefaultValue; } }
+      set {
+        _hasBits0 |= 4096;
+        ignoreListenerVolume_ = value;
+      }
+    }
+    /// <summary>Gets whether the "ignore_listener_volume" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasIgnoreListenerVolume {
+      get { return (_hasBits0 & 4096) != 0; }
+    }
+    /// <summary>Clears the value of the "ignore_listener_volume" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearIgnoreListenerVolume() {
+      _hasBits0 &= ~4096;
+    }
+
+    /// <summary>Field number for the "ignore_listener_pause" field.</summary>
+    public const int IgnoreListenerPauseFieldNumber = 17;
+    private readonly static bool IgnoreListenerPauseDefaultValue = false;
+
+    private bool ignoreListenerPause_;
+    /// <summary>
+    /// Keeps playing while AudioListener.pause is set
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool IgnoreListenerPause {
+      get { if ((_hasBits0 & 8192) != 0) { return ignoreListenerPause_; } else { return IgnoreListenerPauseDefaultValue; } }
+      set {
+        _hasBits0 |= 8192;
+        ignoreListenerPause_ = value;
+      }
+    }
+    /// <summary>Gets whether the "ignore_listener_pause" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasIgnoreListenerPause {
+      get { return (_hasBits0 & 8192) != 0; }
+    }
+    /// <summary>Clears the value of the "ignore_listener_pause" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearIgnoreListenerPause() {
+      _hasBits0 &= ~8192;
+    }
+
+    /// <summary>Field number for the "spatialize" field.</summary>
+    public const int SpatializeFieldNumber = 18;
+    private readonly static bool SpatializeDefaultValue = false;
+
+    private bool spatialize_;
+    /// <summary>
+    /// Processed by the spatializer plugin (AudioSettingsUpdate.spatializer_plugin_name)
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Spatialize {
+      get { if ((_hasBits0 & 16384) != 0) { return spatialize_; } else { return SpatializeDefaultValue; } }
+      set {
+        _hasBits0 |= 16384;
+        spatialize_ = value;
+      }
+    }
+    /// <summary>Gets whether the "spatialize" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasSpatialize {
+      get { return (_hasBits0 & 16384) != 0; }
+    }
+    /// <summary>Clears the value of the "spatialize" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearSpatialize() {
+      _hasBits0 &= ~16384;
+    }
+
+    /// <summary>Field number for the "spatialize_post_effects" field.</summary>
+    public const int SpatializePostEffectsFieldNumber = 19;
+    private readonly static bool SpatializePostEffectsDefaultValue = false;
+
+    private bool spatializePostEffects_;
+    /// <summary>
+    /// Spatialized after the source's effects instead of before
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool SpatializePostEffects {
+      get { if ((_hasBits0 & 32768) != 0) { return spatializePostEffects_; } else { return SpatializePostEffectsDefaultValue; } }
+      set {
+        _hasBits0 |= 32768;
+        spatializePostEffects_ = value;
+      }
+    }
+    /// <summary>Gets whether the "spatialize_post_effects" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasSpatializePostEffects {
+      get { return (_hasBits0 & 32768) != 0; }
+    }
+    /// <summary>Clears the value of the "spatialize_post_effects" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearSpatializePostEffects() {
+      _hasBits0 &= ~32768;
+    }
+
+    /// <summary>Field number for the "doppler_level" field.</summary>
+    public const int DopplerLevelFieldNumber = 20;
+    private readonly static float DopplerLevelDefaultValue = 0F;
+
+    private float dopplerLevel_;
+    /// <summary>
+    /// How much the relative speed of the listener and the source shifts the pitch, 0 for none, 1 for the physical
+    /// shift (also scaled by AudioSettingsUpdate.doppler_factor)
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float DopplerLevel {
+      get { if ((_hasBits0 & 65536) != 0) { return dopplerLevel_; } else { return DopplerLevelDefaultValue; } }
+      set {
+        _hasBits0 |= 65536;
+        dopplerLevel_ = value;
+      }
+    }
+    /// <summary>Gets whether the "doppler_level" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasDopplerLevel {
+      get { return (_hasBits0 & 65536) != 0; }
+    }
+    /// <summary>Clears the value of the "doppler_level" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearDopplerLevel() {
+      _hasBits0 &= ~65536;
+    }
+
+    /// <summary>Field number for the "velocity_update_mode" field.</summary>
+    public const int VelocityUpdateModeFieldNumber = 21;
+    private readonly static global::PLUME.Sample.Unity.AudioVelocityUpdateMode VelocityUpdateModeDefaultValue = global::PLUME.Sample.Unity.AudioVelocityUpdateMode.Auto;
+
+    private global::PLUME.Sample.Unity.AudioVelocityUpdateMode velocityUpdateMode_;
+    /// <summary>
+    /// When the source's velocity, used for the Doppler effect, is computed
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.AudioVelocityUpdateMode VelocityUpdateMode {
+      get { if ((_hasBits0 & 131072) != 0) { return velocityUpdateMode_; } else { return VelocityUpdateModeDefaultValue; } }
+      set {
+        _hasBits0 |= 131072;
+        velocityUpdateMode_ = value;
+      }
+    }
+    /// <summary>Gets whether the "velocity_update_mode" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasVelocityUpdateMode {
+      get { return (_hasBits0 & 131072) != 0; }
+    }
+    /// <summary>Clears the value of the "velocity_update_mode" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearVelocityUpdateMode() {
+      _hasBits0 &= ~131072;
+    }
+
+    /// <summary>Field number for the "rolloff_mode" field.</summary>
+    public const int RolloffModeFieldNumber = 22;
+    private readonly static global::PLUME.Sample.Unity.AudioRolloffMode RolloffModeDefaultValue = global::PLUME.Sample.Unity.AudioRolloffMode.Logarithmic;
+
+    private global::PLUME.Sample.Unity.AudioRolloffMode rolloffMode_;
+    /// <summary>
+    /// Attenuation over the distance to the listener, between min_distance and max_distance
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::PLUME.Sample.Unity.AudioRolloffMode RolloffMode {
+      get { if ((_hasBits0 & 262144) != 0) { return rolloffMode_; } else { return RolloffModeDefaultValue; } }
+      set {
+        _hasBits0 |= 262144;
+        rolloffMode_ = value;
+      }
+    }
+    /// <summary>Gets whether the "rolloff_mode" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasRolloffMode {
+      get { return (_hasBits0 & 262144) != 0; }
+    }
+    /// <summary>Clears the value of the "rolloff_mode" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearRolloffMode() {
+      _hasBits0 &= ~262144;
+    }
+
+    /// <summary>Field number for the "min_distance" field.</summary>
+    public const int MinDistanceFieldNumber = 23;
+    private readonly static float MinDistanceDefaultValue = 0F;
+
+    private float minDistance_;
+    /// <summary>
+    /// Below it the volume is not attenuated, in meters
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float MinDistance {
+      get { if ((_hasBits0 & 524288) != 0) { return minDistance_; } else { return MinDistanceDefaultValue; } }
+      set {
+        _hasBits0 |= 524288;
+        minDistance_ = value;
+      }
+    }
+    /// <summary>Gets whether the "min_distance" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasMinDistance {
+      get { return (_hasBits0 & 524288) != 0; }
+    }
+    /// <summary>Clears the value of the "min_distance" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearMinDistance() {
+      _hasBits0 &= ~524288;
+    }
+
+    /// <summary>Field number for the "max_distance" field.</summary>
+    public const int MaxDistanceFieldNumber = 24;
+    private readonly static float MaxDistanceDefaultValue = 0F;
+
+    private float maxDistance_;
+    /// <summary>
+    /// Beyond it the volume is no more attenuated (logarithmic, linear) or the custom curve ends, in meters
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float MaxDistance {
+      get { if ((_hasBits0 & 1048576) != 0) { return maxDistance_; } else { return MaxDistanceDefaultValue; } }
+      set {
+        _hasBits0 |= 1048576;
+        maxDistance_ = value;
+      }
+    }
+    /// <summary>Gets whether the "max_distance" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasMaxDistance {
+      get { return (_hasBits0 & 1048576) != 0; }
+    }
+    /// <summary>Clears the value of the "max_distance" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearMaxDistance() {
+      _hasBits0 &= ~1048576;
+    }
+
     /// <summary>Field number for the "spatial_blend" field.</summary>
-    public const int SpatialBlendFieldNumber = 14;
+    public const int SpatialBlendFieldNumber = 25;
     private global::PLUME.Sample.Common.AnimationCurve spatialBlend_;
+    /// <summary>
+    /// The following curves are over the distance to the listener normalized by max_distance, constant for a single
+    /// value. From 0 (2D) to 1 (3D)
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::PLUME.Sample.Common.AnimationCurve SpatialBlend {
@@ -2364,8 +3944,11 @@ namespace PLUME.Sample.Unity {
     }
 
     /// <summary>Field number for the "reverb_zone_mix" field.</summary>
-    public const int ReverbZoneMixFieldNumber = 15;
+    public const int ReverbZoneMixFieldNumber = 26;
     private global::PLUME.Sample.Common.AnimationCurve reverbZoneMix_;
+    /// <summary>
+    /// Share of the signal sent to the reverb zones, in [0, 1.1]
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::PLUME.Sample.Common.AnimationCurve ReverbZoneMix {
@@ -2375,36 +3958,12 @@ namespace PLUME.Sample.Unity {
       }
     }
 
-    /// <summary>Field number for the "doppler_level" field.</summary>
-    public const int DopplerLevelFieldNumber = 16;
-    private readonly static float DopplerLevelDefaultValue = 0F;
-
-    private float dopplerLevel_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public float DopplerLevel {
-      get { if ((_hasBits0 & 1024) != 0) { return dopplerLevel_; } else { return DopplerLevelDefaultValue; } }
-      set {
-        _hasBits0 |= 1024;
-        dopplerLevel_ = value;
-      }
-    }
-    /// <summary>Gets whether the "doppler_level" field is set</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool HasDopplerLevel {
-      get { return (_hasBits0 & 1024) != 0; }
-    }
-    /// <summary>Clears the value of the "doppler_level" field</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void ClearDopplerLevel() {
-      _hasBits0 &= ~1024;
-    }
-
     /// <summary>Field number for the "spread" field.</summary>
-    public const int SpreadFieldNumber = 17;
+    public const int SpreadFieldNumber = 27;
     private global::PLUME.Sample.Common.AnimationCurve spread_;
+    /// <summary>
+    /// Spread angle of a 3D sound over the speakers, in degrees from 0 to 360
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::PLUME.Sample.Common.AnimationCurve Spread {
@@ -2415,8 +3974,11 @@ namespace PLUME.Sample.Unity {
     }
 
     /// <summary>Field number for the "volume_rolloff" field.</summary>
-    public const int VolumeRolloffFieldNumber = 18;
+    public const int VolumeRolloffFieldNumber = 28;
     private global::PLUME.Sample.Common.AnimationCurve volumeRolloff_;
+    /// <summary>
+    /// Volume of the custom rolloff mode, in [0, 1]
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::PLUME.Sample.Common.AnimationCurve VolumeRolloff {
@@ -2426,115 +3988,38 @@ namespace PLUME.Sample.Unity {
       }
     }
 
-    /// <summary>Field number for the "loop" field.</summary>
-    public const int LoopFieldNumber = 19;
-    private readonly static bool LoopDefaultValue = false;
+    /// <summary>Field number for the "time_samples" field.</summary>
+    public const int TimeSamplesFieldNumber = 29;
+    private readonly static int TimeSamplesDefaultValue = 0;
 
-    private bool loop_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool Loop {
-      get { if ((_hasBits0 & 2048) != 0) { return loop_; } else { return LoopDefaultValue; } }
-      set {
-        _hasBits0 |= 2048;
-        loop_ = value;
-      }
-    }
-    /// <summary>Gets whether the "loop" field is set</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool HasLoop {
-      get { return (_hasBits0 & 2048) != 0; }
-    }
-    /// <summary>Clears the value of the "loop" field</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void ClearLoop() {
-      _hasBits0 &= ~2048;
-    }
-
-    /// <summary>Field number for the "rolloff_mode" field.</summary>
-    public const int RolloffModeFieldNumber = 20;
-    private readonly static int RolloffModeDefaultValue = 0;
-
-    private int rolloffMode_;
+    private int timeSamples_;
     /// <summary>
-    /// AudioRolloffMode
+    /// Where the clip is, in samples of the clip (AudioClip.frequency per second, as AudioSource.timeSamples), only in
+    /// the full update (at a keyframe or its creation) of a source playing or away from the start: a replay starting
+    /// from a keyframe resumes a playing clip there, and a paused one from there once unpaused (is_playing false: a
+    /// stopped source rewinds to 0, a paused one keeps its position). Between keyframes the position follows from the
+    /// playback commands, seeks and pitch.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int RolloffMode {
-      get { if ((_hasBits0 & 4096) != 0) { return rolloffMode_; } else { return RolloffModeDefaultValue; } }
+    public int TimeSamples {
+      get { if ((_hasBits0 & 2097152) != 0) { return timeSamples_; } else { return TimeSamplesDefaultValue; } }
       set {
-        _hasBits0 |= 4096;
-        rolloffMode_ = value;
+        _hasBits0 |= 2097152;
+        timeSamples_ = value;
       }
     }
-    /// <summary>Gets whether the "rolloff_mode" field is set</summary>
+    /// <summary>Gets whether the "time_samples" field is set</summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool HasRolloffMode {
-      get { return (_hasBits0 & 4096) != 0; }
+    public bool HasTimeSamples {
+      get { return (_hasBits0 & 2097152) != 0; }
     }
-    /// <summary>Clears the value of the "rolloff_mode" field</summary>
+    /// <summary>Clears the value of the "time_samples" field</summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void ClearRolloffMode() {
-      _hasBits0 &= ~4096;
-    }
-
-    /// <summary>Field number for the "min_distance" field.</summary>
-    public const int MinDistanceFieldNumber = 21;
-    private readonly static float MinDistanceDefaultValue = 0F;
-
-    private float minDistance_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public float MinDistance {
-      get { if ((_hasBits0 & 8192) != 0) { return minDistance_; } else { return MinDistanceDefaultValue; } }
-      set {
-        _hasBits0 |= 8192;
-        minDistance_ = value;
-      }
-    }
-    /// <summary>Gets whether the "min_distance" field is set</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool HasMinDistance {
-      get { return (_hasBits0 & 8192) != 0; }
-    }
-    /// <summary>Clears the value of the "min_distance" field</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void ClearMinDistance() {
-      _hasBits0 &= ~8192;
-    }
-
-    /// <summary>Field number for the "max_distance" field.</summary>
-    public const int MaxDistanceFieldNumber = 22;
-    private readonly static float MaxDistanceDefaultValue = 0F;
-
-    private float maxDistance_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public float MaxDistance {
-      get { if ((_hasBits0 & 16384) != 0) { return maxDistance_; } else { return MaxDistanceDefaultValue; } }
-      set {
-        _hasBits0 |= 16384;
-        maxDistance_ = value;
-      }
-    }
-    /// <summary>Gets whether the "max_distance" field is set</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool HasMaxDistance {
-      get { return (_hasBits0 & 16384) != 0; }
-    }
-    /// <summary>Clears the value of the "max_distance" field</summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void ClearMaxDistance() {
-      _hasBits0 &= ~16384;
+    public void ClearTimeSamples() {
+      _hasBits0 &= ~2097152;
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2557,24 +4042,30 @@ namespace PLUME.Sample.Unity {
       if (!object.Equals(AudioClip, other.AudioClip)) return false;
       if (!object.Equals(AudioMixerGroup, other.AudioMixerGroup)) return false;
       if (IsPlaying != other.IsPlaying) return false;
-      if (TimeSamples != other.TimeSamples) return false;
+      if (PlayOnAwake != other.PlayOnAwake) return false;
+      if (Loop != other.Loop) return false;
       if (Mute != other.Mute) return false;
-      if (BypassEffects != other.BypassEffects) return false;
-      if (BypassListenerEffects != other.BypassListenerEffects) return false;
-      if (BypassReverbZones != other.BypassReverbZones) return false;
-      if (Priority != other.Priority) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Volume, other.Volume)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Pitch, other.Pitch)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(StereoPan, other.StereoPan)) return false;
-      if (!object.Equals(SpatialBlend, other.SpatialBlend)) return false;
-      if (!object.Equals(ReverbZoneMix, other.ReverbZoneMix)) return false;
+      if (Priority != other.Priority) return false;
+      if (BypassEffects != other.BypassEffects) return false;
+      if (BypassListenerEffects != other.BypassListenerEffects) return false;
+      if (BypassReverbZones != other.BypassReverbZones) return false;
+      if (IgnoreListenerVolume != other.IgnoreListenerVolume) return false;
+      if (IgnoreListenerPause != other.IgnoreListenerPause) return false;
+      if (Spatialize != other.Spatialize) return false;
+      if (SpatializePostEffects != other.SpatializePostEffects) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(DopplerLevel, other.DopplerLevel)) return false;
-      if (!object.Equals(Spread, other.Spread)) return false;
-      if (!object.Equals(VolumeRolloff, other.VolumeRolloff)) return false;
-      if (Loop != other.Loop) return false;
+      if (VelocityUpdateMode != other.VelocityUpdateMode) return false;
       if (RolloffMode != other.RolloffMode) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(MinDistance, other.MinDistance)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(MaxDistance, other.MaxDistance)) return false;
+      if (!object.Equals(SpatialBlend, other.SpatialBlend)) return false;
+      if (!object.Equals(ReverbZoneMix, other.ReverbZoneMix)) return false;
+      if (!object.Equals(Spread, other.Spread)) return false;
+      if (!object.Equals(VolumeRolloff, other.VolumeRolloff)) return false;
+      if (TimeSamples != other.TimeSamples) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -2587,24 +4078,30 @@ namespace PLUME.Sample.Unity {
       if (audioClip_ != null) hash ^= AudioClip.GetHashCode();
       if (audioMixerGroup_ != null) hash ^= AudioMixerGroup.GetHashCode();
       if (HasIsPlaying) hash ^= IsPlaying.GetHashCode();
-      if (HasTimeSamples) hash ^= TimeSamples.GetHashCode();
+      if (HasPlayOnAwake) hash ^= PlayOnAwake.GetHashCode();
+      if (HasLoop) hash ^= Loop.GetHashCode();
       if (HasMute) hash ^= Mute.GetHashCode();
-      if (HasBypassEffects) hash ^= BypassEffects.GetHashCode();
-      if (HasBypassListenerEffects) hash ^= BypassListenerEffects.GetHashCode();
-      if (HasBypassReverbZones) hash ^= BypassReverbZones.GetHashCode();
-      if (HasPriority) hash ^= Priority.GetHashCode();
       if (HasVolume) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Volume);
       if (HasPitch) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Pitch);
       if (HasStereoPan) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(StereoPan);
-      if (spatialBlend_ != null) hash ^= SpatialBlend.GetHashCode();
-      if (reverbZoneMix_ != null) hash ^= ReverbZoneMix.GetHashCode();
+      if (HasPriority) hash ^= Priority.GetHashCode();
+      if (HasBypassEffects) hash ^= BypassEffects.GetHashCode();
+      if (HasBypassListenerEffects) hash ^= BypassListenerEffects.GetHashCode();
+      if (HasBypassReverbZones) hash ^= BypassReverbZones.GetHashCode();
+      if (HasIgnoreListenerVolume) hash ^= IgnoreListenerVolume.GetHashCode();
+      if (HasIgnoreListenerPause) hash ^= IgnoreListenerPause.GetHashCode();
+      if (HasSpatialize) hash ^= Spatialize.GetHashCode();
+      if (HasSpatializePostEffects) hash ^= SpatializePostEffects.GetHashCode();
       if (HasDopplerLevel) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(DopplerLevel);
-      if (spread_ != null) hash ^= Spread.GetHashCode();
-      if (volumeRolloff_ != null) hash ^= VolumeRolloff.GetHashCode();
-      if (HasLoop) hash ^= Loop.GetHashCode();
+      if (HasVelocityUpdateMode) hash ^= VelocityUpdateMode.GetHashCode();
       if (HasRolloffMode) hash ^= RolloffMode.GetHashCode();
       if (HasMinDistance) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(MinDistance);
       if (HasMaxDistance) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(MaxDistance);
+      if (spatialBlend_ != null) hash ^= SpatialBlend.GetHashCode();
+      if (reverbZoneMix_ != null) hash ^= ReverbZoneMix.GetHashCode();
+      if (spread_ != null) hash ^= Spread.GetHashCode();
+      if (volumeRolloff_ != null) hash ^= VolumeRolloff.GetHashCode();
+      if (HasTimeSamples) hash ^= TimeSamples.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -2627,93 +4124,117 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(10);
         output.WriteMessage(Component);
       }
+      if (HasEnabled) {
+        output.WriteRawTag(16);
+        output.WriteBool(Enabled);
+      }
       if (audioClip_ != null) {
-        output.WriteRawTag(18);
+        output.WriteRawTag(26);
         output.WriteMessage(AudioClip);
       }
       if (audioMixerGroup_ != null) {
-        output.WriteRawTag(26);
+        output.WriteRawTag(34);
         output.WriteMessage(AudioMixerGroup);
       }
       if (HasIsPlaying) {
-        output.WriteRawTag(32);
+        output.WriteRawTag(40);
         output.WriteBool(IsPlaying);
       }
-      if (HasTimeSamples) {
-        output.WriteRawTag(40);
-        output.WriteInt32(TimeSamples);
+      if (HasPlayOnAwake) {
+        output.WriteRawTag(48);
+        output.WriteBool(PlayOnAwake);
+      }
+      if (HasLoop) {
+        output.WriteRawTag(56);
+        output.WriteBool(Loop);
       }
       if (HasMute) {
-        output.WriteRawTag(48);
+        output.WriteRawTag(64);
         output.WriteBool(Mute);
       }
-      if (HasBypassEffects) {
-        output.WriteRawTag(56);
-        output.WriteBool(BypassEffects);
-      }
-      if (HasBypassListenerEffects) {
-        output.WriteRawTag(64);
-        output.WriteBool(BypassListenerEffects);
-      }
-      if (HasBypassReverbZones) {
-        output.WriteRawTag(72);
-        output.WriteBool(BypassReverbZones);
-      }
-      if (HasPriority) {
-        output.WriteRawTag(80);
-        output.WriteInt32(Priority);
-      }
       if (HasVolume) {
-        output.WriteRawTag(93);
+        output.WriteRawTag(77);
         output.WriteFloat(Volume);
       }
       if (HasPitch) {
-        output.WriteRawTag(101);
+        output.WriteRawTag(85);
         output.WriteFloat(Pitch);
       }
       if (HasStereoPan) {
-        output.WriteRawTag(109);
+        output.WriteRawTag(93);
         output.WriteFloat(StereoPan);
       }
-      if (spatialBlend_ != null) {
-        output.WriteRawTag(114);
-        output.WriteMessage(SpatialBlend);
+      if (HasPriority) {
+        output.WriteRawTag(96);
+        output.WriteInt32(Priority);
       }
-      if (reverbZoneMix_ != null) {
-        output.WriteRawTag(122);
-        output.WriteMessage(ReverbZoneMix);
+      if (HasBypassEffects) {
+        output.WriteRawTag(104);
+        output.WriteBool(BypassEffects);
+      }
+      if (HasBypassListenerEffects) {
+        output.WriteRawTag(112);
+        output.WriteBool(BypassListenerEffects);
+      }
+      if (HasBypassReverbZones) {
+        output.WriteRawTag(120);
+        output.WriteBool(BypassReverbZones);
+      }
+      if (HasIgnoreListenerVolume) {
+        output.WriteRawTag(128, 1);
+        output.WriteBool(IgnoreListenerVolume);
+      }
+      if (HasIgnoreListenerPause) {
+        output.WriteRawTag(136, 1);
+        output.WriteBool(IgnoreListenerPause);
+      }
+      if (HasSpatialize) {
+        output.WriteRawTag(144, 1);
+        output.WriteBool(Spatialize);
+      }
+      if (HasSpatializePostEffects) {
+        output.WriteRawTag(152, 1);
+        output.WriteBool(SpatializePostEffects);
       }
       if (HasDopplerLevel) {
-        output.WriteRawTag(133, 1);
+        output.WriteRawTag(165, 1);
         output.WriteFloat(DopplerLevel);
       }
-      if (spread_ != null) {
-        output.WriteRawTag(138, 1);
-        output.WriteMessage(Spread);
-      }
-      if (volumeRolloff_ != null) {
-        output.WriteRawTag(146, 1);
-        output.WriteMessage(VolumeRolloff);
-      }
-      if (HasLoop) {
-        output.WriteRawTag(152, 1);
-        output.WriteBool(Loop);
+      if (HasVelocityUpdateMode) {
+        output.WriteRawTag(168, 1);
+        output.WriteEnum((int) VelocityUpdateMode);
       }
       if (HasRolloffMode) {
-        output.WriteRawTag(160, 1);
-        output.WriteInt32(RolloffMode);
+        output.WriteRawTag(176, 1);
+        output.WriteEnum((int) RolloffMode);
       }
       if (HasMinDistance) {
-        output.WriteRawTag(173, 1);
+        output.WriteRawTag(189, 1);
         output.WriteFloat(MinDistance);
       }
       if (HasMaxDistance) {
-        output.WriteRawTag(181, 1);
+        output.WriteRawTag(197, 1);
         output.WriteFloat(MaxDistance);
       }
-      if (HasEnabled) {
-        output.WriteRawTag(184, 1);
-        output.WriteBool(Enabled);
+      if (spatialBlend_ != null) {
+        output.WriteRawTag(202, 1);
+        output.WriteMessage(SpatialBlend);
+      }
+      if (reverbZoneMix_ != null) {
+        output.WriteRawTag(210, 1);
+        output.WriteMessage(ReverbZoneMix);
+      }
+      if (spread_ != null) {
+        output.WriteRawTag(218, 1);
+        output.WriteMessage(Spread);
+      }
+      if (volumeRolloff_ != null) {
+        output.WriteRawTag(226, 1);
+        output.WriteMessage(VolumeRolloff);
+      }
+      if (HasTimeSamples) {
+        output.WriteRawTag(232, 1);
+        output.WriteInt32(TimeSamples);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
@@ -2729,93 +4250,117 @@ namespace PLUME.Sample.Unity {
         output.WriteRawTag(10);
         output.WriteMessage(Component);
       }
+      if (HasEnabled) {
+        output.WriteRawTag(16);
+        output.WriteBool(Enabled);
+      }
       if (audioClip_ != null) {
-        output.WriteRawTag(18);
+        output.WriteRawTag(26);
         output.WriteMessage(AudioClip);
       }
       if (audioMixerGroup_ != null) {
-        output.WriteRawTag(26);
+        output.WriteRawTag(34);
         output.WriteMessage(AudioMixerGroup);
       }
       if (HasIsPlaying) {
-        output.WriteRawTag(32);
+        output.WriteRawTag(40);
         output.WriteBool(IsPlaying);
       }
-      if (HasTimeSamples) {
-        output.WriteRawTag(40);
-        output.WriteInt32(TimeSamples);
+      if (HasPlayOnAwake) {
+        output.WriteRawTag(48);
+        output.WriteBool(PlayOnAwake);
+      }
+      if (HasLoop) {
+        output.WriteRawTag(56);
+        output.WriteBool(Loop);
       }
       if (HasMute) {
-        output.WriteRawTag(48);
+        output.WriteRawTag(64);
         output.WriteBool(Mute);
       }
-      if (HasBypassEffects) {
-        output.WriteRawTag(56);
-        output.WriteBool(BypassEffects);
-      }
-      if (HasBypassListenerEffects) {
-        output.WriteRawTag(64);
-        output.WriteBool(BypassListenerEffects);
-      }
-      if (HasBypassReverbZones) {
-        output.WriteRawTag(72);
-        output.WriteBool(BypassReverbZones);
-      }
-      if (HasPriority) {
-        output.WriteRawTag(80);
-        output.WriteInt32(Priority);
-      }
       if (HasVolume) {
-        output.WriteRawTag(93);
+        output.WriteRawTag(77);
         output.WriteFloat(Volume);
       }
       if (HasPitch) {
-        output.WriteRawTag(101);
+        output.WriteRawTag(85);
         output.WriteFloat(Pitch);
       }
       if (HasStereoPan) {
-        output.WriteRawTag(109);
+        output.WriteRawTag(93);
         output.WriteFloat(StereoPan);
       }
-      if (spatialBlend_ != null) {
-        output.WriteRawTag(114);
-        output.WriteMessage(SpatialBlend);
+      if (HasPriority) {
+        output.WriteRawTag(96);
+        output.WriteInt32(Priority);
       }
-      if (reverbZoneMix_ != null) {
-        output.WriteRawTag(122);
-        output.WriteMessage(ReverbZoneMix);
+      if (HasBypassEffects) {
+        output.WriteRawTag(104);
+        output.WriteBool(BypassEffects);
+      }
+      if (HasBypassListenerEffects) {
+        output.WriteRawTag(112);
+        output.WriteBool(BypassListenerEffects);
+      }
+      if (HasBypassReverbZones) {
+        output.WriteRawTag(120);
+        output.WriteBool(BypassReverbZones);
+      }
+      if (HasIgnoreListenerVolume) {
+        output.WriteRawTag(128, 1);
+        output.WriteBool(IgnoreListenerVolume);
+      }
+      if (HasIgnoreListenerPause) {
+        output.WriteRawTag(136, 1);
+        output.WriteBool(IgnoreListenerPause);
+      }
+      if (HasSpatialize) {
+        output.WriteRawTag(144, 1);
+        output.WriteBool(Spatialize);
+      }
+      if (HasSpatializePostEffects) {
+        output.WriteRawTag(152, 1);
+        output.WriteBool(SpatializePostEffects);
       }
       if (HasDopplerLevel) {
-        output.WriteRawTag(133, 1);
+        output.WriteRawTag(165, 1);
         output.WriteFloat(DopplerLevel);
       }
-      if (spread_ != null) {
-        output.WriteRawTag(138, 1);
-        output.WriteMessage(Spread);
-      }
-      if (volumeRolloff_ != null) {
-        output.WriteRawTag(146, 1);
-        output.WriteMessage(VolumeRolloff);
-      }
-      if (HasLoop) {
-        output.WriteRawTag(152, 1);
-        output.WriteBool(Loop);
+      if (HasVelocityUpdateMode) {
+        output.WriteRawTag(168, 1);
+        output.WriteEnum((int) VelocityUpdateMode);
       }
       if (HasRolloffMode) {
-        output.WriteRawTag(160, 1);
-        output.WriteInt32(RolloffMode);
+        output.WriteRawTag(176, 1);
+        output.WriteEnum((int) RolloffMode);
       }
       if (HasMinDistance) {
-        output.WriteRawTag(173, 1);
+        output.WriteRawTag(189, 1);
         output.WriteFloat(MinDistance);
       }
       if (HasMaxDistance) {
-        output.WriteRawTag(181, 1);
+        output.WriteRawTag(197, 1);
         output.WriteFloat(MaxDistance);
       }
-      if (HasEnabled) {
-        output.WriteRawTag(184, 1);
-        output.WriteBool(Enabled);
+      if (spatialBlend_ != null) {
+        output.WriteRawTag(202, 1);
+        output.WriteMessage(SpatialBlend);
+      }
+      if (reverbZoneMix_ != null) {
+        output.WriteRawTag(210, 1);
+        output.WriteMessage(ReverbZoneMix);
+      }
+      if (spread_ != null) {
+        output.WriteRawTag(218, 1);
+        output.WriteMessage(Spread);
+      }
+      if (volumeRolloff_ != null) {
+        output.WriteRawTag(226, 1);
+        output.WriteMessage(VolumeRolloff);
+      }
+      if (HasTimeSamples) {
+        output.WriteRawTag(232, 1);
+        output.WriteInt32(TimeSamples);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
@@ -2831,7 +4376,7 @@ namespace PLUME.Sample.Unity {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Component);
       }
       if (HasEnabled) {
-        size += 2 + 1;
+        size += 1 + 1;
       }
       if (audioClip_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(AudioClip);
@@ -2842,23 +4387,14 @@ namespace PLUME.Sample.Unity {
       if (HasIsPlaying) {
         size += 1 + 1;
       }
-      if (HasTimeSamples) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(TimeSamples);
+      if (HasPlayOnAwake) {
+        size += 1 + 1;
+      }
+      if (HasLoop) {
+        size += 1 + 1;
       }
       if (HasMute) {
         size += 1 + 1;
-      }
-      if (HasBypassEffects) {
-        size += 1 + 1;
-      }
-      if (HasBypassListenerEffects) {
-        size += 1 + 1;
-      }
-      if (HasBypassReverbZones) {
-        size += 1 + 1;
-      }
-      if (HasPriority) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Priority);
       }
       if (HasVolume) {
         size += 1 + 4;
@@ -2869,14 +4405,50 @@ namespace PLUME.Sample.Unity {
       if (HasStereoPan) {
         size += 1 + 4;
       }
-      if (spatialBlend_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(SpatialBlend);
+      if (HasPriority) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Priority);
       }
-      if (reverbZoneMix_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(ReverbZoneMix);
+      if (HasBypassEffects) {
+        size += 1 + 1;
+      }
+      if (HasBypassListenerEffects) {
+        size += 1 + 1;
+      }
+      if (HasBypassReverbZones) {
+        size += 1 + 1;
+      }
+      if (HasIgnoreListenerVolume) {
+        size += 2 + 1;
+      }
+      if (HasIgnoreListenerPause) {
+        size += 2 + 1;
+      }
+      if (HasSpatialize) {
+        size += 2 + 1;
+      }
+      if (HasSpatializePostEffects) {
+        size += 2 + 1;
       }
       if (HasDopplerLevel) {
         size += 2 + 4;
+      }
+      if (HasVelocityUpdateMode) {
+        size += 2 + pb::CodedOutputStream.ComputeEnumSize((int) VelocityUpdateMode);
+      }
+      if (HasRolloffMode) {
+        size += 2 + pb::CodedOutputStream.ComputeEnumSize((int) RolloffMode);
+      }
+      if (HasMinDistance) {
+        size += 2 + 4;
+      }
+      if (HasMaxDistance) {
+        size += 2 + 4;
+      }
+      if (spatialBlend_ != null) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(SpatialBlend);
+      }
+      if (reverbZoneMix_ != null) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(ReverbZoneMix);
       }
       if (spread_ != null) {
         size += 2 + pb::CodedOutputStream.ComputeMessageSize(Spread);
@@ -2884,17 +4456,8 @@ namespace PLUME.Sample.Unity {
       if (volumeRolloff_ != null) {
         size += 2 + pb::CodedOutputStream.ComputeMessageSize(VolumeRolloff);
       }
-      if (HasLoop) {
-        size += 2 + 1;
-      }
-      if (HasRolloffMode) {
-        size += 2 + pb::CodedOutputStream.ComputeInt32Size(RolloffMode);
-      }
-      if (HasMinDistance) {
-        size += 2 + 4;
-      }
-      if (HasMaxDistance) {
-        size += 2 + 4;
+      if (HasTimeSamples) {
+        size += 2 + pb::CodedOutputStream.ComputeInt32Size(TimeSamples);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -2932,11 +4495,26 @@ namespace PLUME.Sample.Unity {
       if (other.HasIsPlaying) {
         IsPlaying = other.IsPlaying;
       }
-      if (other.HasTimeSamples) {
-        TimeSamples = other.TimeSamples;
+      if (other.HasPlayOnAwake) {
+        PlayOnAwake = other.PlayOnAwake;
+      }
+      if (other.HasLoop) {
+        Loop = other.Loop;
       }
       if (other.HasMute) {
         Mute = other.Mute;
+      }
+      if (other.HasVolume) {
+        Volume = other.Volume;
+      }
+      if (other.HasPitch) {
+        Pitch = other.Pitch;
+      }
+      if (other.HasStereoPan) {
+        StereoPan = other.StereoPan;
+      }
+      if (other.HasPriority) {
+        Priority = other.Priority;
       }
       if (other.HasBypassEffects) {
         BypassEffects = other.BypassEffects;
@@ -2947,17 +4525,32 @@ namespace PLUME.Sample.Unity {
       if (other.HasBypassReverbZones) {
         BypassReverbZones = other.BypassReverbZones;
       }
-      if (other.HasPriority) {
-        Priority = other.Priority;
+      if (other.HasIgnoreListenerVolume) {
+        IgnoreListenerVolume = other.IgnoreListenerVolume;
       }
-      if (other.HasVolume) {
-        Volume = other.Volume;
+      if (other.HasIgnoreListenerPause) {
+        IgnoreListenerPause = other.IgnoreListenerPause;
       }
-      if (other.HasPitch) {
-        Pitch = other.Pitch;
+      if (other.HasSpatialize) {
+        Spatialize = other.Spatialize;
       }
-      if (other.HasStereoPan) {
-        StereoPan = other.StereoPan;
+      if (other.HasSpatializePostEffects) {
+        SpatializePostEffects = other.SpatializePostEffects;
+      }
+      if (other.HasDopplerLevel) {
+        DopplerLevel = other.DopplerLevel;
+      }
+      if (other.HasVelocityUpdateMode) {
+        VelocityUpdateMode = other.VelocityUpdateMode;
+      }
+      if (other.HasRolloffMode) {
+        RolloffMode = other.RolloffMode;
+      }
+      if (other.HasMinDistance) {
+        MinDistance = other.MinDistance;
+      }
+      if (other.HasMaxDistance) {
+        MaxDistance = other.MaxDistance;
       }
       if (other.spatialBlend_ != null) {
         if (spatialBlend_ == null) {
@@ -2971,9 +4564,6 @@ namespace PLUME.Sample.Unity {
         }
         ReverbZoneMix.MergeFrom(other.ReverbZoneMix);
       }
-      if (other.HasDopplerLevel) {
-        DopplerLevel = other.DopplerLevel;
-      }
       if (other.spread_ != null) {
         if (spread_ == null) {
           Spread = new global::PLUME.Sample.Common.AnimationCurve();
@@ -2986,17 +4576,8 @@ namespace PLUME.Sample.Unity {
         }
         VolumeRolloff.MergeFrom(other.VolumeRolloff);
       }
-      if (other.HasLoop) {
-        Loop = other.Loop;
-      }
-      if (other.HasRolloffMode) {
-        RolloffMode = other.RolloffMode;
-      }
-      if (other.HasMinDistance) {
-        MinDistance = other.MinDistance;
-      }
-      if (other.HasMaxDistance) {
-        MaxDistance = other.MaxDistance;
+      if (other.HasTimeSamples) {
+        TimeSamples = other.TimeSamples;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -3024,110 +4605,134 @@ namespace PLUME.Sample.Unity {
             input.ReadMessage(Component);
             break;
           }
-          case 18: {
+          case 16: {
+            Enabled = input.ReadBool();
+            break;
+          }
+          case 26: {
             if (audioClip_ == null) {
               AudioClip = new global::PLUME.Sample.Unity.AssetIdentifier();
             }
             input.ReadMessage(AudioClip);
             break;
           }
-          case 26: {
+          case 34: {
             if (audioMixerGroup_ == null) {
               AudioMixerGroup = new global::PLUME.Sample.Unity.AssetIdentifier();
             }
             input.ReadMessage(AudioMixerGroup);
             break;
           }
-          case 32: {
+          case 40: {
             IsPlaying = input.ReadBool();
             break;
           }
-          case 40: {
-            TimeSamples = input.ReadInt32();
-            break;
-          }
           case 48: {
-            Mute = input.ReadBool();
+            PlayOnAwake = input.ReadBool();
             break;
           }
           case 56: {
-            BypassEffects = input.ReadBool();
+            Loop = input.ReadBool();
             break;
           }
           case 64: {
-            BypassListenerEffects = input.ReadBool();
+            Mute = input.ReadBool();
             break;
           }
-          case 72: {
-            BypassReverbZones = input.ReadBool();
-            break;
-          }
-          case 80: {
-            Priority = input.ReadInt32();
-            break;
-          }
-          case 93: {
+          case 77: {
             Volume = input.ReadFloat();
             break;
           }
-          case 101: {
+          case 85: {
             Pitch = input.ReadFloat();
             break;
           }
-          case 109: {
+          case 93: {
             StereoPan = input.ReadFloat();
             break;
           }
-          case 114: {
+          case 96: {
+            Priority = input.ReadInt32();
+            break;
+          }
+          case 104: {
+            BypassEffects = input.ReadBool();
+            break;
+          }
+          case 112: {
+            BypassListenerEffects = input.ReadBool();
+            break;
+          }
+          case 120: {
+            BypassReverbZones = input.ReadBool();
+            break;
+          }
+          case 128: {
+            IgnoreListenerVolume = input.ReadBool();
+            break;
+          }
+          case 136: {
+            IgnoreListenerPause = input.ReadBool();
+            break;
+          }
+          case 144: {
+            Spatialize = input.ReadBool();
+            break;
+          }
+          case 152: {
+            SpatializePostEffects = input.ReadBool();
+            break;
+          }
+          case 165: {
+            DopplerLevel = input.ReadFloat();
+            break;
+          }
+          case 168: {
+            VelocityUpdateMode = (global::PLUME.Sample.Unity.AudioVelocityUpdateMode) input.ReadEnum();
+            break;
+          }
+          case 176: {
+            RolloffMode = (global::PLUME.Sample.Unity.AudioRolloffMode) input.ReadEnum();
+            break;
+          }
+          case 189: {
+            MinDistance = input.ReadFloat();
+            break;
+          }
+          case 197: {
+            MaxDistance = input.ReadFloat();
+            break;
+          }
+          case 202: {
             if (spatialBlend_ == null) {
               SpatialBlend = new global::PLUME.Sample.Common.AnimationCurve();
             }
             input.ReadMessage(SpatialBlend);
             break;
           }
-          case 122: {
+          case 210: {
             if (reverbZoneMix_ == null) {
               ReverbZoneMix = new global::PLUME.Sample.Common.AnimationCurve();
             }
             input.ReadMessage(ReverbZoneMix);
             break;
           }
-          case 133: {
-            DopplerLevel = input.ReadFloat();
-            break;
-          }
-          case 138: {
+          case 218: {
             if (spread_ == null) {
               Spread = new global::PLUME.Sample.Common.AnimationCurve();
             }
             input.ReadMessage(Spread);
             break;
           }
-          case 146: {
+          case 226: {
             if (volumeRolloff_ == null) {
               VolumeRolloff = new global::PLUME.Sample.Common.AnimationCurve();
             }
             input.ReadMessage(VolumeRolloff);
             break;
           }
-          case 152: {
-            Loop = input.ReadBool();
-            break;
-          }
-          case 160: {
-            RolloffMode = input.ReadInt32();
-            break;
-          }
-          case 173: {
-            MinDistance = input.ReadFloat();
-            break;
-          }
-          case 181: {
-            MaxDistance = input.ReadFloat();
-            break;
-          }
-          case 184: {
-            Enabled = input.ReadBool();
+          case 232: {
+            TimeSamples = input.ReadInt32();
             break;
           }
         }
@@ -3156,110 +4761,134 @@ namespace PLUME.Sample.Unity {
             input.ReadMessage(Component);
             break;
           }
-          case 18: {
+          case 16: {
+            Enabled = input.ReadBool();
+            break;
+          }
+          case 26: {
             if (audioClip_ == null) {
               AudioClip = new global::PLUME.Sample.Unity.AssetIdentifier();
             }
             input.ReadMessage(AudioClip);
             break;
           }
-          case 26: {
+          case 34: {
             if (audioMixerGroup_ == null) {
               AudioMixerGroup = new global::PLUME.Sample.Unity.AssetIdentifier();
             }
             input.ReadMessage(AudioMixerGroup);
             break;
           }
-          case 32: {
+          case 40: {
             IsPlaying = input.ReadBool();
             break;
           }
-          case 40: {
-            TimeSamples = input.ReadInt32();
-            break;
-          }
           case 48: {
-            Mute = input.ReadBool();
+            PlayOnAwake = input.ReadBool();
             break;
           }
           case 56: {
-            BypassEffects = input.ReadBool();
+            Loop = input.ReadBool();
             break;
           }
           case 64: {
-            BypassListenerEffects = input.ReadBool();
+            Mute = input.ReadBool();
             break;
           }
-          case 72: {
-            BypassReverbZones = input.ReadBool();
-            break;
-          }
-          case 80: {
-            Priority = input.ReadInt32();
-            break;
-          }
-          case 93: {
+          case 77: {
             Volume = input.ReadFloat();
             break;
           }
-          case 101: {
+          case 85: {
             Pitch = input.ReadFloat();
             break;
           }
-          case 109: {
+          case 93: {
             StereoPan = input.ReadFloat();
             break;
           }
-          case 114: {
+          case 96: {
+            Priority = input.ReadInt32();
+            break;
+          }
+          case 104: {
+            BypassEffects = input.ReadBool();
+            break;
+          }
+          case 112: {
+            BypassListenerEffects = input.ReadBool();
+            break;
+          }
+          case 120: {
+            BypassReverbZones = input.ReadBool();
+            break;
+          }
+          case 128: {
+            IgnoreListenerVolume = input.ReadBool();
+            break;
+          }
+          case 136: {
+            IgnoreListenerPause = input.ReadBool();
+            break;
+          }
+          case 144: {
+            Spatialize = input.ReadBool();
+            break;
+          }
+          case 152: {
+            SpatializePostEffects = input.ReadBool();
+            break;
+          }
+          case 165: {
+            DopplerLevel = input.ReadFloat();
+            break;
+          }
+          case 168: {
+            VelocityUpdateMode = (global::PLUME.Sample.Unity.AudioVelocityUpdateMode) input.ReadEnum();
+            break;
+          }
+          case 176: {
+            RolloffMode = (global::PLUME.Sample.Unity.AudioRolloffMode) input.ReadEnum();
+            break;
+          }
+          case 189: {
+            MinDistance = input.ReadFloat();
+            break;
+          }
+          case 197: {
+            MaxDistance = input.ReadFloat();
+            break;
+          }
+          case 202: {
             if (spatialBlend_ == null) {
               SpatialBlend = new global::PLUME.Sample.Common.AnimationCurve();
             }
             input.ReadMessage(SpatialBlend);
             break;
           }
-          case 122: {
+          case 210: {
             if (reverbZoneMix_ == null) {
               ReverbZoneMix = new global::PLUME.Sample.Common.AnimationCurve();
             }
             input.ReadMessage(ReverbZoneMix);
             break;
           }
-          case 133: {
-            DopplerLevel = input.ReadFloat();
-            break;
-          }
-          case 138: {
+          case 218: {
             if (spread_ == null) {
               Spread = new global::PLUME.Sample.Common.AnimationCurve();
             }
             input.ReadMessage(Spread);
             break;
           }
-          case 146: {
+          case 226: {
             if (volumeRolloff_ == null) {
               VolumeRolloff = new global::PLUME.Sample.Common.AnimationCurve();
             }
             input.ReadMessage(VolumeRolloff);
             break;
           }
-          case 152: {
-            Loop = input.ReadBool();
-            break;
-          }
-          case 160: {
-            RolloffMode = input.ReadInt32();
-            break;
-          }
-          case 173: {
-            MinDistance = input.ReadFloat();
-            break;
-          }
-          case 181: {
-            MaxDistance = input.ReadFloat();
-            break;
-          }
-          case 184: {
-            Enabled = input.ReadBool();
+          case 232: {
+            TimeSamples = input.ReadInt32();
             break;
           }
         }

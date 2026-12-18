@@ -40,7 +40,8 @@ namespace PLUME.Base.Hooks
             hooksRegistry.RegisterChangeNotifications("UnityEngine.Camera", notify, "CopyFrom", "ResetAspect",
                 "ResetTransparencySortSettings");
             hooksRegistry.RegisterChangeNotifications("UnityEngine.Light", notify, "Reset");
-            hooksRegistry.RegisterChangeNotifications("UnityEngine.AudioSource", notify, "SetCustomCurve");
+            // AudioSource.SetCustomCurve is hooked by AudioSourceHooks.
+            hooksRegistry.RegisterChangeNotifications("UnityEngine.AudioSource", notify);
             // Instantiates the volume's own profile.
             hooksRegistry.RegisterChangeNotifications("UnityEngine.Rendering.Volume", notify, "get_profile");
             hooksRegistry.RegisterChangeNotifications("UnityEngine.LODGroup", notify, "RecalculateBounds");

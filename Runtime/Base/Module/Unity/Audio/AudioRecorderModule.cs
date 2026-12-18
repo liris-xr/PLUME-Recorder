@@ -15,6 +15,11 @@ using Object = UnityEngine.Object;
 
 namespace PLUME.Base.Module.Unity.Audio
 {
+    /// <summary>
+    /// Records the raw audio mix heard by the listener in a WAV file next to the record, when
+    /// <see cref="AudioRecorderModuleSettings.RecordListenerMix"/> is set (off by default): the fallback for the audio
+    /// no audio source plays, which the parametric recording (<see cref="AudioSourceRecorderModule"/>) cannot replay.
+    /// </summary>
     [Preserve]
     public class AudioRecorderModule : RecorderModule
     {
@@ -50,11 +55,9 @@ namespace PLUME.Base.Module.Unity.Audio
         {
             base.OnStartRecording(ctx);
 
-            if (!_settings.Enabled)
-            {
-                Logger.Log("Audio recording is disabled in the settings. No audio recording will be performed.");
+            // Off by default: the audio sources are recorded parametrically.
+            if (!_settings.RecordListenerMix)
                 return;
-            }
 
             StartRecordingAudio(ctx);
         }

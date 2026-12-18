@@ -11,8 +11,12 @@ using PLUME.Core.Recorder;
 using PLUME.Core.Recorder.Module;
 using PLUME.Core.Settings;
 using PLUME.Sample.Unity;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Layouts;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.InputSystem.Utilities;
+using InputActionSample = PLUME.Sample.Unity.InputAction;
 using InputDeviceSample = PLUME.Sample.Unity.InputDevice;
 using RecordMetadata = PLUME.Core.Recorder.RecordMetadata;
 
@@ -36,6 +40,17 @@ namespace Tests.Editor
                            "\"usageHints\":[],\"featureType\":5,\"customSize\":0},{\"name\":\"IsTracked\"," +
                            "\"usageHints\":[],\"featureType\":1,\"customSize\":0},{\"name\":\"TrackingState\"," +
                            "\"usageHints\":[],\"featureType\":2,\"customSize\":0}]}"
+        };
+
+        // An eye tracker, as an XR device holding a position.
+        private static readonly InputDeviceDescription Eyes = new()
+        {
+            interfaceName = "XRInputV1",
+            product = "Test Eyes",
+            manufacturer = "PLUME",
+            capabilities = "{\"deviceName\":\"Test Eyes\",\"manufacturer\":\"PLUME\",\"characteristics\":32," +
+                           "\"deviceId\":2,\"inputFeatures\":[{\"name\":\"CenterEyePosition\"," +
+                           "\"usageHints\":[],\"featureType\":5,\"customSize\":0}]}"
         };
 
         private RecorderContext _ctx;
@@ -218,6 +233,71 @@ namespace Tests.Editor
             Assert.That(InputActionsRecorderModule.GetSpace(native["isTracked"]), Is.EqualTo(ControlSpace.Unknown));
             Assert.That(InputActionsRecorderModule.GetSpace(scriptCreated["centerEyePosition"]),
                 Is.EqualTo(ControlSpace.Unknown));
+        }
+
+        [Test]
+        public void GazeReportedAgainBeforeRendering_HasTheTimeOfItsDeviceUpdate_ANewUpdateANewTime()
+        {
+            InputSystem.RegisterBindingComposite<FirstPartComposite>("FirstPart");
+            var eyes = InputSystem.AddDevice(Eyes);
+            var head = InputSystem.AddDevice(Hmd);
+            var gaze = new UnityEngine.InputSystem.InputAction("Gaze",
+                UnityEngine.InputSystem.InputActionType.Value);
+            gaze.AddCompositeBinding("FirstPart")
+                .With("first", eyes.path + "/centerEyePosition")
+                .With("second", head.path + "/centerEyePosition");
+            gaze.Enable();
+            try
+            {
+                Start(new InputActionsRecorderModule());
+                var time = currentTime;
+
+                Move(eyes, Vector3.right, time + 0.001, InputUpdateType.Dynamic);
+                // The head's update before rendering: the composite reads the eyes again.
+                Move(head, Vector3.up, time + 0.003, InputUpdateType.BeforeRender);
+                Move(eyes, Vector3.left, time + 0.009, InputUpdateType.Dynamic);
+                // The eyes held still: their update changes no state, triggers nothing.
+                Move(eyes, Vector3.left, time + 0.014, InputUpdateType.Dynamic);
+                Move(head, Vector3.down, time + 0.015, InputUpdateType.BeforeRender);
+
+                var samples = _frames.Record.TakeTimestampedSamples()
+                    .Where(s => s.Payload.Is(InputActionSample.Descriptor))
+                    .Select(s => (s.Timestamp, Sample: s.Payload.Unpack<InputActionSample>()))
+                    .Where(s => s.Sample.Phase == PLUME.Sample.Unity.InputActionPhase.Performed)
+                    .ToList();
+                var deviceTimes = samples.Select(s => s.Timestamp - s.Sample.DeviceUpdateAge).ToList();
+
+                Assert.That(samples.Select(s => s.Sample.Vector3.X), Is.EqualTo(new[] { 1f, 1f, -1f, -1f }));
+                Assert.That(samples.Select(s => s.Sample.DeviceUpdateAge > 0),
+                    Is.EqualTo(new[] { false, true, false, true }));
+                Assert.That(deviceTimes[1], Is.EqualTo(deviceTimes[0]), "a re-report: the same update");
+                Assert.That(deviceTimes[2], Is.GreaterThan(deviceTimes[1]));
+                Assert.That(deviceTimes[3], Is.GreaterThan(deviceTimes[2]), "a new update, of the same state");
+            }
+            finally
+            {
+                gaze.Disable();
+            }
+        }
+
+        // As the XR Interaction Toolkit's fallback composites, which read their first part bound to a control.
+        private class FirstPartComposite : InputBindingComposite<Vector3>
+        {
+            [InputControl(layout = "Vector3")] public int first;
+            [InputControl(layout = "Vector3")] public int second;
+
+            public override Vector3 ReadValue(ref InputBindingCompositeContext context) =>
+                context.ReadValue<Vector3, Vector3MagnitudeComparer>(first);
+        }
+
+        private void Move(UnityEngine.InputSystem.InputDevice device, Vector3 position, double time,
+            InputUpdateType update)
+        {
+            InputSystem.QueueDeltaStateEvent(device["centerEyePosition"], position, time);
+            // The record's clock stands still here: the Input System's, a little ahead at each update, stands for the
+            // clocks drifting apart, the recorder measuring their offset again before each update.
+            currentTime += 0.0001;
+            CallRuntime("Update", new[] { typeof(InputUpdateType) }, update);
         }
 
         // The fixture's runtime stands for the native one: the devices it reports are native, as the XR runtime's.

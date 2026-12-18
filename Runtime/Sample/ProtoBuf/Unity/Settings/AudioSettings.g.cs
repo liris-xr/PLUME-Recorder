@@ -25,22 +25,26 @@ namespace PLUME.Sample.Unity.Settings {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CjBwbHVtZS9zYW1wbGUvdW5pdHkvc2V0dGluZ3MvYXVkaW9fc2V0dGluZ3Mu",
-            "cHJvdG8SG3BsdW1lLnNhbXBsZS51bml0eS5zZXR0aW5ncyLRAQoTQXVkaW9T",
-            "ZXR0aW5nc1VwZGF0ZRJQCgxzcGVha2VyX21vZGUYASABKA4yKC5wbHVtZS5z",
-            "YW1wbGUudW5pdHkuc2V0dGluZ3MuU3BlYWtlck1vZGVIAFILc3BlYWtlck1v",
-            "ZGWIAQESOwoXc3BhdGlhbGl6ZXJfcGx1Z2luX25hbWUYAiABKAlIAVIVc3Bh",
-            "dGlhbGl6ZXJQbHVnaW5OYW1liAEBQg8KDV9zcGVha2VyX21vZGVCGgoYX3Nw",
-            "YXRpYWxpemVyX3BsdWdpbl9uYW1lKvcBCgtTcGVha2VyTW9kZRIVChFTUEVB",
-            "S0VSX01PREVfTU9OTxAAEiUKGFNQRUFLRVJfTU9ERV9VTlNQRUNJRklFRBD/",
-            "//////////8BEhcKE1NQRUFLRVJfTU9ERV9TVEVSRU8QARIVChFTUEVBS0VS",
-            "X01PREVfUVVBRBACEhkKFVNQRUFLRVJfTU9ERV9TVVJST1VORBADEiEKHVNQ",
-            "RUFLRVJfTU9ERV9TVVJST1VORF81UE9JTlQxEAQSIQodU1BFQUtFUl9NT0RF",
-            "X1NVUlJPVU5EXzdQT0lOVDEQBRIZChVTUEVBS0VSX01PREVfUFJPTE9HSUMQ",
-            "BkIeqgIbUExVTUUuU2FtcGxlLlVuaXR5LlNldHRpbmdzYgZwcm90bzM="));
+            "cHJvdG8SG3BsdW1lLnNhbXBsZS51bml0eS5zZXR0aW5ncyKJAwoTQXVkaW9T",
+            "ZXR0aW5nc1VwZGF0ZRJLCgxzcGVha2VyX21vZGUYASABKA4yKC5wbHVtZS5z",
+            "YW1wbGUudW5pdHkuc2V0dGluZ3MuU3BlYWtlck1vZGVSC3NwZWFrZXJNb2Rl",
+            "Eh8KC3NhbXBsZV9yYXRlGAIgASgFUgpzYW1wbGVSYXRlEiYKD2RzcF9idWZm",
+            "ZXJfc2l6ZRgDIAEoBVINZHNwQnVmZmVyU2l6ZRIoChByZWFsX3ZvaWNlX2Nv",
+            "dW50GAQgASgFUg5yZWFsVm9pY2VDb3VudBIuChN2aXJ0dWFsX3ZvaWNlX2Nv",
+            "dW50GAUgASgFUhF2aXJ0dWFsVm9pY2VDb3VudBI2ChdzcGF0aWFsaXplcl9w",
+            "bHVnaW5fbmFtZRgGIAEoCVIVc3BhdGlhbGl6ZXJQbHVnaW5OYW1lEiUKDmRv",
+            "cHBsZXJfZmFjdG9yGAcgASgCUg1kb3BwbGVyRmFjdG9yEiMKDXJvbGxvZmZf",
+            "c2NhbGUYCCABKAJSDHJvbGxvZmZTY2FsZSr3AQoLU3BlYWtlck1vZGUSFQoR",
+            "U1BFQUtFUl9NT0RFX01PTk8QABIlChhTUEVBS0VSX01PREVfVU5TUEVDSUZJ",
+            "RUQQ////////////ARIXChNTUEVBS0VSX01PREVfU1RFUkVPEAESFQoRU1BF",
+            "QUtFUl9NT0RFX1FVQUQQAhIZChVTUEVBS0VSX01PREVfU1VSUk9VTkQQAxIh",
+            "Ch1TUEVBS0VSX01PREVfU1VSUk9VTkRfNVBPSU5UMRAEEiEKHVNQRUFLRVJf",
+            "TU9ERV9TVVJST1VORF83UE9JTlQxEAUSGQoVU1BFQUtFUl9NT0RFX1BST0xP",
+            "R0lDEAZCHqoCG1BMVU1FLlNhbXBsZS5Vbml0eS5TZXR0aW5nc2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::PLUME.Sample.Unity.Settings.SpeakerMode), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.Settings.AudioSettingsUpdate), global::PLUME.Sample.Unity.Settings.AudioSettingsUpdate.Parser, new[]{ "SpeakerMode", "SpatializerPluginName" }, new[]{ "SpeakerMode", "SpatializerPluginName" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::PLUME.Sample.Unity.Settings.AudioSettingsUpdate), global::PLUME.Sample.Unity.Settings.AudioSettingsUpdate.Parser, new[]{ "SpeakerMode", "SampleRate", "DspBufferSize", "RealVoiceCount", "VirtualVoiceCount", "SpatializerPluginName", "DopplerFactor", "RolloffScale" }, null, null, null, null)
           }));
     }
     #endregion
@@ -62,7 +66,10 @@ namespace PLUME.Sample.Unity.Settings {
 
   #region Messages
   /// <summary>
-  /// Corresponds to the properties of a quality level defined in Project Settings > Audio
+  /// The audio output configuration (AudioSettings.GetConfiguration) and the project audio settings
+  /// (Project Settings > Audio). Recorded whole at the start, at keyframes and when the configuration changes
+  /// (AudioSettings.OnAudioConfigurationChanged: the output device changed, or AudioSettings.Reset was called, which
+  /// stops every audio source).
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class AudioSettingsUpdate : pb::IMessage<AudioSettingsUpdate>
@@ -72,7 +79,6 @@ namespace PLUME.Sample.Unity.Settings {
   {
     private static readonly pb::MessageParser<AudioSettingsUpdate> _parser = new pb::MessageParser<AudioSettingsUpdate>(() => new AudioSettingsUpdate());
     private pb::UnknownFieldSet _unknownFields;
-    private int _hasBits0;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pb::MessageParser<AudioSettingsUpdate> Parser { get { return _parser; } }
@@ -100,9 +106,14 @@ namespace PLUME.Sample.Unity.Settings {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public AudioSettingsUpdate(AudioSettingsUpdate other) : this() {
-      _hasBits0 = other._hasBits0;
       speakerMode_ = other.speakerMode_;
+      sampleRate_ = other.sampleRate_;
+      dspBufferSize_ = other.dspBufferSize_;
+      realVoiceCount_ = other.realVoiceCount_;
+      virtualVoiceCount_ = other.virtualVoiceCount_;
       spatializerPluginName_ = other.spatializerPluginName_;
+      dopplerFactor_ = other.dopplerFactor_;
+      rolloffScale_ = other.rolloffScale_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -114,58 +125,119 @@ namespace PLUME.Sample.Unity.Settings {
 
     /// <summary>Field number for the "speaker_mode" field.</summary>
     public const int SpeakerModeFieldNumber = 1;
-    private readonly static global::PLUME.Sample.Unity.Settings.SpeakerMode SpeakerModeDefaultValue = global::PLUME.Sample.Unity.Settings.SpeakerMode.Mono;
-
-    private global::PLUME.Sample.Unity.Settings.SpeakerMode speakerMode_;
+    private global::PLUME.Sample.Unity.Settings.SpeakerMode speakerMode_ = global::PLUME.Sample.Unity.Settings.SpeakerMode.Mono;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::PLUME.Sample.Unity.Settings.SpeakerMode SpeakerMode {
-      get { if ((_hasBits0 & 1) != 0) { return speakerMode_; } else { return SpeakerModeDefaultValue; } }
+      get { return speakerMode_; }
       set {
-        _hasBits0 |= 1;
         speakerMode_ = value;
       }
     }
-    /// <summary>Gets whether the "speaker_mode" field is set</summary>
+
+    /// <summary>Field number for the "sample_rate" field.</summary>
+    public const int SampleRateFieldNumber = 2;
+    private int sampleRate_;
+    /// <summary>
+    /// Output sample rate, in Hz
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool HasSpeakerMode {
-      get { return (_hasBits0 & 1) != 0; }
+    public int SampleRate {
+      get { return sampleRate_; }
+      set {
+        sampleRate_ = value;
+      }
     }
-    /// <summary>Clears the value of the "speaker_mode" field</summary>
+
+    /// <summary>Field number for the "dsp_buffer_size" field.</summary>
+    public const int DspBufferSizeFieldNumber = 3;
+    private int dspBufferSize_;
+    /// <summary>
+    /// Size of the DSP buffer, in sample frames: the audio latency and the granularity of AudioSettings.dspTime
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void ClearSpeakerMode() {
-      _hasBits0 &= ~1;
+    public int DspBufferSize {
+      get { return dspBufferSize_; }
+      set {
+        dspBufferSize_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "real_voice_count" field.</summary>
+    public const int RealVoiceCountFieldNumber = 4;
+    private int realVoiceCount_;
+    /// <summary>
+    /// Maximum number of sources heard at once, the lowest priorities being virtualized (silent) beyond it
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int RealVoiceCount {
+      get { return realVoiceCount_; }
+      set {
+        realVoiceCount_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "virtual_voice_count" field.</summary>
+    public const int VirtualVoiceCountFieldNumber = 5;
+    private int virtualVoiceCount_;
+    /// <summary>
+    /// Maximum number of sources tracked at once, the lowest priorities being stopped beyond it
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int VirtualVoiceCount {
+      get { return virtualVoiceCount_; }
+      set {
+        virtualVoiceCount_ = value;
+      }
     }
 
     /// <summary>Field number for the "spatializer_plugin_name" field.</summary>
-    public const int SpatializerPluginNameFieldNumber = 2;
-    private readonly static string SpatializerPluginNameDefaultValue = "";
-
-    private string spatializerPluginName_;
+    public const int SpatializerPluginNameFieldNumber = 6;
+    private string spatializerPluginName_ = "";
     /// <summary>
-    /// TODO: Add more properties (ie. global volume, doppler factor, etc.)
+    /// Empty for none
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string SpatializerPluginName {
-      get { return spatializerPluginName_ ?? SpatializerPluginNameDefaultValue; }
+      get { return spatializerPluginName_; }
       set {
         spatializerPluginName_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
       }
     }
-    /// <summary>Gets whether the "spatializer_plugin_name" field is set</summary>
+
+    /// <summary>Field number for the "doppler_factor" field.</summary>
+    public const int DopplerFactorFieldNumber = 7;
+    private float dopplerFactor_;
+    /// <summary>
+    /// Scales the Doppler effect of every source, 0 for none, 1 for the physical one
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool HasSpatializerPluginName {
-      get { return spatializerPluginName_ != null; }
+    public float DopplerFactor {
+      get { return dopplerFactor_; }
+      set {
+        dopplerFactor_ = value;
+      }
     }
-    /// <summary>Clears the value of the "spatializer_plugin_name" field</summary>
+
+    /// <summary>Field number for the "rolloff_scale" field.</summary>
+    public const int RolloffScaleFieldNumber = 8;
+    private float rolloffScale_;
+    /// <summary>
+    /// Scales the distance attenuation of the logarithmic rolloff of every source, 1 for the physical one
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void ClearSpatializerPluginName() {
-      spatializerPluginName_ = null;
+    public float RolloffScale {
+      get { return rolloffScale_; }
+      set {
+        rolloffScale_ = value;
+      }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -184,7 +256,13 @@ namespace PLUME.Sample.Unity.Settings {
         return true;
       }
       if (SpeakerMode != other.SpeakerMode) return false;
+      if (SampleRate != other.SampleRate) return false;
+      if (DspBufferSize != other.DspBufferSize) return false;
+      if (RealVoiceCount != other.RealVoiceCount) return false;
+      if (VirtualVoiceCount != other.VirtualVoiceCount) return false;
       if (SpatializerPluginName != other.SpatializerPluginName) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(DopplerFactor, other.DopplerFactor)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(RolloffScale, other.RolloffScale)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -192,8 +270,14 @@ namespace PLUME.Sample.Unity.Settings {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override int GetHashCode() {
       int hash = 1;
-      if (HasSpeakerMode) hash ^= SpeakerMode.GetHashCode();
-      if (HasSpatializerPluginName) hash ^= SpatializerPluginName.GetHashCode();
+      if (SpeakerMode != global::PLUME.Sample.Unity.Settings.SpeakerMode.Mono) hash ^= SpeakerMode.GetHashCode();
+      if (SampleRate != 0) hash ^= SampleRate.GetHashCode();
+      if (DspBufferSize != 0) hash ^= DspBufferSize.GetHashCode();
+      if (RealVoiceCount != 0) hash ^= RealVoiceCount.GetHashCode();
+      if (VirtualVoiceCount != 0) hash ^= VirtualVoiceCount.GetHashCode();
+      if (SpatializerPluginName.Length != 0) hash ^= SpatializerPluginName.GetHashCode();
+      if (DopplerFactor != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(DopplerFactor);
+      if (RolloffScale != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(RolloffScale);
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -212,13 +296,37 @@ namespace PLUME.Sample.Unity.Settings {
     #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       output.WriteRawMessage(this);
     #else
-      if (HasSpeakerMode) {
+      if (SpeakerMode != global::PLUME.Sample.Unity.Settings.SpeakerMode.Mono) {
         output.WriteRawTag(8);
         output.WriteEnum((int) SpeakerMode);
       }
-      if (HasSpatializerPluginName) {
-        output.WriteRawTag(18);
+      if (SampleRate != 0) {
+        output.WriteRawTag(16);
+        output.WriteInt32(SampleRate);
+      }
+      if (DspBufferSize != 0) {
+        output.WriteRawTag(24);
+        output.WriteInt32(DspBufferSize);
+      }
+      if (RealVoiceCount != 0) {
+        output.WriteRawTag(32);
+        output.WriteInt32(RealVoiceCount);
+      }
+      if (VirtualVoiceCount != 0) {
+        output.WriteRawTag(40);
+        output.WriteInt32(VirtualVoiceCount);
+      }
+      if (SpatializerPluginName.Length != 0) {
+        output.WriteRawTag(50);
         output.WriteString(SpatializerPluginName);
+      }
+      if (DopplerFactor != 0F) {
+        output.WriteRawTag(61);
+        output.WriteFloat(DopplerFactor);
+      }
+      if (RolloffScale != 0F) {
+        output.WriteRawTag(69);
+        output.WriteFloat(RolloffScale);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
@@ -230,13 +338,37 @@ namespace PLUME.Sample.Unity.Settings {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-      if (HasSpeakerMode) {
+      if (SpeakerMode != global::PLUME.Sample.Unity.Settings.SpeakerMode.Mono) {
         output.WriteRawTag(8);
         output.WriteEnum((int) SpeakerMode);
       }
-      if (HasSpatializerPluginName) {
-        output.WriteRawTag(18);
+      if (SampleRate != 0) {
+        output.WriteRawTag(16);
+        output.WriteInt32(SampleRate);
+      }
+      if (DspBufferSize != 0) {
+        output.WriteRawTag(24);
+        output.WriteInt32(DspBufferSize);
+      }
+      if (RealVoiceCount != 0) {
+        output.WriteRawTag(32);
+        output.WriteInt32(RealVoiceCount);
+      }
+      if (VirtualVoiceCount != 0) {
+        output.WriteRawTag(40);
+        output.WriteInt32(VirtualVoiceCount);
+      }
+      if (SpatializerPluginName.Length != 0) {
+        output.WriteRawTag(50);
         output.WriteString(SpatializerPluginName);
+      }
+      if (DopplerFactor != 0F) {
+        output.WriteRawTag(61);
+        output.WriteFloat(DopplerFactor);
+      }
+      if (RolloffScale != 0F) {
+        output.WriteRawTag(69);
+        output.WriteFloat(RolloffScale);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
@@ -248,11 +380,29 @@ namespace PLUME.Sample.Unity.Settings {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
       int size = 0;
-      if (HasSpeakerMode) {
+      if (SpeakerMode != global::PLUME.Sample.Unity.Settings.SpeakerMode.Mono) {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) SpeakerMode);
       }
-      if (HasSpatializerPluginName) {
+      if (SampleRate != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(SampleRate);
+      }
+      if (DspBufferSize != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(DspBufferSize);
+      }
+      if (RealVoiceCount != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(RealVoiceCount);
+      }
+      if (VirtualVoiceCount != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(VirtualVoiceCount);
+      }
+      if (SpatializerPluginName.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(SpatializerPluginName);
+      }
+      if (DopplerFactor != 0F) {
+        size += 1 + 4;
+      }
+      if (RolloffScale != 0F) {
+        size += 1 + 4;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -266,11 +416,29 @@ namespace PLUME.Sample.Unity.Settings {
       if (other == null) {
         return;
       }
-      if (other.HasSpeakerMode) {
+      if (other.SpeakerMode != global::PLUME.Sample.Unity.Settings.SpeakerMode.Mono) {
         SpeakerMode = other.SpeakerMode;
       }
-      if (other.HasSpatializerPluginName) {
+      if (other.SampleRate != 0) {
+        SampleRate = other.SampleRate;
+      }
+      if (other.DspBufferSize != 0) {
+        DspBufferSize = other.DspBufferSize;
+      }
+      if (other.RealVoiceCount != 0) {
+        RealVoiceCount = other.RealVoiceCount;
+      }
+      if (other.VirtualVoiceCount != 0) {
+        VirtualVoiceCount = other.VirtualVoiceCount;
+      }
+      if (other.SpatializerPluginName.Length != 0) {
         SpatializerPluginName = other.SpatializerPluginName;
+      }
+      if (other.DopplerFactor != 0F) {
+        DopplerFactor = other.DopplerFactor;
+      }
+      if (other.RolloffScale != 0F) {
+        RolloffScale = other.RolloffScale;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -295,8 +463,32 @@ namespace PLUME.Sample.Unity.Settings {
             SpeakerMode = (global::PLUME.Sample.Unity.Settings.SpeakerMode) input.ReadEnum();
             break;
           }
-          case 18: {
+          case 16: {
+            SampleRate = input.ReadInt32();
+            break;
+          }
+          case 24: {
+            DspBufferSize = input.ReadInt32();
+            break;
+          }
+          case 32: {
+            RealVoiceCount = input.ReadInt32();
+            break;
+          }
+          case 40: {
+            VirtualVoiceCount = input.ReadInt32();
+            break;
+          }
+          case 50: {
             SpatializerPluginName = input.ReadString();
+            break;
+          }
+          case 61: {
+            DopplerFactor = input.ReadFloat();
+            break;
+          }
+          case 69: {
+            RolloffScale = input.ReadFloat();
             break;
           }
         }
@@ -322,8 +514,32 @@ namespace PLUME.Sample.Unity.Settings {
             SpeakerMode = (global::PLUME.Sample.Unity.Settings.SpeakerMode) input.ReadEnum();
             break;
           }
-          case 18: {
+          case 16: {
+            SampleRate = input.ReadInt32();
+            break;
+          }
+          case 24: {
+            DspBufferSize = input.ReadInt32();
+            break;
+          }
+          case 32: {
+            RealVoiceCount = input.ReadInt32();
+            break;
+          }
+          case 40: {
+            VirtualVoiceCount = input.ReadInt32();
+            break;
+          }
+          case 50: {
             SpatializerPluginName = input.ReadString();
+            break;
+          }
+          case 61: {
+            DopplerFactor = input.ReadFloat();
+            break;
+          }
+          case 69: {
+            RolloffScale = input.ReadFloat();
             break;
           }
         }

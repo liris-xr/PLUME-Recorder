@@ -671,6 +671,30 @@ namespace PLUME.Core.Utils
             };
         }
 
+        public static Sample.Unity.AudioRolloffMode ToPayload(this UnityEngine.AudioRolloffMode rolloffMode)
+        {
+            return rolloffMode switch
+            {
+                UnityEngine.AudioRolloffMode.Logarithmic => Sample.Unity.AudioRolloffMode.Logarithmic,
+                UnityEngine.AudioRolloffMode.Linear => Sample.Unity.AudioRolloffMode.Linear,
+                UnityEngine.AudioRolloffMode.Custom => Sample.Unity.AudioRolloffMode.Custom,
+                _ => UnknownEnumValue<UnityEngine.AudioRolloffMode, Sample.Unity.AudioRolloffMode>(rolloffMode)
+            };
+        }
+
+        public static Sample.Unity.AudioVelocityUpdateMode ToPayload(
+            this UnityEngine.AudioVelocityUpdateMode velocityUpdateMode)
+        {
+            return velocityUpdateMode switch
+            {
+                UnityEngine.AudioVelocityUpdateMode.Auto => Sample.Unity.AudioVelocityUpdateMode.Auto,
+                UnityEngine.AudioVelocityUpdateMode.Fixed => Sample.Unity.AudioVelocityUpdateMode.Fixed,
+                UnityEngine.AudioVelocityUpdateMode.Dynamic => Sample.Unity.AudioVelocityUpdateMode.Dynamic,
+                _ => UnknownEnumValue<UnityEngine.AudioVelocityUpdateMode, Sample.Unity.AudioVelocityUpdateMode>(
+                    velocityUpdateMode)
+            };
+        }
+
         public static ColorSpace ToPayload(this UnityEngine.ColorSpace colorSpace)
         {
             return colorSpace switch

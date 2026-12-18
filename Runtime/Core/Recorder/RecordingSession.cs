@@ -92,14 +92,7 @@ namespace PLUME.Core.Recorder
                 ColorSpace = QualitySettings.activeColorSpace.ToPayload()
             };
 
-            var audioSettingsSample = new AudioSettingsUpdate
-            {
-                SpeakerMode = AudioSettings.speakerMode.ToPayload(),
-                SpatializerPluginName = AudioSettings.GetSpatializerPluginName()
-            };
-
             record.RecordTimelessManagedSample(graphicsSettingsSample);
-            record.RecordTimelessManagedSample(audioSettingsSample);
         }
 
         /// <summary>

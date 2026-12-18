@@ -19,9 +19,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   are logged once each, with the object involved, the record time and the exception, counted in
   `PlumeRecorder.Health` with whether the record was closed cleanly, and summed up in the log when the recording
   stops. Nothing of it is written in the record.
+- Parametric audio, to replay the audio without recording it: the audio listeners (enabled, velocity update mode),
+  `AudioListener.volume` and `AudioListener.pause`, the audio configuration and project audio settings (sample
+  rate, DSP buffer size, voice counts, speaker mode, spatializer, Doppler factor, rolloff
+  scale), the audio source settings not recorded yet (play on awake, spatialize, spatialize post effects, ignore
+  listener volume and pause, velocity update mode), and the seeks (`time`, `timeSamples`) and scheduled commands
+  (`PlayScheduled`, `SetScheduledStartTime`, `SetScheduledEndTime`) of audio sources.
 
 ### Changed
 
+- The raw listener mix (WAV file) is renamed Record Listener Mix in the audio settings, still off by default: it is
+  the fallback for the audio no audio source plays (procedural audio, microphone or voice chat, VideoPlayer audio,
+  FMOD or Wwise). The audio settings are recorded at the start, at keyframes and when they change, instead of once.
 - Player builds no longer build the asset bundle by default: build it from PLUME > Build Asset Bundle, or enable
   Build With Player in the PLUME settings. Player builds still update the GUID registries before building.
 
